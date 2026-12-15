@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gron Gron : fiche chapitre (maquette)</title>
+<meta name="claude:search" content="Formulaire pour décrire un chapitre du jeu Gron Gron : identité, stages et ennemis, boss, récompenses, nouveautés, narration et son. Style vert Game Boy. Un exemple pré-rempli se charge, et la fiche s'exporte ou s'importe en JSON.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -428,8 +429,14 @@ $("#btnStage").onclick = () => { ajouterStage(); sauver(); };
 $("#btnAttaque").onclick = () => { ajouterAttaque(); sauver(); };
 
 $("#btnExemple").onclick = () => { remplir(PROLOGUE); sauver(); message("Exemple du Prologue chargé."); };
-$("#btnVider").onclick = () => {
-  if (!confirm("Effacer la fiche en cours et repartir de zéro ?")) return;
+$("#btnVider").onclick = ev => {
+  const b = ev.currentTarget;
+  if (!b.dataset.sur) {   // 1er clic : demander confirmation dans le bouton
+    b.dataset.sur = "1"; b.textContent = "Sûr ? Cliquer encore pour effacer";
+    b._t = setTimeout(() => { delete b.dataset.sur; b.textContent = "Nouvelle fiche vide"; }, 3000);
+    return;
+  }
+  clearTimeout(b._t); delete b.dataset.sur; b.textContent = "Nouvelle fiche vide";
   remplir(VIDE); sauver(); message("Nouvelle fiche vide.");
 };
 
@@ -456,7 +463,7 @@ $("#btnTelecharger").onclick = () => {
   const d = JSON.parse($("#json").value);
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([$("#json").value], { type: "application/json" }));
-  a.download = nomFichier(d); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  a.download = nomFichier(d); a.click(); message("Si rien ne se télécharge, utilise Copier."); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 $("#btnImporter").onclick = () => $("#fichier").click();
 $("#fichier").onchange = async ev => {

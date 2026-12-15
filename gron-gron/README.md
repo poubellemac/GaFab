@@ -25,3 +25,4 @@ Ouvrir `index.html` dans un navigateur sur PC, ou passer par GitHub Pages.
 - v3 (15/12/2026) : nouveaux graphismes. Gron Gron en homme des cavernes (cheveux en bataille, barbe, peau de bête tachetée), sprites plus grands (24 px), lézards et aliens redessinés, palette Game Boy ou Couleurs. Fichier : `index.html`.
 - v2 (15/12/2026) : vagues d'ennemis, PV revus, boss à 20 PV accompagné de 2 petits gris. Conservée dans `v2/index.html`.
 - v1 (15/12/2026) : premier prototype (3 ennemis par stage, boss à 10 PV). Conservée dans `v1/index.html`.
+- Cahier des charges complet : [CAHIER_DES_CHARGES.md](CAHIER_DES_CHARGES.md)

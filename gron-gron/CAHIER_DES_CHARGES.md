@@ -1,0 +1,169 @@
+# Gron Gron : cahier des charges complet
+
+Version du document : 15/12/2026. Ce document décrit le jeu tel qu'il existe (v3), avec les valeurs du code, ce qui a changé à chaque version, l'organisation des fichiers et les règles de travail. Il suffit pour tout refaire depuis zéro.
+
+## 1. Le jeu en bref
+
+- Genre : room clear vu du dessus, en pixel art.
+- Plateforme : navigateur sur PC. Un seul fichier HTML (HTML + CSS + JavaScript, dessin sur canvas), sans bibliothèque.
+- Histoire : des aliens enlèvent la famille de Gron Gron (GG), un homme des cavernes. Il les poursuit à travers les époques. Le jeu commence à la préhistoire, avec encore quelques dinosaures (pour les stages suivants).
+- Vision : les graphismes s'améliorent au fil des époques. On part de la Game Boy (4 verts), puis 8 bits et 16 bits, et peut-être une 3D façon Doom à l'époque moderne ou future.
+- Le prototype actuel couvre les 4 premiers stages (3 salles et le boss), puis une cinématique et l'écran « READY TO PLAY ».
+- Décision de Gaël : les 4 premiers stages restent comme ils sont, c'est l'ouverture du jeu. Les nouvelles règles (section 11) s'appliquent aux stages suivants.
+
+## 2. Écran et salle
+
+- Résolution interne : 256 × 192 pixels, agrandie à l'écran sans lissage (pixels nets). Le facteur d'agrandissement est entier dès qu'il dépasse 2.
+- Vue du dessus en fausse perspective :
+  - Mur du haut : de y=0 à y=40, sur toute la largeur. On voit sa face.
+  - Murs gauche et droit : bandes de 16 px (x 0–16 et 240–256). Leur raccord en diagonale avec le mur du haut donne l'effet de profondeur.
+  - Mur du bas : simple ombre noire (y 176–192). Cette bande sert aussi aux sous-titres.
+  - Sol : x 16–240, y 40–176, en dalles décalées de 12 × 8 px.
+- Zone où les personnages peuvent bouger : x 20–236, y 46–170.
+- Porte / passage : au centre du mur du haut (x 110–146). On sort par le haut quand la porte est ouverte et que GG est à moins de 12 px du centre.
+- Bandeau du haut (HUD, 9 px) : à gauche le nom du stage, au centre les armes, à droite « VIE 1 » et la version.
+- Barre de vie du boss : sous le bandeau, 100 px de large.
+- Police : Press Start 2P (Google Fonts), en 8 px pour le texte et 16 px pour les titres.
+
+## 3. Palettes
+
+Le bouton « Palette » sous le jeu bascule entre deux palettes. La valeur par défaut est Game Boy, et le choix est mémorisé dans le navigateur.
+
+Game Boy (jungle) :
+- `#0f380f` (très foncé), `#306230` (foncé), `#8bac0f` (clair), `#9bbc0f` (sol), `#e0f8c0` (reflets, texte).
+- Gron Gron : contours `#0f380f`, cheveux et barbe `#306230`, peau `#d8f0a8`, peau tachetée `#8bac0f` avec taches `#0f380f`, yeux blancs.
+
+Couleurs :
+- Sol en terre et pierre `#a8946a` / `#8a7650`, murs `#2e5a27`, feuillage `#5f9a35` / `#8cc84a`.
+- Gron Gron : contours `#2a1508`, cheveux et barbe `#3b2414` / `#6e4426`, peau `#e9a877` / `#b9724a`, peau de bête orange `#ec9a2e` avec taches `#7a3a12`, bois `#a0662e` / `#6a3e1a`.
+- Lézards : `#1e3d14`, `#3f7a2a`, `#78b23f`, `#c4e07a`.
+
+Gris du vaisseau et des aliens (identiques dans les deux palettes) : `#1c1e26`, `#4b5060`, `#8c93a6`, `#cdd2de`, lueur `#f4f8ff`.
+
+## 4. Personnages et tailles (v3)
+
+| Personnage | Taille | Rayon de contact | Vitesse | PV |
+|---|---|---|---|---|
+| Gron Gron | 24 × 24 px | 8 px | 60 px/s | 1 vie |
+| Petit lézard | 12 × 12 (moitié de GG) | 5 | 16 px/s | 1 |
+| Lézard normal | 24 × 24 (taille de GG) | 9 | 24 px/s | 3 |
+| Petit gris | 12 × 12 (moitié de GG) | 5 | 20 px/s | 5 |
+| Boss alien gris | 48 × 48 (2 × GG) | 18 | 14 px/s | 20 |
+
+- Les ennemis sont tous plus lents que GG. Ils foncent droit sur lui et s'écartent un peu les uns des autres. Un contact tue GG.
+- Gron Gron : cheveux en bataille, grosse barbe, peau de bête tachetée sur une épaule, jambes nues, 2 images de marche. Trois variantes : normal, bras coupé, bras d'alien soudé.
+- Les lézards sont vus du dessus, tête en haut, avec 2 images d'animation des pattes. Ils tournent par quarts de tour vers GG.
+- Les aliens ont une grosse tête, de grands yeux noirs en amande et un corps fin. Le boss existe aussi en variante sans bras gauche, pour la cinématique.
+
+## 5. Contrôles
+
+Trois modes, choisis par les boutons sous le jeu ou la touche M. Le mode est mémorisé. Gaël préfère le mode A.
+
+- A, clavier + souris (par défaut) : ZQSD, WASD ou flèches pour bouger, en 4 directions (la dernière touche appuyée l'emporte). Clic gauche = pierre, clic droit = bâton ou lance, vers la souris.
+- B, suit la souris : GG marche vers le curseur, en 4 directions. Clic gauche = pierre, clic droit = bâton ou lance.
+- C, clic pour aller : clic gauche = aller à ce point. Clic droit = pierre. Espace ou clic molette = bâton ou lance.
+- Visée : toujours en 4 directions, vers la souris (axe dominant). Si la souris est à moins de 10 px de GG, il tire dans la direction où il regarde.
+- Dans les 4 premiers stages, GG peut tirer en marchant.
+
+## 6. Armes
+
+- Pierre : 1 dégât. Vitesse 150 px/s. Portée 1/3 de la largeur de l'écran (environ 85 px). Une pierre toutes les 0,35 s. Elle disparaît contre un mur.
+- Bâton : 2 dégâts. Coup en demi-cercle (180°) de gauche à droite autour de la direction visée, d'un rayon de 48 px (2 fois le sprite de GG). L'animation dure 0,22 s, avec un coup toutes les 0,5 s. Les dégâts sont comptés une fois par coup.
+- Lance (stages 3 et 4) : 3 dégâts, même arc et même portée. Elle a une pointe en pierre.
+- Un ennemi touché clignote et recule de 5 px.
+
+## 7. Les stages
+
+Au début de chaque stage, un écran affiche le nom du stage (« Cliquer pour commencer »). À la mort de GG : « Gron Gron est tombé ! », puis un clic recommence le stage en cours. Au boss, on recommence au boss.
+
+### Stage 1 : la forêt
+- Décor : jungle, lianes sur les 3 murs.
+- Arme : la pierre.
+- Ennemis : 6 petits lézards (1 PV) en 3 vagues : 1, puis 2, puis 3. Une vague sort des murs (gauche, droite ou haut) quand la précédente est morte. Il y a 1,2 s avant la première vague, puis 1 s entre les vagues. Chaque lézard met 0,9 s à sortir des lianes.
+- Fin : le dernier lézard lâche un bâton. La porte du haut ne s'ouvre qu'une fois le bâton ramassé.
+
+### Stage 2 : les lézards
+- Décor : le même.
+- Armes : la pierre et le bâton.
+- Ennemis : 6 lézards normaux (3 PV), en vagues de 1, 2 et 3.
+- Fin : le dernier lâche la « corde de lézard ». Une animation de 3,2 s montre le bâton, la corde et la pierre qui se combinent en LANCE. Ensuite, la porte s'ouvre.
+
+### Stage 3 : devant le vaisseau
+- Décor : lianes à gauche et à droite. Le mur du haut est métallique, avec des rivets, une porte automatique au centre et un hublot de chaque côté.
+- Armes : la pierre et la lance.
+- Ennemis : petits gris (5 PV), en 2 vagues de 3. Ils sortent de la porte, qui s'ouvre pendant leur sortie. La 2e vague sort quand il ne reste qu'un gris de la 1re.
+- Fin : quand les 6 gris sont morts, la porte s'ouvre et le boss arrive.
+
+### Stage 4 : le boss
+- Le boss alien gris sort de la porte (en 1,6 s) avec 2 petits gris.
+- Cycle : il marche vers GG pendant 2 s, puis 1,6 à 2,6 s selon les cycles. Il ne s'approche pas à moins de 40 px.
+- Pistolaser (100 dégâts, donc mort immédiate) :
+  - Visée : il fige la direction de GG et ne bouge plus.
+  - Charge : pendant 1,5 s, une boule de plus en plus lumineuse grossit, avec une ligne de visée en pointillé.
+  - Tir : un rayon droit de 10 px de large, qui dure 0,35 s, avec une secousse d'écran. Pour l'éviter, il faut sortir de la ligne.
+
+## 8. Cinématique de fin (13 s, sous-titres en bas)
+
+1. 0 s : l'alien est à genoux. Les deux personnages se placent au centre.
+2. 1,4 s : l'alien tranche le bras de GG avec une lame de lumière, et le bras vole.
+3. 3 s : GG lance sa lance et coupe le bras de l'alien. Le bras tombe à côté de GG.
+4. 4,8 s : l'alien est téléporté (colonnes de lumière, clignotement).
+5. 5,6–8 s : le vaisseau (le mur du haut) décolle avec des flammes et l'écran tremble. Le ciel apparaît.
+6. 8,4 s : GG s'écroule (couché) près du bras de l'alien.
+7. 10 s : le bras rampe vers lui et se soude, avec un halo lumineux. GG devient immortel.
+8. 10,6 s : GG se relève avec le bras gris.
+9. 13 s : écran « READY TO PLAY », avec « Gron Gron est immortel. Prochaine époque... ».
+
+## 9. Son
+
+Bips synthétisés par le navigateur (Web Audio) : tir, coup, ennemi touché, ennemi mort, objet ramassé, charge et tir du laser, mort, cinématique. Un bouton « Son » les coupe.
+
+## 10. Outils de test (sous le jeu)
+
+Des boutons sautent directement à Stage 1, 2, 3, au Boss ou à la Cinématique.
+
+## 11. Nouvelles règles pour la suite du jeu (après les 4 premiers stages)
+
+- Soit GG bouge, soit il tire : jamais les deux à la fois. Chaque tir impose un arrêt de 0,2 s.
+- La 3e arme devient la **massue**, et GG la lance.
+- **Écart à trancher** : la v3 donne une lance aux stages 3 et 4. Gaël a décidé de garder les 4 premiers stages tels quels, donc la massue ne concerne que la suite.
+- Dans les nouveaux stages, chaque ennemi tué lâche une pièce que GG doit ramasser.
+
+## 12. À venir : l'arbre d'évolution
+
+- Un seul arbre, dans le style de We March as One. Le rond central, c'est GG.
+- Quand on achète une amélioration, la suivante apparaît avec son prix.
+- Les évolutions se regroupent : une branche terminée devient un seul rond, qui ouvre de nouvelles branches. Exemple : la lance, puis on apprend à la lancer avec un propulseur. Une fois le propulseur maîtrisé, tout ne fait plus qu'un rond.
+- L'argent vient des ennemis tués (les pièces à ramasser).
+- On peut y découvrir de nouvelles armes, par exemple l'arc dès l'âge de pierre.
+- Branche de la pierre : pierre, pierre taillée, puis silex, silex taillé, flèche en silex, etc. La pierre taillée permet d'inventer la hache et la lance (qui pique et se plante).
+- Évolutions de GG : tirer en marchant, tirer en diagonale, aimant à pièces, marcher plus vite, etc.
+
+## 13. Historique des versions
+
+| Version | Contenu |
+|---|---|
+| v1 | Premier prototype. Sprites de 16 px, 3 ennemis par stage, lézards 1 PV et 2 PV, petits gris 3 PV, boss 10 PV seul. |
+| v2 | Vagues d'ennemis (1, 2, 3), lézards du stage 2 à 3 PV, petits gris à 5 PV en 2 vagues, boss à 20 PV avec 2 petits gris. Numéro de version affiché. |
+| v3 | Nouveaux graphismes : GG en vrai homme des cavernes, sprites à 24 px, lézards et aliens redessinés, boss à 48 px, armes en bois avec contour, palette Game Boy ou Couleurs. Portée du coup passée à 48 px (2 × le nouveau sprite). |
+
+## 14. Où sont les fichiers
+
+- Dépôt GitHub public : https://github.com/poubellemac/GaFab (projets de Gaël et Fabien, compte poubellemac).
+  - `gron-gron/index.html` : la version actuelle (v3).
+  - `gron-gron/v1/index.html` et `gron-gron/v2/index.html` : les anciennes versions, conservées.
+  - `gron-gron/README.md` : présentation et contrôles. `gron-gron/CAHIER_DES_CHARGES.md` : ce document.
+- GitHub Pages (une fois activé dans Settings → Pages, branche main, dossier racine) :
+  - https://poubellemac.github.io/GaFab/gron-gron/ (le chemin respecte les majuscules)
+  - https://poubellemac.github.io/GaFab/gron-gron/v2/ et https://poubellemac.github.io/GaFab/gron-gron/v1/
+- Artifact Claude (toujours la dernière version) : https://claude.ai/artifact/Rn77yht2Hen6Ryue9GLBzh
+- Drive : Mon Drive/token/IA historique/Jeux et programme/gafab (spec v1 et ce cahier).
+
+## 15. Règles de travail (Gaël)
+
+- Toujours répondre en français, court et concret.
+- Numéroter les questions.
+- Avant de coder quoi que ce soit, demander l'accord de Gaël.
+- Ne jamais rien supprimer (Drive, PC, GitHub) : renommer en « old_nom » à la place.
+- Chaque changement du jeu donne une nouvelle version (v4, v5...). L'ancienne est gardée dans un sous-dossier, et le numéro de version s'affiche dans le jeu.
+- Gaël travaille au fil de l'eau : toujours lui rappeler le contexte.

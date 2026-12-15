@@ -1,12 +1,12 @@
-# Gron Gron – prototype
+# Gron Gron – prototype (v2)
 
 Jeu « room clear » vu du dessus, en pixel art façon Game Boy.
 Gron Gron, homme préhistorique, poursuit les aliens qui ont enlevé sa famille.
 
-- Stage 1 : la forêt (pierres, 3 petits lézards)
-- Stage 2 : les lézards (pierre + bâton, puis la lance)
-- Stage 3 : le vaisseau (3 petits gris)
-- Stage 4 : boss alien gris (pistolaser), puis la cinématique
+- Stage 1 : la forêt. 6 petits lézards (1 PV) en 3 vagues : 1, puis 2, puis 3. Le dernier lâche le bâton.
+- Stage 2 : la jungle. 6 lézards (3 PV) en 3 vagues : 1, 2, 3. Le dernier lâche la corde, le bâton devient une lance.
+- Stage 3 : devant le vaisseau. 2 vagues de 3 petits gris (5 PV). La 2e sort quand il ne reste qu'un gris de la 1re.
+- Stage 4 : boss alien gris (20 PV, pistolaser) avec 2 petits gris, puis la cinématique.
 
 ## Jouer
 
@@ -18,3 +18,8 @@ Ouvrir `index.html` dans un navigateur sur PC, ou passer par GitHub Pages.
 - Mode B : Gron Gron suit le curseur.
 - Mode C : clic gauche pour aller à un point, clic droit = pierre, Espace = bâton/lance.
 - Touche M : changer de mode.
+
+## Versions
+
+- v2 (15/12/2026) : vagues d'ennemis, PV revus, boss à 20 PV accompagné de 2 petits gris. Fichier : `index.html`.
+- v1 (15/12/2026) : premier prototype (3 ennemis par stage, boss à 10 PV). Conservée dans `v1/index.html`.

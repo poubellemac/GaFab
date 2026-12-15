@@ -27,7 +27,7 @@ small{font-size:9px;opacity:.75}
 </head>
 <body>
 <main>
-<h1>Gron Gron</h1>
+<h1>Gron Gron <small>v2</small></h1>
 <p>Prototype – stages 1 à 4. Vide la salle, ramasse l'objet, passe la porte.</p>
 <div id="wrap"><canvas id="c" width="256" height="192"></canvas></div>
 <div class="bar"><span>Contrôle :</span>
@@ -40,7 +40,7 @@ small{font-size:9px;opacity:.75}
 <div class="bar"><span>Test :</span>
 <button data-s="1">Stage 1</button><button data-s="2">Stage 2</button><button data-s="3">Stage 3</button><button data-s="4">Boss</button><button data-s="5">Cinématique</button>
 </div>
-<small>Touche M : changer de mode. Le mode choisi est mémorisé.</small>
+<small>Touche M : changer de mode. Le mode choisi est mémorisé. Version 2 : vagues d'ennemis, PV revus, boss à 20 PV avec 2 petits gris.</small>
 </main>
 <script>
 {
@@ -110,7 +110,7 @@ const HELP={A:'Mode A : ZQSD / WASD / flèches pour bouger. Souris pour viser. C
 function setMode(m){mode=m;try{localStorage.setItem('gg-mode',m)}catch(e){}for(const b of document.querySelectorAll('[data-m]'))b.setAttribute('aria-pressed',b.dataset.m===m);document.getElementById('help').textContent=HELP[m];moveTarget=null}
 const INTRO={1:['STAGE 1','La forêt'],2:['STAGE 2','Les lézards'],3:['STAGE 3','Le vaisseau'],4:['BOSS','L\'alien gris']};
 function startStage(n){
- S={stage:n,hero:{x:128,y:150,face:'up',walk:0,cdS:0,cdM:0,swing:0,swingDir:'up',hitDone:false},stones:[],en:[],items:[],parts:[],spawned:0,killed:0,spawnT:1.2,door:false,weapon:n===1?null:(n===2?'stick':'spear'),boss:null,beams:[]};
+ S={stage:n,hero:{x:128,y:150,face:'up',walk:0,cdS:0,cdM:0,swing:0,swingDir:'up',hitDone:false},stones:[],en:[],items:[],parts:[],spawned:0,killed:0,wave:0,spawnT:1.2,door:false,weapon:n===1?null:(n===2?'stick':'spear'),boss:null,beams:[]};
  if(n===3){S.spawnT=1}
  if(n===4){S.bossSpawn=1.2}
  state='intro';T=0;caption='';moveTarget=null}
@@ -146,7 +146,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 function aimDir(h){const dx=mouse.x-h.x,dy=mouse.y-h.y;return Math.hypot(dx,dy)<10?h.face:dir4(dx,dy)}
 function puff(x,y,c,n=6){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=20+Math.random()*40;S.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.4,c})}}
 // ---------- ennemis ----------
-const ED={lizS:{img:lizS,r:4,sp:16,hp:1},lizN:{img:lizN,r:7,sp:24,hp:2},grey:{img:grey,r:4,sp:20,hp:3}};
+const ED={lizS:{img:lizS,r:4,sp:16,hp:1},lizN:{img:lizN,r:7,sp:24,hp:3},grey:{img:grey,r:4,sp:20,hp:5}};
 function spawnWall(type){const s=Math.random()*3|0;let x,y,tx,ty;
  if(s===0){x=6;y=60+Math.random()*100;tx=28;ty=y}else if(s===1){x=250;y=60+Math.random()*100;tx=228;ty=y}else{x=30+Math.random()*196;y=30;tx=x;ty=54}
  S.en.push({type,...ED[type],x,y,tx,ty,emerge:.9,flash:0});puff(x,y,'2',8);beep(120,.15,'sawtooth',.03)}
@@ -155,8 +155,8 @@ function hurt(e,d,fx,fy){e.hp-=d;e.flash=.15;e.x+=fx*5;e.y+=fy*5;beep(e.hp>0?300
  if(e===S.boss){S.boss.hp=e.hp;if(e.hp<=0){startCut();}return}
  if(e.hp<=0){S.en.splice(S.en.indexOf(e),1);S.killed++;onKill(e)}}
 function onKill(e){const n=S.stage;
- if(n===1||n===2){if(S.killed>=3){S.items.push({kind:n===1?'stick':'rope',x:clamp(e.x,30,226),y:clamp(e.y,56,164),t:0});say(n===1?'Le lézard lâche un bâton !':'Le lézard lâche sa corde !')}else S.spawnT=1}
- if(n===3&&S.killed>=3){S.toBoss=1.5;say('La porte du vaisseau s\'ouvre...')}}
+ if(n===1||n===2){if(S.killed>=6){S.items.push({kind:n===1?'stick':'rope',x:clamp(e.x,30,226),y:clamp(e.y,56,164),t:0});say(n===1?'Le lézard lâche un bâton !':'Le lézard lâche sa corde !')}else if(!S.en.length)S.spawnT=1}
+ if(n===3&&S.killed>=6){S.toBoss=1.5;say('La porte du vaisseau s\'ouvre...')}}
 // ---------- mise à jour ----------
 function update(dt){T+=dt;if(capT>0){capT-=dt;if(capT<=0)caption=''}shake=Math.max(0,shake-dt);
  if(state==='cut'){updCut(dt);return}
@@ -187,10 +187,11 @@ function update(dt){T+=dt;if(capT>0){capT-=dt;if(capT<=0)caption=''}shake=Math.m
   for(const e of[...S.en,...(S.boss&&S.boss.hp>0&&!S.boss.emerge?[S.boss]:[])])if(!e.emerge&&Math.hypot(e.x-s.x,e.y-s.y)<e.r+2){s.dead=1;hurt(e,1,Math.sign(s.vx),Math.sign(s.vy));break}}
  S.stones=S.stones.filter(s=>!s.dead);
  // apparitions
- if((S.stage===1||S.stage===2)&&S.spawned<3&&S.en.length===0){S.spawnT-=dt;if(S.spawnT<=0){spawnWall(S.stage===1?'lizS':'lizN');S.spawned++}}
- if(S.stage===3&&!S.toBoss){S.spawnT-=dt;S.doorAnim=S.spawnT<.6&&S.spawnT>-1.8;if(S.spawned===0&&S.spawnT<=0){for(let i=0;i<3;i++)spawnDoor('grey',i);S.spawned=3;beep(90,.4,'sawtooth',.04,60)}}
+ if((S.stage===1||S.stage===2)&&S.wave<3&&S.en.length===0){S.spawnT-=dt;if(S.spawnT<=0){S.wave++;say('Vague '+S.wave+' / 3',1.5);for(let i=0;i<S.wave;i++)spawnWall(S.stage===1?'lizS':'lizN');S.spawned+=S.wave}}
+ if(S.stage===3&&!S.toBoss){S.spawnT-=dt;S.doorAnim=S.spawnT<.6&&S.spawnT>-1.8;if(S.spawned===0&&S.spawnT<=0){for(let i=0;i<3;i++)spawnDoor('grey',i);S.spawned=3;beep(90,.4,'sawtooth',.04,60)}
+  if(S.spawned===3&&S.killed>=2&&S.en.length<=1){S.spawnT=.6;for(let i=0;i<3;i++)spawnDoor('grey',i);S.spawned=6;say('D\'autres petits gris arrivent !',2);beep(90,.4,'sawtooth',.04,60)}}
  if(S.stage===3&&S.toBoss){S.toBoss-=dt;S.doorAnim=true;if(S.toBoss<=0){S.stage=4;S.bossSpawn=.01}}
- if(S.stage===4&&S.bossSpawn){S.bossSpawn-=dt;S.doorAnim=true;if(S.bossSpawn<=0){S.bossSpawn=0;S.boss={type:'boss',x:128,y:30,tx:128,ty:78,r:13,sp:14,hp:10,emerge:1.6,flash:0,ai:'walk',aiT:2,ang:0};say('L\'alien gris sort du vaisseau !');beep(70,.8,'sawtooth',.05,40)}}
+ if(S.stage===4&&S.bossSpawn){S.bossSpawn-=dt;S.doorAnim=true;if(S.bossSpawn<=0){S.bossSpawn=0;S.boss={type:'boss',x:128,y:30,tx:128,ty:78,r:13,sp:14,hp:20,emerge:1.6,flash:0,ai:'walk',aiT:2,ang:0};spawnDoor('grey',0);spawnDoor('grey',2);say('L\'alien gris sort du vaisseau !');beep(70,.8,'sawtooth',.05,40)}}
  // ennemis
  for(const e of S.en){e.flash-=dt;if(e.emerge>0){e.emerge-=dt;e.x+=(e.tx-e.x)*Math.min(1,dt*3);e.y+=(e.ty-e.y)*Math.min(1,dt*3);if(e.emerge<=0)e.emerge=0;continue}
   const dx=h.x-e.x,dy=h.y-e.y,d=Math.hypot(dx,dy)||1;e.x+=dx/d*e.sp*dt;e.y+=dy/d*e.sp*dt;
@@ -262,7 +263,7 @@ function draw(){X.save();if(shake>0)X.translate((Math.random()*4-2)|0,(Math.rand
  if(state==='title'){X.drawImage(room('jungle'),0,0);X.fillStyle='rgba(15,56,15,.6)';X.fillRect(0,0,W,H);
   txt('GRON GRON',128,40,'3',16);const L=['Des aliens ont enlevé','la famille de Gron Gron.','Il les poursuit, armé','de quelques cailloux...'];L.forEach((l,i)=>txt(l,128,70+i*12,'w'));
   X.drawImage(HERO.n[(T*4|0)%2],120,124);X.drawImage(lizS,96,134);X.drawImage(grey,152,134);
-  if((T*2|0)%2)txt('Cliquer pour jouer',128,156,'3');txt('Mode '+mode+' (touche M)',128,180,'2');X.restore();return}
+  if((T*2|0)%2)txt('Cliquer pour jouer',128,156,'3');txt('Mode '+mode+' (touche M)',128,180,'2');txt('v2',252,182,'2',8,'right');X.restore();return}
  if(state==='cut'){drawCut();X.restore();drawCaption();return}
  if(state==='ready'){X.fillStyle=P['0'];X.fillRect(0,0,W,H);X.drawImage(HERO.alien[(T*3|0)%2],112,40,32,32);
   txt('READY TO PLAY',128,92,'3',16);txt('Gron Gron est immortel.',128,120,'w');txt('Prochaine époque...',128,134,'2');if(T>1&&(T*2|0)%2)txt('Cliquer pour revenir',128,166,'2');X.restore();return}
@@ -288,7 +289,7 @@ function draw(){X.save();if(shake>0)X.translate((Math.random()*4-2)|0,(Math.rand
  // HUD
  X.fillStyle=P['0'];X.fillRect(0,0,W,9);txt(INTRO[S.stage][0],4,1,'3',8,'left');txt('VIE 1',252,1,'3',8,'right');
  txt(S.weapon?(S.weapon==='stick'?'Pierre+Bâton':'Pierre+Lance'):'Pierre',128,1,'w');
- if(S.boss&&S.boss.hp>0){X.fillStyle=P.a;X.fillRect(78,12,100,6);X.fillStyle=P.d;X.fillRect(79,13,S.boss.hp*9.8|0,4)}
+ if(S.boss&&S.boss.hp>0){X.fillStyle=P.a;X.fillRect(78,12,100,6);X.fillStyle=P.d;X.fillRect(79,13,S.boss.hp*4.9|0,4)}
  if(state==='craft'){X.fillStyle='rgba(15,56,15,.85)';X.fillRect(40,60,176,80);const k=clamp(T/1.6,0,1);
   X.save();X.imageSmoothingEnabled=false;
   if(k<1){X.drawImage(stick,lerp(60,120,k),80,16,16);X.drawImage(rope,lerp(170,120,k),80,16,16);X.fillStyle=P['0'];X.fillRect(lerp(128,128,k),lerp(118,90,k),5,5)}

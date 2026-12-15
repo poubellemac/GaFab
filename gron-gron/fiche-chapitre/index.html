@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gron Gron : fiche chapitre (maquette)</title>
-<meta name="claude:search" content="Formulaire pour décrire un chapitre du jeu Gron Gron : identité, stages et ennemis, boss, récompenses, nouveautés, narration et son. Style vert Game Boy. Un exemple pré-rempli se charge, et la fiche s'exporte ou s'importe en JSON.">
+<meta name="claude:search" content="Formulaire pour décrire un chapitre du jeu Gron Gron : identité, stages et ennemis, boss, récompenses, nouveautés, narration et son. Style vert Game Boy. Un exemple pré-rempli se charge, la fiche s'enregistre en ligne avec un code équipe, et s'exporte ou s'importe en JSON.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -32,7 +32,7 @@
   .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 14px; }
   label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 3px; }
   label small { font-weight: 400; color: #5d7044; }
-  input[type=text], input[type=number], textarea, select {
+  input[type=text], input[type=number], input[type=password], textarea, select {
     width: 100%; padding: 7px 9px; border: 2px solid var(--bord); border-radius: 4px; background: #fff;
     font: inherit; color: inherit; }
   input:focus, textarea:focus, select:focus { outline: none; border-color: var(--fonce); }
@@ -63,6 +63,19 @@
   .msg { text-align: center; color: var(--reflet); font-size: 13px; min-height: 18px; margin-top: 6px; }
   .msg.err { color: #ffb4a0; }
   .manque { border-color: var(--alerte) !important; background: #fff3ef !important; }
+  .enligne { background: var(--fonce); color: var(--reflet); border: 3px solid var(--clair); border-radius: 6px;
+             padding: 12px 14px; margin: 0 0 18px; }
+  .enligne h2 { font-family: "Press Start 2P", monospace; font-size: 11px; margin: 0 0 10px; color: var(--sol); }
+  .enligne label { color: var(--reflet); }
+  .enligne input { color: var(--texte); }
+  .enligne .grille { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); align-items: end; }
+  .enligne .etat { font-size: 13px; margin: 10px 0 0; color: var(--sol); }
+  .enligne button { border-color: var(--sol); }
+  #liste { margin-top: 10px; }
+  #liste .item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 9px;
+                 background: var(--tres-fonce); border-radius: 4px; margin-top: 5px; font-size: 14px; }
+  #liste .item small { color: var(--sol); }
+  #liste .item.courante { outline: 2px solid var(--sol); }
   footer { text-align: center; color: var(--sol); font-size: 12px; padding: 0 12px 30px; }
   @media (max-width: 720px) {
     .ligne, .ligne.attaque { grid-template-columns: 1fr 1fr; }
@@ -73,8 +86,8 @@
 <body>
 <header>
   <h1>FICHE CHAPITRE</h1>
-  <p>Gron Gron : décrire un nouveau chapitre du jeu <span class="badge">MAQUETTE</span></p>
-  <p style="margin-top:6px;font-size:12px">Rien n'est envoyé pour l'instant : la fiche reste dans ce navigateur. Le bouton « Exporter » donne le fichier à transmettre.</p>
+  <p>Gron Gron : décrire un nouveau chapitre du jeu <span class="badge">EN TEST</span></p>
+  <p style="margin-top:6px;font-size:12px">La fiche est gardée dans ce navigateur pendant que tu la remplis. « Enregistrer en ligne » l'envoie à l'équipe.</p>
 </header>
 
 <div class="barre">
@@ -87,6 +100,18 @@
 <div class="msg" id="msg"></div>
 
 <main>
+<div class="enligne" id="enligne">
+  <h2>EN LIGNE</h2>
+  <div class="grille">
+    <div class="champ"><label for="code">Code équipe</label><input type="password" id="code" autocomplete="off"></div>
+    <div class="champ"><label for="auteur">Ton prénom</label><input type="text" id="auteur" placeholder="ex. Fabien"></div>
+    <div class="champ"><button type="button" id="btnEnregistrer" style="width:100%">Enregistrer en ligne</button></div>
+    <div class="champ"><button type="button" id="btnListe" style="width:100%">Voir les fiches en ligne</button></div>
+  </div>
+  <p class="etat" id="etat"></p>
+  <div id="liste"></div>
+</div>
+
 <form id="fiche" autocomplete="off" onsubmit="return false">
 
 <!-- 1. IDENTITÉ -->
@@ -234,7 +259,7 @@
 
 </form>
 </main>
-<footer>Maquette v0.2 : sans base de données. Sauvegarde automatique dans ce navigateur.</footer>
+<footer>Fiche chapitre v0.3 : enregistrement en ligne (Supabase). Sauvegarde automatique dans ce navigateur.</footer>
 
 <template id="tpl-stage">
   <div class="bloc stage">
@@ -437,7 +462,7 @@ form.addEventListener("click", ev => {
 $("#btnStage").onclick = () => { ajouterStage(); sauver(); };
 $("#btnAttaque").onclick = () => { ajouterAttaque(); sauver(); };
 
-$("#btnExemple").onclick = () => { remplir(PROLOGUE); sauver(); message("Exemple du Prologue chargé."); };
+$("#btnExemple").onclick = () => { remplir(PROLOGUE); ficheEnLigne(null); sauver(); message("Exemple du Prologue chargé."); };
 $("#btnVider").onclick = ev => {
   const b = ev.currentTarget;
   if (!b.dataset.sur) {   // 1er clic : demander confirmation dans le bouton
@@ -446,7 +471,7 @@ $("#btnVider").onclick = ev => {
     return;
   }
   clearTimeout(b._t); delete b.dataset.sur; b.textContent = "Nouvelle fiche vide";
-  remplir(VIDE); sauver(); message("Nouvelle fiche vide.");
+  remplir(VIDE); ficheEnLigne(null); sauver(); message("Nouvelle fiche vide.");
 };
 
 function nomFichier(d) {
@@ -480,10 +505,92 @@ $("#fichier").onchange = async ev => {
   try {
     const d = JSON.parse(await f.text());
     if (d.format !== FORMAT) throw new Error();
-    remplir(d); sauver(); message("Fiche importée : " + f.name);
+    remplir(d); ficheEnLigne(null); sauver(); message("Fiche importée : " + f.name);
   } catch { message("Ce fichier n'est pas une fiche chapitre.", true); }
   ev.target.value = "";
 };
+
+/* ---------- En ligne (Supabase, projet bac à sable) ---------- */
+// Clé publique : faite pour être dans la page. Les fonctions SQL vérifient le code équipe.
+const SUPABASE_URL = "https://hepwtaxbnxnpmancrrxe.supabase.co";
+const SUPABASE_CLE = "sb_publishable_0WjSlf9O9NTAmjeN9B-SEA_0o2Q5mD3";
+const CLE_ID = "grongron_fiche_id", CLE_CODE = "grongron_code", CLE_AUTEUR = "grongron_auteur";
+const memo = {
+  lire: k => { try { return localStorage.getItem(k) || ""; } catch { return ""; } },
+  ecrire: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} }
+};
+let idEnLigne = memo.lire(CLE_ID) || null;
+
+async function rpc(fonction, params) {
+  let r;
+  try {
+    r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fonction}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: SUPABASE_CLE },
+      body: JSON.stringify(params)
+    });
+  } catch { throw new Error("Pas de connexion au serveur (internet, ou base en pause)."); }
+  const texte = await r.text();
+  let d = null; try { d = JSON.parse(texte); } catch {}
+  if (!r.ok) throw new Error((d && d.message) || "Erreur du serveur (" + r.status + ").");
+  return d;
+}
+function dateFr(iso) { return iso ? new Date(iso).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : ""; }
+function etat(t) { $("#etat").textContent = t; }
+function ficheEnLigne(id, info) {
+  idEnLigne = id; memo.ecrire(CLE_ID, id);
+  etat(id ? "Fiche en cours : enregistrée en ligne" + (info ? " (" + info + ")" : "") + ". « Enregistrer » la met à jour."
+          : "Fiche en cours : pas encore en ligne. « Enregistrer » crée une nouvelle fiche.");
+  $$("#liste .item").forEach(i => i.classList.toggle("courante", i.dataset.id === id));
+}
+function identifiants() {
+  const code = $("#code").value.trim(), auteur = $("#auteur").value.trim();
+  if (!code) { $("#code").focus(); throw new Error("Entre le code équipe."); }
+  if (!auteur) { $("#auteur").focus(); throw new Error("Entre ton prénom."); }
+  memo.ecrire(CLE_CODE, code); memo.ecrire(CLE_AUTEUR, auteur);
+  return { code, auteur };
+}
+async function avecBouton(b, travail) {
+  const t = b.textContent; b.disabled = true; b.textContent = "...";
+  try { await travail(); } catch (e) { message(e.message, true); }
+  finally { b.disabled = false; b.textContent = t; }
+}
+$("#btnEnregistrer").onclick = ev => avecBouton(ev.currentTarget, async () => {
+  const { code, auteur } = identifiants();
+  const d = lire();
+  if (!String(d.identite.nom || "").trim() || d.identite.numero === null) throw new Error("Il manque le numéro ou le nom du chapitre.");
+  const id = await rpc("gafab_enregistrer", { p_code: code, p_fiche: d, p_auteur: auteur, p_id: idEnLigne });
+  ficheEnLigne(id, "le " + dateFr(new Date().toISOString()) + " par " + auteur);
+  message("Fiche enregistrée en ligne.");
+  if ($("#liste").childElementCount) await afficherListe(code);
+});
+async function afficherListe(code) {
+  const fiches = await rpc("gafab_lister", { p_code: code });
+  const l = $("#liste"); l.innerHTML = "";
+  if (!fiches.length) { l.textContent = "Aucune fiche en ligne pour l'instant."; return; }
+  fiches.forEach(f => {
+    const div = document.createElement("div"); div.className = "item"; div.dataset.id = f.id;
+    const txt = document.createElement("span");
+    txt.textContent = `Chapitre ${f.numero ?? "?"} : ${f.nom || "sans nom"} `;
+    const pt = document.createElement("small"); pt.textContent = `(${f.auteur || "?"}, ${dateFr(f.modifie_le)})`;
+    txt.appendChild(pt);
+    const b = document.createElement("button"); b.type = "button"; b.className = "discret"; b.textContent = "Ouvrir";
+    b.style.color = "var(--reflet)";
+    b.onclick = () => avecBouton(b, async () => {
+      const d = await rpc("gafab_lire", { p_code: code, p_id: f.id });
+      remplir(d); ficheEnLigne(f.id, "chapitre " + (f.numero ?? "?") + ", modifiée le " + dateFr(f.modifie_le)); sauver();
+      message("Fiche ouverte : " + (f.nom || "sans nom"));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    div.append(txt, b); l.appendChild(div);
+  });
+  ficheEnLigne(idEnLigne);
+}
+$("#btnListe").onclick = ev => avecBouton(ev.currentTarget, async () => {
+  const { code } = identifiants(); await afficherListe(code);
+});
+$("#code").value = memo.lire(CLE_CODE); $("#auteur").value = memo.lire(CLE_AUTEUR);
+ficheEnLigne(idEnLigne);
 
 /* ---------- Démarrage ---------- */
 try { const s = JSON.parse(localStorage.getItem(CLE)); remplir(s && s.format === FORMAT ? s : VIDE); }

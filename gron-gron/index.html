@@ -261,9 +261,9 @@ function drawHero(h,blink){const img=HERO.n[h.walk%0.3<.15?0:1];
 }
 function draw(){X.save();if(shake>0)X.translate((Math.random()*4-2)|0,(Math.random()*4-2)|0);
  if(state==='title'){X.drawImage(room('jungle'),0,0);X.fillStyle='rgba(15,56,15,.6)';X.fillRect(0,0,W,H);
-  txt('GRON GRON',128,40,'3',16);const L=['Des aliens ont enlevé','la famille de Gron Gron.','Il les poursuit, armé','de quelques cailloux...'];L.forEach((l,i)=>txt(l,128,70+i*12,'w'));
+  txt('GRON GRON',128,28,'3',16);txt('Version 2',128,50,'2');const L=['Des aliens ont enlevé','la famille de Gron Gron.','Il les poursuit, armé','de quelques cailloux...'];L.forEach((l,i)=>txt(l,128,70+i*12,'w'));
   X.drawImage(HERO.n[(T*4|0)%2],120,124);X.drawImage(lizS,96,134);X.drawImage(grey,152,134);
-  if((T*2|0)%2)txt('Cliquer pour jouer',128,156,'3');txt('Mode '+mode+' (touche M)',128,180,'2');txt('v2',252,182,'2',8,'right');X.restore();return}
+  if((T*2|0)%2)txt('Cliquer pour jouer',128,156,'3');txt('Mode '+mode+' (touche M)',128,180,'2');txt('v2',250,4,'w',8,'right');X.restore();return}
  if(state==='cut'){drawCut();X.restore();drawCaption();return}
  if(state==='ready'){X.fillStyle=P['0'];X.fillRect(0,0,W,H);X.drawImage(HERO.alien[(T*3|0)%2],112,40,32,32);
   txt('READY TO PLAY',128,92,'3',16);txt('Gron Gron est immortel.',128,120,'w');txt('Prochaine époque...',128,134,'2');if(T>1&&(T*2|0)%2)txt('Cliquer pour revenir',128,166,'2');X.restore();return}
@@ -296,7 +296,7 @@ function draw(){X.save();if(shake>0)X.translate((Math.random()*4-2)|0,(Math.rand
   else{X.save();X.translate(128,96);X.rotate(-.6);X.fillStyle=P['0'];X.fillRect(-30,-1,54,3);X.fillStyle=P['2'];X.fillRect(-29,0,50,1);X.fillStyle=P['0'];X.fillRect(24,-3,7,7);X.fillStyle=P['2'];X.fillRect(26,-1,3,3);X.restore();
    for(let i=0;i<6;i++){const a=T*3+i;X.fillStyle=P.w;X.fillRect(128+Math.cos(a)*36|0,96+Math.sin(a)*20|0,2,2)}txt('LANCE !',128,122,'w')}
   X.restore()}
- if(state==='intro'){X.fillStyle='rgba(15,56,15,.88)';X.fillRect(0,64,W,64);txt(INTRO[S.stage][0],128,74,'3',16);txt(INTRO[S.stage][1],128,96,'w');if((T*2|0)%2)txt('Cliquer pour commencer',128,112,'2')}
+ if(state==='intro'){X.fillStyle='rgba(15,56,15,.88)';X.fillRect(0,64,W,64);txt(INTRO[S.stage][0],128,74,'3',16);txt(INTRO[S.stage][1],128,96,'w');txt('v2',250,118,'2',8,'right');if((T*2|0)%2)txt('Cliquer pour commencer',128,112,'2')}
  if(state==='dead'&&T>.6){X.fillStyle='rgba(15,56,15,.9)';X.fillRect(0,70,W,50);txt('Gron Gron est tombé !',128,80,'w');if(T>.8)txt('Cliquer pour recommencer',128,100,'3')}
  drawCaption()}
 function drawCaption(){if(!caption)return;const L=wrap(caption,31).slice(0,2);X.fillStyle=P['0'];X.fillRect(0,170,W,22);L.forEach((l,i)=>txt(l,128,173+i*10+(L.length===1?5:0),'w',8))}

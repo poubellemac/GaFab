@@ -211,6 +211,14 @@
   </div>
 </section>
 
+<!-- 9. DIVERS -->
+<section class="rub">
+  <h2>9. Divers</h2>
+  <div class="corps">
+    <div class="champ"><label>Remarques, idées, questions <small>(texte libre)</small></label><textarea data-k="divers.remarques" style="min-height:100px" placeholder="Tout ce qui ne rentre pas ailleurs"></textarea></div>
+  </div>
+</section>
+
 <!-- EXPORT -->
 <section class="rub" id="sortie">
   <h2>Fiche exportée (JSON)</h2>
@@ -226,7 +234,7 @@
 
 </form>
 </main>
-<footer>Maquette v0.1 : sans base de données. Sauvegarde automatique dans ce navigateur.</footer>
+<footer>Maquette v0.2 : sans base de données. Sauvegarde automatique dans ce navigateur.</footer>
 
 <template id="tpl-stage">
   <div class="bloc stage">
@@ -319,7 +327,8 @@ const PROLOGUE = {
     sortie: ["L'alien à genoux tranche le bras de GG avec une lame de lumière.", "GG lance sa lance et coupe le bras de l'alien, qui est téléporté.", "Le vaisseau décolle, GG s'écroule.", "Le bras de l'alien rampe vers GG et se soude : il devient immortel.", "GG se relève avec le bras gris : READY TO PLAY."],
     lien_suivant: "« Gron Gron est immortel. Prochaine époque... » : il poursuit le vaisseau dans le temps." },
   son: { musique: "Pas de musique pour l'instant.", ambiance: "Jungle préhistorique, puis métal du vaisseau.",
-    effets: "Bips Web Audio : tir, coup, ennemi touché, ennemi mort, objet ramassé, charge et tir du laser, mort, cinématique." }
+    effets: "Bips Web Audio : tir, coup, ennemi touché, ennemi mort, objet ramassé, charge et tir du laser, mort, cinématique." },
+  divers: { remarques: "Les 4 stages du Prologue restent tels quels. Les nouvelles règles (massue lancée, pièces, arrêt de 0,2 s par tir) commencent au chapitre 1." }
 };
 
 const VIDE = {
@@ -328,7 +337,7 @@ const VIDE = {
   stages: [{ ennemis: [{}] }],
   boss: { present: "oui", attaques: [{}] },
   recompenses: {}, nouveautes: {},
-  narration: { entree: ["", "", ""], sortie: ["", "", ""] }, son: {}
+  narration: { entree: ["", "", ""], sortie: ["", "", ""] }, son: {}, divers: {}
 };
 
 /* ---------- Construction des blocs ---------- */

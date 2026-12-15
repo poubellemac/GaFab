@@ -26,3 +26,4 @@ Ouvrir `index.html` dans un navigateur sur PC, ou passer par GitHub Pages.
 - v2 (15/12/2026) : vagues d'ennemis, PV revus, boss à 20 PV accompagné de 2 petits gris. Conservée dans `v2/index.html`.
 - v1 (15/12/2026) : premier prototype (3 ennemis par stage, boss à 10 PV). Conservée dans `v1/index.html`.
 - Cahier des charges complet : [CAHIER_DES_CHARGES.md](CAHIER_DES_CHARGES.md)
+- Fiche chapitre (maquette du formulaire pour décrire un nouveau chapitre, export JSON) : [fiche-chapitre/](fiche-chapitre/index.html), en ligne sur https://poubellemac.github.io/GaFab/gron-gron/fiche-chapitre/

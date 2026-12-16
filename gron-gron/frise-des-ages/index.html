@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frise des âges</title>
+<meta name="claude:search" content="Frise chronologique graphique des grands âges de l'humanité, de l'âge de pierre au futur, avec pour chaque époque ses grandes découvertes, ses armes et des ennemis possibles, plus des chapitres thématiques (Vikings, Égypte, Croisades, Chine, pirates, samouraïs, Atlantide, dinosaures…). Outil de développement pour préparer les chapitres d'un jeu pixel art. Bande d'échelle logarithmique cliquable, cartes par époque avec icônes en pixels, filtre découvertes, armes ou ennemis.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f2a12;--pan:#183d1c;--ink:#e6f2d4;--mut:#a9c39a;--acc:#c6e84a;--line:#2f5a33}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.px{font-family:Silkscreen,monospace;font-weight:700;line-height:1.05}
+h1{font-size:clamp(28px,5vw,48px);margin:0 0 8px;color:var(--acc)}
+header,main,footer{max-width:1240px;margin:auto;padding:24px 16px}
+header p{margin:0;color:var(--mut);max-width:70ch}
+#frise{width:100%;height:440px;display:block;margin-top:18px;cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0}
+.bar button{font:600 16px Rubik,sans-serif;min-height:44px;padding:0 16px;border:2px solid var(--line);background:var(--pan);color:var(--ink);border-radius:0;cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--acc);color:#0f2a12;border-color:var(--acc)}
+.bar button:focus-visible,.era:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.era{background:var(--pan);border:2px solid var(--line);padding:16px;scroll-margin-top:16px}
+.era.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.era header{display:flex;gap:12px;align-items:center;padding:0;margin:0 0 10px}
+.era svg{flex:none;width:48px;height:48px;image-rendering:pixelated;background:var(--c);padding:4px}
+.era h2{font-size:20px;margin:0;color:var(--ink)}
+.era .d{color:var(--mut);font-size:14px}
+.era h3{font-size:13px;margin:12px 0 4px;color:var(--acc)}
+.era ul{margin:0;padding-left:18px}.era li{margin:2px 0}
+.sec{font-size:24px;color:var(--acc);margin:32px 0 12px}.mut{color:var(--mut);margin:-4px 0 16px}
+.era b{color:var(--acc);font-weight:600}
+.fic{outline:1px dashed var(--mut);outline-offset:-6px}
+body.dec .w,body.dec .n,body.arm .k,body.arm .n,body.ene .k,body.ene .w{display:none}
+footer{color:var(--mut);font-size:14px}
+@media(prefers-reduced-motion:no-preference){.era{transition:box-shadow .2s}}
+</style></head><body>
+<header>
+<h1>Frise des âges</h1>
+<p>Outil de développement Gron Gron : de la première pierre taillée au futur, ce que chaque époque a inventé et avec quoi on s'y battait. Clique une époque sur la frise pour aller à sa fiche. Échelle logarithmique : plus on remonte, plus le temps est compressé.</p>
+<svg id="frise" role="img" aria-label="Frise chronologique des âges"></svg>
+<div class="bar" role="group" aria-label="Filtre">
+<button id="f-all" aria-pressed="true">Tout</button><button id="f-dec" aria-pressed="false">Découvertes</button><button id="f-arm" aria-pressed="false">Armes</button><button id="f-ene" aria-pressed="false">Ennemis</button>
+</div>
+</header>
+<main><h2 class="sec">Les grands âges</h2><div class="grid" id="grid"></div><h2 class="sec">Chapitres thématiques</h2><p class="mut">Des univers qui feraient de bons chapitres. Ils se chevauchent avec les grands âges ; on n’utilisera pas tout. Pointillés = fiction.</p><div class="grid" id="grid2"></div></main>
+<footer>Dates arrondies, repères classiques (Europe et Proche-Orient ; les âges ne commencent pas partout en même temps). Le futur est de la fiction pour le jeu. Sources : Wikipédia FR, articles Préhistoire, Âge du bronze, Âge du fer, Histoire des armes. Lien direct vers une époque : ajoute #id à l'adresse (ex. #fer).</footer>
+<script>
+{
+// icônes 8x8 : '#' = pixel
+const I={
+caillou:["........","..####..",".######.","########","###.####","########",".######.","........"],
+lance:[".......#","......##",".....##.","....#...","...#....","..#.....",".#......","#......."],
+hache:["..####..",".#####..",".####...","..###...","...#....","...#....","...#....","...#...."],
+arc:["##....#.","#.#..#..","#..##...","#..##...","#..##...","#.#..#..","##....#.","........"],
+epee:[".......#","......#.",".....#..","....#...","#..#....",".##.....",".##.....","#..#...."],
+arbalete:["...#....","..###...","########","...#....","...#....","...#....","..###...","........"],
+mousquet:["........","........","########","#####...","##.#....","##......","........","........"],
+fusil:["........","########","#######.","##.##...","##..#...","##......","........","........"],
+missile:["...##...","..####..","..####..","..####..","..####..",".######.","##.##.##","...##..."],
+drone:["##....##","##....##","..####..","..####..","..####..","##....##","##....##","........"],
+laser:["........","###.....","########","###.#.#.","##......","##......","........","........"]};
+const E=[
+{id:"paleo",n:"Paléolithique",s:"Pierre taillée",a:3300000,b:12000,c:"#8d8a80",i:"caillou",gg:1,
+k:["Premiers outils de pierre taillée (−3,3 Ma)","Maîtrise du feu (vers −400 000)","Vêtements, aiguille à chas (vers −40 000)","Peintures rupestres : Chauvet (−36 000), Lascaux (−18 000)"],
+w:["Cailloux lancés, gourdin, massue","Biface (pierre taillée sur deux faces)","Lance en bois (Schöningen, −300 000), puis à pointe de pierre","Propulseur (vers −20 000), harpon en os","Arc et flèches (premières traces vers −60 000, Afrique)"],
+e:["Petits dinos cracheurs (fiction, prévus au stage 1)","Mammouth","Tigre à dents de sabre","Ours des cavernes","Meute de loups","Clan rival, Néandertaliens","Petits gris (aliens)"]},
+{id:"meso",n:"Mésolithique",s:"Chasseurs-cueilleurs",a:12000,b:8000,c:"#7d9a6a",i:"arc",
+k:["Fin de la glaciation, forêts","Microlithes (petites pointes de silex)","Pirogue monoxyle","Chien domestiqué (déjà vers −15 000)"],
+w:["Arc généralisé, flèches à microlithes","Harpon, pièges","Massue, couteau de silex"],
+e:["Loups, sangliers","Aurochs","Élan géant (mégacéros)","Chasseurs rivaux en pirogue"]},
+{id:"neo",n:"Néolithique",s:"Pierre polie",a:10000,b:5300,c:"#a5874f",i:"hache",
+k:["Agriculture et élevage (Proche-Orient, −10 000 ; France, −6 000)","Villages, sédentarisation","Poterie, tissage","Pierre polie","Roue (vers −3 500)","Mégalithes (Carnac, vers −4 500)"],
+w:["Hache en pierre polie","Arc, fronde","Massue, poignard de silex","Premières fortifications"],
+e:["Tribus pillardes","Aurochs, taureaux","Serpents","Chaman et ses esprits (fantastique)"]},
+{id:"bronze",n:"Âge du bronze",s:"Cuivre + étain",a:3300,b:1200,c:"#c4813a",i:"epee",
+k:["Métallurgie du bronze","Écriture (Sumer, vers −3 300)","Premières villes et États, pyramides (−2 600)","Char à roues à rayons","Voile"],
+w:["Épée et poignard en bronze","Hache, lance à pointe de bronze","Bouclier, casque","Char de guerre","Arc composite"],
+e:["Guerriers en chars","Soldats égyptiens ou hittites","Lions","Peuples de la mer (pillards en bateaux)"]},
+{id:"fer",n:"Âge du fer",s:"Le fer forgé",a:1200,b:50,c:"#7a6f6a",i:"epee",
+k:["Fer forgé (plus commun que le bronze)","Alphabet phénicien (vers −1 050)","Monnaie (Lydie, vers −600)","Gaulois, Celtes ; en France jusqu'à la conquête (−52)"],
+w:["Épée longue en fer (gauloise)","Lance, javelot, fronde","Bouclier en bois cerclé","Catapulte (Syracuse, vers −400)","Trirème (navire de guerre)"],
+e:["Guerriers celtes","Druide","Sanglier géant","Légionnaires romains (fin de période)"]},
+{id:"antiq",n:"Antiquité",s:"Grèce, Rome, Chine",a:800,b:-476,c:"#b9534a",i:"lance",
+k:["Mathématiques, philosophie, médecine grecques","Routes, aqueducs, béton romain","Papier (Chine, vers 105)","Grande Muraille"],
+w:["Glaive et pilum romains","Phalange grecque (sarisse, longue pique)","Baliste, onagre (artillerie à torsion)","Arbalète chinoise","Éléphants de guerre"],
+e:["Légionnaires","Gladiateurs","Hoplites","Éléphant de guerre (boss)","Lions des arènes"]},
+{id:"ma",n:"Moyen Âge",s:"Châteaux et chevaliers",a:-476,b:-1492,c:"#5d6fa3",i:"arbalete",
+k:["Moulins à eau et à vent","Étrier, collier d'épaule","Boussole","Poudre noire (Chine, IXe s.)","Lunettes (vers 1280)","Imprimerie de Gutenberg (vers 1450)"],
+w:["Épée longue, hache, masse d'armes","Arbalète, arc long anglais","Armure de mailles puis de plaques","Trébuchet","Feu grégeois (672)","Premiers canons (XIVe s.)"],
+e:["Chevaliers","Archers, arbalétriers","Brigands","Loup-garou, dragon (légendes)","Château et trébuchet (boss)"]},
+{id:"modernes",n:"Temps modernes",s:"Renaissance et Lumières",a:-1492,b:-1789,c:"#8a5a9a",i:"mousquet",
+k:["Grandes découvertes (Amérique, 1492)","Télescope de Galilée (1609)","Science moderne (Newton, 1687)","Machine à vapeur (Newcomen 1712, Watt 1769)"],
+w:["Arquebuse, puis mousquet","Canon de bronze, galion","Rapière","Baïonnette (fin XVIIe s.)","Bombes et grenades"],
+e:["Mousquetaires","Conquistadors","Gardes du roi","Galion (boss)"]},
+{id:"indus",n:"Révolution industrielle",s:"Vapeur et électricité",a:-1789,b:-1914,c:"#a36a3f",i:"fusil",
+k:["Train à vapeur (1825)","Photographie (1826)","Télégraphe, téléphone (1876)","Électricité, ampoule (1879)","Vaccins (Pasteur, 1885)","Automobile (1886), avion (1903)"],
+w:["Fusil à chargement par la culasse","Revolver (Colt, 1836)","Mitrailleuse Gatling (1862)","Dynamite (1867)","Cuirassé"],
+e:["Soldats en uniforme","Policiers à vapeur","Robots à vapeur (fiction)","Train blindé (boss)"]},
+{id:"guerres",n:"Guerres mondiales",s:"1914–1945",a:-1914,b:-1945,c:"#6b6f4e",i:"fusil",
+k:["Radio","Pénicilline (1928)","Radar","Premiers ordinateurs (1940s)","Fission nucléaire"],
+w:["Mitrailleuse, tranchées","Char d'assaut (1916)","Avion de combat, bombardier","Gaz de combat","Fusée V2 (1944)","Bombe atomique (1945)"],
+e:["Fantassins","Char d’assaut","Avions de chasse","Zeppelin (boss)"]},
+{id:"atom",n:"Ère atomique et spatiale",s:"1945–1990",a:-1945,b:-1990,c:"#3f7f9a",i:"missile",
+k:["Transistor (1947)","Spoutnik (1957), l'homme sur la Lune (1969)","Laser (1960)","ARPANET, ancêtre d'Internet (1969)","Micro-ordinateur (années 1970)"],
+w:["Fusil d'assaut (AK-47)","Missile balistique","Hélicoptère de combat","Sous-marin nucléaire","Avion furtif (1980s)"],
+e:["Espions","Soldats","Hélicoptères","Robots de l’espace","Base secrète (boss)"]},
+{id:"num",n:"Ère numérique",s:"1990 à aujourd'hui",a:-1990,b:-2026,c:"#3a9a7a",i:"drone",
+k:["Web (1991)","GPS grand public","Smartphone (2007)","ARN messager","Intelligence artificielle"],
+w:["Drone armé","Missile guidé de précision","Cyberattaque","Gilet pare-balles composite","Laser anti-drone (en test)"],
+e:["Drones","Robots de sécurité","Hackers","Voitures autonomes folles"]},
+{id:"futur",n:"Futur",s:"Fiction pour le jeu",a:-2026,b:-2300,c:"#c6e84a",i:"laser",f:1,
+k:["Fusion nucléaire","Colonies spatiales","Robots autonomes","Téléportation (le boss alien l'utilise déjà)"],
+w:["Pistolaser (arme du boss du Prologue)","Canon à plasma","Exosquelette","Nanorobots","Bras alien soudé de Gron Gron"],
+e:["Petits gris, grands aliens","Robots, cyborgs","Clones","Vaisseau mère (boss final ?)"]}];
+const TH=[
+{id:"dinos",n:"Dinosaures",s:"Hors échelle : −230 à −66 Ma (fiction)",a:0,b:0,c:"#6a9a3a",i:"caillou",x:1,
+k:["Monde sans humains : voyage dans le temps des aliens ?","Volcans, jungles géantes","Météorite de −66 Ma (fin du chapitre ?)"],
+w:["Pierres, lance (armes de Gron Gron)","Os et dents de dinos comme armes"],
+e:["Petits dinos cracheurs (dilophosaures)","Raptors en meute","Ptérodactyles","Tricératops qui charge","T-rex (boss)"]},
+{id:"chalco",n:"Âge du cuivre",s:"Chalcolithique",a:4500,b:2200,c:"#b8704a",i:"hache",
+k:["Premier métal : le cuivre","Ötzi, l’homme des glaces (−3 300)","Mines de silex et de cuivre"],
+w:["Hache en cuivre","Poignard en cuivre","Arc en if (celui d’Ötzi)"],
+e:["Chasseurs des montagnes","Ours, bouquetins","Tempête de neige (piège)"]},
+{id:"egypte",n:"Égypte ancienne",s:"Pharaons",a:3100,b:30,c:"#d9b24c",i:"lance",
+k:["Hiéroglyphes","Pyramides (Gizeh, −2 600)","Papyrus","Momification"],
+w:["Khépesh (épée courbe)","Arc composite","Char de guerre","Lance et bouclier"],
+e:["Momies","Scarabées","Scorpions géants","Gardiens à tête de chacal","Sphinx (boss)"]},
+{id:"grece",n:"Grèce et mythes",s:"Héros et monstres",a:800,b:146,c:"#4f7fc0",i:"lance",
+k:["Démocratie (Athènes)","Jeux olympiques (−776)","Géométrie, philosophie"],
+w:["Dory (lance) et bouclier rond","Xiphos (épée courte)","Fronde","Trirème"],
+e:["Hoplites","Cyclope","Minotaure (labyrinthe)","Harpies","Méduse","Hydre (boss)"]},
+{id:"vikings",n:"Vikings",s:"Drakkars et sagas",a:-793,b:-1066,c:"#4b6f8a",i:"hache",
+k:["Drakkar","Navigation en haute mer, Islande, Amérique (vers l’an 1000)","Runes"],
+w:["Hache danoise","Épée viking","Lance, bouclier rond","Arc"],
+e:["Berserkers","Loups","Trolls (légende)","Serpent de mer","Jarl sur son drakkar (boss)"]},
+{id:"mongols",n:"Empire mongol",s:"Gengis Khan",a:-1206,b:-1368,c:"#a8743a",i:"arc",
+k:["Plus grand empire terrestre","Relais de poste à cheval","Route de la soie"],
+w:["Arc composite à cheval","Sabre","Lance","Pots de feu (poudre)"],
+e:["Archers à cheval","Lanciers","Khan (boss)"]},
+{id:"aztec",n:"Aztèques et Incas",s:"Amérique précolombienne",a:-1300,b:-1532,c:"#2f9a8a",i:"lance",
+k:["Tenochtitlan, ville sur l’eau","Machu Picchu","Calendrier, astronomie"],
+w:["Macuahuitl (massue à lames d’obsidienne)","Atlatl (propulseur)","Fronde"],
+e:["Guerriers jaguars","Guerriers aigles","Prêtres","Serpent à plumes (boss)"]},
+{id:"japon",n:"Japon féodal",s:"Samouraïs",a:-1185,b:-1868,c:"#c0453f",i:"epee",
+k:["Châteaux japonais","Code du bushido","Arrivée des arquebuses (1543)"],
+w:["Katana","Naginata (lance à lame)","Yumi (grand arc)","Shuriken"],
+e:["Samouraïs","Ninjas","Rōnin","Oni, démons (légende)","Shogun (boss)"]},
+{id:"croisades",n:"Croisades",s:"Chevaliers en Orient",a:-1096,b:-1291,c:"#b8a070",i:"epee",
+k:["Châteaux forts géants (Krak des Chevaliers)","Échanges Orient-Occident : épices, chiffres arabes","Ordres de chevaliers (Templiers, Hospitaliers)"],
+w:["Épée et lance de chevalier","Arbalète","Sabre courbe, arc composite","Tours de siège, trébuchet"],
+e:["Chevaliers en armure","Cavaliers archers","Assassins (secte des Haschischins)","Siège d’une forteresse (boss)"]},
+{id:"chine",n:"Chine impériale",s:"Dynasties et Grande Muraille",a:221,b:-1912,c:"#c8453a",i:"arbalete",
+k:["Papier (vers 105), imprimerie (VIIIe s.)","Boussole","Poudre noire, feux d’artifice","Soie, porcelaine, Grande Muraille"],
+w:["Arbalète à répétition","Lance à feu, flèches-fusées","Hallebarde, sabre dao","Armée de terre cuite (décor)"],
+e:["Soldats de l’empereur","Moines combattants","Dragons chinois (légende)","Guerriers de terre cuite animés (boss, fiction)"]},
+{id:"atlantide",n:"Atlantide",s:"Mythe de Platon (−360) : fiction",a:0,b:0,c:"#3a8fb0",i:"lance",x:1,
+k:["Cité engloutie, technologie perdue","Cristaux d’énergie (fiction)","Lien possible avec les aliens ?"],
+w:["Trident","Harpon","Armes de cristal (fiction)"],
+e:["Gardiens atlantes","Hommes-poissons","Requins, méduses géantes","Léviathan (boss)"]},
+{id:"pirates",n:"Pirates",s:"Âge d’or de la piraterie",a:-1650,b:-1730,c:"#2f5f8f",i:"mousquet",
+k:["Cartes et sextant","Caraïbes, trésors","Navires à trois mâts"],
+w:["Sabre d’abordage","Pistolet à silex","Canon de navire","Grappin"],
+e:["Pirates","Canonniers","Requins","Kraken","Capitaine pirate (boss)"]},
+{id:"farwest",n:"Far West",s:"Cow-boys",a:-1865,b:-1895,c:"#c08a4a",i:"fusil",
+k:["Chemin de fer transcontinental (1869)","Télégraphe","Ruée vers l’or"],
+w:["Revolver","Winchester","Lasso","Dynamite"],
+e:["Bandits","Shérif corrompu","Serpents à sonnette","Attaque de train (boss)"]},
+{id:"steam",n:"Steampunk",s:"Fiction : vapeur et rouages",a:-1880,b:-1910,c:"#9a7a4a",i:"fusil",x:0,
+k:["Dirigeables","Automates","Inventions folles à vapeur"],
+w:["Fusil à vapeur","Canon à rouages","Gants électriques"],
+e:["Automates","Dirigeables armés","Savant fou (boss)"]},
+{id:"planete",n:"Planète des aliens",s:"Fiction : dernier chapitre ?",a:-2300,b:-2400,c:"#8ad04a",i:"laser",f:1,
+k:["Technologie alien","Téléportation","Retrouver la famille de Gron Gron"],
+w:["Pistolaser","Armes aliens récupérées","Bras alien de Gron Gron amélioré"],
+e:["Petits gris","Soldats aliens","Créatures de la planète","Chef alien (boss final)"]}];
+const fmt=y=>y>0?(y>=1e6?"−"+(y/1e6).toLocaleString("fr")+" Ma":"−"+y.toLocaleString("fr")):(-y).toString();
+const ico=(k,c)=>{const p=I[k];let r="";p.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch=="#")r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}));return`<svg viewBox="0 0 8 8" fill="#10200f" style="--c:${c}" aria-hidden="true">${r}</svg>`};
+const card=e=>`<article class="era${e.f||e.x||/Fiction/.test(e.s)?" fic":""}" id="${e.id}" tabindex="-1"><header>${ico(e.i,e.c)}<div><h2>${e.n}</h2><div class="d">${e.x?e.s:e.s+" · "+fmt(e.a)+" à "+(e.id=="num"?"aujourd'hui":e.f?"…":fmt(e.b))}${e.gg?" · <b>Prologue de Gron Gron</b>":""}</div></div></header><div class="k"><h3>Grandes découvertes</h3><ul>${e.k.map(x=>`<li>${x}</li>`).join("")}</ul></div><div class="w"><h3>Armes</h3><ul>${e.w.map(x=>`<li>${x}</li>`).join("")}</ul></div><div class="n"><h3>Ennemis possibles</h3><ul>${e.e.map(x=>`<li>${x}</li>`).join("")}</ul></div></article>`;
+document.getElementById("grid").innerHTML=E.map(card).join("");
+document.getElementById("grid2").innerHTML=TH.map(card).join("");
+// frise
+const svg=document.getElementById("frise"),NS="http://www.w3.org/2000/svg";
+const L=y=>Math.log10(Math.max(y,0)+30); // années avant 2026
+const T0=L(3300000),T1=L(0);
+function draw(){
+const W=svg.clientWidth,H=440,pad=8,fw=W*0.08,mw=W-2*pad-fw;
+const X=yb=>pad+(T0-L(yb))/(T0-T1)*mw;
+let s="";
+// rangées : préhistoire et âges des métaux en haut, périodes historiques en bas
+const SN={paleo:"Paléolithique",meso:"Méso",neo:"Néo",bronze:"Bronze",fer:"Fer",antiq:"Antiquité",ma:"Moyen Âge",modernes:"Modernes",indus:"Industrie",guerres:"Guerres",atom:"Atome",num:"Numérique",futur:"Futur"};
+E.forEach(e=>{
+ const ya=2026+e.a-(e.a>0?0:0), yb0=e.b>0?e.b+2026:2026+e.b;
+ const yA=e.a>0?e.a+2026:2026+e.a;
+ let x1,x2;
+ if(e.f){x1=pad+mw;x2=W-pad}else{x1=X(yA);x2=X(Math.max(yb0,0))}
+ const row=["paleo","neo","bronze","fer"].includes(e.id)?0:e.id=="meso"?1:2;
+ const y=[40,128,182][row],h=[84,46,96][row];
+ const w=Math.max(x2-x1,3),t=SN[e.id];
+ s+=`<g data-id="${e.id}"><rect x="${x1}" y="${y}" width="${w}" height="${h}" fill="${e.c}" stroke="#0f2a12" stroke-width="2"${e.f?' stroke-dasharray="4 3"':""}/>`;
+ const fs=11,tw=t.length*fs*0.95;
+ if(tw<w-8)s+=`<text x="${x1+5}" y="${y+16}" font-size="${fs}" fill="#10200f" font-family="Silkscreen" font-weight="700">${t}</text>`;
+ else if(w>=13&&t.length*fs*0.8<h-4)s+=`<text transform="translate(${x1+w/2+4},${y+h-5}) rotate(-90)" font-size="${fs}" fill="#10200f" font-family="Silkscreen" font-weight="700">${t}</text>`;
+ s+=`<title>${e.n}</title></g>`;
+});
+// chapitres thématiques : 3 couloirs fins
+s+=`<text x="${pad}" y="300" font-size="12" fill="#a9c39a">Chapitres thématiques</text><text x="${pad}" y="318" font-size="11" fill="#6a9a3a">← Dinosaures, Atlantide (hors échelle)</text>`;
+{const SN2={chalco:"Cuivre",egypte:"Égypte",grece:"Grèce",vikings:"Vikings",mongols:"Mongols",aztec:"Aztèques",japon:"Japon",pirates:"Pirates",farwest:"Far West",steam:"Steampunk",planete:"Planète alien",croisades:"Croisades",chine:"Chine"};
+const it=TH.filter(t=>!t.x).map(t=>{const yA=t.a>0?t.a+2026:2026+t.a,yB=t.b>0?t.b+2026:2026+t.b;let x1,x2;if(t.f){x1=pad+mw+4;x2=W-pad}else{x1=X(yA);x2=X(Math.max(yB,0))}const lab=W<600?"":SN2[t.id];return{t,x1,w:Math.max(x2-x1,6),lab,lw:lab?lab.length*6.5+8:2}}).sort((p,q)=>p.x1-q.x1);
+const ends=[];it.forEach(o=>{let l=ends.findIndex(e=>e<o.x1-o.lw);if(l<0){l=ends.length;ends.push(0)}ends[l]=o.x1+o.w+4;const y=286+l*24;
+ s+=`<g data-id="${o.t.id}" style="cursor:pointer"><rect x="${o.x1}" y="${y}" width="${o.w}" height="18" fill="${o.t.c}" stroke="#0f2a12"/>${o.lab?`<text x="${o.x1-4}" y="${y+13}" font-size="11" text-anchor="end" fill="#e6f2d4">${o.lab}</text>`:""}<title>${o.t.n}</title></g>`});}
+// graduations
+(W<600?[[3e6,"−3 Ma"],[1e5,"−100 000"],[1e4,"−10 000"],[2026,"an 0"],[226,"1800"]]:[[3e6,"−3 Ma"],[1e6,"−1 Ma"],[1e5,"−100 000"],[1e4,"−10 000"],[2026,"an 0"],[1026,"1000"],[226,"1800"],[26,"2000"]]).forEach(([yb,l])=>{const x=X(yb);s+=`<line x1="${x}" y1="30" x2="${x}" y2="36" stroke="#a9c39a"/><text x="${x}" y="24" font-size="11" text-anchor="middle" fill="#a9c39a">${l}</text>`});
+s+=`<text x="${W-pad-fw/2}" y="24" font-size="11" text-anchor="middle" fill="#c6e84a">futur</text>`;
+// marqueur Gron Gron (fin du Paléolithique)
+const gx=X(30000);s+=`<g data-id="paleo"><polygon points="${gx-7},138 ${gx+7},138 ${gx},130" fill="#c6e84a"/><text x="${gx}" y="154" font-size="11" text-anchor="middle" fill="#c6e84a" font-family="Silkscreen" font-weight="700">Gron Gron</text></g>`;
+svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML=s;
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+function go(id){document.querySelectorAll(".era.on").forEach(a=>a.classList.remove("on"));const el=document.getElementById(id);if(!el)return;el.classList.add("on");el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});el.focus({preventScroll:true})}
+svg.addEventListener("click",ev=>{const g=ev.target.closest("[data-id]");if(g){location.hash=g.dataset.id}});
+addEventListener("hashchange",()=>go(location.hash.slice(1)));
+if(location.hash)setTimeout(()=>go(location.hash.slice(1)),200);
+const F={"f-all":"","f-dec":"dec","f-arm":"arm","f-ene":"ene"};
+Object.keys(F).forEach(b=>document.getElementById(b).onclick=()=>{document.body.className=F[b];Object.keys(F).forEach(o=>document.getElementById(o).setAttribute("aria-pressed",o==b))});
+}
+</script></body></html>

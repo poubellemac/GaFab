@@ -148,6 +148,7 @@ Des boutons sautent directement à Stage 1, 2, 3, au Boss ou à la Cinématique.
 | v3 | Nouveaux graphismes : GG en vrai homme des cavernes, sprites à 24 px, lézards et aliens redessinés, boss à 48 px, armes en bois avec contour, palette Game Boy ou Couleurs. Portée du coup passée à 48 px (2 × le nouveau sprite). |
 | v4 | Prologue refait, stage 1 seulement : intro animée, salle plus grande, dinos cracheurs, rochers, rebonds, saut, double saut, roulade, pièces, OVNI au loin (détails en section 16). |
 | v5 | Corrections du prologue : tir à 360°, couleurs uniquement, intro embellie, pas de saut en roulade, pièce bonus sur rebond, pièces limitées à 10 s (détails en section 17). |
+| v6 | Stage 2 du prologue : la falaise vue de côté (détails en section 18). |
 
 ## 14. Où sont les fichiers
 
@@ -196,3 +197,22 @@ Les sections 2 à 10 décrivent la v3, qui reste jouable dans `v3/`. La v4 rempl
 - Pas de saut pendant la roulade. Ce sera une évolution à débloquer plus tard.
 - Rebond payant : une pierre qui touche un dino après au moins un rebond fait apparaître une pièce d'or en plus.
 - Durée de vie des pièces : 10 s. Elles clignotent à partir de 7 s, puis plus vite à partir de 9 s.
+
+## 18. Version 6 : stage 2 du prologue, la falaise (vue de côté)
+
+- Enchaînement : en sortant du stage 1 par le passage du haut, on arrive au stage 2. À la mort, on recommence le stage 2, et les pièces sont gardées.
+- Vue de côté : une paroi rocheuse avec lianes, le ciel en haut, un gouffre en bas. L'OVNI écrasé fume au loin, en haut à droite.
+- Rebords (x début, x fin, hauteur y) : bas [16–170] et [236–368] à y=256 (avec un trou au milieu), [96–288] à y=204, [16–150] et [230–368] à y=152, [120–300] à y=100, haut [16–140] à y=50.
+- Gron Gron de profil (24 px), tourné à gauche ou à droite :
+  - marche à 72 px/s (Q/D, A/D ou flèches) ;
+  - saut avec Z, flèche haut ou Espace (environ 56 px de haut, ce qui suffit pour passer d'un rebord au suivant), et double saut en l'air ;
+  - descente d'un rebord avec S ou flèche bas ;
+  - roulade au sol avec deux appuis rapides (190 px/s pendant 0,25 s), sans saut pendant la roulade ;
+  - gravité de 600 px/s². On traverse les rebords par-dessous et on atterrit dessus en tombant. Une chute dans le gouffre est mortelle.
+- Tir : pierre à 360° vers la souris, avec un arrêt de 0,2 s au sol et une pierre toutes les 0,35 s. Portée 128 px. Elle rebondit sur les bords de l'écran et sur les rebords, et un tir après rebond donne une pièce d'or en plus.
+- Oiseaux (1 PV) : un nouvel oiseau toutes les 3 à 4,5 s, 3 au maximum en même temps. Ils arrivent par les côtés en volant en vague. Après 1,5 à 3 s, ils piquent droit sur Gron Gron (115 px/s pendant 1,3 s), puis repartent. Leur contact tue. Un oiseau tué lâche une pièce, qui tombe et se pose sur un rebord (ou se perd dans le vide).
+- Trous à dino : 2 trous dans la paroi, juste au-dessus des rebords (x=190 sur le rebord y=204, x=210 sur le rebord y=100). Toutes les 10 s, avec un décalage entre les deux trous :
+  - 2 s avant, des yeux jaunes clignotent et une zone lumineuse avertit ;
+  - puis une tête de dino sort et croque pendant 0,6 s, à cet endroit précis (16 px de chaque côté du trou). Si Gron Gron s'y trouve, il meurt, sinon rien ne se passe.
+- Sortie : en haut à gauche (une ouverture marquée « SORTIE »). On peut sortir sans avoir tué tous les oiseaux.
+- Choix de Claude, en attendant ceux de Gaël : au stage 1, le dernier dino lâche toujours un bâton, et les dinos ont 1 PV.

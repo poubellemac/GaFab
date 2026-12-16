@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Frise des âges</title>
-<meta name="claude:search" content="Frise chronologique graphique des grands âges de l'humanité, de l'âge de pierre au futur, avec pour chaque époque ses grandes découvertes, ses armes et des ennemis possibles, plus des chapitres thématiques (Vikings, Égypte, Croisades, Chine, pirates, samouraïs, Atlantide, dinosaures…). Outil de développement pour préparer les chapitres d'un jeu pixel art. Bande d'échelle logarithmique cliquable, cartes par époque avec icônes en pixels, filtre découvertes, armes ou ennemis. Tableau des 13 lignées d'armes du jeu (arme de poing, mitraillette, missile, drone…) par époque.">
+<meta name="claude:search" content="Frise chronologique graphique des grands âges de l'humanité, de l'âge de pierre au futur, avec pour chaque époque ses grandes découvertes, ses armes et des ennemis possibles, plus des chapitres thématiques (Vikings, Égypte, Croisades, Chine, pirates, samouraïs, Atlantide, dinosaures…). Outil de développement pour préparer les chapitres d'un jeu pixel art. Bande d'échelle logarithmique cliquable, cartes par époque avec icônes en pixels, filtre découvertes, armes ou ennemis. Bouton pour préremplir une fiche chapitre avec une époque. Tableau des 13 lignées d'armes du jeu (arme de poing, mitraillette, missile, drone…) par époque.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -36,12 +36,14 @@ body.dec .w,body.dec .n,body.arm .k,body.arm .n,body.ene .k,body.ene .w{display:
 .mx tbody th{text-align:left;white-space:nowrap;position:sticky;left:0;background:var(--bg);width:auto;font:600 13px Rubik,sans-serif}
 .nw{display:block;background:var(--c);color:#10200f;padding:4px 5px;font-weight:600;line-height:1.25}
 .ct{display:block;height:6px;background:var(--c);opacity:.55}
+.go{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;padding:0 14px;background:var(--acc);color:#10200f;font-weight:600;text-decoration:none}.go:focus-visible{outline:3px solid #fff}
 .era li.no{color:var(--mut);opacity:.7}
+.ver{font:600 13px Rubik,sans-serif;color:var(--mut);vertical-align:middle;white-space:nowrap}
 footer{color:var(--mut);font-size:14px}
 @media(prefers-reduced-motion:no-preference){.era{transition:box-shadow .2s}}
 </style></head><body>
 <header>
-<h1>Frise des âges</h1>
+<h1>Frise des âges <small class="ver">v6 · 16/12/2026</small></h1>
 <p>Outil de développement Gron Gron (<a href="#lignees" style="color:var(--acc)">lignées d’armes du jeu</a>) : de la première pierre taillée au futur, ce que chaque époque a inventé et avec quoi on s'y battait. Clique une époque sur la frise pour aller à sa fiche. Échelle logarithmique : plus on remonte, plus le temps est compressé.</p>
 <svg id="frise" role="img" aria-label="Frise chronologique des âges"></svg>
 <div class="bar" role="group" aria-label="Filtre">
@@ -198,7 +200,10 @@ const LG=[
 const at=(l,i)=>{let r=null;for(const [e,n] of l[1])if(e<=i)r=[e,n];return r};
 const fmt=y=>y>0?(y>=1e6?"−"+(y/1e6).toLocaleString("fr")+" Ma":"−"+y.toLocaleString("fr")):(-y).toString();
 const ico=(k,c)=>{const p=I[k];let r="";p.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch=="#")r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}));return`<svg viewBox="0 0 8 8" fill="#10200f" style="--c:${c}" aria-hidden="true">${r}</svg>`};
-const card=e=>`<article class="era${e.f||e.x||/Fiction/.test(e.s)?" fic":""}" id="${e.id}" tabindex="-1"><header>${ico(e.i,e.c)}<div><h2>${e.n}</h2><div class="d">${e.x?e.s:e.s+" · "+fmt(e.a)+" à "+(e.id=="num"?"aujourd'hui":e.f?"…":fmt(e.b))}${e.gg?" · <b>Prologue de Gron Gron</b>":""}</div></div></header><div class="k"><h3>Grandes découvertes</h3><ul>${e.k.map(x=>`<li>${x}</li>`).join("")}</ul></div><div class="w"><h3>Armes</h3><ul>${e.w.map(x=>`<li>${x}</li>`).join("")}</ul></div>${ERA.includes(e.id)?`<div class="w g"><h3>Armes du jeu disponibles</h3><ul>${LG.map(l=>{const i=ERA.indexOf(e.id),r=at(l,i);return r?`<li>${l[0]} : ${r[0]==i?`<b>${r[1]}</b>`:r[1]}</li>`:`<li class="no">${l[0]} : pas encore</li>`}).join("")}</ul></div>`:""}<div class="n"><h3>Ennemis possibles</h3><ul>${e.e.map(x=>`<li>${x}</li>`).join("")}</ul></div></article>`;
+const FICHE="https://poubellemac.github.io/GaFab/gron-gron/fiche-chapitre/";
+const prep=e=>{const i=ERA.indexOf(e.id),nv=i<0?[]:LG.map(l=>{const r=at(l,i);return r&&r[0]==i?l[0]+" : "+r[1]:null}).filter(Boolean);
+ const q=new URLSearchParams({epoque:e.n,armes:(nv.length?nv:e.w).join(" ; "),ennemis:e.e.join(" ; "),decouvertes:e.k.join(" ; "),hist:e.w.join(" ; ")});return FICHE+"?"+q};
+const card=e=>`<article class="era${e.f||e.x||/Fiction/.test(e.s)?" fic":""}" id="${e.id}" tabindex="-1"><header>${ico(e.i,e.c)}<div><h2>${e.n}</h2><div class="d">${e.x?e.s:e.s+" · "+fmt(e.a)+" à "+(e.id=="num"?"aujourd'hui":e.f?"…":fmt(e.b))}${e.gg?" · <b>Prologue de Gron Gron</b>":""}</div></div></header><div class="k"><h3>Grandes découvertes</h3><ul>${e.k.map(x=>`<li>${x}</li>`).join("")}</ul></div><div class="w"><h3>Armes</h3><ul>${e.w.map(x=>`<li>${x}</li>`).join("")}</ul></div>${ERA.includes(e.id)?`<div class="w g"><h3>Armes du jeu disponibles</h3><ul>${LG.map(l=>{const i=ERA.indexOf(e.id),r=at(l,i);return r?`<li>${l[0]} : ${r[0]==i?`<b>${r[1]}</b>`:r[1]}</li>`:`<li class="no">${l[0]} : pas encore</li>`}).join("")}</ul></div>`:""}<div class="n"><h3>Ennemis possibles</h3><ul>${e.e.map(x=>`<li>${x}</li>`).join("")}</ul></div><a class="go" target="_blank" rel="noopener" href="${prep(e)}">Préparer un chapitre avec cette époque</a></article>`;
 document.getElementById("grid").innerHTML=E.map(card).join("");
 document.getElementById("mx").innerHTML=`<thead><tr><th>Classe</th>${EC.map((c,i)=>`<th><a href="#${ERA[i]}">${c}</a></th>`).join("")}</tr></thead><tbody>${LG.map(l=>`<tr><th>${l[0]}</th>${ERA.map((_,i)=>{const r=at(l,i);if(!r)return"<td></td>";const c=E[r[0]].c;return r[0]==i?`<td><span class="nw" style="--c:${c}">${r[1]}</span></td>`:`<td><span class="ct" style="--c:${c}"></span></td>`}).join("")}</tr>`).join("")}</tbody>`;
 document.getElementById("grid2").innerHTML=TH.map(card).join("");

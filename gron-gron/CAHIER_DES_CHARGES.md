@@ -149,6 +149,7 @@ Des boutons sautent directement à Stage 1, 2, 3, au Boss ou à la Cinématique.
 | v4 | Prologue refait, stage 1 seulement : intro animée, salle plus grande, dinos cracheurs, rochers, rebonds, saut, double saut, roulade, pièces, OVNI au loin (détails en section 16). |
 | v5 | Corrections du prologue : tir à 360°, couleurs uniquement, intro embellie, pas de saut en roulade, pièce bonus sur rebond, pièces limitées à 10 s (détails en section 17). |
 | v6 | Stage 2 du prologue : la falaise vue de côté (détails en section 18). |
+| v7 | 8 directions, falaise plus dure, stage secret du nid (détails en section 19). |
 
 ## 14. Où sont les fichiers
 
@@ -216,3 +217,23 @@ Les sections 2 à 10 décrivent la v3, qui reste jouable dans `v3/`. La v4 rempl
   - puis une tête de dino sort et croque pendant 0,6 s, à cet endroit précis (16 px de chaque côté du trou). Si Gron Gron s'y trouve, il meurt, sinon rien ne se passe.
 - Sortie : en haut à gauche (une ouverture marquée « SORTIE »). On peut sortir sans avoir tué tous les oiseaux.
 - Choix de Claude, en attendant ceux de Gaël : au stage 1, le dernier dino lâche toujours un bâton, et les dinos ont 1 PV.
+
+## 19. Version 7 : corrections de la falaise et stage secret
+
+- Stage 1 et stage secret : déplacement en 8 directions. Deux touches à la fois donnent une diagonale, à la même vitesse (70 px/s). Le saut garde l'élan en diagonale.
+- Stage 2 (falaise) :
+  - Les pierres traversent les rebords où l'on marche. Elles ne rebondissent que sur les bords de l'écran.
+  - Une pierre qui touche la tête de dino sortie la fait rentrer tout de suite, et le trou repart pour 10 s.
+  - Double saut court : il ne donne qu'environ 16 px de plus (72 px au total au lieu de 104), donc on ne peut plus sauter 2 rebords d'un coup.
+  - Nouveaux rebords, espacés de 42 px et décalés : bas [16–150] et [250–330] à y=256, [110–230] à y=214, [16–120] et [260–392] à y=172 (celui de droite dépasse au-dessus du vide), [150–270] à y=130, [40–150] à y=88, haut [16–100] à y=46 avec la sortie.
+  - Trous à dino : x=170 sur le rebord y=214, x=215 sur le rebord y=130.
+  - Tous les oiseaux arrivent par la droite.
+  - Le bord droit de la falaise s'ouvre sur le vide. Sauter (ou tomber) à droite de l'écran mène au stage secret.
+- Stage secret, le nid de l'oiseau géant (vue du dessus), avec les choix de Claude :
+  - Grand nid de branches au centre de la clairière, avec 3 œufs.
+  - Oiseau géant (64 × 48 px, 12 PV) : il tourne autour du nid, puis alterne deux attaques.
+    - Piqué : il vise 0,9 s (ligne pointillée jaune), puis fonce en ligne droite à 240 px/s.
+    - Plumes : il lance 5 plumes en éventail (95 px/s).
+    - Son contact et les plumes tuent. Un saut permet de les éviter.
+  - Une pierre après rebond donne une pièce bonus. À sa mort, l'oiseau lâche 5 pièces, et la lance apparaît au centre du nid.
+  - Ramasser la lance ouvre le passage du haut. En sortant, on arrive sur l'écran « Stage secret réussi ». La lance n'est pas encore utilisable comme arme : elle est seulement récupérée.

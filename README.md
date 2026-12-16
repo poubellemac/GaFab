@@ -3,4 +3,4 @@ projet divers
 
 ## Projets
 
-- [Gron Gron](gron-gron/) – prototype de jeu room clear en pixel art (v6). Jouer : https://poubellemac.github.io/GaFab/gron-gron/ — v5 : https://poubellemac.github.io/GaFab/gron-gron/v5/ — v4 : https://poubellemac.github.io/GaFab/gron-gron/v4/ — v3 : https://poubellemac.github.io/GaFab/gron-gron/v3/ — v2 : https://poubellemac.github.io/GaFab/gron-gron/v2/ — v1 : https://poubellemac.github.io/GaFab/gron-gron/v1/
+- [Gron Gron](gron-gron/) – prototype de jeu room clear en pixel art (v7). Jouer : https://poubellemac.github.io/GaFab/gron-gron/ — v6 : https://poubellemac.github.io/GaFab/gron-gron/v6/ — v5 : https://poubellemac.github.io/GaFab/gron-gron/v5/ — v4 : https://poubellemac.github.io/GaFab/gron-gron/v4/ — v3 : https://poubellemac.github.io/GaFab/gron-gron/v3/ — v2 : https://poubellemac.github.io/GaFab/gron-gron/v2/ — v1 : https://poubellemac.github.io/GaFab/gron-gron/v1/

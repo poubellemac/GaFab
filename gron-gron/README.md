@@ -1,4 +1,4 @@
-# Gron Gron – prototype (v6)
+# Gron Gron – prototype (v7)
 
 Jeu « room clear » vu du dessus, en pixel art façon Game Boy.
 Gron Gron, homme préhistorique, poursuit les aliens qui ont enlevé sa famille.
@@ -26,7 +26,8 @@ v1 à v3 :
 
 ## Versions
 
-- v6 (16/12/2026) : nouveau stage 2 du prologue, la falaise vue de côté. Rebords à franchir en sautant, oiseaux qui piquent sur Gron Gron, 2 trous d'où sort une tête de dino toutes les 10 s (signal 2 s avant), chute mortelle dans le vide, sortie en haut à gauche sans devoir tout tuer. Fichier : `index.html`.
+- v7 (16/12/2026) : déplacement en 8 directions (diagonales), falaise plus difficile (double saut court, rebords plus nombreux et décalés), pierres qui traversent les rebords, tête de dino qui rentre si on la touche, oiseaux venant de la droite, stage secret (sauter à droite de la falaise) : le nid de l'oiseau géant, avec la lance à récupérer. Fichier : `index.html`.
+- v6 (16/12/2026) : nouveau stage 2 du prologue, la falaise vue de côté. Rebords à franchir en sautant, oiseaux qui piquent sur Gron Gron, 2 trous d'où sort une tête de dino toutes les 10 s (signal 2 s avant), chute mortelle dans le vide, sortie en haut à gauche sans devoir tout tuer. Conservée dans `v6/index.html`.
 - v5 (16/12/2026) : tir à 360° vers la souris, couleurs uniquement, intro embellie (soleil, papillons, oiseaux, fleurs), pas de saut pendant la roulade, pièce d'or bonus si la pierre touche après un rebond, pièces qui clignotent à 7 s et disparaissent à 10 s. Conservée dans `v5/index.html`.
 - v4 (16/12/2026) : prologue refait (stage 1 seulement). Intro animée (cueillette, OVNI, enlèvement, lance, crash), salle plus grande (384 × 288), décor de jungle, ombres, OVNI écrasé qui fume au loin. Petits dinos cracheurs, 1 ou 2 rochers, pierre qui rebondit, saut et double saut (Espace), roulade (double appui), arrêt de 0,2 s à chaque tir, pièces. Contrôle clavier + souris uniquement. Conservée dans `v4/index.html`.
 - v3 (15/12/2026) : nouveaux graphismes. Gron Gron en homme des cavernes (cheveux en bataille, barbe, peau de bête tachetée), sprites plus grands (24 px), lézards et aliens redessinés, palette Game Boy ou Couleurs. Conservée dans `v3/index.html`.

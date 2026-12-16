@@ -86,7 +86,7 @@
 <body>
 <header>
   <h1>FICHE CHAPITRE</h1>
-  <p style="font-size:12px;opacity:.8;margin:0 0 6px">Version v4 · 16/12/2026</p>
+  <p style="font-size:12px;opacity:.8;margin:0 0 6px">Version v5 · 16/12/2026</p>
   <p>Gron Gron : décrire un nouveau chapitre du jeu <span class="badge">EN TEST</span></p>
   <p style="margin-top:6px;font-size:12px">La fiche est gardée dans ce navigateur pendant que tu la remplis. « Enregistrer en ligne » l'envoie à l'équipe.</p>
   <p style="margin-top:8px;font-size:13px"><a href="https://poubellemac.github.io/GaFab/gron-gron/frise-des-ages/" target="_blank" rel="noopener" style="color:inherit">Ouvrir la frise des âges</a> (époques, découvertes, armes, ennemis)</p>
@@ -597,6 +597,20 @@ ficheEnLigne(idEnLigne);
 /* ---------- Démarrage ---------- */
 try { const s = JSON.parse(localStorage.getItem(CLE)); remplir(s && s.format === FORMAT ? s : VIDE); }
 catch { remplir(VIDE); }
+
+/* ---------- Préremplissage depuis la frise des âges (?epoque=...) ---------- */
+(() => {
+  const q = new URLSearchParams(location.search);
+  if (!q.get("epoque")) return;
+  const champ = k => $(`[data-k="${k}"]`, form);
+  const ajoute = (k, texte) => { const el = champ(k); if (el) el.value = (el.value.trim() ? el.value.trim() + "\n\n" : "") + texte; };
+  champ("identite.epoque").value = q.get("epoque");
+  if (q.get("armes")) ajoute("nouveautes.arme", "Armes de l'époque (frise) : " + q.get("armes"));
+  ajoute("divers.remarques", "Idées tirées de la frise des âges (" + q.get("epoque") + ")\n- Ennemis possibles : " + (q.get("ennemis") || "") + "\n- Découvertes : " + (q.get("decouvertes") || "") + "\n- Armes historiques : " + (q.get("hist") || ""));
+  history.replaceState(null, "", location.pathname);
+  sauver();
+  message("Fiche préremplie avec l'époque : " + q.get("epoque") + ". Pense à « Nouvelle fiche vide » avant, si tu veux partir de zéro.");
+})();
 </script>
 </body>
 </html>

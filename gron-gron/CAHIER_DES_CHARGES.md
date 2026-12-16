@@ -146,6 +146,7 @@ Des boutons sautent directement à Stage 1, 2, 3, au Boss ou à la Cinématique.
 | v1 | Premier prototype. Sprites de 16 px, 3 ennemis par stage, lézards 1 PV et 2 PV, petits gris 3 PV, boss 10 PV seul. |
 | v2 | Vagues d'ennemis (1, 2, 3), lézards du stage 2 à 3 PV, petits gris à 5 PV en 2 vagues, boss à 20 PV avec 2 petits gris. Numéro de version affiché. |
 | v3 | Nouveaux graphismes : GG en vrai homme des cavernes, sprites à 24 px, lézards et aliens redessinés, boss à 48 px, armes en bois avec contour, palette Game Boy ou Couleurs. Portée du coup passée à 48 px (2 × le nouveau sprite). |
+| v4 | Prologue refait, stage 1 seulement : intro animée, salle plus grande, dinos cracheurs, rochers, rebonds, saut, double saut, roulade, pièces, OVNI au loin (détails en section 16). |
 
 ## 14. Où sont les fichiers
 
@@ -167,3 +168,21 @@ Des boutons sautent directement à Stage 1, 2, 3, au Boss ou à la Cinématique.
 - Ne jamais rien supprimer (Drive, PC, GitHub) : renommer en « old_nom » à la place.
 - Chaque changement du jeu donne une nouvelle version (v4, v5...). L'ancienne est gardée dans un sous-dossier, et le numéro de version s'affiche dans le jeu.
 - Gaël travaille au fil de l'eau : toujours lui rappeler le contexte.
+
+## 16. Version 4 : le prologue refait (stage 1)
+
+Les sections 2 à 10 décrivent la v3, qui reste jouable dans `v3/`. La v4 remplace l'ouverture par un prologue. Seul le stage 1 est fait pour l'instant.
+
+- Écran : 384 × 288 (surface 2,25 fois plus grande), affiché avec un agrandissement entier. Sol : x 24–360, y 56–264. Zone de marche : x 32–352, y 66–256. Passage en haut : x 168–216.
+- Décor : clairière de jungle (herbe, terre, fleurs, cailloux), mur du haut en arbres avec du ciel au-dessus, végétation dense sur les côtés, ombre noire en bas. Tous les personnages ont une ombre au sol. On voit l'OVNI écrasé au loin, qui fume (en haut à droite).
+- Intro animée (22 s, on peut la passer avec un clic ou Espace) : la famille cueille des baies (au début, tout va bien), le vaisseau arrive avec son ombre au sol, un rayon enlève la femme et les 2 enfants, Gron Gron lance sa lance, le vaisseau fume puis s'écrase au loin (éclair blanc), et Gron Gron part par le passage du haut.
+- Gron Gron : vitesse 70 px/s, arme : la pierre seulement (il a lancé sa lance sur le vaisseau).
+  - Tir : 4 directions vers la souris. Chaque tir arrête Gron Gron 0,2 s (il ne peut pas tirer et marcher en même temps). Une pierre toutes les 0,35 s.
+  - Pierre : vitesse 160 px/s, portée totale 1/3 de la largeur (128 px). Elle rebondit sur les murs et les rochers, avec un angle de réflexion réel.
+  - Saut (Espace) : environ 0,5 s en l'air, hauteur environ 16 px, il garde son élan. En l'air, il passe au-dessus des rochers, des crachats et des ennemis. Double saut : Espace à nouveau en l'air (une fois).
+  - Roulade : deux appuis rapides (moins de 0,25 s) sur une même direction. Il fonce à 190 px/s pendant 0,25 s, puis attend 0,55 s avant la suivante. Il n'est pas invincible.
+- Rochers : 1 ou 2 par partie, placés au hasard (rayon 12 px). Ils bloquent Gron Gron, les dinos et les crachats.
+- Petits dinosaures cracheurs (16 px, 1 PV, 20 px/s), 6 en vagues de 1, 2 et 3, qui sortent de la végétation. Toutes les 2,5 à 3,5 s, s'ils sont à moins de 170 px, ils s'arrêtent, ouvrent la gueule pendant 0,6 s, puis crachent une boule (80 px/s) vers Gron Gron. Le contact ou un crachat tue.
+- Pièces : chaque dino tué lâche une pièce à ramasser. Les pièces sont gardées à la mort, mais le stage recommence à zéro.
+- Fin : le dernier dino lâche un bâton. Une fois le bâton ramassé, le passage du haut s'ouvre. L'écran de fin affiche les pièces.
+- Bouton « Palette » (Game Boy / Couleurs), son, « Revoir l'intro », « Aller au stage 1 ». Les modes de contrôle B et C sont retirés : seul le mode clavier + souris reste.

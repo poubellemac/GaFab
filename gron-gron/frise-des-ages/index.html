@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Frise des âges</title>
-<meta name="claude:search" content="Frise chronologique graphique des grands âges de l'humanité, de l'âge de pierre au futur, avec pour chaque époque ses grandes découvertes, ses armes et des ennemis possibles, plus des chapitres thématiques (Vikings, Égypte, Croisades, Chine, pirates, samouraïs, Atlantide, dinosaures…). Outil de développement pour préparer les chapitres d'un jeu pixel art. Bande d'échelle logarithmique cliquable, cartes par époque avec icônes en pixels, filtre découvertes, armes ou ennemis.">
+<meta name="claude:search" content="Frise chronologique graphique des grands âges de l'humanité, de l'âge de pierre au futur, avec pour chaque époque ses grandes découvertes, ses armes et des ennemis possibles, plus des chapitres thématiques (Vikings, Égypte, Croisades, Chine, pirates, samouraïs, Atlantide, dinosaures…). Outil de développement pour préparer les chapitres d'un jeu pixel art. Bande d'échelle logarithmique cliquable, cartes par époque avec icônes en pixels, filtre découvertes, armes ou ennemis. Tableau des 13 lignées d'armes du jeu (arme de poing, mitraillette, missile, drone…) par époque.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -30,18 +30,25 @@ header p{margin:0;color:var(--mut);max-width:70ch}
 .era b{color:var(--acc);font-weight:600}
 .fic{outline:1px dashed var(--mut);outline-offset:-6px}
 body.dec .w,body.dec .n,body.arm .k,body.arm .n,body.ene .k,body.ene .w{display:none}
+.mx{border-collapse:collapse;font-size:13px;min-width:1150px}
+.mx th,.mx td{border:1px solid var(--line);padding:4px;vertical-align:middle;width:7%}
+.mx thead th{font-family:Silkscreen,monospace;font-size:11px;color:var(--acc)}.mx thead a{color:inherit}
+.mx tbody th{text-align:left;white-space:nowrap;position:sticky;left:0;background:var(--bg);width:auto;font:600 13px Rubik,sans-serif}
+.nw{display:block;background:var(--c);color:#10200f;padding:4px 5px;font-weight:600;line-height:1.25}
+.ct{display:block;height:6px;background:var(--c);opacity:.55}
+.era li.no{color:var(--mut);opacity:.7}
 footer{color:var(--mut);font-size:14px}
 @media(prefers-reduced-motion:no-preference){.era{transition:box-shadow .2s}}
 </style></head><body>
 <header>
 <h1>Frise des âges</h1>
-<p>Outil de développement Gron Gron : de la première pierre taillée au futur, ce que chaque époque a inventé et avec quoi on s'y battait. Clique une époque sur la frise pour aller à sa fiche. Échelle logarithmique : plus on remonte, plus le temps est compressé.</p>
+<p>Outil de développement Gron Gron (<a href="#lignees" style="color:var(--acc)">lignées d’armes du jeu</a>) : de la première pierre taillée au futur, ce que chaque époque a inventé et avec quoi on s'y battait. Clique une époque sur la frise pour aller à sa fiche. Échelle logarithmique : plus on remonte, plus le temps est compressé.</p>
 <svg id="frise" role="img" aria-label="Frise chronologique des âges"></svg>
 <div class="bar" role="group" aria-label="Filtre">
 <button id="f-all" aria-pressed="true">Tout</button><button id="f-dec" aria-pressed="false">Découvertes</button><button id="f-arm" aria-pressed="false">Armes</button><button id="f-ene" aria-pressed="false">Ennemis</button>
 </div>
 </header>
-<main><h2 class="sec">Les grands âges</h2><div class="grid" id="grid"></div><h2 class="sec">Chapitres thématiques</h2><p class="mut">Des univers qui feraient de bons chapitres. Ils se chevauchent avec les grands âges ; on n’utilisera pas tout. Pointillés = fiction.</p><div class="grid" id="grid2"></div></main>
+<main><section id="lignees"><h2 class="sec">Lignées d’armes du jeu</h2><p class="mut">Les 13 classes d’armes et leur version à chaque époque. Case pleine = nouvelle arme ; trait = l’arme précédente reste en service. Pistes de conception, pas d’exactitude historique stricte.</p><div class="scroll"><table class="mx" id="mx"></table></div></section><h2 class="sec">Les grands âges</h2><div class="grid" id="grid"></div><h2 class="sec">Chapitres thématiques</h2><p class="mut">Des univers qui feraient de bons chapitres. Ils se chevauchent avec les grands âges ; on n’utilisera pas tout. Pointillés = fiction.</p><div class="grid" id="grid2"></div></main>
 <footer>Dates arrondies, repères classiques (Europe et Proche-Orient ; les âges ne commencent pas partout en même temps). Le futur est de la fiction pour le jeu. Sources : Wikipédia FR, articles Préhistoire, Âge du bronze, Âge du fer, Histoire des armes. Lien direct vers une époque : ajoute #id à l'adresse (ex. #fer).</footer>
 <script>
 {
@@ -172,10 +179,28 @@ e:["Automates","Dirigeables armés","Savant fou (boss)"]},
 k:["Technologie alien","Téléportation","Retrouver la famille de Gron Gron"],
 w:["Pistolaser","Armes aliens récupérées","Bras alien de Gron Gron amélioré"],
 e:["Petits gris","Soldats aliens","Créatures de la planète","Chef alien (boss final)"]}];
+const ERA=["paleo","meso","neo","bronze","fer","antiq","ma","modernes","indus","guerres","atom","num","futur"];
+const EC=["Paléo","Méso","Néo","Bronze","Fer","Antiq.","M. Âge","Modernes","Indus.","Guerres","Atome","Numér.","Futur"];
+const LG=[
+["Arme de poing",[[0,"Caillou"],[2,"Fronde"],[6,"Arbalète de poing"],[7,"Pistolet à silex"],[8,"Revolver"],[9,"Pistolet auto"],[12,"Pistolet laser"]]],
+["Mitraillette",[[1,"Arc"],[5,"Arbalète à répétition (zhuge nu)"],[6,"Orgue à canons"],[8,"Gatling"],[9,"Mitraillette"],[12,"Fusil à plasma"]]],
+["Fusil d’assaut",[[0,"Propulseur à sagaie"],[1,"Arc"],[6,"Arquebuse"],[7,"Mousquet"],[8,"Fusil"],[10,"Fusil d’assaut"]]],
+["Fusil à pompe",[[0,"Poignée de cailloux"],[3,"Fronde à grenaille"],[7,"Tromblon"],[8,"Fusil de chasse"],[9,"Fusil à pompe"]]],
+["Précision",[[0,"Javelot"],[6,"Arc long, arbalète lourde"],[8,"Fusil rayé"],[9,"Fusil à lunette"],[12,"Railgun"]]],
+["Mitrailleuse lourde",[[3,"Pluie de flèches"],[5,"Baliste à répétition"],[6,"Orgue à canons"],[8,"Gatling"],[9,"Mitrailleuse lourde"]]],
+["Lance-grenades",[[0,"Pierre en cloche"],[6,"Pot à feu"],[7,"Grenade à mèche"],[8,"Mortier"],[10,"Lance-grenades"]]],
+["Missile",[[0,"Rocher roulé"],[4,"Catapulte"],[6,"Trébuchet, fusée chinoise"],[7,"Canon"],[9,"Roquette"],[10,"Missile"]]],
+["Lance-flammes",[[0,"Torche"],[3,"Flèche enflammée"],[6,"Feu grégeois, lance à feu"],[9,"Lance-flammes"]]],
+["Explosifs posés",[[0,"Piège à fosse"],[5,"Chausse-trape"],[7,"Mine à poudre"],[9,"Mine moderne"],[10,"C4"]]],
+["Lancer",[[0,"Caillou, couteau de silex"],[5,"Hache de jet"],[6,"Shuriken"],[9,"Grenade"]]],
+["Non létal",[[0,"Bâton"],[5,"Filet"],[7,"Bolas"],[9,"Gaz"],[10,"Taser"],[12,"Arme sonique"]]],
+["Drone",[[1,"Animal dressé"],[5,"Pigeon voyageur"],[8,"Ballon"],[9,"Avion télécommandé"],[11,"Drone"]]]];
+const at=(l,i)=>{let r=null;for(const [e,n] of l[1])if(e<=i)r=[e,n];return r};
 const fmt=y=>y>0?(y>=1e6?"−"+(y/1e6).toLocaleString("fr")+" Ma":"−"+y.toLocaleString("fr")):(-y).toString();
 const ico=(k,c)=>{const p=I[k];let r="";p.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch=="#")r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}));return`<svg viewBox="0 0 8 8" fill="#10200f" style="--c:${c}" aria-hidden="true">${r}</svg>`};
-const card=e=>`<article class="era${e.f||e.x||/Fiction/.test(e.s)?" fic":""}" id="${e.id}" tabindex="-1"><header>${ico(e.i,e.c)}<div><h2>${e.n}</h2><div class="d">${e.x?e.s:e.s+" · "+fmt(e.a)+" à "+(e.id=="num"?"aujourd'hui":e.f?"…":fmt(e.b))}${e.gg?" · <b>Prologue de Gron Gron</b>":""}</div></div></header><div class="k"><h3>Grandes découvertes</h3><ul>${e.k.map(x=>`<li>${x}</li>`).join("")}</ul></div><div class="w"><h3>Armes</h3><ul>${e.w.map(x=>`<li>${x}</li>`).join("")}</ul></div><div class="n"><h3>Ennemis possibles</h3><ul>${e.e.map(x=>`<li>${x}</li>`).join("")}</ul></div></article>`;
+const card=e=>`<article class="era${e.f||e.x||/Fiction/.test(e.s)?" fic":""}" id="${e.id}" tabindex="-1"><header>${ico(e.i,e.c)}<div><h2>${e.n}</h2><div class="d">${e.x?e.s:e.s+" · "+fmt(e.a)+" à "+(e.id=="num"?"aujourd'hui":e.f?"…":fmt(e.b))}${e.gg?" · <b>Prologue de Gron Gron</b>":""}</div></div></header><div class="k"><h3>Grandes découvertes</h3><ul>${e.k.map(x=>`<li>${x}</li>`).join("")}</ul></div><div class="w"><h3>Armes</h3><ul>${e.w.map(x=>`<li>${x}</li>`).join("")}</ul></div>${ERA.includes(e.id)?`<div class="w g"><h3>Armes du jeu disponibles</h3><ul>${LG.map(l=>{const i=ERA.indexOf(e.id),r=at(l,i);return r?`<li>${l[0]} : ${r[0]==i?`<b>${r[1]}</b>`:r[1]}</li>`:`<li class="no">${l[0]} : pas encore</li>`}).join("")}</ul></div>`:""}<div class="n"><h3>Ennemis possibles</h3><ul>${e.e.map(x=>`<li>${x}</li>`).join("")}</ul></div></article>`;
 document.getElementById("grid").innerHTML=E.map(card).join("");
+document.getElementById("mx").innerHTML=`<thead><tr><th>Classe</th>${EC.map((c,i)=>`<th><a href="#${ERA[i]}">${c}</a></th>`).join("")}</tr></thead><tbody>${LG.map(l=>`<tr><th>${l[0]}</th>${ERA.map((_,i)=>{const r=at(l,i);if(!r)return"<td></td>";const c=E[r[0]].c;return r[0]==i?`<td><span class="nw" style="--c:${c}">${r[1]}</span></td>`:`<td><span class="ct" style="--c:${c}"></span></td>`}).join("")}</tr>`).join("")}</tbody>`;
 document.getElementById("grid2").innerHTML=TH.map(card).join("");
 // frise
 const svg=document.getElementById("frise"),NS="http://www.w3.org/2000/svg";

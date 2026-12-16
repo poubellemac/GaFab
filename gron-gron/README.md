@@ -1,4 +1,4 @@
-# Gron Gron – prototype (v4)
+# Gron Gron – prototype (v5)
 
 Jeu « room clear » vu du dessus, en pixel art façon Game Boy.
 Gron Gron, homme préhistorique, poursuit les aliens qui ont enlevé sa famille.
@@ -14,7 +14,7 @@ Ouvrir `index.html` dans un navigateur sur PC, ou passer par GitHub Pages.
 
 ## Contrôles
 
-v4 (prologue) : ZQSD / WASD / flèches pour bouger, souris pour viser, clic gauche = pierre (arrêt de 0,2 s), Espace = saut (Espace en l'air = double saut), deux appuis rapides sur une direction = roulade.
+v5 (prologue) : ZQSD / WASD / flèches pour bouger, souris pour viser à 360°, clic gauche = pierre vers la souris (arrêt de 0,2 s), Espace = saut (Espace en l'air = double saut), deux appuis rapides sur une direction = roulade.
 
 v1 à v3 :
 
@@ -26,7 +26,8 @@ v1 à v3 :
 
 ## Versions
 
-- v4 (16/12/2026) : prologue refait (stage 1 seulement). Intro animée (cueillette, OVNI, enlèvement, lance, crash), salle plus grande (384 × 288), décor de jungle, ombres, OVNI écrasé qui fume au loin. Petits dinos cracheurs, 1 ou 2 rochers, pierre qui rebondit, saut et double saut (Espace), roulade (double appui), arrêt de 0,2 s à chaque tir, pièces. Contrôle clavier + souris uniquement. Fichier : `index.html`.
+- v5 (16/12/2026) : tir à 360° vers la souris, couleurs uniquement, intro embellie (soleil, papillons, oiseaux, fleurs), pas de saut pendant la roulade, pièce d'or bonus si la pierre touche après un rebond, pièces qui clignotent à 7 s et disparaissent à 10 s. Fichier : `index.html`.
+- v4 (16/12/2026) : prologue refait (stage 1 seulement). Intro animée (cueillette, OVNI, enlèvement, lance, crash), salle plus grande (384 × 288), décor de jungle, ombres, OVNI écrasé qui fume au loin. Petits dinos cracheurs, 1 ou 2 rochers, pierre qui rebondit, saut et double saut (Espace), roulade (double appui), arrêt de 0,2 s à chaque tir, pièces. Contrôle clavier + souris uniquement. Conservée dans `v4/index.html`.
 - v3 (15/12/2026) : nouveaux graphismes. Gron Gron en homme des cavernes (cheveux en bataille, barbe, peau de bête tachetée), sprites plus grands (24 px), lézards et aliens redessinés, palette Game Boy ou Couleurs. Conservée dans `v3/index.html`.
 - v2 (15/12/2026) : vagues d'ennemis, PV revus, boss à 20 PV accompagné de 2 petits gris. Conservée dans `v2/index.html`.
 - v1 (15/12/2026) : premier prototype (3 ennemis par stage, boss à 10 PV). Conservée dans `v1/index.html`.

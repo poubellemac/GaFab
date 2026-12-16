@@ -147,6 +147,7 @@ Des boutons sautent directement à Stage 1, 2, 3, au Boss ou à la Cinématique.
 | v2 | Vagues d'ennemis (1, 2, 3), lézards du stage 2 à 3 PV, petits gris à 5 PV en 2 vagues, boss à 20 PV avec 2 petits gris. Numéro de version affiché. |
 | v3 | Nouveaux graphismes : GG en vrai homme des cavernes, sprites à 24 px, lézards et aliens redessinés, boss à 48 px, armes en bois avec contour, palette Game Boy ou Couleurs. Portée du coup passée à 48 px (2 × le nouveau sprite). |
 | v4 | Prologue refait, stage 1 seulement : intro animée, salle plus grande, dinos cracheurs, rochers, rebonds, saut, double saut, roulade, pièces, OVNI au loin (détails en section 16). |
+| v5 | Corrections du prologue : tir à 360°, couleurs uniquement, intro embellie, pas de saut en roulade, pièce bonus sur rebond, pièces limitées à 10 s (détails en section 17). |
 
 ## 14. Où sont les fichiers
 
@@ -186,3 +187,12 @@ Les sections 2 à 10 décrivent la v3, qui reste jouable dans `v3/`. La v4 rempl
 - Pièces : chaque dino tué lâche une pièce à ramasser. Les pièces sont gardées à la mort, mais le stage recommence à zéro.
 - Fin : le dernier dino lâche un bâton. Une fois le bâton ramassé, le passage du haut s'ouvre. L'écran de fin affiche les pièces.
 - Bouton « Palette » (Game Boy / Couleurs), son, « Revoir l'intro », « Aller au stage 1 ». Les modes de contrôle B et C sont retirés : seul le mode clavier + souris reste.
+
+## 17. Version 5 : corrections du prologue
+
+- Tir à 360° : la pierre part exactement vers la souris (plus de limite à 4 directions). Gron Gron se tourne vers la direction la plus proche.
+- Couleurs uniquement : la palette Game Boy et son bouton sont retirés.
+- Intro : au début, tout va bien, avec la plus belle vue possible. Il y a des rayons de soleil, des papillons, des oiseaux dans le ciel, des fleurs, du pollen qui scintille, et les enfants sautillent. Quand l'OVNI arrive, l'image s'assombrit.
+- Pas de saut pendant la roulade. Ce sera une évolution à débloquer plus tard.
+- Rebond payant : une pierre qui touche un dino après au moins un rebond fait apparaître une pièce d'or en plus.
+- Durée de vie des pièces : 10 s. Elles clignotent à partir de 7 s, puis plus vite à partir de 9 s.

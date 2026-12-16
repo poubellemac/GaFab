@@ -27,21 +27,20 @@ small{font-size:9px;opacity:.75}
 </head>
 <body>
 <main>
-<header><h1>Gron Gron <small>v4</small></h1><p>Prologue – stage 1</p></header>
+<header><h1>Gron Gron <small>v5</small></h1><p>Prologue – stage 1</p></header>
 <div id="wrap"><canvas id="c" width="384" height="288"></canvas></div>
-<div id="help">ZQSD / WASD / flèches : bouger. Souris : viser. Clic gauche : lancer une pierre (Gron Gron s'arrête 0,2 s). Espace : sauter, Espace en l'air : double saut. Deux appuis rapides sur une direction : roulade.</div>
+<div id="help">ZQSD / WASD / flèches : bouger. Souris : viser (360°). Clic gauche : lancer une pierre vers la souris (Gron Gron s'arrête 0,2 s). Une pierre qui touche après un rebond rapporte une pièce d'or en plus. Espace : sauter, Espace en l'air : double saut. Deux appuis rapides sur une direction : roulade.</div>
 <div class="bar"><span>Options :</span>
-<button id="pal">Palette : Game Boy</button>
 <button id="snd">Son : oui</button>
 <button id="skip">Revoir l'intro</button>
 <button id="st1">Aller au stage 1</button>
 </div>
-<small>Version 4 : prologue animé, salle plus grande, petits dinos cracheurs, rochers, saut, roulade, pièces. Les versions 1 à 3 restent jouables (dossiers v1, v2, v3).</small>
+<small>Version 5 : tir à 360° vers la souris, couleurs uniquement, intro embellie, pas de saut pendant la roulade, pièce bonus sur rebond, pièces qui disparaissent après 10 s. Les versions 1 à 4 restent jouables (dossiers v1 à v4).</small>
 </main>
 <script>
 {
 const cv=document.getElementById('c'),X=cv.getContext('2d');X.imageSmoothingEnabled=false;
-const W=384,H=288,VER='v4';
+const W=384,H=288,VER='v5';
 const FL={x0:32,x1:352,y0:66,y1:256};// zone où l'on marche
 const DOOR={x0:168,x1:216};
 // ---------- palettes ----------
@@ -57,7 +56,7 @@ const PAL={
   o:'#2a1508',h:'#3b2414',H:'#6e4426',k:'#e9a877',K:'#b9724a',E:'#ffffff',f:'#ec9a2e',s:'#7a3a12',t:'#a0662e',T:'#6a3e1a',
   x:'#1e3d14',y:'#3f7a2a',z:'#78b23f',Z:'#e8e0a0',r:'#8e8a80',R:'#c0bcb0',u:'#5a5650',Y:'#ffd84a',O:'#b07818',P:'#f070a0'}};
 const GREYS={a:'#1c1e26',b:'#4b5060',c:'#8c93a6',d:'#cdd2de',e:'#f4f8ff',G:'#f4f8ff'};
-let palName='gb';try{palName=localStorage.getItem('gg-pal')||'gb'}catch(e){}
+const palName='col';
 const P={};
 const FONT='"Press Start 2P",monospace';
 // ---------- outils de dessin ----------
@@ -168,11 +167,10 @@ function click(){if(state==='title'){state='story';T=0;caption='';story.init()}
 document.getElementById('skip').onclick=()=>{state='story';T=0;caption='';story.init()};
 document.getElementById('st1').onclick=()=>startStage();
 document.getElementById('snd').onclick=e=>{sound=!sound;e.target.textContent='Son : '+(sound?'oui':'non')};
-const pb=document.getElementById('pal');const pl=()=>pb.textContent='Palette : '+(palName==='gb'?'Game Boy':'Couleurs');
-pb.onclick=()=>{palName=palName==='gb'?'col':'gb';try{localStorage.setItem('gg-pal',palName)}catch(e){}build();pl()};
+const pl=()=>0;
 // ---------- actions de Gron Gron ----------
 function moveDir(){let best=null,bt=0;for(const k in keys)if(KEYDIR[k]&&keys[k]>bt){bt=keys[k];best=KEYDIR[k]}return best}
-function jump(){const h=S.hero;if(!h)return;
+function jump(){const h=S.hero;if(!h||h.roll>0)return;
  if(!h.air){const d=moveDir(),sp=h.roll>0?150:70;[h.jvx,h.jvy]=h.roll>0?[h.rvx,h.rvy]:d&&h.stop<=0?DIRS[d].map(v=>v*sp):[0,0];h.air=true;h.dbl=false;h.vz=128;beep(330,.12,'square',.04,520)}
  else if(!h.dbl){h.dbl=true;h.vz=128;beep(440,.12,'square',.04,700);puff(h.x,h.y-h.z,'Q',4)}}
 function roll(d){const h=S.hero;if(h.air||h.rcd>0)return;h.roll=.25;h.rcd=.55;h.face=d;[h.rvx,h.rvy]=DIRS[d].map(v=>v*190);beep(160,.15,'triangle',.05,90)}
@@ -206,14 +204,14 @@ function update(dt){T+=dt;if(capT>0){capT-=dt;if(capT<=0)caption=''}shake=Math.m
  if(h.z<6)pushOut(h,7);
  if(atDoor&&h.y<34){state='end';T=0;beep(500,.3,'triangle',.05,900);return}
  // tir : pierre, 4 directions, arrêt de 0,2 s
- if(btnL&&h.cd<=0&&h.roll<=0){const dx=mouse.x-h.x,dy=mouse.y-(h.y-10),d=Math.hypot(dx,dy)<10?h.face:dir4(dx,dy);h.face=d;const[fx,fy]=DIRS[d];
+ if(btnL&&h.cd<=0&&h.roll<=0){let dx=mouse.x-h.x,dy=mouse.y-(h.y-10),dl=Math.hypot(dx,dy);if(dl<4){[dx,dy]=DIRS[h.face];dl=1}const fx=dx/dl,fy=dy/dl;h.face=dir4(fx,fy);
   S.stones.push({x:h.x+fx*8,y:h.y+fy*6,z:Math.max(8,h.z+8),vx:fx*160,vy:fy*160,dist:0,b:0});h.cd=.35;if(!h.air)h.stop=.2;beep(700,.05,'square',.03,400)}
  for(const s of S.stones){const st=160*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.dist+=st;
   if(s.x<FL.x0-6||s.x>FL.x1+6){s.vx=-s.vx;s.x=clamp(s.x,FL.x0-6,FL.x1+6);s.b++;beep(900,.03,'square',.02)}
   if(s.y<FL.y0-8||s.y>FL.y1+6){s.vy=-s.vy;s.y=clamp(s.y,FL.y0-8,FL.y1+6);s.b++;beep(900,.03,'square',.02)}
   for(const k of S.rocks){const dx=s.x-k.x,dy=s.y-k.y,d=Math.hypot(dx,dy);if(d<k.r+2){const nx=dx/d,ny=dy/d,dp=s.vx*nx+s.vy*ny;if(dp<0){s.vx-=2*dp*nx;s.vy-=2*dp*ny;s.b++;beep(900,.03,'square',.02)}s.x=k.x+nx*(k.r+2);s.y=k.y+ny*(k.r+2)}}
   if(s.dist>W/3){s.dead=1;puff(s.x,s.y,'r',3);continue}
-  for(const e of S.en)if(!e.emerge&&Math.hypot(e.x-s.x,e.y-6-s.y)<e.r+3){s.dead=1;hurt(e,Math.sign(s.vx),Math.sign(s.vy));break}}
+  for(const e of S.en)if(!e.emerge&&Math.hypot(e.x-s.x,e.y-6-s.y)<e.r+3){s.dead=1;if(s.b>0){S.coinsOnFloor.push({x:e.x+8,y:e.y,t:0,vz:80,z:0,bonus:1});say('Touché par rebond : pièce d\'or bonus !',1.5)}hurt(e,s.vx/160,s.vy/160);break}}
  S.stones=S.stones.filter(s=>!s.dead);
  // vagues : 1, puis 2, puis 3
  if(S.wave<3&&S.en.length===0&&S.killed<6){S.spawnT-=dt;if(S.spawnT<=0){S.wave++;say('Vague '+S.wave+' / 3',1.5);for(let i=0;i<S.wave;i++)spawnDino()}}
@@ -231,14 +229,14 @@ function update(dt){T+=dt;if(capT>0){capT-=dt;if(capT<=0)caption=''}shake=Math.m
  // pièces
  for(const c of S.coinsOnFloor){c.t+=dt;if(c.vz||c.z>0){c.z+=c.vz*dt;c.vz-=300*dt;if(c.z<0){c.z=0;c.vz=c.vz<-30?-c.vz*.4:0}}
   if(Math.hypot(c.x-h.x,c.y-h.y)<12&&h.z<10){c.got=1;coins++;beep(988,.06,'square',.04);setTimeout(()=>beep(1318,.1,'square',.04),60)}}
- S.coinsOnFloor=S.coinsOnFloor.filter(c=>!c.got);
+ S.coinsOnFloor=S.coinsOnFloor.filter(c=>!c.got&&c.t<10);
  for(const it of S.items){it.t+=dt;if(Math.hypot(it.x-h.x,it.y-h.y)<12){it.got=1;S.door=true;beep(600,.1,'square',.05);setTimeout(()=>beep(900,.15,'square',.05),100);say('Bâton obtenu ! Le passage est ouvert, en haut.',3)}}
  S.items=S.items.filter(i=>!i.got);
 }
 function die(){if(state!=='play')return;state='dead';T=0;shake=.4;beep(300,.6,'square',.06,40);puff(S.hero.x,S.hero.y-8,'o',14)}
 // ---------- l'histoire animée ----------
 const story={t:0,parts:[],
- init(){this.t=0;this.parts=[];this.fam=[{k:'woman',x:150,y:190},{k:'kid',x:122,y:206},{k:'kid',x:178,y:212}];this.gg={x:250,y:196};this.ship={x:440,y:-60,alt:120};this.spear=null},
+ init(){this.t=0;this.parts=[];const rn=Math.random;this.bflies=Array.from({length:7},(_,i)=>({x:60+rn()*260,y:90+rn()*150,p:rn()*6,c:['P','F','S','w'][i%4]}));this.birds=Array.from({length:4},(_,i)=>({x:-20-i*26,y:6+i*4+rn()*4}));this.flowers=Array.from({length:26},()=>({x:40+rn()*300|0,y:80+rn()*170|0,c:rn()<.5?'P':'F'}));this.fam=[{k:'woman',x:150,y:190},{k:'kid',x:122,y:206},{k:'kid',x:178,y:212}];this.gg={x:250,y:196};this.ship={x:440,y:-60,alt:120};this.spear=null},
  update(dt){const t=this.t+=dt,s=this.ship;T=t;
   const cap=[[0,'Au début, tout va bien. Gron Gron et sa famille cueillent des baies...'],[5,'Soudain, un vaisseau venu du ciel !'],[8.5,'Les aliens enlèvent sa femme et ses deux enfants !'],[12.2,'Gron Gron lance sa lance de toutes ses forces !'],[14,'Touché, le vaisseau fume...'],[16.5,'...et s\'écrase plus loin dans la jungle.'],[19,'Gron Gron part à leur poursuite !']];
   for(let i=cap.length-1;i>=0;i--)if(t>=cap[i][0]){if(caption!==cap[i][1]){say(cap[i][1],99);[()=>0,()=>beep(120,2,'sawtooth',.04,240),()=>beep(300,2.5,'sine',.04,1200),()=>beep(300,.3,'square',.05,900),()=>beep(900,.4,'sawtooth',.05,100),()=>beep(60,1.5,'sawtooth',.06,30),()=>beep(400,.2,'triangle',.05,600)][i]()}break}
@@ -258,7 +256,9 @@ const story={t:0,parts:[],
   for(const p of this.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.t-=dt}this.parts=this.parts.filter(p=>p.t>0);
   if(t>22){caption='';startStage()}},
  draw(){const t=this.t,s=this.ship;X.drawImage(room(t>=16.5?'open-ufo':'open'),0,0);
+  for(const f of this.flowers){X.fillStyle=P.v;X.fillRect(f.x,f.y+2,1,2);X.fillStyle=P[f.c];X.fillRect(f.x-1,f.y,3,1);X.fillRect(f.x,f.y-1,1,3);X.fillStyle=P.Y;X.fillRect(f.x,f.y,1,1)}
   for(const[x,y]of[[100,160],[270,150],[200,236],[300,226]]){shadow(x,y+10,28,.25);X.drawImage(SPR.bush,x-17,y-13)}
+  if(t<9){for(const b of this.birds){const bx=(b.x+t*28)%(W+40),fl=(t*6+b.y|0)%2;X.fillStyle=P['0'];X.fillRect(bx|0,b.y,1,1);X.fillRect(bx-2|0,b.y-1+fl,2,1);X.fillRect(bx+1|0,b.y-1+fl,2,1)}}
   // vaisseau : ombre au sol + appareil en l'air
   if(t>=5&&t<16.5){shadow(s.x,s.y+s.alt,56,.25*clamp((140-s.alt)/80,.2,1));
    if(t>=8.5&&t<12){const a=.25+.1*Math.sin(t*15);X.globalAlpha=a;X.fillStyle=P.e;X.beginPath();X.moveTo(s.x-8,s.y+6);X.lineTo(s.x+8,s.y+6);X.lineTo(s.x+30,s.y+s.alt+8);X.lineTo(s.x-30,s.y+s.alt+8);X.fill();X.globalAlpha=1}
@@ -266,12 +266,17 @@ const story={t:0,parts:[],
   // famille
   const fr=(T*4|0)%2;
   for(const f of this.fam){if(f.lift>=1)continue;const z=(f.lift||0)*(s.alt-10),y=f.y-z,x=lerp(f.x,s.x,f.lift||0);shadow(x,f.y+8,16,.3*(1-(f.lift||0)));
-   if(f.k==='woman')X.drawImage(SPR.woman[fr],x-12|0,y-16|0);else X.drawImage(SPR.kid[fr],x-8|0,y-10|0)}
+   if(f.k==='woman')X.drawImage(SPR.woman[fr],x-12|0,y-16|0);else{const hop=t<5?Math.abs(Math.sin(t*5+f.x))*4|0:0;X.drawImage(SPR.kid[fr],x-8|0,y-10-hop|0)}}
   // Gron Gron
   const g=this.gg;shadow(g.x,g.y+8,16);X.drawImage(t>=19?SPR.heroBack[fr]:SPR.hero[t<12?0:fr],g.x-12|0,g.y-16|0);
   if(this.spear&&this.spear.t<1){const k=this.spear.t,sx=lerp(g.x,s.x,k),sy=lerp(g.y-20,s.y,k)-Math.sin(k*3.14)*30;X.save();X.translate(sx|0,sy|0);X.rotate(Math.atan2(s.y-(g.y-20),s.x-g.x));weapon(-12,22,true);X.restore()}
   else if(t<12.2){X.save();X.translate(g.x+10|0,g.y+2|0);X.rotate(-Math.PI/2+.25);weapon(-2,22,true);X.restore()}
   for(const p of this.parts){X.fillStyle=P[p.t>1.2?'Q':'c'];X.fillRect(p.x|0,p.y|0,2,2)}
+  const calm=clamp(1-(t-4.5)/1.5,0,1);
+  if(calm>0){for(const b of this.bflies){const bx=b.x+Math.sin(t*.7+b.p)*30,by=b.y+Math.sin(t*1.3+b.p*2)*14-(1-calm)*40,w=(t*10+b.p|0)%2;X.globalAlpha=calm;X.fillStyle=P[b.c];X.fillRect(bx-1-w|0,by|0,1+w,2);X.fillRect(bx+1|0,by|0,1+w,2);X.fillStyle=P.o;X.fillRect(bx|0,by|0,1,2)}
+   X.globalAlpha=.10*calm;X.fillStyle=P.Y;for(let i=0;i<5;i++){const x0=-120+i*95+Math.sin(t*.4+i)*8;X.beginPath();X.moveTo(x0,0);X.lineTo(x0+30,0);X.lineTo(x0+190,H);X.lineTo(x0+130,H);X.fill()}
+   X.globalAlpha=.6*calm;for(let i=0;i<14;i++){const k=(t*.08+i/14)%1;X.fillStyle=P.w;X.fillRect((i*53+Math.sin(t+i)*10)%W|0,60+k*200|0,1,1)}X.globalAlpha=1}
+  if(t>=5&&t<19){X.globalAlpha=clamp((t-5)/1.5,0,1)*.22*clamp((19-t)/1.5,0,1);X.fillStyle='#101830';X.fillRect(0,0,W,H);X.globalAlpha=1}
   if(t>=16.5&&t<17){X.globalAlpha=1-(t-16.5)*2;X.fillStyle=P.e;X.fillRect(0,0,W,H);X.globalAlpha=1}
   txt('Cliquer ou Espace : passer',W-6,H-34,'w',8,'right')}};
 // ---------- dessin ----------
@@ -288,7 +293,7 @@ function drawHero(h,blink){const back=h.face==='up',fr=(vxMoving(h)&&(h.walk%0.3
 function vxMoving(h){return h.stop<=0&&(moveDir()||h.air||h.roll>0)}
 function draw(){X.save();if(shake>0)X.translate((Math.random()*4-2)|0,(Math.random()*4-2)|0);
  if(state==='title'){X.drawImage(room('ufo'),0,0);X.globalAlpha=.6;X.fillStyle=P['0'];X.fillRect(0,0,W,H);X.globalAlpha=1;
-  txt('GRON GRON',W/2,54,'3',16);txt('Prologue',W/2,78,'w');txt('Version 4',W/2,92,'2');
+  txt('GRON GRON',W/2,54,'3',16);txt('Prologue',W/2,78,'w');txt('Version 5',W/2,92,'2');
   const L=['Une famille, une clairière, des baies...','et un vaisseau venu du ciel.'];L.forEach((l,i)=>txt(l,W/2,124+i*14,'w'));
   const fr=(T*4|0)%2;shadow(192,214,16);X.drawImage(SPR.hero[fr],180,190);shadow(150,214,12);X.drawImage(SPR.dino[fr],142,198);shadow(234,214,16);X.drawImage(SPR.woman[0],222,190);
   if((T*2|0)%2)txt('Cliquer pour jouer',W/2,236,'3');X.restore();drawCaption();return}
@@ -300,7 +305,7 @@ function draw(){X.save();if(shake>0)X.translate((Math.random()*4-2)|0,(Math.rand
  for(let i=0;i<6;i++){const k=((T*.25+i/6)%1);X.globalAlpha=.6*(1-k);X.fillStyle=P.c;X.fillRect(310+Math.sin(T+i)*3+k*8|0,22-k*22|0,3+k*4|0,3+k*3|0)}X.globalAlpha=1;
  // objets au sol
  for(const it of S.items){const y=it.y-Math.abs(Math.sin(it.t*4))*3;shadow(it.x,it.y+5,12);X.drawImage(SPR.stick,it.x-7|0,y-10|0);if((it.t*3|0)%2){X.fillStyle=P.w;X.fillRect(it.x+5|0,y-12|0,1,1)}}
- for(const c of S.coinsOnFloor){shadow(c.x,c.y+3,8,.25);X.drawImage(SPR.coin[(c.t*8|0)%4],c.x-4|0,c.y-6-c.z|0)}
+ for(const c of S.coinsOnFloor){if(c.t>7&&(c.t*(c.t>9?16:8)|0)%2)continue;shadow(c.x,c.y+3,8,.25);X.drawImage(SPR.coin[(c.t*8|0)%4],c.x-4|0,c.y-6-c.z|0)}
  // tout ce qui a une profondeur, trié par y
  const L=[];for(const k of S.rocks)L.push({y:k.y+6,d:()=>{shadow(k.x,k.y+8,28,.3);X.drawImage(SPR.rock[k.v],k.x-15|0,k.y-14|0)}});
  for(const e of S.en)L.push({y:e.y,d:()=>{shadow(e.x,e.y+1,12,.3);if(e.flash>0&&(T*30|0)%2)return;const img=e.ai==='aim'?SPR.dino[2]:SPR.dino[(T*5|0)%2];X.save();X.translate(e.x|0,e.y|0);if(e.face<0)X.scale(-1,1);X.drawImage(img,-8,-15);X.restore();if(e.ai==='aim'&&(T*12|0)%2){X.fillStyle=P.Z;X.fillRect(e.x+e.face*8|0,e.y-12|0,2,2)}}});

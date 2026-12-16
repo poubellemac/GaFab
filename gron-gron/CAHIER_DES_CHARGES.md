@@ -150,6 +150,7 @@ Des boutons sautent directement à Stage 1, 2, 3, au Boss ou à la Cinématique.
 | v5 | Corrections du prologue : tir à 360°, couleurs uniquement, intro embellie, pas de saut en roulade, pièce bonus sur rebond, pièces limitées à 10 s (détails en section 17). |
 | v6 | Stage 2 du prologue : la falaise vue de côté (détails en section 18). |
 | v7 | 8 directions, falaise plus dure, stage secret du nid (détails en section 19). |
+| v8 | Lance-javelot, accès secret par le vide, stage devant le vaisseau, deux fins (détails en section 20). |
 
 ## 14. Où sont les fichiers
 
@@ -237,3 +238,17 @@ Les sections 2 à 10 décrivent la v3, qui reste jouable dans `v3/`. La v4 rempl
     - Son contact et les plumes tuent. Un saut permet de les éviter.
   - Une pierre après rebond donne une pièce bonus. À sa mort, l'oiseau lâche 5 pièces, et la lance apparaît au centre du nid.
   - Ramasser la lance ouvre le passage du haut. En sortant, on arrive sur l'écran « Stage secret réussi ». La lance n'est pas encore utilisable comme arme : elle est seulement récupérée.
+
+## 20. Version 8 : la lance et le vaisseau
+
+- **Falaise** : le rebord de droite s'arrête à x = 340. On atteint le stage secret uniquement en sautant (ou en marchant) dans le vide à droite. Le trou du rebord du bas reste mortel.
+- **Lance (javelot)** : clic droit, vers la souris, vitesse 230 px/s, portée moitié de la salle (192 px), 3 dégâts. Elle s'arrête au premier ennemi touché, à un mur ou au bout de sa portée, se plante, et se ramasse en passant dessus (14 px). Tant qu'elle est au sol, Gron Gron n'a que les pierres.
+- **Dessins** : la lance a une pointe de pierre taillée en losange avec une ligature ; le bâton est un simple bâton.
+- **Enchaînement** : sortie du stage secret → stage « devant le vaisseau ».
+- **Stage devant le vaisseau** (vue du dessus, salle 384×288, mur métallique en haut avec porte et 2 hublots) : 2 vagues de 3 petits gris (5 PV) qui sortent par la porte ; la 2e vague arrive quand il ne reste qu'un gris de la 1re. Les gris marchent 2,5 à 4 s, visent 1 s (ligne pointillée qui brille), puis tirent un laser de portée moitié de la salle. Le laser tue (1 vie). On peut l'esquiver en sautant.
+- **Avec la lance** (en main ou au sol) : après les 2 vagues, le boss sort et une cinématique sans combat se lance : Gron Gron lance sa lance et coupe le bras de l'alien, l'alien riposte et lui coupe le bras, l'alien est téléporté, le vaisseau s'envole, Gron Gron s'écroule, le bras alien se soude à lui.
+- **Sans la lance** : après les 2 vagues, le boss (20 PV, 2 petits gris en renfort, pistolaser chargé 1,5 s, très long) se bat. Une fois vaincu : ancienne cinématique (l'alien coupe le bras de Gron Gron, Gron Gron riposte avec une pierre taillée, téléportation, envol, bras soudé).
+- **Fin** : écran READY TO PLAY (Gron Gron avec le bras alien), clic = retour au titre.
+- **Boutons de test** : « Vaisseau (sans lance) » et « Vaisseau (avec lance) ».
+- v7 conservée dans `v7/index.html`.
+

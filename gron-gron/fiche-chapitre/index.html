@@ -86,10 +86,9 @@
 <body>
 <header>
   <h1>FICHE CHAPITRE</h1>
-  <p style="font-size:12px;opacity:.8;margin:0 0 6px">Version v5 · 16/12/2026</p>
+  <p style="font-size:12px;opacity:.8;margin:0 0 6px">Version v6 · 16/12/2026</p>
   <p>Gron Gron : décrire un nouveau chapitre du jeu <span class="badge">EN TEST</span></p>
   <p style="margin-top:6px;font-size:12px">La fiche est gardée dans ce navigateur pendant que tu la remplis. « Enregistrer en ligne » l'envoie à l'équipe.</p>
-  <p style="margin-top:8px;font-size:13px"><a href="https://poubellemac.github.io/GaFab/gron-gron/frise-des-ages/" target="_blank" rel="noopener" style="color:inherit">Ouvrir la frise des âges</a> (époques, découvertes, armes, ennemis)</p>
 </header>
 
 <div class="barre">
@@ -97,6 +96,7 @@
   <button type="button" id="btnVider">Nouvelle fiche vide</button>
   <button type="button" id="btnImporter">Importer un fichier</button>
   <button type="button" id="btnExporter">Exporter la fiche (JSON)</button>
+  <button type="button" id="btnFrise" onclick="window.open('https://poubellemac.github.io/GaFab/gron-gron/frise-des-ages/','_blank','noopener')">Ouvrir la frise des âges</button>
   <input type="file" id="fichier" accept=".json,application/json" hidden>
 </div>
 <div class="msg" id="msg"></div>

@@ -39,6 +39,13 @@
   textarea { min-height: 58px; resize: vertical; }
   .champ { margin-bottom: 10px; }
   .plein { grid-column: 1 / -1; }
+  .titre-ennemis { font-family: "Press Start 2P", monospace; font-size: 10px; color: var(--fonce); margin: 14px 0 6px; padding-top: 10px; border-top: 1px dashed var(--bord); }
+  #frise-import { border: 3px solid var(--clair); background: #f3f9e3; }
+  #frise-import fieldset { border: 1px solid var(--bord); border-radius: 6px; margin: 8px 0; padding: 6px 10px; }
+  #frise-import legend { font-weight: 700; color: var(--fonce); }
+  #frise-import label.coche { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; font-weight: 400; cursor: pointer; }
+  #frise-import label.coche input { width: 20px; height: 20px; flex: none; margin-top: 1px; }
+  #frise-import .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
   .bloc { border: 2px dashed var(--bord); border-radius: 6px; padding: 12px; margin: 12px 0; background: #fbfdf5; }
   .bloc > .titre-bloc { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .bloc > .titre-bloc b { font-family: "Press Start 2P", monospace; font-size: 10px; color: var(--fonce); }
@@ -86,7 +93,7 @@
 <body>
 <header>
   <h1>FICHE CHAPITRE</h1>
-  <p style="font-size:12px;opacity:.8;margin:0 0 6px">Version v6 · 16/12/2026</p>
+  <p style="font-size:12px;opacity:.8;margin:0 0 6px">Version v7 · 17/12/2026</p>
   <p>Gron Gron : décrire un nouveau chapitre du jeu <span class="badge">EN TEST</span></p>
   <p style="margin-top:6px;font-size:12px">La fiche est gardée dans ce navigateur pendant que tu la remplis. « Enregistrer en ligne » l'envoie à l'équipe.</p>
 </header>
@@ -271,6 +278,7 @@
       <div class="champ"><label>Décor</label><input type="text" data-s="decor"></div>
       <div class="champ"><label>Sortie <small>(où et quand)</small></label><input type="text" data-s="sortie" placeholder="ex. porte du haut, ouverte à la fin"></div>
     </div>
+    <div class="titre-ennemis">Ennemis du stage</div>
     <div class="ligne entete"><div>Type d'ennemi</div><div>Taille (px)</div><div>PV</div><div>Vitesse</div><div>Dégâts</div><div>Origine (d'où il sort)</div><div>Nombre</div><div></div></div>
     <div class="ennemis"></div>
     <button type="button" class="discret" data-ajout-ennemi>+ ennemi</button>
@@ -598,18 +606,65 @@ ficheEnLigne(idEnLigne);
 try { const s = JSON.parse(localStorage.getItem(CLE)); remplir(s && s.format === FORMAT ? s : VIDE); }
 catch { remplir(VIDE); }
 
-/* ---------- Préremplissage depuis la frise des âges (?epoque=...) ---------- */
+/* ---------- Import depuis la frise des âges (?epoque=...) : choix par cases à cocher ---------- */
 (() => {
   const q = new URLSearchParams(location.search);
-  if (!q.get("epoque")) return;
+  const epoque = q.get("epoque");
+  if (!epoque) return;
+  const liste = k => (q.get(k) || "").split(q.get(k) && q.get(k).includes("|") ? "|" : " ; ").map(x => x.trim()).filter(Boolean);
   const champ = k => $(`[data-k="${k}"]`, form);
-  const ajoute = (k, texte) => { const el = champ(k); if (el) el.value = (el.value.trim() ? el.value.trim() + "\n\n" : "") + texte; };
-  champ("identite.epoque").value = q.get("epoque");
-  if (q.get("armes")) ajoute("nouveautes.arme", "Armes de l'époque (frise) : " + q.get("armes"));
-  ajoute("divers.remarques", "Idées tirées de la frise des âges (" + q.get("epoque") + ")\n- Ennemis possibles : " + (q.get("ennemis") || "") + "\n- Découvertes : " + (q.get("decouvertes") || "") + "\n- Armes historiques : " + (q.get("hist") || ""));
+  const ajoute = (k, lignes) => { const el = champ(k); if (!el || !lignes.length) return; el.value = (el.value.trim() ? el.value.trim() + "\n" : "") + lignes.join("\n"); };
   history.replaceState(null, "", location.pathname);
-  sauver();
-  message("Fiche préremplie avec l'époque : " + q.get("epoque") + ". Pense à « Nouvelle fiche vide » avant, si tu veux partir de zéro.");
+  const groupes = [
+    ["armes", "Armes du jeu disponibles", "→ Nouvelle arme ou compétence"],
+    ["hist", "Armes historiques", "→ Nouvelle arme ou compétence"],
+    ["ennemis", "Ennemis (humains, monstres, boss)", "→ ennemis du stage choisi"],
+    ["animaux", "Animaux de l'époque", "→ ennemis du stage choisi"],
+    ["decouvertes", "Grandes découvertes", "→ Remarques"]
+  ].filter(g => liste(g[0]).length);
+  const box = document.createElement("section");
+  box.className = "bloc"; box.id = "frise-import";
+  const h = document.createElement("div"); h.className = "titre-bloc";
+  const hb = document.createElement("b"); hb.textContent = "DEPUIS LA FRISE : " + epoque.toUpperCase(); h.appendChild(hb); box.appendChild(h);
+  const intro = document.createElement("p"); intro.style.margin = "0 0 6px";
+  intro.textContent = "Coche ce que tu veux garder, puis « Ajouter la sélection ». Rien n'est effacé dans la fiche : le texte s'ajoute à la suite.";
+  box.appendChild(intro);
+  groupes.forEach(([k, titre, dest]) => {
+    const fs = document.createElement("fieldset"); fs.dataset.g = k;
+    const lg = document.createElement("legend"); lg.textContent = titre + " "; const sm = document.createElement("small"); sm.textContent = dest; lg.appendChild(sm); fs.appendChild(lg);
+    const tout = document.createElement("button"); tout.type = "button"; tout.className = "discret"; tout.textContent = "Tout cocher / décocher";
+    tout.onclick = () => { const c = $$("input", fs); const v = !c.every(i => i.checked); c.forEach(i => i.checked = v); };
+    fs.appendChild(tout);
+    liste(k).forEach(v => { const l = document.createElement("label"); l.className = "coche"; const i = document.createElement("input"); i.type = "checkbox"; i.value = v; const sp = document.createElement("span"); sp.textContent = v; l.append(i, sp); fs.appendChild(l); });
+    box.appendChild(fs);
+  });
+  const act = document.createElement("div"); act.className = "actions";
+  const lab = document.createElement("label"); lab.textContent = "Ennemis et animaux dans le stage ";
+  const sel = document.createElement("select"); sel.id = "frise-stage"; lab.appendChild(sel);
+  const majStages = () => { const n = $$("#stages .stage").length || 1; const v = sel.value; sel.innerHTML = ""; for (let i = 1; i <= n; i++) { const o = document.createElement("option"); o.value = i; o.textContent = i; sel.appendChild(o); } if (v && v <= n) sel.value = v; };
+  majStages(); sel.addEventListener("focus", majStages);
+  const ok = document.createElement("button"); ok.type = "button"; ok.textContent = "Ajouter la sélection";
+  const fermer = document.createElement("button"); fermer.type = "button"; fermer.className = "discret"; fermer.textContent = "Fermer";
+  act.append(lab, ok, fermer); box.appendChild(act);
+  form.parentNode.insertBefore(box, form);
+  const coches = k => $$(`fieldset[data-g="${k}"] input:checked`, box).map(i => i.value);
+  ok.onclick = () => {
+    champ("identite.epoque").value = epoque;
+    ajoute("nouveautes.arme", [...coches("armes"), ...coches("hist")]);
+    ajoute("divers.remarques", coches("decouvertes").map(x => "Découverte (" + epoque + ") : " + x));
+    const ens = [...coches("ennemis"), ...coches("animaux")];
+    if (ens.length) {
+      const st = $$("#stages .stage")[Number(sel.value) - 1] || $$("#stages .stage")[0];
+      $$(".ennemi", st).filter(l => $$("[data-e]", l).every(i => !i.value)).forEach(l => l.remove());
+      ens.forEach(x => ajouterEnnemi(st, { type: x }));
+    }
+    $$("input:checked", box).forEach(i => i.checked = false);
+    sauver();
+    message("Sélection ajoutée à la fiche (" + epoque + ").");
+  };
+  fermer.onclick = () => box.remove();
+  champ("identite.epoque").value = epoque; sauver();
+  box.scrollIntoView({ block: "start" });
 })();
 </script>
 </body>

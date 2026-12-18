@@ -16,7 +16,7 @@ header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bott
 h1{font-size:22px;line-height:1.1;margin:0;color:var(--acc)}
 header p{margin:0;font-size:10px}
 #wrap{background:#1b2a1b;border:4px solid #081f08;border-radius:10px;padding:8px;display:flex;justify-content:center;box-shadow:0 6px 0 #071807}
-canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;cursor:crosshair;background:#000}
+canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;cursor:none;background:#000}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px;align-items:center}
 .bar span{font-size:10px;margin-right:4px}
 button{font:10px "Press Start 2P",monospace;min-height:40px;padding:8px 12px;border:3px solid #081f08;border-radius:6px;background:var(--mid);color:var(--ink);cursor:pointer}
@@ -27,7 +27,7 @@ small{font-size:9px;opacity:.75}
 </head>
 <body>
 <main>
-<header><h1>Gron Gron <small>v8</small></h1><p>Prologue – stages 1, 2, secret et vaisseau</p></header>
+<header><h1>Gron Gron <small>v9</small></h1><p>Prologue – jungle, falaise, nid et vaisseau</p></header>
 <div id="wrap"><canvas id="c" width="384" height="288"></canvas></div>
 <div id="help">ZQSD / WASD / flèches : bouger, en diagonale aussi (deux touches à la fois). Souris : viser (360°). Clic gauche : lancer une pierre vers la souris (Gron Gron s'arrête 0,2 s). Une pierre qui touche après un rebond rapporte une pièce d'or en plus. Espace : sauter, Espace en l'air : double saut. Deux appuis rapides sur une direction : roulade. Stage 2 (falaise) : Z / flèche haut / Espace = sauter, S / flèche bas = descendre d'un rebord. Clic droit (quand Gron Gron a sa lance) : lancer la lance, puis aller la ramasser là où elle s'est plantée.</div>
 <div class="bar"><span>Options :</span>
@@ -35,16 +35,17 @@ small{font-size:9px;opacity:.75}
 <button id="skip">Revoir l'intro</button>
 <button id="st1">Aller au stage 1</button>
 <button id="st2">Aller au stage 2</button>
-<button id="st3">Stage secret</button>
+<button id="st3">Aller au nid</button>
+<button id="aim">Viseur : croix</button>
 <button id="st4a">Vaisseau (sans lance)</button>
 <button id="st4b">Vaisseau (avec lance)</button>
 </div>
-<small>Version 8 : la lance se lance comme un javelot (clic droit) et se ramasse là où elle se plante ; on n'atteint le stage secret qu'en sautant dans le vide à droite de la falaise ; nouveau stage devant le vaisseau (petits gris qui tirent des lasers, boss) ; cinématique finale différente si on a la lance ; lance et bâton redessinés. Les versions 1 à 7 restent jouables (dossiers v1 à v7).</small>
+<small>Version 9 : falaise sur toute la largeur, sortie par le haut, rebords revus ; double saut à hauteur fixe (corrige les sauts trop hauts) ; enchaînement falaise → nid → vaisseau ; viseur plus visible, 4 modèles au choix (bouton « Viseur »). Les versions 1 à 8 restent jouables (dossiers v1 à v8).</small>
 </main>
 <script>
 {
 const cv=document.getElementById('c'),X=cv.getContext('2d');X.imageSmoothingEnabled=false;
-const W=384,H=288,VER='v8';
+const W=384,H=288,VER='v9';
 const FL={x0:32,x1:352,y0:66,y1:256};// zone où l'on marche
 const DOOR={x0:168,x1:216};
 // ---------- palettes ----------
@@ -309,7 +310,7 @@ function drawHero(h,blink){const back=h.face==='up',fr=(vxMoving(h)&&(h.walk%0.3
 function vxMoving(h){return h.stop<=0&&(moveVec()||h.air||h.roll>0)}
 function draw(){X.save();if(shake>0)X.translate((Math.random()*4-2)|0,(Math.random()*4-2)|0);
  if(state==='title'){X.drawImage(room('ufo'),0,0);X.globalAlpha=.6;X.fillStyle=P['0'];X.fillRect(0,0,W,H);X.globalAlpha=1;
-  txt('GRON GRON',W/2,54,'3',16);txt('Prologue',W/2,78,'w');txt('Version 8',W/2,92,'2');
+  txt('GRON GRON',W/2,54,'3',16);txt('Prologue',W/2,78,'w');txt('Version 9',W/2,92,'2');
   const L=['Une famille, une clairière, des baies...','et un vaisseau venu du ciel.'];L.forEach((l,i)=>txt(l,W/2,124+i*14,'w'));
   const fr=(T*4|0)%2;shadow(192,214,16);X.drawImage(SPR.hero[fr],180,190);shadow(150,214,12);X.drawImage(SPR.dino[fr],142,198);shadow(234,214,16);X.drawImage(SPR.woman[0],222,190);
   if((T*2|0)%2)txt('Cliquer pour jouer',W/2,236,'3');X.restore();drawCaption();return}
@@ -353,16 +354,15 @@ function buildSide(){const o={L:'k',R:'k'};SPR.side=[spr(fix(heroSideTop.concat(
   if(f)ell(g,7,3.5,4.5,2.2,['n','j','Q']);else ell(g,7,12,4.5,2.2,['J','n','j']);return spr(outline(g))});
  SPR.dhead=[0,1].map(f=>{const g=grid(26,20);ell(g,13,8,9,6,['x','y','z']);if(f){ell(g,13,15,8,3,['x','y','z']);for(let i=0;i<5;i++){dot(g,7+i*3,11,'w');dot(g,8+i*3,13,'w')}}else ell(g,13,12,8,3,['x','y','z']);dot(g,9,6,'Y');dot(g,17,6,'Y');dot(g,9,5,'o');dot(g,17,5,'o');return spr(outline(g))});
 }
-const PLAT=[[16,150,256],[250,330,256],[110,230,214],[16,120,172],[260,340,172],[150,270,130],[40,150,88],[16,100,46]];
+const PLAT=[[16,150,256],[250,330,256],[110,230,214],[16,120,172],[260,370,172],[150,270,130],[240,315,88],[16,100,46],[185,260,46]];
 const HOLES=[{x:170,y:214,off:3},{x:215,y:130,off:8}];
 let sideBg=null;
 function drawSideBg(){const o=canvasOf(W,H),g=o.getContext('2d'),r=rng(23);const px=(c,x,y,w=1,h=1)=>{g.fillStyle=P[c];g.fillRect(x|0,y|0,w,h)};
  const blob=(cx,cy,rx,ry,ramp)=>{for(let y=-ry;y<=ry;y++)for(let x=-rx;x<=rx;x++){const nx=x/rx,ny=y/ry;if(nx*nx+ny*ny<=1){const d=nx*.5+ny*.8;px(d<-.4?ramp[2]:d>.45?ramp[0]:ramp[1],cx+x,cy+y)}}};
  px('S',0,0,W,H);for(let i=0;i<10;i++)px('L',r()*W,4+r()*30,20+r()*40,2);
  // paroi rocheuse
- for(let y=26;y<272;y++){const l=Math.round(6+Math.sin(y*.07)*5),rr=Math.round(350-Math.sin(y*.09+1)*5);px('r',l,y,rr-l,1);px('u',rr,y,2,1)}
- for(let i=0;i<8;i++)blob(362+r()*30,190+i*12,8+r()*6|0,5,['1','v','V'])
- for(let i=0;i<60;i++){const x=10+r()*330,y=30+r()*236,w=14+r()*30,h=8+r()*14;blob(x,y,w/2|0,h/2|0,['u','r','R'])}
+ px('r',0,26,W,246)
+ for(let i=0;i<70;i++){const x=r()*W,y=30+r()*236,w=14+r()*30,h=8+r()*14;blob(x,y,w/2|0,h/2|0,['u','r','R'])}
  for(let i=0;i<120;i++){const x=10+r()*364,y=30+r()*236;px('u',x,y,1+r()*4|0,1)}
  for(let i=0;i<14;i++){let x=14+r()*356,y=26+r()*40;for(let k=0;k<40+r()*60;k++){x+=r()*2-1;y+=1;px('u',x,y)}}
  for(let i=0;i<10;i++){const x=10+r()*364;let y=30+r()*140;const len=30+r()*70;for(let k=0;k<len;k++,y++){const xx=x+Math.sin(y*.3)*1.2;px('1',xx,y);if(r()<.3)px(r()<.5?'v':'V',xx+1,y,2,1)}}
@@ -377,25 +377,25 @@ function drawSideBg(){const o=canvasOf(W,H),g=o.getContext('2d'),r=rng(23);const
  // trous à dino
  for(const h of HOLES){for(let yy=-9;yy<=9;yy++)for(let xx=-12;xx<=12;xx++){const d=(xx/12)**2+(yy/9)**2;if(d<=1)px(d>.7?'u':'0',h.x+xx,h.y-14+yy)}}
  // sortie en haut
- px('0',16,20,22,26);px('J',18,22,18,24);for(let y=24;y<46;y+=4)px('j',20,y,14,1);
+ for(const ax of[60,192,324]){px('Y',ax-1,6,3,12);for(let k=0;k<5;k++)px('Y',ax-k,6+k,2*k+1,1)}
  sideBg=o}
 const st2={
  start(){if(!SPR.side)buildSide();drawSideBg();S={stageN:2,hero:{x:50,y:256,vx:0,vy:0,ground:true,dbl:false,face:1,walk:0,cd:0,stop:0,roll:0,rcd:0,drop:0},stones:[],birds:[],coinsOnFloor:[],parts:[],holes:HOLES.map(h=>({...h,t:h.off,bite:0})),birdT:2};state='intro';T=0;caption=''},
  key(k){const h=S.hero;if(k===' '||k==='z'||k==='w'||k==='arrowup')this.jump();
   if(k==='s'||k==='arrowdown'){if(h.ground&&h.y<256){h.drop=.2;h.ground=false;h.y+=2}}
   const d=KEYDIR[k];if(d==='left'||d==='right'){const now=performance.now();if(lastTap[d]&&now-lastTap[d]<250)this.roll(d==='left'?-1:1);lastTap[d]=now}},
- jump(){const h=S.hero;if(h.roll>0)return;if(h.ground){h.vy=-262;h.ground=false;h.dbl=false;beep(330,.12,'square',.04,520)}else if(!h.dbl){h.dbl=true;h.vy=Math.min(h.vy,0)-140;beep(440,.12,'square',.04,700);puff(h.x,h.y,'R',5)}},
+ jump(){const h=S.hero;if(h.roll>0)return;if(h.ground){h.vy=-262;h.ground=false;h.dbl=false;beep(330,.12,'square',.04,520)}else if(!h.dbl){h.dbl=true;h.vy=Math.min(h.vy,-170);beep(440,.12,'square',.04,700);puff(h.x,h.y,'R',5)}},
  roll(dir){const h=S.hero;if(!h.ground||h.rcd>0)return;h.roll=.25;h.rcd=.55;h.face=dir;beep(160,.15,'triangle',.05,90)},
  update(dt){for(const p of S.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.t-=dt}S.parts=S.parts.filter(p=>p.t>0);if(state==='dead')return;
   const h=S.hero;h.cd-=dt;h.stop-=dt;h.rcd-=dt;h.drop-=dt;
   let mx=0;for(const k in keys){const d=KEYDIR[k];if(d==='left')mx=-1;if(d==='right')mx=1}
   if(h.roll>0){h.roll-=dt;h.vx=h.face*190}else if(h.stop>0&&h.ground)h.vx=0;else{h.vx=mx*72;if(mx)h.face=mx}
   if(h.vx)h.walk+=dt;
-  const oy=h.y;h.vy+=600*dt;if(h.vy>400)h.vy=400;h.x+=h.vx*dt;h.y+=h.vy*dt;h.x=Math.max(10,h.x);if(h.x>392){st3.start();return}
+  const oy=h.y;h.vy+=600*dt;if(h.vy>400)h.vy=400;h.x+=h.vx*dt;h.y+=h.vy*dt;h.x=clamp(h.x,10,374);
   h.ground=false;if(h.vy>=0&&h.drop<=0)for(const[x0,x1,y]of PLAT){if(h.x>x0-6&&h.x<x1+6&&oy<=y+.5&&h.y>=y){h.y=y;h.vy=0;h.ground=true;h.dbl=false;break}}
   if(h.y>H+20){die();return}
-  // sortie en haut à gauche
-  if(h.y<=48&&h.x<36){state='end';T=0;beep(500,.3,'triangle',.05,900);return}
+  // sortie tout en haut
+  if(h.y<22){beep(500,.3,'triangle',.05,900);st3.start();return}
   // tir à 360° vers la souris
   if(btnL&&h.cd<=0&&h.roll<=0){let dx=mouse.x-h.x,dy=mouse.y-(h.y-14),dl=Math.hypot(dx,dy);if(dl<4){dx=h.face;dy=0;dl=1}h.face=dx<0?-1:1;S.stones.push({x:h.x,y:h.y-14,vx:dx/dl*160,vy:dy/dl*160,dist:0,b:0});h.cd=.35;h.stop=.2;beep(700,.05,'square',.03,400)}
   for(const s of S.stones){const px=s.x,py=s.y;s.x+=s.vx*dt;s.y+=s.vy*dt;s.dist+=160*dt;
@@ -433,7 +433,7 @@ const st2={
   for(const p of S.parts){X.fillStyle=P[p.c];X.fillRect(p.x|0,p.y|0,2,2)}},
  hud(){X.fillStyle=P['0'];X.fillRect(0,0,W,11);txt('PROLOGUE 2',4,2,'3',8,'left');txt('Pierre',W/2-40,2,'w');
   X.drawImage(SPR.coin[0],W/2+20,1);txt('x'+coins,W/2+30,2,'w',8,'left');txt('VIE 1',W-34,2,'3',8,'right');txt(VER,W-4,2,'w',8,'right');
-  if(state==='intro'){X.globalAlpha=.88;X.fillStyle=P['0'];X.fillRect(0,96,W,92);X.globalAlpha=1;txt('PROLOGUE – STAGE 2',W/2,106,'3',16);txt('La falaise',W/2,128,'w');txt('Grimpe jusqu\'à la sortie, en haut à gauche...',W/2,144,'2');txt('Z / Espace : sauter. S : descendre.',W/2,156,'2');if((T*2|0)%2)txt('Cliquer pour commencer',W/2,172,'3')}
+  if(state==='intro'){X.globalAlpha=.88;X.fillStyle=P['0'];X.fillRect(0,96,W,92);X.globalAlpha=1;txt('PROLOGUE – STAGE 2',W/2,106,'3',16);txt('La falaise',W/2,128,'w');txt('Grimpe jusqu\'à la sortie, tout en haut...',W/2,144,'2');txt('Z / Espace : sauter. S : descendre.',W/2,156,'2');if((T*2|0)%2)txt('Cliquer pour commencer',W/2,172,'3')}
   if(state==='dead'&&T>.6){X.globalAlpha=.9;X.fillStyle=P['0'];X.fillRect(0,110,W,56);X.globalAlpha=1;txt('Gron Gron est tombé !',W/2,122,'w');if(T>.8)txt('Cliquer pour recommencer (tes pièces sont gardées)',W/2,144,'3')}}};
 // ---------- STAGE SECRET : le nid de l'oiseau géant (vue du dessus) ----------
 let nestLayer=null;
@@ -495,7 +495,7 @@ const st3={
   for(const p of S.parts){X.fillStyle=P[p.c];X.fillRect(p.x|0,p.y|0,2,2)}},
  hud(){X.fillStyle=P['0'];X.fillRect(0,0,W,11);txt('STAGE SECRET',4,2,'3',8,'left');txt(hasSpear?'Pierre+Lance':'Pierre',W/2-40,2,'w');
   X.drawImage(SPR.coin[0],W/2+20,1);txt('x'+coins,W/2+30,2,'w',8,'left');txt('VIE 1',W-34,2,'3',8,'right');txt(VER,W-4,2,'w',8,'right');
-  if(state==='intro'){X.globalAlpha=.88;X.fillStyle=P['0'];X.fillRect(0,96,W,92);X.globalAlpha=1;txt('STAGE SECRET',W/2,106,'3',16);txt('Le nid de l\'oiseau géant',W/2,128,'w');txt('Tombé de la falaise... dans un nid !',W/2,144,'2');txt('Bats l\'oiseau pour reprendre ta lance.',W/2,156,'2');if((T*2|0)%2)txt('Cliquer pour commencer',W/2,172,'3')}
+  if(state==='intro'){X.globalAlpha=.88;X.fillStyle=P['0'];X.fillRect(0,96,W,92);X.globalAlpha=1;txt('STAGE SECRET',W/2,106,'3',16);txt('Le nid de l\'oiseau géant',W/2,128,'w');txt('En haut de la falaise... un nid géant !',W/2,144,'2');txt('Bats l\'oiseau pour reprendre ta lance.',W/2,156,'2');if((T*2|0)%2)txt('Cliquer pour commencer',W/2,172,'3')}
   if(state==='dead'&&T>.6){X.globalAlpha=.9;X.fillStyle=P['0'];X.fillRect(0,110,W,56);X.globalAlpha=1;txt('Gron Gron est tombé !',W/2,122,'w');if(T>.8)txt('Cliquer pour recommencer (tes pièces sont gardées)',W/2,144,'3')}}};
 // ---------- alien gris (boss) ----------
 function alien(armCut){const g=grid(48),R=['b','c','d'];
@@ -611,12 +611,24 @@ function drawCut4(){const t=T,c=C4,hx=lerp(c.hx,192,t),hy=lerp(c.hy,200,t),ax=19
  if(t>8.6&&t<11.6){X.save();X.translate(hx|0,hy|0);X.rotate(Math.PI/2);X.drawImage(img,-12,-12);X.restore()}else X.drawImage(img,hx-12|0,hy-16|0);
  if(t>10.2&&t<13.5){const a=(Math.sin(t*12)+1)/2;X.globalAlpha=.25+a*.35;X.fillStyle=P.e;X.beginPath();X.arc(hx,hy-4,14+a*5,0,7);X.fill();X.globalAlpha=1}}
 
+// ---------- viseur (4 modèles au choix) ----------
+const AIMS=['croix','cercle','lunette','flèche'];let aimType=+(localStorage.getItem('gg_aim')||0)%4;
+function drawAim(){if(!mouse.in)return;const x=Math.round(mouse.x),y=Math.round(mouse.y);X.save();
+ const two=(f)=>{X.fillStyle='#000';f(1);X.fillStyle='#fff';f(0)};
+ if(aimType===0)two(o=>{X.fillRect(x-7-o,y-1-o,5+2*o,3+2*o);X.fillRect(x+3-o,y-1-o,5+2*o,3+2*o);X.fillRect(x-1-o,y-7-o,3+2*o,5+2*o);X.fillRect(x-1-o,y+3-o,3+2*o,5+2*o)});
+ else if(aimType===1){X.lineWidth=4;X.strokeStyle='#000';X.beginPath();X.arc(x+.5,y+.5,7,0,7);X.stroke();X.lineWidth=2;X.strokeStyle='#ff3';X.beginPath();X.arc(x+.5,y+.5,7,0,7);X.stroke();two(o=>X.fillRect(x-1-o,y-1-o,3+2*o,3+2*o))}
+ else if(aimType===2){X.lineWidth=4;X.strokeStyle='#000';X.beginPath();X.arc(x+.5,y+.5,9,0,7);X.stroke();X.lineWidth=2;X.strokeStyle='#f44';X.beginPath();X.arc(x+.5,y+.5,9,0,7);X.stroke();two(o=>{X.fillRect(x-13-o,y-o,10+2*o,1+2*o);X.fillRect(x+4-o,y-o,10+2*o,1+2*o);X.fillRect(x-o,y-13-o,1+2*o,10+2*o);X.fillRect(x-o,y+4-o,1+2*o,10+2*o)})}
+ else{X.fillStyle='#000';X.beginPath();X.moveTo(x-1,y-2);X.lineTo(x+12,y+9);X.lineTo(x+6,y+10);X.lineTo(x+9,y+16);X.lineTo(x+6,y+17);X.lineTo(x+3,y+11);X.lineTo(x-1,y+15);X.closePath();X.fill();X.fillStyle='#fff';X.beginPath();X.moveTo(x+1,y+2);X.lineTo(x+9,y+9);X.lineTo(x+5,y+9);X.lineTo(x+7,y+14);X.lineTo(x+6,y+14);X.lineTo(x+4,y+9);X.lineTo(x+1,y+12);X.closePath();X.fill()}
+ X.restore()}
+const aimBtn=document.getElementById('aim');aimBtn.textContent='Viseur : '+AIMS[aimType];
+aimBtn.onclick=()=>{aimType=(aimType+1)%4;localStorage.setItem('gg_aim',aimType);aimBtn.textContent='Viseur : '+AIMS[aimType]};
+cv.addEventListener('mouseleave',()=>{mouse.in=false});
 // ---------- taille d'affichage : agrandissement entier ----------
 function fit(){const aw=Math.min(innerWidth-48,1240),ah=innerHeight-60;let s=Math.min(aw/W,ah/H);s=s>=2?Math.floor(s):Math.max(1,s);cv.style.width=W*s+'px';cv.style.height=H*s+'px'}
 addEventListener('resize',fit);
 build();pl();fit();
 let last=performance.now();
-function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);draw();requestAnimationFrame(loop)}
+function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);draw();drawAim();requestAnimationFrame(loop)}
 (document.fonts?document.fonts.load('8px "Press Start 2P"').catch(()=>{}):Promise.resolve()).then(()=>requestAnimationFrame(loop));
 window.__gg={st2,st3,st4,get C4(){return C4},setSpear:v=>{hasSpear=v},get S(){return S},get state(){return state},startStage,story,setState:v=>{state=v;T=0},jump,roll};
 }

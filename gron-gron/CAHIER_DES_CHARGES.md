@@ -151,6 +151,7 @@ Des boutons sautent directement à Stage 1, 2, 3, au Boss ou à la Cinématique.
 | v6 | Stage 2 du prologue : la falaise vue de côté (détails en section 18). |
 | v7 | 8 directions, falaise plus dure, stage secret du nid (détails en section 19). |
 | v8 | Lance-javelot, accès secret par le vide, stage devant le vaisseau, deux fins (détails en section 20). |
+| v9 | Falaise pleine largeur, sortie en haut, double saut corrigé, viseurs (détails en section 21). |
 
 ## 14. Où sont les fichiers
 
@@ -251,4 +252,14 @@ Les sections 2 à 10 décrivent la v3, qui reste jouable dans `v3/`. La v4 rempl
 - **Fin** : écran READY TO PLAY (Gron Gron avec le bras alien), clic = retour au titre.
 - **Boutons de test** : « Vaisseau (sans lance) » et « Vaisseau (avec lance) ».
 - v7 conservée dans `v7/index.html`.
+
+## 21. Version 9 : falaise revue et viseurs
+
+- **Falaise** : la paroi occupe toute la largeur (plus de ciel à gauche ni à droite). Le bord droit est un mur : plus de saut dans le vide.
+- **Rebords** (x début, x fin, y) : 16-150/256, 250-330/256, 110-230/214, 16-120/172, 260-370/172, 150-270/130, 240-315/88, 16-100/46, 185-260/46. Le rebord 40-150/88 est retiré ; 240-315/88 et 185-260/46 sont ajoutés (capture annotée de Gaël).
+- **Sortie** : tout en haut de l'écran (dépasser y = 22), signalée par 3 flèches jaunes.
+- **Double saut** : vitesse fixe (vy = -170), sans cumul. Saut simple environ 57 px, double saut au sommet environ 77 px (avant : jusqu'à 135 px).
+- **Enchaînement** : falaise → nid de l'oiseau géant (lance) → devant le vaisseau → fin.
+- **Viseur** : dessiné par le jeu, avec un contour noir. 4 modèles : croix (par défaut), cercle, lunette, flèche. Bouton « Viseur » sous le jeu ; le choix est mémorisé dans le navigateur.
+- v8 conservée dans `v8/index.html`.
 

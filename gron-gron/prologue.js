@@ -1,6 +1,6 @@
 // ---------- PROLOGUE : enchaînement des stages ----------
 CHAPTERS[0]={id:0,name:'Prologue',begin(){state='story';T=0;caption='';story.init()},
- next:{jungle:()=>st2.start(),falaise:()=>st4.start(),secret:()=>{stats.secret=true;st3.start()},nid:()=>st4.start()}};
+ next:{jungle:()=>st2.start(),falaise:()=>startStage('marais'),marais:()=>startStage('carriere'),carriere:()=>st4.start(),secret:()=>{stats.secret=true;st3.start()},nid:()=>st4.start()}};
 // ---------- l'histoire animée ----------
 const story={t:0,parts:[],
  init(){this.t=0;this.parts=[];const rn=Math.random;this.bflies=Array.from({length:7},(_,i)=>({x:60+rn()*260,y:90+rn()*150,p:rn()*6,c:['P','F','S','w'][i%4]}));this.birds=Array.from({length:4},(_,i)=>({x:-20-i*26,y:6+i*4+rn()*4}));this.flowers=Array.from({length:26},()=>({x:40+rn()*300|0,y:80+rn()*170|0,c:rn()<.5?'P':'F'}));this.fam=[{k:'woman',x:150,y:190},{k:'kid',x:122,y:206},{k:'kid',x:178,y:212}];this.gg={x:250,y:196};this.ship={x:440,y:-60,alt:120};this.spear=null},
@@ -99,7 +99,7 @@ const st2={
   // sortie tout en haut
   if(h.y<22){beep(500,.3,'triangle',.05,900);goNext('falaise');return}
   // tir à 360° vers la souris
-  if(btnL&&h.cd<=0&&h.roll<=0){let dx=mouse.x-h.x,dy=mouse.y-(h.y-14),dl=Math.hypot(dx,dy);if(dl<4){dx=h.face;dy=0;dl=1}h.face=dx<0?-1:1;throwStone(h,{x:h.x,y:h.y-14,vx:dx/dl*160,vy:dy/dl*160,dist:0,b:0});h.cd=stoneCd();h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
+  if(btnL&&h.cd<=0&&h.roll<=0&&stoneOk()){let dx=mouse.x-h.x,dy=mouse.y-(h.y-14),dl=Math.hypot(dx,dy);if(dl<4){dx=h.face;dy=0;dl=1}h.face=dx<0?-1:1;throwStone(h,{x:h.x,y:h.y-14,vx:dx/dl*160,vy:dy/dl*160,dist:0,b:0});h.cd=stoneCd();h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
   for(const s of S.stones){const px=s.x,py=s.y;s.x+=s.vx*dt;s.y+=s.vy*dt;s.dist+=160*dt;
    if(s.x<6||s.x>378){s.vx=-s.vx;s.x=clamp(s.x,6,378);s.b++;beep(900,.03,'square',.02)}
    if(s.y<14){s.vy=-s.vy;s.y=14;s.b++}

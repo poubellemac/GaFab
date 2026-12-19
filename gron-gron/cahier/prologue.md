@@ -21,3 +21,17 @@ Clairière paisible : papillons, oiseaux, fleurs. La famille cueille des baies. 
 - Avec la lance : le boss sort ; Gron Gron lance sa lance et lui coupe le bras ; l'alien riposte et coupe le bras de Gron Gron ; l'alien est téléporté ; le vaisseau s'envole ; Gron Gron s'écroule ; le bras alien se soude à lui : il devient immortel.
 - Sans la lance (boss vaincu) : l'alien coupe le bras de Gron Gron, Gron Gron lui coupe le bras avec une pierre taillée, puis même fin.
 - Écran READY TO PLAY, puis clic → résumé du chapitre.
+
+## v11 : deux chemins
+1. Stage 1, la clairière (vue du dessus) : petits dinos cracheurs, en vagues de 1, 2 et 3. Le dernier lâche le **bâton**, qui ouvre la porte du haut.
+2. Stage 2, la falaise (vue de côté) :
+   - **Chemin secret** : tuer une tête de dino, puis passer sur son trou avant qu'une nouvelle tête sorte. On arrive au **nid** (oiseau géant), on y récupère la **lance**, puis on passe devant le vaisseau.
+   - **Chemin normal** : la sortie du haut mène au stage 3.
+3. Stage 3, le marais (vue du dessus, mares, pas de rochers) : crocodiles à 3 PV, en vagues de 1, 2 et 3.
+   - Toutes les 2 à 3,5 s, un crocodile plonge pendant 2,5 s. Il devient alors invisible et intouchable, nage 2,2 fois plus vite vers Gron Gron, et des bulles bleues montrent où il passe.
+   - Il ne mord que quand il est sorti de l'eau. Le dernier lâche le **lien**.
+4. Stage 4, la carrière (sol gris, 3 rochers) : dinos cracheurs à 3 PV, en vagues de 2, 3 et 4 (9 en tout). Le dernier lâche la **pierre taillée**. Quand on la ramasse, le message « LA LANCE EST LÀ ! (2e arme) » s'affiche, et la lance est prête pour le vaisseau.
+5. Devant le vaisseau : 2 vagues de 3 petits gris. **Le boss n'est plus combattu au prologue** : après les gris, la cinématique de la lance se lance directement (bras coupés, bras alien soudé). Puis READY TO PLAY, le résumé et l'arbre.
+- Au prologue, Gron Gron ne lance qu'**un caillou à la fois** : il doit attendre que le caillou en vol disparaisse avant d'en lancer un autre.
+- Code : `startStage(kind)` avec `kind` = `jungle`, `marais` ou `carriere`. Les variantes sont dans `salles.js` (`STG`, `ITEMS`, `groundLayer`, `spawnCroc`, `crocStep`, `drawCroc`). L'enchaînement est dans `CHAPTERS[0].next` de `prologue.js`.
+- Boutons de test sous le jeu : Stage 1 (clairière), Stage 2 (falaise), Stage 3 (marais), Stage 4 (carrière), Nid (secret), Frise des âges (ouvre la frise dans un nouvel onglet), Vaisseau.

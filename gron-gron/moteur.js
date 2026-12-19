@@ -1,5 +1,5 @@
 const cv=document.getElementById('c'),X=cv.getContext('2d');X.imageSmoothingEnabled=false;
-const W=384,H=288,VER='v10.1';
+const W=384,H=288,VER='v11';
 const FL={x0:32,x1:352,y0:66,y1:256};// zone où l'on marche
 const DOOR={x0:168,x1:216};
 // ---------- palettes ----------
@@ -124,7 +124,7 @@ function click(){if(SCREENS[state]&&SCREENS[state].click){SCREENS[state].click()
  else if(state==='dead'&&T>.8){restartStage()}
  else if(state==='ready'&&T>1.5){chapterDone()}
  else if(state==='end'&&T>1){state='title';T=0}}
-function restartStage(){const n=S.stageN||1;if(n===2)st2.start();else if(n===3)st3.start();else if(n===4)st4.start();else startStage()}
+function restartStage(){const n=S.stageN||1;if(n===2)st2.start();else if(n===3)st3.start();else if(n===4)st4.start();else startStage(S.kind)}
 document.getElementById('skip').onclick=()=>startChapter(0);
 document.getElementById('ch1').onclick=()=>startChapter(1);
 document.getElementById('tree').onclick=()=>{state='tree';T=0;caption=''};
@@ -132,6 +132,9 @@ document.getElementById('reset').onclick=()=>{if(confirm('Remettre les pièces e
 document.getElementById('st1').onclick=()=>startStage();
 document.getElementById('st2').onclick=()=>st2.start();
 document.getElementById('st3').onclick=()=>st3.start();
+document.getElementById('stM').onclick=()=>{CH=CHAPTERS[0];startStage('marais')};
+document.getElementById('stC').onclick=()=>{CH=CHAPTERS[0];startStage('carriere')};
+document.getElementById('frise').onclick=()=>window.open('https://poubellemac.github.io/GaFab/gron-gron/frise-des-ages/','_blank');
 document.getElementById('st4a').onclick=()=>{hasSpear=false;st4.start()};
 document.getElementById('st4b').onclick=()=>{hasSpear=true;st4.start()};
 document.getElementById('snd').onclick=e=>{sound=!sound;e.target.textContent='Son : '+(sound?'oui':'non')};
@@ -160,6 +163,8 @@ function kill(){stats.kills++}
 // capacités : au prologue Gron Gron a tout ce qu'il savait faire ; ensuite, seulement ce qui est acheté dans l'arbre
 const PROLOGUE_CAN=['diag','roulade','dbl','tir360'];
 function can(a){return CH&&CH.id===0?PROLOGUE_CAN.includes(a):bought.has(a)}
+// cailloux en l'air en même temps : 1 au départ, +1 par achat (2, 3, 4 cailloux)
+const maxStones=()=>1+['c2','c3','c4'].filter(b=>can(b)).length,stoneOk=()=>S.stones.length<maxStones();
 const spd=()=>can('vite')?88:70,stoneRange=()=>can('taille')?W*.42:W/3,stoneDmg=()=>can('couteaux')?3:can('silex')?2:1,stoneCd=()=>can('silext')?.25:.35,coinR=()=>can('aimant')?40:12;
 // tir : la pierre part et le bras fait un petit geste
 function throwStone(h,s){S.stones.push(s);h.thr0=performance.now();h.tang=Math.atan2(s.vy,s.vx)}
@@ -175,7 +180,7 @@ function aimDir(h){let dx=mouse.x-h.x,dy=mouse.y-(h.y-10),dl=Math.hypot(dx,dy);i
 const LANCE_DMG=5,MASSUE_DMG=3,MASSUE_R=36;
 function chFire(h,targets,hit){if(h.cd>0||h.roll>0)return;if(S.spearInHand===undefined)S.spearInHand=true;
  for(let i=0;i<2;i++){if(!(i?btnR:btnL))continue;const w=slotW(i);if(w==='lance'&&!S.spearInHand)continue;const[fx,fy]=aimDir(h),ang=Math.atan2(fy,fx);h.thr0=performance.now();h.tang=ang;
-  if(w==='pierre'){S.stones.push({x:h.x+fx*8,y:h.y-4+fy*6,z:0,vx:fx*160,vy:fy*160,dist:0,b:0});h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
+  if(w==='pierre'){if(!stoneOk())continue;S.stones.push({x:h.x+fx*8,y:h.y-4+fy*6,z:0,vx:fx*160,vy:fy*160,dist:0,b:0});h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
   else if(w==='lance'){S.spearInHand=false;S.spearObj={x:h.x,y:h.y-8,vx:fx*230,vy:fy*230,dist:0,fly:true,ang};h.cd=.5;if(!h.air)h.stop=can('marche')?0:.3;beep(300,.2,'sawtooth',.05,900)}
   else{h.swing={t:.25,ang};h.cd=.5;if(!h.air)h.stop=can('marche')?0:.2;beep(200,.12,'triangle',.06,80);
    for(const e of targets()){const dx=e.x-h.x,dy=e.y-6-(h.y-8),d=Math.hypot(dx,dy);if(d<MASSUE_R+e.r&&dx*fx+dy*fy>=-2)hit(e,MASSUE_DMG,fx,fy)}}

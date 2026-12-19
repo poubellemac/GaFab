@@ -154,6 +154,7 @@ Des boutons sautent directement à Stage 1, 2, 3, au Boss ou à la Cinématique.
 | v9 | Falaise pleine largeur, sortie en haut, double saut corrigé, viseurs (détails en section 21). |
 | v10 | Modules, passage secret par le trou, geste du bras, résumé, arbre, chapitre 1 (détails en section 22 et dans `cahier/`). |
 | v10.1 | Chapitre 1 = les 3 premiers stages d'origine (raptors redessinés, aliens verts, sans nid ni boss) ; 2 arbres séparés (armes / personnage) ; 2 armes portées au choix ; lance 5 dégâts ; couteaux ; massue ; tir à 360° à acheter (détails dans `cahier/`). |
+| v11 | Prologue à 2 chemins : falaise → marais (crocodiles, lien) → carrière (pierre taillée, « la lance est là ») → vaisseau, ou trou secret → nid → vaisseau ; plus de combat de boss au prologue ; 1 caillou à la fois, +1 par achat jusqu'à 4 ; boutons de stage et de frise. |
 
 ## 14. Où sont les fichiers
 

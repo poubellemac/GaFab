@@ -14,7 +14,9 @@ Règles communes :
 | Branche | Achats (prix) | Terminée |
 |---|---|---|
 | Lance | déjà acquise (5 dégâts) | « Acquise » |
-| Cailloux | Pierre taillée (3) : portée +25 % ; Silex (5) : 2 dégâts ; Couteaux (8) : couteaux lancés, 3 dégâts | « Maître du couteau » |
+| Cailloux | 2 cailloux (3) ; Pierre taillée (4) : portée +25 % ; 3 cailloux (5) ; Silex (6) : 2 dégâts ; 4 cailloux (8) : la mitraillette ; Couteaux (10) : 3 dégâts | « Maître du couteau » |
+
+Au départ, Gron Gron ne lance qu'un caillou à la fois. Chaque achat « N cailloux » permet d'avoir N cailloux en l'air en même temps (`maxStones()` dans le moteur).
 | Massue | Massue (6) : coup en arc de 180°, portée 36 px, 3 dégâts | « Massue prête » |
 
 - **Armes portées** : 3 boutons (Cailloux ou Couteaux, Lance, Massue). Clic gauche sur un bouton : l'arme va sur le clic gauche. Clic droit : elle va sur le clic droit. Si l'arme est déjà sur l'autre clic, les deux armes s'échangent. Les boutons portent la marque G ou D. Par défaut : cailloux à gauche, lance à droite.

@@ -1,13 +1,13 @@
-function placeRocks(){const n=1+(Math.random()<.5?1:0),R=[];let tries=0;while(R.length<n&&tries++<200){const x=90+Math.random()*204,y=100+Math.random()*120;if(Math.hypot(x-192,y-220)<60)continue;if(R.some(o=>Math.hypot(o.x-x,o.y-y)<80))continue;R.push({x,y,r:12,v:R.length%2})}return R}
-function startStage(){applySkin();S={hero:{x:192,y:228,z:0,vz:0,face:'up',walk:0,cd:0,stop:0,roll:0,rcd:0,air:false,dbl:false,jvx:0,jvy:0},stones:[],spits:[],en:[],items:[],coinsOnFloor:[],parts:[],rocks:placeRocks(),wave:0,killed:0,spawnT:1.2,door:false,smoke:[]};
+function placeRocks(nn){const n=nn||1+(Math.random()<.5?1:0),R=[];let tries=0;while(R.length<n&&tries++<200){const x=90+Math.random()*204,y=100+Math.random()*120;if(Math.hypot(x-192,y-220)<60)continue;if(R.some(o=>Math.hypot(o.x-x,o.y-y)<80))continue;R.push({x,y,r:12,v:R.length%2})}return R}
+function startStage(kind){kind=kind||'jungle';applySkin();S={kind,waves:kind==='carriere'?[2,3,4]:[1,2,3],total:kind==='carriere'?9:6,hero:{x:192,y:228,z:0,vz:0,face:'up',walk:0,cd:0,stop:0,roll:0,rcd:0,air:false,dbl:false,jvx:0,jvy:0},stones:[],spits:[],en:[],items:[],coinsOnFloor:[],parts:[],rocks:kind==='marais'?[]:placeRocks(kind==='carriere'?3:0),wave:0,killed:0,spawnT:1.2,door:false,smoke:[]};
  state='intro';T=0;caption=''}
 // ---------- ennemis : petits dinos cracheurs ----------
 function spawnDino(){const s=Math.random()*3|0;let x,y,tx,ty;
  if(s===0){x=14;y=90+Math.random()*150;tx=44;ty=y}else if(s===1){x=370;y=90+Math.random()*150;tx=340;ty=y}else{x=40+Math.random()*300;if(Math.abs(x-192)<30)x+=60;y=50;tx=x;ty=78}
- S.en.push({x,y,tx,ty,r:6,hp:(CH&&CH.dinoHp)||1,sp:20,emerge:.9,flash:0,face:1,ai:'walk',aiT:1.5+Math.random()*1.5,ang:0});puff(x,y,'v',10);beep(120,.15,'sawtooth',.03)}
+ S.en.push({x,y,tx,ty,r:6,hp:(CH&&CH.dinoHp)||(S.kind==='carriere'?3:1),sp:20,emerge:.9,flash:0,face:1,ai:'walk',aiT:1.5+Math.random()*1.5,ang:0});puff(x,y,'v',10);beep(120,.15,'sawtooth',.03)}
 function hurt(e,fx,fy,dmg){e.hp-=dmg||stoneDmg();e.flash=.15;e.x+=fx*4;e.y+=fy*4;beep(e.hp>0?300:160,.08,'square',.05,60);puff(e.x,e.y-6,'y',e.hp>0?4:12);
  if(e.hp<=0){kill();S.en.splice(S.en.indexOf(e),1);S.killed++;S.coinsOnFloor.push({x:e.x,y:e.y,t:0,vz:60,z:0});
-  if(S.killed>=6&&CH.id){S.clearT=1.6;say('Salle vidée !',1.6)}else if(S.killed>=6){S.items.push({kind:'stick',x:clamp(e.x,50,330),y:clamp(e.y,90,240),t:0});say('Le dernier dino lâche un bâton ! Ramasse-le pour ouvrir le passage.',4)}else if(!S.en.length)S.spawnT=1}}
+  if(S.killed>=S.total&&CH.id){S.clearT=1.6;say('Salle vidée !',1.6)}else if(S.killed>=S.total){const k=S.kind==='marais'?'lien':S.kind==='carriere'?'pierre':'stick';S.items.push({kind:k,x:clamp(e.x,50,330),y:clamp(e.y,90,240),t:0});say('Le dernier ennemi lâche '+ITEMS[k].a+' ! Ramasse-le pour ouvrir le passage.',4)}else if(!S.en.length)S.spawnT=1}}
 // ---------- STAGE SECRET : le nid de l'oiseau géant (vue du dessus) ----------
 let nestLayer=null;
 function buildNest(){
@@ -32,7 +32,7 @@ const st3={
   if(h.air){h.z+=h.vz*dt;h.vz-=512*dt;if(h.z<=0){h.z=0;h.air=false}}
   const atDoor=S.door&&Math.abs(h.x-192)<16;h.x=clamp(h.x,atDoor&&h.y<FL.y0?178:FL.x0,atDoor&&h.y<FL.y0?206:FL.x1);h.y=clamp(h.y,atDoor?24:FL.y0,FL.y1);
   if(atDoor&&h.y<34){beep(500,.3,'triangle',.05,900);goNext('nid');return}
-  if(btnL&&h.cd<=0&&h.roll<=0){let dx=mouse.x-h.x,dy=mouse.y-(h.y-10),dl=Math.hypot(dx,dy);if(dl<4){[dx,dy]=DIRS[h.face];dl=1}h.face=dir4(dx,dy);throwStone(h,{x:h.x,y:h.y-8,vx:dx/dl*160,vy:dy/dl*160,dist:0,b:0});h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
+  if(btnL&&h.cd<=0&&h.roll<=0&&stoneOk()){let dx=mouse.x-h.x,dy=mouse.y-(h.y-10),dl=Math.hypot(dx,dy);if(dl<4){[dx,dy]=DIRS[h.face];dl=1}h.face=dir4(dx,dy);throwStone(h,{x:h.x,y:h.y-8,vx:dx/dl*160,vy:dy/dl*160,dist:0,b:0});h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
   const b=S.boss;
   for(const s of S.stones){s.x+=s.vx*dt;s.y+=s.vy*dt;s.dist+=160*dt;
    if(s.x<FL.x0-6||s.x>FL.x1+6){s.vx=-s.vx;s.x=clamp(s.x,FL.x0-6,FL.x1+6);s.b++}if(s.y<FL.y0-8||s.y>FL.y1+6){s.vy=-s.vy;s.y=clamp(s.y,FL.y0-8,FL.y1+6);s.b++}
@@ -105,7 +105,7 @@ const st4={
   const aim=()=>{let dx=mouse.x-h.x,dy=mouse.y-(h.y-10),dl=Math.hypot(dx,dy);if(dl<4){[dx,dy]=DIRS[h.face];dl=1}h.face=dir4(dx,dy);return[dx/dl,dy/dl]};
   const tg4=()=>[...S.en.filter(e=>!e.emerge),...(S.boss&&S.boss.hp>0&&!S.boss.emerge?[S.boss]:[])],h4=(e,d,fx,fy)=>this.hitEnemy(e,d,fx,fy,false);
   if(CH.id){chFire(h,tg4,h4);spearStep(dt,h,tg4,h4)}
-  else if(btnL&&h.cd<=0&&h.roll<=0){const[fx,fy]=aim();throwStone(h,{x:h.x,y:h.y-8,vx:fx*160,vy:fy*160,dist:0,b:0});h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
+  else if(btnL&&h.cd<=0&&h.roll<=0&&stoneOk()){const[fx,fy]=aim();throwStone(h,{x:h.x,y:h.y-8,vx:fx*160,vy:fy*160,dist:0,b:0});h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
   if(!CH.id&&btnR&&S.spearInHand&&h.cd<=0&&h.roll<=0){const[fx,fy]=aim();S.spearInHand=false;S.spearObj={x:h.x,y:h.y-8,vx:fx*230,vy:fy*230,dist:0,fly:true,ang:Math.atan2(fy,fx)};h.cd=.5;if(!h.air)h.stop=.3;beep(300,.2,'sawtooth',.05,900)}
   const targets=()=>[...S.en.filter(e=>!e.emerge),...(S.boss&&S.boss.hp>0&&!S.boss.emerge?[S.boss]:[])];
   for(const s of S.stones){s.x+=s.vx*dt;s.y+=s.vy*dt;s.dist+=160*dt;
@@ -122,6 +122,7 @@ const st4={
   if(S.phase==='waves'){if(S.wave===0){S.spawnT-=dt;if(S.spawnT<=0){S.wave=1;this.spawnGreys(3)}}
    else if(S.wave===1&&S.killed>=2&&S.en.length<=1){S.wave=2;this.spawnGreys(3);say('D\'autres petits gris arrivent !',2)}
    else if(S.wave===2&&S.killed>=6&&CH.id){S.phase='done';say('Les petits gris sont vaincus !',2);setTimeout(()=>{if(S.phase==='done')chapterDone()},1500)}
+   else if(S.wave===2&&S.killed>=6&&!CH.id){S.phase='boss';S.boss={x:192,y:30,ty:100,r:16,hp:20,sp:14,emerge:1.6,flash:0,ai:'walk',aiT:2,ang:0};startCut4(true);return}// prologue : plus de combat de boss
    else if(S.wave===2&&S.killed>=6){S.phase='boss';S.doorT=3;S.boss={x:192,y:30,ty:100,r:16,hp:20,sp:14,emerge:1.6,flash:0,ai:'walk',aiT:2,ang:0};
     if(!CH.id&&(S.spearInHand||S.spearObj)){startCut4(true);return}this.spawnGreys(2);say('Le chef des aliens sort du vaisseau !',2);beep(70,.8,'sawtooth',.05,40)}}
   // petits gris : marchent, visent 1 s, tirent un laser (portée 1/2 salle)
@@ -161,6 +162,32 @@ const st4={
   X.drawImage(SPR.coin[0],W/2+20,1);txt('x'+coins,W/2+30,2,'w',8,'left');txt('VIE 1',W-34,2,'3',8,'right')}txt(VER,W-4,2,'w',8,'right');
   if(state==='intro'){X.globalAlpha=.88;X.fillStyle=P['0'];X.fillRect(0,96,W,92);X.globalAlpha=1;txt(CH.id?'CHAPITRE 1 – STAGE 3':'DEVANT LE VAISSEAU',W/2,106,'3',16);txt(CH.id?'Devant le vaisseau':hasSpear?'Avec la lance':'Sans la lance',W/2,128,'w');txt(hasSpear?'Clic droit : lancer la lance (à ramasser ensuite).':'Attention aux lasers des petits gris !',W/2,146,'2');if((T*2|0)%2)txt('Cliquer pour commencer',W/2,170,'3')}
   if(state==='dead'&&T>.6){X.globalAlpha=.9;X.fillStyle=P['0'];X.fillRect(0,110,W,56);X.globalAlpha=1;txt('Gron Gron est tombé !',W/2,122,'w');if(T>.8)txt('Cliquer pour recommencer (tes pièces sont gardées)',W/2,144,'3')}}};
+// ---------- VARIANTES DE LA JUNGLE : le marais (stage 3) et la carrière (stage 4) du prologue ----------
+const STG={jungle:[1,'La clairière'],marais:[3,'Le marais'],carriere:[4,'La carrière']};
+const ITEMS={stick:{a:'un bâton',got:'Bâton obtenu ! Le passage est ouvert, en haut.'},lien:{a:'un lien',got:'Lien obtenu ! Le passage est ouvert, en haut.'},pierre:{a:'une pierre taillée',got:'Pierre taillée : LA LANCE EST LÀ ! (2e arme)'}};
+function itemSpr(k){if(k==='stick')return SPR.stick;if(SPR['it_'+k])return SPR['it_'+k];const g=grid(14);
+ if(k==='lien'){for(let a=0;a<6.3;a+=.15){dot(g,7+Math.cos(a)*5,7+Math.sin(a)*3.5,'t');dot(g,7+Math.cos(a)*3,7+Math.sin(a)*2,'T')}dot(g,12,9,'t');dot(g,13,10,'t')}
+ else{ell(g,7,8,5,4,['u','r','R']);for(let i=0;i<4;i++)dot(g,4+i,5-i*.5,'R');dot(g,8,9,'u');dot(g,6,10,'u')}
+ return SPR['it_'+k]=spr(outline(g))}
+const groundCache={};
+function groundLayer(k){if(groundCache[k])return groundCache[k];const o=canvasOf(W,H),g=o.getContext('2d'),r=rng(k==='marais'?11:12);
+ if(k==='marais'){for(const[x,y,rx,ry]of[[90,120,34,14],[300,170,40,16],[160,215,30,11],[250,96,26,10]]){g.fillStyle='#2d5e5a';g.beginPath();g.ellipse(x,y,rx+3,ry+3,0,0,7);g.fill();g.fillStyle='#3f8a86';g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill();g.fillStyle='#9cd8f0';for(let i=0;i<4;i++)g.fillRect(x-rx/2+r()*rx|0,y-ry/2+r()*ry|0,4,1)
+   g.fillStyle='#4a7e2e';for(let i=0;i<5;i++){const a=r()*6.28,px=x+Math.cos(a)*(rx+2),py=y+Math.sin(a)*(ry+2);g.fillRect(px|0,py-6|0,1,6);g.fillStyle='#6e5432';g.fillRect(px|0,py-8|0,1,2);g.fillStyle='#4a7e2e'}}}
+ else{g.globalAlpha=.45;g.fillStyle='#8e8a80';g.fillRect(FL.x0-6,FL.y0-4,FL.x1-FL.x0+12,FL.y1-FL.y0+14);g.globalAlpha=1;for(let i=0;i<260;i++){g.fillStyle=r()<.5?'#5a5650':'#c0bcb0';g.fillRect(FL.x0+r()*(FL.x1-FL.x0)|0,FL.y0+r()*(FL.y1-FL.y0)|0,2,1)}}
+ return groundCache[k]=o}
+// crocodiles du marais : plongent (invisibles et intouchables), des bulles montrent où ils vont
+function crocFrames(){if(SPR.croc)return SPR.croc;const R=['1','q','g'];
+ return SPR.croc=[0,1].map(f=>{const g=grid(26,12);for(let x=0;x<6;x++){dot(g,x,6,'q');if(x>1)dot(g,x,7,'1')}ell(g,12,6,8,3.2,R);ell(g,21,6.5,4.5,2,R);dot(g,25,6,'q');dot(g,25,7,'q');
+  dot(g,18,3,'Y');dot(g,19,3,'o');dot(g,22,8,'w');dot(g,24,8,'w');for(const x of[7,10,13,16])dot(g,x,3,'1');
+  const L=f?[[8,9],[7,10],[15,9],[16,10]]:[[8,9],[9,10],[15,9],[14,10]];for(const[x,y]of L)dot(g,x,y,'q');return spr(outline(g))})}
+function spawnCroc(){crocFrames();const s=Math.random()*2|0,x=s?60:324,y=110+Math.random()*110;
+ S.en.push({croc:1,x,y,tx:x,ty:y,r:8,hp:3,sp:22,emerge:.9,flash:0,face:1,ai:'walk',aiT:2+Math.random()*2,dive:0,bub:0});puff(x,y,'S',10);beep(110,.2,'sine',.04,60)}
+function crocStep(e,h,dt,dx,dy,d){
+ if(e.dive>0){e.dive-=dt;e.x+=dx/d*e.sp*2.2*dt;e.y+=dy/d*e.sp*2.2*dt;e.bub-=dt;if(e.bub<=0){e.bub=.12;S.parts.push({x:e.x+Math.random()*8-4,y:e.y-2,vx:0,vy:-10,t:.5,c:'L'})}
+  if(e.dive<=0){e.dive=0;puff(e.x,e.y-4,'S',8);beep(200,.15,'sine',.04,400);e.aiT=2+Math.random()*1.5}}
+ else{e.x+=dx/d*e.sp*dt;e.y+=dy/d*e.sp*dt;if(e.aiT<=0){e.dive=2.5;puff(e.x,e.y-4,'S',8);beep(300,.2,'sine',.04,120)}}
+ e.x=clamp(e.x,FL.x0,FL.x1);e.y=clamp(e.y,FL.y0,FL.y1);pushOut(e,e.r);if(!e.dive&&d<e.r+8&&h.z<6)die()}
+function drawCroc(e){if(e.dive>0)return;shadow(e.x,e.y+1,18,.3);if(e.flash>0&&(T*30|0)%2)return;X.save();X.translate(e.x|0,e.y|0);if(e.face<0)X.scale(-1,1);X.drawImage(crocFrames()[(T*4|0)%2],-13,-11);X.restore()}
 // ---------- STAGE JUNGLE (stage 1 du prologue et des chapitres) ----------
 const jungle={
  update(dt){
@@ -178,25 +205,26 @@ const jungle={
  const atDoor=S.door&&Math.abs(h.x-192)<16;
  h.x=clamp(h.x,atDoor&&h.y<FL.y0?178:FL.x0,atDoor&&h.y<FL.y0?206:FL.x1);h.y=clamp(h.y,atDoor?24:FL.y0,FL.y1);
  if(h.z<6)pushOut(h,7);
- if(atDoor&&h.y<34){beep(500,.3,'triangle',.05,900);goNext('jungle');return}
+ if(atDoor&&h.y<34){beep(500,.3,'triangle',.05,900);goNext(S.kind);return}
  if(S.clearT){S.clearT-=dt;if(S.clearT<=0){beep(500,.3,'triangle',.05,900);goNext('jungle');return}}
- const tg=()=>S.en.filter(e=>!e.emerge);
+ const tg=()=>S.en.filter(e=>!e.emerge&&!e.dive);
  if(CH.id){chFire(h,tg,(e,d,fx,fy)=>hurt(e,fx,fy,d));spearStep(dt,h,tg,(e,d,fx,fy)=>hurt(e,fx,fy,d))}
  // tir : pierre, arrêt de 0,2 s
- else if(btnL&&h.cd<=0&&h.roll<=0){let dx=mouse.x-h.x,dy=mouse.y-(h.y-10),dl=Math.hypot(dx,dy);if(dl<4){[dx,dy]=DIRS[h.face];dl=1}const fx=dx/dl,fy=dy/dl;h.face=dir4(fx,fy);
+ else if(btnL&&h.cd<=0&&h.roll<=0&&stoneOk()){let dx=mouse.x-h.x,dy=mouse.y-(h.y-10),dl=Math.hypot(dx,dy);if(dl<4){[dx,dy]=DIRS[h.face];dl=1}const fx=dx/dl,fy=dy/dl;h.face=dir4(fx,fy);
   throwStone(h,{x:h.x+fx*8,y:h.y+fy*6,z:Math.max(8,h.z+8),vx:fx*160,vy:fy*160,dist:0,b:0});h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
  for(const s of S.stones){const st=160*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.dist+=st;
   if(s.x<FL.x0-6||s.x>FL.x1+6){s.vx=-s.vx;s.x=clamp(s.x,FL.x0-6,FL.x1+6);s.b++;beep(900,.03,'square',.02)}
   if(s.y<FL.y0-8||s.y>FL.y1+6){s.vy=-s.vy;s.y=clamp(s.y,FL.y0-8,FL.y1+6);s.b++;beep(900,.03,'square',.02)}
   for(const k of S.rocks){const dx=s.x-k.x,dy=s.y-k.y,d=Math.hypot(dx,dy);if(d<k.r+2){const nx=dx/d,ny=dy/d,dp=s.vx*nx+s.vy*ny;if(dp<0){s.vx-=2*dp*nx;s.vy-=2*dp*ny;s.b++;beep(900,.03,'square',.02)}s.x=k.x+nx*(k.r+2);s.y=k.y+ny*(k.r+2)}}
   if(s.dist>stoneRange()){s.dead=1;puff(s.x,s.y,'r',3);continue}
-  for(const e of S.en)if(!e.emerge&&Math.hypot(e.x-s.x,e.y-6-s.y)<e.r+3){s.dead=1;if(s.b>0){S.coinsOnFloor.push({x:e.x+8,y:e.y,t:0,vz:80,z:0,bonus:1});say('Touché par rebond : pièce d\'or bonus !',1.5)}hurt(e,s.vx/160,s.vy/160);break}}
+  for(const e of S.en)if(!e.emerge&&!e.dive&&Math.hypot(e.x-s.x,e.y-6-s.y)<e.r+3){s.dead=1;if(s.b>0){S.coinsOnFloor.push({x:e.x+8,y:e.y,t:0,vz:80,z:0,bonus:1});say('Touché par rebond : pièce d\'or bonus !',1.5)}hurt(e,s.vx/160,s.vy/160);break}}
  S.stones=S.stones.filter(s=>!s.dead);
  // vagues : 1, puis 2, puis 3
- if(S.wave<3&&S.en.length===0&&S.killed<6){S.spawnT-=dt;if(S.spawnT<=0){S.wave++;say('Vague '+S.wave+' / 3',1.5);for(let i=0;i<S.wave;i++)spawnDino()}}
+ if(S.wave<S.waves.length&&S.en.length===0&&S.killed<S.total){S.spawnT-=dt;if(S.spawnT<=0){const n=S.waves[S.wave];S.wave++;say('Vague '+S.wave+' / '+S.waves.length,1.5);for(let i=0;i<n;i++)(S.kind==='marais'?spawnCroc:spawnDino)()}}
  // dinos
  for(const e of S.en){e.flash-=dt;if(e.emerge>0){e.emerge-=dt;e.x+=(e.tx-e.x)*Math.min(1,dt*3);e.y+=(e.ty-e.y)*Math.min(1,dt*3);if(e.emerge<0)e.emerge=0;continue}
   const dx=h.x-e.x,dy=h.y-e.y,d=Math.hypot(dx,dy)||1;e.face=dx<0?-1:1;e.aiT-=dt;
+  if(e.croc){crocStep(e,h,dt,dx,dy,d);continue}
   if(e.ai==='walk'){e.x+=dx/d*e.sp*dt;e.y+=dy/d*e.sp*dt;if(e.aiT<=0&&d<170){e.ai='aim';e.aiT=.6;e.ang=Math.atan2(h.y-6-(e.y-8),h.x-e.x);beep(250,.3,'sine',.03,500)}}
   else if(e.ai==='aim'&&e.aiT<=0){S.spits.push({x:e.x+e.face*6,y:e.y-8,vx:Math.cos(e.ang)*80,vy:Math.sin(e.ang)*80});e.ai='walk';e.aiT=2.5+Math.random();beep(180,.12,'square',.04,90)}
   for(const o of S.en)if(o!==e){const ox=e.x-o.x,oy=e.y-o.y,od=Math.hypot(ox,oy)||1;if(od<14){e.x+=ox/od*20*dt;e.y+=oy/od*20*dt}}
@@ -209,19 +237,19 @@ const jungle={
  for(const c of S.coinsOnFloor){c.t+=dt;if(c.vz||c.z>0){c.z+=c.vz*dt;c.vz-=300*dt;if(c.z<0){c.z=0;c.vz=c.vz<-30?-c.vz*.4:0}}
   if(Math.hypot(c.x-h.x,c.y-h.y)<coinR()&&h.z<10){c.got=1;gainCoin();beep(988,.06,'square',.04);setTimeout(()=>beep(1318,.1,'square',.04),60)}}
  S.coinsOnFloor=S.coinsOnFloor.filter(c=>!c.got&&c.t<10);
- for(const it of S.items){it.t+=dt;if(Math.hypot(it.x-h.x,it.y-h.y)<12){it.got=1;S.door=true;beep(600,.1,'square',.05);setTimeout(()=>beep(900,.15,'square',.05),100);say('Bâton obtenu ! Le passage est ouvert, en haut.',3)}}
+ for(const it of S.items){it.t+=dt;if(Math.hypot(it.x-h.x,it.y-h.y)<12){it.got=1;S.door=true;if(it.kind==='pierre')hasSpear=true;beep(600,.1,'square',.05);setTimeout(()=>beep(900,.15,'square',.05),100);if(it.kind==='pierre')setTimeout(()=>beep(1200,.3,'square',.05),250);say(ITEMS[it.kind].got,4)}}
  S.items=S.items.filter(i=>!i.got);
  },
  draw(){
- X.drawImage(room(S.door?'open-ufo':'ufo'),0,0);
+ X.drawImage(room(S.door?'open-ufo':'ufo'),0,0);if(S.kind!=='jungle')X.drawImage(groundLayer(S.kind),0,0);
  // fumée de l'OVNI au loin
  for(let i=0;i<6;i++){const k=((T*.25+i/6)%1);X.globalAlpha=.6*(1-k);X.fillStyle=P.c;X.fillRect(310+Math.sin(T+i)*3+k*8|0,22-k*22|0,3+k*4|0,3+k*3|0)}X.globalAlpha=1;
  // objets au sol
- for(const it of S.items){const y=it.y-Math.abs(Math.sin(it.t*4))*3;shadow(it.x,it.y+5,12);X.drawImage(SPR.stick,it.x-7|0,y-10|0);if((it.t*3|0)%2){X.fillStyle=P.w;X.fillRect(it.x+5|0,y-12|0,1,1)}}
+ for(const it of S.items){const y=it.y-Math.abs(Math.sin(it.t*4))*3;shadow(it.x,it.y+5,12);X.drawImage(itemSpr(it.kind),it.x-7|0,y-10|0);if((it.t*3|0)%2){X.fillStyle=P.w;X.fillRect(it.x+5|0,y-12|0,1,1)}}
  for(const c of S.coinsOnFloor){if(c.t>7&&(c.t*(c.t>9?16:8)|0)%2)continue;shadow(c.x,c.y+3,8,.25);X.drawImage(SPR.coin[(c.t*8|0)%4],c.x-4|0,c.y-6-c.z|0)}
  // tout ce qui a une profondeur, trié par y
  const L=[];for(const k of S.rocks)L.push({y:k.y+6,d:()=>{shadow(k.x,k.y+8,28,.3);X.drawImage(SPR.rock[k.v],k.x-15|0,k.y-14|0)}});
- for(const e of S.en)L.push({y:e.y,d:()=>{shadow(e.x,e.y+1,12,.3);if(e.flash>0&&(T*30|0)%2)return;const img=e.ai==='aim'?SPR.dino[2]:SPR.dino[(T*5|0)%2];X.save();X.translate(e.x|0,e.y|0);if(e.face<0)X.scale(-1,1);X.drawImage(img,-8,-15);X.restore();if(e.ai==='aim'&&(T*12|0)%2){X.fillStyle=P.Z;X.fillRect(e.x+e.face*8|0,e.y-12|0,2,2)}}});
+ for(const e of S.en)L.push({y:e.y,d:()=>{if(e.croc){drawCroc(e);return}shadow(e.x,e.y+1,12,.3);if(e.flash>0&&(T*30|0)%2)return;const img=e.ai==='aim'?SPR.dino[2]:SPR.dino[(T*5|0)%2];X.save();X.translate(e.x|0,e.y|0);if(e.face<0)X.scale(-1,1);X.drawImage(img,-8,-15);X.restore();if(e.ai==='aim'&&(T*12|0)%2){X.fillStyle=P.Z;X.fillRect(e.x+e.face*8|0,e.y-12|0,2,2)}}});
  const h=S.hero;L.push({y:h.y+.5,d:()=>{if(state==='dead'){if(T<.6)drawHero(h,(T*20|0)%2)}else drawHero(h,false)}});
  L.sort((a,b)=>a.y-b.y).forEach(o=>o.d());
  for(const p of S.spits){shadow(p.x,p.y+9,8,.25);X.drawImage(SPR.spit,p.x-4|0,p.y-4|0)}
@@ -230,8 +258,8 @@ const jungle={
  for(const p of S.parts){X.fillStyle=P[p.c];X.fillRect(p.x|0,p.y|0,2,2)}
  X.restore();
  // HUD
- X.fillStyle=P['0'];X.fillRect(0,0,W,11);if(CH.id)chHud('CH1-'+(CH.st||1));else{txt('PROLOGUE 1',4,2,'3',8,'left');txt('Pierre',W/2-40,2,'w');
+ X.fillStyle=P['0'];X.fillRect(0,0,W,11);if(CH.id)chHud('CH1-'+(CH.st||1));else{txt('PROLOGUE '+STG[S.kind][0],4,2,'3',8,'left');txt('Pierre',W/2-40,2,'w');
  X.drawImage(SPR.coin[0],W/2+20,1);txt('x'+coins,W/2+30,2,'w',8,'left');txt('VIE 1',W-34,2,'3',8,'right')}txt(VER,W-4,2,'w',8,'right');
- if(state==='intro'){X.globalAlpha=.88;X.fillStyle=P['0'];X.fillRect(0,100,W,76);X.globalAlpha=1;txt(CH.id?'CHAPITRE 1 – STAGE '+(CH.st||1):'PROLOGUE – STAGE 1',W/2,112,'3',16);txt(CH.id&&CH.st===2?'Les raptors coriaces (3 PV)':'La clairière',W/2,136,'w');if((T*2|0)%2)txt('Cliquer pour commencer',W/2,156,'2')}
+ if(state==='intro'){X.globalAlpha=.88;X.fillStyle=P['0'];X.fillRect(0,100,W,76);X.globalAlpha=1;txt(CH.id?'CHAPITRE 1 – STAGE '+(CH.st||1):'PROLOGUE – STAGE '+STG[S.kind][0],W/2,112,'3',16);txt(CH.id&&CH.st===2?'Les raptors coriaces (3 PV)':STG[S.kind][1],W/2,136,'w');if((T*2|0)%2)txt('Cliquer pour commencer',W/2,156,'2')}
  if(state==='dead'&&T>.6){X.globalAlpha=.9;X.fillStyle=P['0'];X.fillRect(0,110,W,56);X.globalAlpha=1;txt('Gron Gron est tombé !',W/2,122,'w');if(T>.8)txt('Cliquer pour recommencer (tes pièces sont gardées)',W/2,144,'3')}
  drawCaption()}};

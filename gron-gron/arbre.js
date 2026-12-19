@@ -5,7 +5,7 @@
 // Plus tard : un rond « compagnon » attaché à Gron Gron ouvrira l'arbre de l'animal.
 const TREE_W=[
  {id:'lance',name:'Lance',done:'Acquise',nodes:[],x:192,y:58},
- {id:'cailloux',name:'Cailloux',done:'Maître du couteau',nodes:[['taille','Pierre taillée',3,'Portée +25 %'],['silex','Silex',5,'2 dégâts par caillou'],['couteaux','Couteaux',8,'Couteaux lancés : 3 dégâts']],x:80,y:110},
+ {id:'cailloux',name:'Cailloux',done:'Maître du couteau',nodes:[['c2','2 cailloux',3,'2 cailloux en l\'air à la fois'],['taille','Pierre taillée',4,'Portée +25 %'],['c3','3 cailloux',5,'3 cailloux à la fois'],['silex','Silex',6,'2 dégâts par caillou'],['c4','4 cailloux',8,'4 cailloux : la mitraillette !'],['couteaux','Couteaux',10,'Couteaux lancés : 3 dégâts']],x:80,y:110},
  {id:'massue',name:'Massue',done:'Massue prête',nodes:[['massue','Massue',6,'Coup en arc de 180° : 3 dégâts']],x:304,y:110}];
 const TREE_P=[
  {id:'depl',name:'Déplacement',done:'Acrobate',nodes:[['diag','Diagonales',3,'Marcher en diagonale'],['vite','Pas rapide',5,'Marche plus vite'],['roulade','Roulade',5,'Double appui sur une direction'],['dbl','Double saut',8,'Espace en l\'air'],['aimant','Aimant à pièces',5,'Ramasse les pièces de loin']],x:80,y:110},

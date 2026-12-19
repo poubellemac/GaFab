@@ -83,23 +83,51 @@
                  background: var(--tres-fonce); border-radius: 4px; margin-top: 5px; font-size: 14px; }
   #liste .item small { color: var(--sol); }
   #liste .item.courante { outline: 2px solid var(--sol); }
+  .mini { display: block; margin: 0; font-weight: 400; }
+  .mini > span { display: none; font-size: 11px; font-weight: 700; color: #4d6236; }
+  .coms { margin-top: 12px; border-top: 2px solid var(--bord); padding-top: 10px; }
+  .coms > b { font-family: "Press Start 2P", monospace; font-size: 9px; color: var(--fonce); display: block; margin-bottom: 6px; }
+  .com { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: start; padding: 7px 9px; margin-bottom: 6px;
+         border-left: 4px solid var(--alerte); background: #fff6f2; border-radius: 3px; }
+  .com.corrige { border-left-color: var(--clair); background: #f1f6e4; color: #5d7044; }
+  .com .txt { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .com .qui { grid-column: 1 / -1; font-size: 12px; color: #6a7a55; }
+  .com .stage-de { font-weight: 700; }
+  .com button { padding: 3px 8px; font-size: 12px; }
+  .ajout-com { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: end; }
+  .ajout-com textarea { min-height: 40px; }
+  .bilan { font-weight: 600; margin-bottom: 8px; }
+  .vide-com { font-size: 13px; color: #6a7a55; margin: 0 0 6px; }
   footer { text-align: center; color: var(--sol); font-size: 12px; padding: 0 12px 30px; }
   @media (max-width: 720px) {
     .ligne, .ligne.attaque { grid-template-columns: 1fr 1fr; }
     .ligne.entete { display: none; }
+    .mini > span { display: block; }
+    /* téléphone : barre non collante, champs en 16 px (pas de zoom), boutons faciles à toucher */
+    .barre { position: static; }
+    .barre button { flex: 1 1 45%; }
+    header h1 { font-size: 15px; }
+    main { padding: 12px 8px 40px; }
+    .corps { padding: 10px; }
+    .bloc { padding: 9px; }
+    input[type=text], input[type=number], input[type=password], textarea, select { font-size: 16px; }
+    button { min-height: 44px; }
+    .etape { grid-template-columns: 26px 1fr auto; }
+    .ajout-com { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
 <header>
   <h1>FICHE CHAPITRE</h1>
-  <p style="font-size:12px;opacity:.8;margin:0 0 6px">Version v7 · 17/12/2026</p>
+  <p style="font-size:12px;opacity:.8;margin:0 0 6px">Version v8 · 19/12/2026</p>
   <p>Gron Gron : décrire un nouveau chapitre du jeu <span class="badge">EN TEST</span></p>
   <p style="margin-top:6px;font-size:12px">La fiche est gardée dans ce navigateur pendant que tu la remplis. « Enregistrer en ligne » l'envoie à l'équipe.</p>
 </header>
 
 <div class="barre">
-  <button type="button" id="btnExemple">Charger l'exemple : Prologue</button>
+  <button type="button" id="btnExemple">Charger : Prologue (jeu v11.1)</button>
+  <button type="button" id="btnChap1">Charger : Chapitre 1 (jeu v11.1)</button>
   <button type="button" id="btnVider">Nouvelle fiche vide</button>
   <button type="button" id="btnImporter">Importer un fichier</button>
   <button type="button" id="btnExporter">Exporter la fiche (JSON)</button>
@@ -253,6 +281,18 @@
   </div>
 </section>
 
+<!-- 10. COMMENTAIRES -->
+<section class="rub" id="rub-coms">
+  <h2>10. Commentaires et bugs</h2>
+  <div class="corps">
+    <p class="aide">Les commentaires sont enregistrés en ligne (code équipe en haut), avec le prénom et la date. Ils ne s'effacent jamais : on les marque « corrigé ».
+      Chaque stage a aussi sa propre zone de commentaires, sous son bloc.</p>
+    <div id="bilan-coms" class="bilan"></div>
+    <div class="coms" data-coms data-general></div>
+    <button type="button" class="discret" id="btnComsMaj">Recharger les commentaires</button>
+  </div>
+</section>
+
 <!-- EXPORT -->
 <section class="rub" id="sortie">
   <h2>Fiche exportée (JSON)</h2>
@@ -287,28 +327,29 @@
       <div class="champ"><label>Déclenchement des vagues</label><input type="text" data-s="declenchement" placeholder="ex. quand la précédente est morte"></div>
       <div class="champ"><label>Objet de fin</label><input type="text" data-s="objet_fin" placeholder="ex. bâton"></div>
     </div>
+    <div class="coms" data-coms></div>
   </div>
 </template>
 
 <template id="tpl-ennemi">
   <div class="ligne ennemi">
-    <input type="text" data-e="type" placeholder="Type">
-    <input type="text" data-e="taille" placeholder="Taille">
-    <input type="number" min="0" data-e="pv" placeholder="PV">
-    <input type="number" min="0" data-e="vitesse" placeholder="px/s">
-    <input type="text" data-e="degats" placeholder="Dégâts">
-    <input type="text" data-e="origine" placeholder="Origine">
-    <input type="number" min="0" data-e="nombre" placeholder="Nb">
+    <label class="mini"><span>Type d'ennemi</span><input type="text" data-e="type" placeholder="Type"></label>
+    <label class="mini"><span>Taille (px)</span><input type="text" data-e="taille" placeholder="Taille"></label>
+    <label class="mini"><span>PV</span><input type="number" min="0" data-e="pv" placeholder="PV"></label>
+    <label class="mini"><span>Vitesse (px/s)</span><input type="number" min="0" data-e="vitesse" placeholder="px/s"></label>
+    <label class="mini"><span>Dégâts</span><input type="text" data-e="degats" placeholder="Dégâts"></label>
+    <label class="mini"><span>Origine</span><input type="text" data-e="origine" placeholder="Origine"></label>
+    <label class="mini"><span>Nombre</span><input type="number" min="0" data-e="nombre" placeholder="Nb"></label>
     <button type="button" class="retirer" data-retirer title="Retirer">✕</button>
   </div>
 </template>
 
 <template id="tpl-attaque">
   <div class="ligne attaque">
-    <input type="text" data-a="nom" placeholder="Nom">
-    <input type="text" data-a="degats" placeholder="Dégâts">
-    <input type="number" min="0" step="0.1" data-a="charge" placeholder="s">
-    <input type="text" data-a="direction" placeholder="Direction / forme">
+    <label class="mini"><span>Nom</span><input type="text" data-a="nom" placeholder="Nom"></label>
+    <label class="mini"><span>Dégâts</span><input type="text" data-a="degats" placeholder="Dégâts"></label>
+    <label class="mini"><span>Charge (s)</span><input type="number" min="0" step="0.1" data-a="charge" placeholder="s"></label>
+    <label class="mini"><span>Direction / forme</span><input type="text" data-a="direction" placeholder="Direction / forme"></label>
     <button type="button" class="retirer" data-retirer title="Retirer">✕</button>
   </div>
 </template>
@@ -326,44 +367,71 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const form = $("#fiche");
 
 /* ---------- Exemple : le Prologue (d'après CAHIER_DES_CHARGES.md) ---------- */
+/* ---------- Chapitres du jeu (d'après gron-gron/cahier/, jeu v11.1) ---------- */
+const DINO = (pv, n) => ({ type: "Petit dino cracheur", taille: "20 × 16", pv, vitesse: 20, degats: "contact ou crachat (80 px/s) = mort", origine: "murs gauche, droite ou haut (0,9 s pour sortir)", nombre: n });
+const GRIS = { type: "Petit gris", taille: "12 × 12", pv: 5, vitesse: 20, degats: "contact ou laser = mort", origine: "porte du vaisseau", nombre: 6 };
 const PROLOGUE = {
   format: FORMAT, version: 1,
-  identite: { numero: 0, nom: "Le Prologue", epoque: "Préhistoire (avec quelques dinosaures)",
-    style: "Game Boy (4 verts)", palette: "#0f380f, #306230, #8bac0f, #9bbc0f, #e0f8c0 (ou palette Couleurs)",
-    resume: "Les aliens enlèvent la famille de Gron Gron ; il traverse la jungle jusqu'à leur vaisseau et affronte leur chef." },
+  identite: { numero: 0, nom: "Le Prologue", epoque: "Préhistoire (avec dinosaures)", style: "Game Boy (4 verts)",
+    palette: "Game Boy (verts) ou Couleurs ; gris pour le vaisseau et les aliens",
+    resume: "Les aliens enlèvent la famille de Gron Gron ; il les poursuit par la clairière, la falaise, puis le marais et la carrière (ou le nid secret), jusqu'au vaisseau." },
   acces: { requis: "aucun (début du jeu)", prealables: "aucun", rejouable: "oui" },
   stages: [
-    { nom: "La forêt", decor: "Jungle, lianes sur les 3 murs", sortie: "Porte du haut, ouverte une fois le bâton ramassé",
-      ennemis: [{ type: "Petit lézard", taille: "12 × 12", pv: 1, vitesse: 16, degats: "contact = mort", origine: "lianes des murs (0,9 s pour sortir)", nombre: 6 }],
-      vagues: "1, puis 2, puis 3", declenchement: "1,2 s avant la 1re, puis 1 s après la mort de la précédente", objet_fin: "Bâton (lâché par le dernier lézard)" },
-    { nom: "Les lézards", decor: "Jungle, lianes sur les 3 murs", sortie: "Porte du haut, après l'animation de la lance",
-      ennemis: [{ type: "Lézard normal", taille: "24 × 24", pv: 3, vitesse: 24, degats: "contact = mort", origine: "lianes des murs", nombre: 6 }],
-      vagues: "1, puis 2, puis 3", declenchement: "quand la précédente est morte", objet_fin: "Corde de lézard : bâton + corde + pierre = LANCE (3,2 s)" },
-    { nom: "Devant le vaisseau", decor: "Lianes à gauche et à droite, mur du haut métallique avec porte automatique et 2 hublots", sortie: "La porte s'ouvre et le boss arrive",
-      ennemis: [{ type: "Petit gris", taille: "12 × 12", pv: 5, vitesse: 20, degats: "contact = mort", origine: "porte du vaisseau", nombre: 6 }],
-      vagues: "2 vagues de 3", declenchement: "la 2e sort quand il ne reste qu'un gris de la 1re", objet_fin: "aucun" },
-    { nom: "Le boss", decor: "Devant le vaisseau", sortie: "Cinématique de fin",
-      ennemis: [{ type: "Petit gris (escorte)", taille: "12 × 12", pv: 5, vitesse: 20, degats: "contact = mort", origine: "porte, avec le boss", nombre: 2 }],
-      vagues: "1 vague avec le boss", declenchement: "le boss sort de la porte en 1,6 s", objet_fin: "aucun" }
+    { nom: "La clairière", decor: "Jungle vue du dessus, 1 ou 2 rochers (les tirs rebondissent dessus)", sortie: "Escalier en haut, ouvert quand on ramasse le bâton",
+      ennemis: [DINO(1, 6)], vagues: "1, puis 2, puis 3", declenchement: "quand la vague précédente est morte", objet_fin: "Bâton (lâché par le dernier dino)" },
+    { nom: "La falaise", decor: "Vue de côté : paroi rocheuse sur toute la largeur, rebords, gouffre en bas. Gravité 600, saut ≈ 57 px, double saut ≈ 77 px, S ou flèche bas pour descendre d'un rebord. Chute = mort.",
+      sortie: "Tout en haut (3 flèches jaunes) → le marais. Secret : passer sur le trou d'une tête morte avant 10 s → le nid",
+      ennemis: [
+        { type: "Oiseau (plane puis pique)", taille: "", pv: 1, vitesse: null, degats: "contact = mort", origine: "par la droite, 3 au maximum à la fois", nombre: null },
+        { type: "Tête de dino (dans un trou)", taille: "", pv: 1, vitesse: null, degats: "croque 0,6 s = mort", origine: "2 trous ; toutes les 10 s, signal lumineux 2 s avant", nombre: 2 }
+      ], vagues: "en continu", declenchement: "oiseaux toutes les 3 à 4,5 s ; têtes toutes les 10 s", objet_fin: "aucun (tête tuée = 1 pièce)" },
+    { nom: "Le nid (secret)", decor: "Grand nid au centre, œufs", sortie: "Passage en haut → devant le vaisseau",
+      ennemis: [{ type: "Oiseau géant", taille: "", pv: 12, vitesse: null, degats: "pique et lâche des plumes", origine: "entre par le haut, tourne autour du nid", nombre: 1 }],
+      vagues: "1 seul", declenchement: "à l'entrée", objet_fin: "Lance (au centre du nid) ; 5 pièces à la mort de l'oiseau" },
+    { nom: "Le marais", decor: "Vue du dessus, mares, pas de rochers", sortie: "Escalier en haut → la carrière",
+      ennemis: [{ type: "Crocodile", taille: "", pv: 3, vitesse: 22, degats: "morsure = mort (seulement hors de l'eau)", origine: "bords gauche et droit", nombre: 6 }],
+      vagues: "1, puis 2, puis 3", declenchement: "quand la vague précédente est morte. Toutes les 2 à 3,5 s, un croco plonge 2,5 s : invisible, intouchable, nage à 1,1 × sa vitesse, bulles bleues", objet_fin: "Lien (lâché par le dernier crocodile)" },
+    { nom: "La carrière", decor: "Sol gris, 3 rochers", sortie: "Escalier en haut → devant le vaisseau",
+      ennemis: [DINO(3, 9)], vagues: "2, puis 3, puis 4", declenchement: "quand la vague précédente est morte", objet_fin: "Pierre taillée : « LA LANCE EST LÀ ! (2e arme) »" },
+    { nom: "Devant le vaisseau", decor: "Mur du haut métallique, porte au centre, 2 hublots", sortie: "Cinématique de fin (pas de combat de boss)",
+      ennemis: [GRIS], vagues: "2 vagues de 3", declenchement: "la 2e quand il ne reste qu'un gris de la 1re. Ils marchent 2,5 à 4 s, visent 1 s, puis tirent un laser (moitié de la salle)", objet_fin: "aucun" }
   ],
-  boss: { present: "oui", nom: "Boss alien gris", taille: "48 × 48", pv: 20, vitesse: 14, accompagnement: "2 petits gris",
-    attaques: [
-      { nom: "Contact", degats: "mort", charge: 0, direction: "corps à corps" },
-      { nom: "Pistolaser", degats: "100 (mort)", charge: 1.5, direction: "rayon droit de 10 px vers GG (direction figée), dure 0,35 s" }
-    ],
-    comportement: "Marche vers GG pendant 2 s puis 1,6 à 2,6 s selon les cycles, sans venir à moins de 40 px. Puis il s'arrête, vise, charge (boule lumineuse + ligne en pointillé) et tire. Pour l'éviter : sortir de la ligne." },
-  recompenses: { argent_par_ennemi: 0, bonus_fin: 0,
-    objets: "Stage 1 : bâton. Stage 2 : corde de lézard (devient la lance).",
-    noeuds_arbre: "aucun (l'arbre arrive après le Prologue)" },
-  nouveautes: { arme: "Pierre (stage 1), bâton (stage 2), lance (stages 3 et 4)",
-    mecanique: "Vagues d'ennemis, combinaison d'objets, tir en marchant (seulement dans le Prologue)" },
+  boss: { present: "non", nom: "Boss alien gris (pas combattu au prologue)", taille: "48 × 48", pv: 20, vitesse: 14, accompagnement: "",
+    attaques: [{ nom: "Laser", degats: "mort", charge: 1.5, direction: "laser très long" }],
+    comportement: "Au prologue, Gron Gron a toujours la lance : la cinématique se lance directement après les petits gris." },
+  recompenses: { argent_par_ennemi: null, bonus_fin: null,
+    objets: "Bâton (clairière), lien (marais), pierre taillée → lance (carrière) ou lance (nid). Tête de dino : 1 pièce. Oiseau géant : 5 pièces.",
+    noeuds_arbre: "L'arbre s'ouvre après le résumé du chapitre." },
+  nouveautes: { arme: "Cailloux (un seul en vol à la fois au prologue), bâton, lance (2e arme)",
+    mecanique: "Stage vu de côté avec saut et double saut ; passage secret ; crocodiles qui plongent ; escalier de sortie ; 2 chemins" },
   narration: {
-    entree: ["Le vaisseau des aliens se pose près de la grotte.", "Les aliens enlèvent la famille de Gron Gron.", "Gron Gron prend une pierre et part à leur poursuite dans la jungle."],
-    sortie: ["L'alien à genoux tranche le bras de GG avec une lame de lumière.", "GG lance sa lance et coupe le bras de l'alien, qui est téléporté.", "Le vaisseau décolle, GG s'écroule.", "Le bras de l'alien rampe vers GG et se soude : il devient immortel.", "GG se relève avec le bras gris : READY TO PLAY."],
-    lien_suivant: "« Gron Gron est immortel. Prochaine époque... » : il poursuit le vaisseau dans le temps." },
-  son: { musique: "Pas de musique pour l'instant.", ambiance: "Jungle préhistorique, puis métal du vaisseau.",
-    effets: "Bips Web Audio : tir, coup, ennemi touché, ennemi mort, objet ramassé, charge et tir du laser, mort, cinématique." },
-  divers: { remarques: "Les 4 stages du Prologue restent tels quels. Les nouvelles règles (massue lancée, pièces, arrêt de 0,2 s par tir) commencent au chapitre 1." }
+    entree: ["Clairière paisible : la famille cueille des baies.", "Un vaisseau arrive et enlève la femme et les 2 enfants.", "Gron Gron lance sa lance : le vaisseau fume et s'écrase au loin.", "Gron Gron part à sa poursuite."],
+    sortie: ["Le boss sort ; Gron Gron lui coupe le bras avec sa lance.", "L'alien riposte et coupe le bras de Gron Gron, puis il est téléporté.", "Le vaisseau s'envole, Gron Gron s'écroule.", "Le bras alien se soude à lui : il devient immortel.", "READY TO PLAY, puis le résumé et l'arbre."],
+    lien_suivant: "Le chapitre 1 reprend les stages d'origine, avec les armes choisies dans l'arbre." },
+  son: { musique: "", ambiance: "Jungle, falaise venteuse, marais, métal du vaisseau.", effets: "Bips Web Audio (tir, coup, ennemi touché ou mort, objet, laser, mort)." },
+  divers: { remarques: "Chemin normal : clairière → falaise → marais → carrière → vaisseau. Chemin secret : clairière → falaise → nid → vaisseau." }
+};
+const CHAPITRE1 = {
+  format: FORMAT, version: 1,
+  identite: { numero: 1, nom: "Chapitre 1", epoque: "Préhistoire", style: "Game Boy (4 verts)", palette: "Raptors orange rayés, crachats orange, aliens verts, volcan rouge",
+    resume: "Gron Gron, armé de ses cailloux et de sa lance, affronte des raptors dans la jungle puis des aliens verts au pied du volcan." },
+  acces: { requis: "2 armes choisies dans l'arbre des armes ; capacités achetées dans l'arbre du personnage", prealables: "0 (Prologue)", rejouable: "oui" },
+  stages: [
+    { nom: "La clairière", decor: "Jungle vue du dessus", sortie: "« Salle vidée ! » puis escalier en haut",
+      ennemis: [{ type: "Raptor (crache comme les dinos)", taille: "20 × 16", pv: 1, vitesse: 20, degats: "contact ou crachat orange = mort", origine: "murs gauche, droite ou haut", nombre: 6 }],
+      vagues: "1, puis 2, puis 3", declenchement: "quand la vague précédente est morte", objet_fin: "aucun" },
+    { nom: "La jungle", decor: "Jungle vue du dessus", sortie: "« Salle vidée ! » puis escalier en haut",
+      ennemis: [{ type: "Raptor", taille: "20 × 16", pv: 3, vitesse: 20, degats: "contact ou crachat orange = mort", origine: "murs gauche, droite ou haut", nombre: 6 }],
+      vagues: "1, puis 2, puis 3", declenchement: "quand la vague précédente est morte", objet_fin: "aucun" },
+    { nom: "Le volcan", decor: "Ciel rouge, volcan qui fume, grotte au pied du volcan, roche sombre, rivières de lave sur les côtés", sortie: "« Les petits gris sont vaincus ! » puis résumé du chapitre et arbre",
+      ennemis: [{ type: "Alien vert (3 yeux)", taille: "12 × 12", pv: 5, vitesse: 20, degats: "contact ou laser = mort", origine: "la grotte", nombre: 6 }],
+      vagues: "2 vagues de 3", declenchement: "la 2e quand il n'en reste qu'un de la 1re. Ils visent 1 s puis tirent un laser sur la moitié de la salle", objet_fin: "aucun" }
+  ],
+  boss: { present: "non", attaques: [] },
+  recompenses: { argent_par_ennemi: null, bonus_fin: null, objets: "aucun objet de fin de salle", noeuds_arbre: "selon l'arbre des armes et du personnage" },
+  nouveautes: { arme: "2 armes portées (clic gauche et clic droit), choisies dans l'arbre", mecanique: "Escalier pour passer au stage suivant ; décor du volcan" },
+  narration: { entree: [], sortie: [], lien_suivant: "" },
+  son: {}, divers: { remarques: "Reprend les 3 premiers stages d'origine (v1 à v3) : pas de falaise, pas de nid, pas de boss." }
 };
 
 const VIDE = {
@@ -443,6 +511,7 @@ function remplir(d) {
     ((d.narration && d.narration[q]) || ["", "", ""]).forEach(t => ajouterEtape(q, t));
   });
   $$(".manque").forEach(e => e.classList.remove("manque"));
+  if (typeof afficherComs === "function" && $("[data-general]")) { try { afficherComs(); planifierComs(); } catch {} }
 }
 
 /* ---------- Sauvegarde locale ---------- */
@@ -459,7 +528,7 @@ form.addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (!b) return;
   if (b.hasAttribute("data-retirer")) { b.parentElement.remove(); numeroter(); sauver(); }
   else if (b.hasAttribute("data-retirer-stage")) {
-    if ($$("#stages .stage").length > 1) { b.closest(".stage").remove(); numeroter(); sauver(); }
+    if ($$("#stages .stage").length > 1) { b.closest(".stage").remove(); numeroter(); afficherComs(); sauver(); }
     else message("Il faut au moins un stage.", true);
   }
   else if (b.hasAttribute("data-ajout-ennemi")) { ajouterEnnemi(b.closest(".stage")); sauver(); }
@@ -469,10 +538,11 @@ form.addEventListener("click", ev => {
     else { ajouterEtape(q); sauver(); }
   }
 });
-$("#btnStage").onclick = () => { ajouterStage(); sauver(); };
+$("#btnStage").onclick = () => { ajouterStage(); afficherComs(); sauver(); };
 $("#btnAttaque").onclick = () => { ajouterAttaque(); sauver(); };
 
-$("#btnExemple").onclick = () => { remplir(PROLOGUE); ficheEnLigne(null); sauver(); message("Exemple du Prologue chargé."); };
+$("#btnExemple").onclick = () => { remplir(PROLOGUE); ficheEnLigne(null); sauver(); message("Prologue (jeu v11.1) chargé."); };
+$("#btnChap1").onclick = () => { remplir(CHAPITRE1); ficheEnLigne(null); sauver(); message("Chapitre 1 (jeu v11.1) chargé."); };
 $("#btnVider").onclick = ev => {
   const b = ev.currentTarget;
   if (!b.dataset.sur) {   // 1er clic : demander confirmation dans le bouton
@@ -601,6 +671,87 @@ $("#btnListe").onclick = ev => avecBouton(ev.currentTarget, async () => {
 });
 $("#code").value = memo.lire(CLE_CODE); $("#auteur").value = memo.lire(CLE_AUTEUR);
 ficheEnLigne(idEnLigne);
+
+/* ---------- Commentaires et bugs (en ligne, par chapitre et par stage) ---------- */
+let COMS = [];            // commentaires du chapitre affiché
+let comsChapitre = null;  // numéro du chapitre dont les commentaires sont chargés
+let comsMinuteur;
+const numeroChapitre = () => { const v = $('[data-k="identite.numero"]', form).value; return v === "" ? null : Number(v); };
+const cleStage = (b, i) => ($('[data-s="nom"]', b).value.trim() || "Stage " + (i + 1));
+const memeStage = (a, b) => (a || "").trim().toLowerCase() === (b || "").trim().toLowerCase();
+
+function ligneCom(c, avecStage) {
+  const d = document.createElement("div"); d.className = "com" + (c.etat === "corrige" ? " corrige" : "");
+  const t = document.createElement("div"); t.className = "txt";
+  if (avecStage && c.stage) { const s = document.createElement("span"); s.className = "stage-de"; s.textContent = c.stage + " : "; t.appendChild(s); }
+  t.appendChild(document.createTextNode(c.texte));
+  const b = document.createElement("button"); b.type = "button"; b.className = "discret";
+  b.textContent = c.etat === "corrige" ? "↺ À corriger" : "✓ Corrigé";
+  b.title = c.etat === "corrige" ? "Remettre à corriger" : "Marquer comme corrigé";
+  b.onclick = () => avecBouton(b, async () => {
+    const { code, auteur } = identifiants();
+    const etat = c.etat === "corrige" ? "a_corriger" : "corrige";
+    await rpc("gafab_commentaire_etat", { p_code: code, p_id: c.id, p_etat: etat, p_auteur: auteur });
+    c.etat = etat; c.modifie_par = auteur; c.modifie_le = new Date().toISOString(); afficherComs();
+  });
+  const q = document.createElement("div"); q.className = "qui";
+  q.textContent = (c.etat === "corrige" ? "Corrigé" : "À corriger") + " · " + (c.auteur || "?") + ", " + dateFr(c.cree_le)
+    + (c.modifie_par && c.etat === "corrige" ? " · marqué corrigé par " + c.modifie_par + ", " + dateFr(c.modifie_le) : "");
+  d.append(t, b, q);
+  return d;
+}
+
+const brouillons = {};   // texte tapé mais pas encore envoyé, gardé quand les zones se redessinent
+function zoneCom(zone, liste, stage, titre, avecStage) {
+  const cle = stage === null ? "\u0000general" : stage.toLowerCase();
+  zone.innerHTML = "";
+  const h = document.createElement("b"); h.textContent = titre; zone.appendChild(h);
+  if (!liste.length) { const p = document.createElement("p"); p.className = "vide-com"; p.textContent = "Aucun commentaire."; zone.appendChild(p); }
+  // les « à corriger » d'abord, puis les plus récents
+  liste.slice().sort((a, b) => (a.etat === "corrige") - (b.etat === "corrige") || String(b.cree_le).localeCompare(String(a.cree_le)))
+    .forEach(c => zone.appendChild(ligneCom(c, avecStage)));
+  const f = document.createElement("div"); f.className = "ajout-com";
+  const ta = document.createElement("textarea"); ta.placeholder = stage ? "Un bug, une idée sur ce stage..." : "Un bug, une idée sur le chapitre...";
+  ta.setAttribute("aria-label", "Nouveau commentaire");
+  ta.value = brouillons[cle] || ""; ta.addEventListener("input", () => { brouillons[cle] = ta.value; });
+  const b = document.createElement("button"); b.type = "button"; b.textContent = "Ajouter";
+  b.onclick = () => avecBouton(b, async () => {
+    const texte = ta.value.trim(); if (!texte) { ta.focus(); throw new Error("Écris le commentaire d'abord."); }
+    const n = numeroChapitre(); if (n === null) throw new Error("Il faut d'abord le numéro du chapitre (rubrique 1).");
+    const { code, auteur } = identifiants();
+    const id = await rpc("gafab_commenter", { p_code: code, p_chapitre: n, p_stage: stage, p_texte: texte, p_auteur: auteur });
+    if (comsChapitre !== n) { COMS = []; comsChapitre = n; }
+    COMS.push({ id, chapitre: n, stage, texte, auteur, etat: "a_corriger", cree_le: new Date().toISOString() });
+    ta.value = ""; delete brouillons[cle]; afficherComs(); message("Commentaire ajouté.");
+  });
+  f.append(ta, b); zone.appendChild(f);
+}
+
+function afficherComs() {
+  const blocs = $$("#stages .stage"), cles = blocs.map(cleStage);
+  blocs.forEach((b, i) => zoneCom($("[data-coms]", b), COMS.filter(c => c.stage && memeStage(c.stage, cles[i])), cles[i], "COMMENTAIRES DU STAGE", false));
+  // zone générale : commentaires sans stage, et ceux d'un stage qui n'existe plus dans la fiche
+  const gen = COMS.filter(c => !c.stage || !cles.some(k => memeStage(k, c.stage)));
+  zoneCom($("[data-general]"), gen, null, "COMMENTAIRES GÉNÉRAUX", true);
+  const n = COMS.filter(c => c.etat !== "corrige").length;
+  $("#bilan-coms").textContent = comsChapitre === null ? "Commentaires pas encore chargés (il faut le code équipe et le numéro du chapitre)."
+    : `Chapitre ${comsChapitre} : ${n} à corriger, ${COMS.length - n} corrigé(s).`;
+}
+
+async function chargerComs(silencieux) {
+  const n = numeroChapitre(), code = $("#code").value.trim();
+  if (n === null || !code) { if (!silencieux) message(n === null ? "Il faut le numéro du chapitre." : "Entre le code équipe.", true); COMS = []; comsChapitre = null; afficherComs(); return; }
+  try { COMS = await rpc("gafab_commentaires_lister", { p_code: code, p_chapitre: n }) || []; comsChapitre = n; }
+  catch (e) { COMS = []; comsChapitre = null; if (!silencieux) message(e.message, true); }
+  afficherComs();
+}
+function planifierComs() { clearTimeout(comsMinuteur); comsMinuteur = setTimeout(() => chargerComs(true), 400); }
+$("#btnComsMaj").onclick = ev => avecBouton(ev.currentTarget, () => chargerComs(false));
+form.addEventListener("input", ev => {
+  if (ev.target.matches('[data-k="identite.numero"]')) planifierComs();
+  else if (ev.target.matches('[data-s="nom"]')) { clearTimeout(form._rc); form._rc = setTimeout(afficherComs, 400); }
+});
+$("#code").addEventListener("change", planifierComs);
 
 /* ---------- Démarrage ---------- */
 try { const s = JSON.parse(localStorage.getItem(CLE)); remplir(s && s.format === FORMAT ? s : VIDE); }

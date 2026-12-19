@@ -1,0 +1,47 @@
+# Module moteur (`moteur.js`)
+
+## Affichage
+- Canvas interne 384 × 288 px, agrandi d'un facteur entier (`fit()`), rendu pixelisé. Police : Press Start 2P (Google Fonts).
+- `VER` = numéro de version affiché en haut à droite de chaque stage (ici `v10`) et sur l'écran titre.
+- Palette couleurs `PAL.col` (clés d'une lettre). Principales : `0` noir, `2`/`3` jaunes texte, `w` blanc ; herbe `g q Q v V` ; terre `j J` ; bois `n N` ; peau `k K` ; cheveux `h H` ; peau de bête `f s` ; dinos `x y z Z` ; roche `r R u` ; pièces `Y O`. Gris des aliens `GREYS` : `a b c d e G`.
+- Outils : `spr(lignes, remplacements)` transforme des lignes de caractères en sprite ; `grid`, `ell` (ellipse ombrée sur 3 couleurs), `dot`, `outline` (contour automatique) ; `shadow(x, y, largeur)` ombre ovale.
+- `build()` fabrique les sprites communs : Gron Gron face/dos (24 px, 2 images de marche), version manchot (`heroCut`) et avec bras alien (`heroAlien`), femme, enfant, dino (3 images), rocher, pièce (4 images), bâton, crachat, buisson, vaisseau.
+- `room(type)` : salle de jungle vue du dessus (mur du haut en arbres, murs latéraux en végétation, ombre noire en bas). Le décor est tiré au hasard avec une graine fixe : il est toujours identique. Types : `ufo` (OVNI écrasé au loin), `open` (passage ouvert en haut), `plain`. **Le passage ouvert n'est qu'un sprite de porte (`doorSprite`) posé sur le décor** : le reste ne change pas.
+- `txt()` texte avec ombre ; `drawCaption()` bandeau de texte en bas ; `drawAim()` viseur.
+
+## Viseur
+4 modèles, bouton « Viseur » : croix (défaut), cercle, lunette, flèche. Contour noir. Choix gardé dans le navigateur (`gg_aim`). Le curseur système est caché sur le jeu.
+
+## Contrôles
+- ZQSD / WASD / flèches : bouger. Deux touches = diagonale (si la capacité `diag` est active, sinon la dernière touche gagne).
+- Souris : viser à 360°. Clic gauche : pierre. Clic droit : lance (si Gron Gron l'a).
+- Espace : saut (vue du dessus : saut en fausse 3D, vz 128, gravité 512 ; double saut si `dbl`).
+- Double appui rapide (< 250 ms) sur une direction : roulade (0,25 s à 190 px/s, recharge 0,55 s), si `roulade`. Pas de saut pendant la roulade.
+- Clic ou Espace/Entrée hors du jeu : passer un écran.
+
+## Gron Gron
+- Vitesse 70 px/s (88 avec `vite`). Une seule vie. Mort = on recommence le stage, les pièces sont gardées.
+- Tir de pierre : vitesse 160 px/s, portée 1/3 de la salle (42 % avec `taille`), 1 dégât (2 avec `silex`), recharge 0,35 s (0,25 avec `silext`). Gron Gron s'arrête 0,2 s à chaque tir, sauf avec `marche`.
+- Les pierres rebondissent sur les murs ; une pierre qui touche après un rebond donne 1 pièce bonus.
+- **Geste du bras** : à chaque tir, un bras part en arrière puis vers l'avant pendant 0,25 s, dans la direction du tir (`throwStone`, `drawArm`), en vue du dessus comme de côté.
+
+## Pièces
+Chaque ennemi tué en lâche une. Elles vivent 10 s et clignotent à partir de 7 s. Ramassage à 12 px (40 px avec `aimant`). `gainCoin()` ajoute la pièce au total et aux stats du chapitre, puis sauvegarde.
+
+## Chapitres et enchaînements
+- `CHAPTERS[id] = { id, name, begin(), next:{…}, skin:{…} }`, défini dans chaque module de chapitre. `CH` = chapitre en cours.
+- `startChapter(id)` : remet les stats à zéro, applique les couleurs du chapitre, lance `begin()`.
+- `goNext(sortie)` : appelé par les salles à leur sortie (`'jungle'`, `'falaise'`, `'secret'`, `'nid'`) ; le chapitre décide où l'on va.
+- `chapterDone()` : fin de chapitre, va à l'écran de résumé (module arbre).
+- `SCREENS[état] = { draw, click, update }` : un module peut ajouter un écran sans toucher au moteur.
+
+## Capacités (`can(id)`)
+- Au prologue, Gron Gron a : `diag`, `roulade`, `dbl`.
+- Ensuite, seulement ce qui est acheté dans l'arbre : `taille`, `silex`, `silext`, `diag`, `roulade`, `dbl`, `vite`, `aimant`, `marche`, `lance`.
+
+## Statistiques et sauvegarde
+- `stats` du chapitre : pièces ramassées, monstres tués (`kill()`), morts, passage secret trouvé.
+- Sauvegarde navigateur `gg_save` : pièces en poche et achats. Bouton « Nouvelle partie » pour tout remettre à zéro.
+
+## Couleurs des créatures (`applySkin`)
+Pour chaque chapitre, `skin` donne, sprite par sprite (`dino`, `spit`, `dhead`, `gbird`, `grey`, `alien`, `alienCut`), une table « lettre de palette → nouvelle couleur ». Le moteur recolore les sprites d'origine et garde le résultat en cache.

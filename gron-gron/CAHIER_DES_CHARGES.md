@@ -152,6 +152,7 @@ Des boutons sautent directement à Stage 1, 2, 3, au Boss ou à la Cinématique.
 | v7 | 8 directions, falaise plus dure, stage secret du nid (détails en section 19). |
 | v8 | Lance-javelot, accès secret par le vide, stage devant le vaisseau, deux fins (détails en section 20). |
 | v9 | Falaise pleine largeur, sortie en haut, double saut corrigé, viseurs (détails en section 21). |
+| v10 | Modules, passage secret par le trou, geste du bras, résumé, arbre, chapitre 1 (détails en section 22 et dans `cahier/`). |
 
 ## 14. Où sont les fichiers
 
@@ -263,3 +264,6 @@ Les sections 2 à 10 décrivent la v3, qui reste jouable dans `v3/`. La v4 rempl
 - **Viseur** : dessiné par le jeu, avec un contour noir. 4 modèles : croix (par défaut), cercle, lunette, flèche. Bouton « Viseur » sous le jeu ; le choix est mémorisé dans le navigateur.
 - v8 conservée dans `v8/index.html`.
 
+## 22. Version 10 : modules, arbre et chapitre 1
+
+À partir de la v10, le jeu est découpé en modules, et chaque module a son propre cahier des charges dans le dossier `cahier/` : `00_LISEZMOI.md` (vue d'ensemble), `moteur.md`, `salles.md`, `prologue.md`, `arbre.md`, `chapitre1.md`. Ce sont eux qui font foi pour la suite.

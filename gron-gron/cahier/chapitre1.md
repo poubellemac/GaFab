@@ -1,10 +1,13 @@
-# Module chapitre 1 (`chapitre1.js`)
-- Mêmes salles que le prologue, **sans la falaise** : jungle → nid → vaisseau → résumé → arbre.
-- Gron Gron n'a que les capacités achetées dans l'arbre (avec le bras alien, il a tout perdu).
-- Créatures : mêmes dessins que le prologue, autres couleurs :
-  - jungle : raptors (brun-orange) ;
-  - nid : ptérodactyle géant (gris-bleu, bec rouge-orange) ;
-  - vaisseau : aliens verts.
-- Lance : disponible au vaisseau si achetée dans l'arbre, ou récupérée au nid.
-- Fin : le boss du vaisseau vaincu → résumé du chapitre.
-- À faire plus tard : de vrais nouveaux dessins pour ces créatures.
+# Module chapitre 1 (`chapitre1.js`) – v10.1
+- Reprend les **3 premiers stages d'origine** (v1 à v3). Pas de falaise, pas de nid, pas de boss.
+  1. Stage 1, jungle (« La clairière ») : 6 raptors à 1 PV, en 3 vagues (1, puis 2, puis 3). Ils crachent comme les dinos du prologue.
+  2. Stage 2, jungle : 6 raptors à 3 PV, mêmes vagues.
+  3. Stage 3, devant le vaisseau : aliens verts à 5 PV, en 2 vagues de 3 (la 2e sort quand il n'en reste qu'un de la 1re). Ils visent 1 s, puis tirent un laser sur la moitié de la salle.
+- Pas de porte ni d'objet de fin : une salle vidée affiche « Salle vidée ! », puis on passe au stage suivant au bout de 1,6 s.
+- Fin du stage 3 : « Les petits gris sont vaincus ! », puis le résumé du chapitre, puis l'arbre.
+- Gron Gron part avec les **cailloux et la lance**. Il porte 2 armes (clic gauche et clic droit), choisies dans l'arbre des armes. Ses capacités sont celles achetées dans l'arbre du personnage.
+- Variables du chapitre : `st` (numéro du stage jungle, 1 ou 2) et `dinoHp` (1, puis 3).
+- Dessins propres au chapitre (clé `art`, qui remplace le sprite du prologue) :
+  - raptor : 20×16 px, vu de 3/4 comme les dinos du prologue. Orange avec des rayures, ventre clair, griffes. 2 images de marche, plus une image gueule ouverte quand il vise.
+  - alien vert : 12×12 px, grosse tête verte à 3 yeux, combinaison grise avec ceinture jaune.
+- Crachats recolorés en orange (clé `skin`).

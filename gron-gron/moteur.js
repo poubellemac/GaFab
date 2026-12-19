@@ -1,5 +1,5 @@
 const cv=document.getElementById('c'),X=cv.getContext('2d');X.imageSmoothingEnabled=false;
-const W=384,H=288,VER='v10';
+const W=384,H=288,VER='v10.1';
 const FL={x0:32,x1:352,y0:66,y1:256};// zone où l'on marche
 const DOOR={x0:168,x1:216};
 // ---------- palettes ----------
@@ -107,7 +107,7 @@ function say(t,d=3){caption=t;capT=d}
 function toLocal(e){const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)/b.width*W,y:(e.clientY-b.top)/b.height*H}}
 cv.addEventListener('mousemove',e=>{Object.assign(mouse,toLocal(e));mouse.in=true});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('mousedown',e=>{e.preventDefault();Object.assign(mouse,toLocal(e));if(state!=='play'){click();return}if(e.button===0)btnL=true;if(e.button===2)btnR=true});
+cv.addEventListener('mousedown',e=>{e.preventDefault();Object.assign(mouse,toLocal(e));mouse.b=e.button;if(state!=='play'){click();return}if(e.button===0)btnL=true;if(e.button===2)btnR=true});
 addEventListener('mouseup',e=>{if(e.button===0)btnL=false;if(e.button===2)btnR=false});
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
  if(e.repeat)return;keys[k]=performance.now();
@@ -128,7 +128,7 @@ function restartStage(){const n=S.stageN||1;if(n===2)st2.start();else if(n===3)s
 document.getElementById('skip').onclick=()=>startChapter(0);
 document.getElementById('ch1').onclick=()=>startChapter(1);
 document.getElementById('tree').onclick=()=>{state='tree';T=0;caption=''};
-document.getElementById('reset').onclick=()=>{if(confirm('Remettre les pièces et l\'arbre à zéro ?')){coins=0;bought.clear();saveGame()}};
+document.getElementById('reset').onclick=()=>{if(confirm('Remettre les pièces et l\'arbre à zéro ?')){coins=0;bought.clear();equip=['pierre','lance'];saveGame()}};
 document.getElementById('st1').onclick=()=>startStage();
 document.getElementById('st2').onclick=()=>st2.start();
 document.getElementById('st3').onclick=()=>st3.start();
@@ -149,23 +149,55 @@ function pushOut(o,r){for(const k of S.rocks){const dx=o.x-k.x,dy=o.y-k.y,d=Math
 // ---------- chapitres, capacités, statistiques, sauvegarde ----------
 const CHAPTERS={},SCREENS={};let CH=null;
 let stats={coins:0,kills:0,deaths:0,secret:false};
-let bought=new Set();
-function loadGame(){try{const s=JSON.parse(localStorage.getItem('gg_save')||'{}');coins=s.coins||0;bought=new Set(s.bought||[])}catch(e){}}
-function saveGame(){try{localStorage.setItem('gg_save',JSON.stringify({coins,bought:[...bought]}))}catch(e){}}
+let bought=new Set(),equip=['pierre','lance'];
+function loadGame(){try{const s=JSON.parse(localStorage.getItem('gg_save')||'{}');coins=s.coins||0;bought=new Set(s.bought||[]);if(Array.isArray(s.equip))equip=s.equip}catch(e){}}
+function saveGame(){try{localStorage.setItem('gg_save',JSON.stringify({coins,bought:[...bought],equip}))}catch(e){}}
 function startChapter(id){CH=CHAPTERS[id];stats={coins:0,kills:0,deaths:0,secret:false};caption='';applySkin();CH.begin()}
 function goNext(from){(CH.next[from]||CH.next.default)()}
 function chapterDone(){state='stats';T=0;caption=''}
 function gainCoin(){coins++;stats.coins++;saveGame()}
 function kill(){stats.kills++}
 // capacités : au prologue Gron Gron a tout ce qu'il savait faire ; ensuite, seulement ce qui est acheté dans l'arbre
-const PROLOGUE_CAN=['diag','roulade','dbl'];
+const PROLOGUE_CAN=['diag','roulade','dbl','tir360'];
 function can(a){return CH&&CH.id===0?PROLOGUE_CAN.includes(a):bought.has(a)}
-const spd=()=>can('vite')?88:70,stoneRange=()=>can('taille')?W*.42:W/3,stoneDmg=()=>can('silex')?2:1,stoneCd=()=>can('silext')?.25:.35,coinR=()=>can('aimant')?40:12;
+const spd=()=>can('vite')?88:70,stoneRange=()=>can('taille')?W*.42:W/3,stoneDmg=()=>can('couteaux')?3:can('silex')?2:1,stoneCd=()=>can('silext')?.25:.35,coinR=()=>can('aimant')?40:12;
 // tir : la pierre part et le bras fait un petit geste
 function throwStone(h,s){S.stones.push(s);h.thr0=performance.now();h.tang=Math.atan2(s.vy,s.vx)}
 function drawArm(h,ox,oy,flip){if(!h.thr0)return;const k=(performance.now()-h.thr0)/250;if(k>=1)return;let a=h.tang;if(flip)a=Math.PI-a;
  const back=Math.cos(a)<0?-1:1,sw=(k<.35?-1.3*(k/.35):-1.3+1.7*((k-.35)/.65))*back;
  X.save();X.translate(ox,oy);X.rotate(a+sw);X.fillStyle=P.o;X.fillRect(0,-2,12,4);X.fillStyle=P.k;X.fillRect(1,-1,9,2);X.fillStyle=P.K;X.fillRect(9,-1,2,2);X.restore()}
+// ---------- ARMES DES CHAPITRES : 2 armes portées (clic gauche / clic droit), choisies dans l'arbre ----------
+const WNAME={pierre:()=>can('couteaux')?'Couteaux':'Cailloux',lance:()=>'Lance',massue:()=>'Massue'};
+const owns=w=>w==='pierre'||w==='lance'||(w==='massue'&&bought.has('massue'));
+function slotW(i){const w=equip[i];return owns(w)?w:(i?'lance':'pierre')}
+// visée : vers la souris (360°) si l'évolution est achetée, sinon 4 directions
+function aimDir(h){let dx=mouse.x-h.x,dy=mouse.y-(h.y-10),dl=Math.hypot(dx,dy);if(dl<4){[dx,dy]=DIRS[h.face];dl=1}let fx=dx/dl,fy=dy/dl;if(!can('tir360'))[fx,fy]=DIRS[dir4(fx,fy)];h.face=dir4(fx,fy);return[fx,fy]}
+const LANCE_DMG=5,MASSUE_DMG=3,MASSUE_R=36;
+function chFire(h,targets,hit){if(h.cd>0||h.roll>0)return;if(S.spearInHand===undefined)S.spearInHand=true;
+ for(let i=0;i<2;i++){if(!(i?btnR:btnL))continue;const w=slotW(i);if(w==='lance'&&!S.spearInHand)continue;const[fx,fy]=aimDir(h),ang=Math.atan2(fy,fx);h.thr0=performance.now();h.tang=ang;
+  if(w==='pierre'){S.stones.push({x:h.x+fx*8,y:h.y-4+fy*6,z:0,vx:fx*160,vy:fy*160,dist:0,b:0});h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
+  else if(w==='lance'){S.spearInHand=false;S.spearObj={x:h.x,y:h.y-8,vx:fx*230,vy:fy*230,dist:0,fly:true,ang};h.cd=.5;if(!h.air)h.stop=can('marche')?0:.3;beep(300,.2,'sawtooth',.05,900)}
+  else{h.swing={t:.25,ang};h.cd=.5;if(!h.air)h.stop=can('marche')?0:.2;beep(200,.12,'triangle',.06,80);
+   for(const e of targets()){const dx=e.x-h.x,dy=e.y-6-(h.y-8),d=Math.hypot(dx,dy);if(d<MASSUE_R+e.r&&dx*fx+dy*fy>=-2)hit(e,MASSUE_DMG,fx,fy)}}
+  return}}
+// lance-javelot : portée 1/2 salle, se plante, se ramasse en passant dessus
+function spearStep(dt,h,targets,hit){const sp=S.spearObj;if(!sp)return;
+ if(sp.fly){sp.x+=sp.vx*dt;sp.y+=sp.vy*dt;sp.dist+=230*dt;let stop=sp.dist>=W/2||sp.x<FL.x0-4||sp.x>FL.x1+4||sp.y<FL.y0-6||sp.y>FL.y1+4;
+  for(const e of targets())if(Math.hypot(e.x-sp.x,e.y-6-sp.y)<e.r+4){hit(e,LANCE_DMG,sp.vx/230,sp.vy/230);stop=true;break}
+  if(stop){sp.fly=false;sp.x=clamp(sp.x,FL.x0,FL.x1);sp.y=clamp(sp.y,FL.y0,FL.y1);puff(sp.x,sp.y,'j',5);beep(140,.1,'square',.05)}}
+ else if(Math.hypot(sp.x-h.x,sp.y-h.y)<14){S.spearObj=null;S.spearInHand=true;beep(600,.08,'square',.05)}}
+function spearDraw(){const sp=S.spearObj;if(!sp)return;X.save();X.translate(sp.x|0,sp.y|0);X.rotate(sp.ang);
+ if(sp.fly)weapon(-20,20,true);else{X.globalAlpha=.3;X.fillStyle='#000';X.fillRect(-16,2,24,2);X.globalAlpha=1;X.rotate(-.9*Math.sign(Math.cos(sp.ang)||1));weapon(-22,18,true)}X.restore();
+ if(!sp.fly&&(T*3|0)%2){X.fillStyle=P.w;X.fillRect(sp.x+3|0,sp.y-14|0,1,1)}}
+// massue : coup en arc de 180° devant Gron Gron
+function swingDraw(h,dt){const s=h.swing;if(!s)return;s.t-=1/60;if(s.t<=0){h.swing=null;return}const k=1-s.t/.25,a=s.ang-1.57+k*3.14;
+ X.save();X.translate(h.x|0,h.y-10|0);X.globalAlpha=.35*(1-k);X.strokeStyle=P.w;X.lineWidth=3;X.beginPath();X.arc(0,0,MASSUE_R-6,s.ang-1.57,a);X.stroke();X.globalAlpha=1;
+ X.rotate(a);X.fillStyle=P.o;X.fillRect(4,-2,20,4);X.fillStyle=P.t;X.fillRect(5,-1,18,2);X.fillStyle=P.o;X.fillRect(20,-4,10,8);X.fillStyle=P.T;X.fillRect(21,-3,8,6);X.fillStyle=P.t;X.fillRect(22,-3,3,2);X.restore()}
+// pierre ou couteau en vol
+function stoneDraw(s,yo){if(can('couteaux')){X.save();X.translate(s.x|0,s.y-yo|0);X.rotate(Math.atan2(s.vy,s.vx));X.fillStyle=P.o;X.fillRect(-4,-2,10,4);X.fillStyle=P.R;X.fillRect(-1,-1,6,2);X.fillStyle=P.n;X.fillRect(-3,-1,2,2);X.restore();return}
+ X.fillStyle=P.o;X.fillRect(s.x-2|0,s.y-yo-2|0,4,4);X.fillStyle=P.r;X.fillRect(s.x-1|0,s.y-yo-1|0,2,2)}
+function chHud(t){txt(t,4,2,'3',8,'left');const s=n=>WNAME[slotW(n)]()+(slotW(n)==='lance'&&S.spearInHand===false?'(sol)':'');txt('G:'+s(0)+' D:'+s(1),56,2,'w',8,'left');X.drawImage(SPR.coin[0],246,1);txt('x'+coins,256,2,'w',8,'left');txt('VIE 1',W-50,2,'3',8,'right')}
+function weaponHud(){return CH&&CH.id?WNAME[slotW(0)]()+' / '+WNAME[slotW(1)]()+(slotW(0)==='lance'||slotW(1)==='lance'?(S.spearInHand===false?' (au sol)':''):''):null}
 // couleurs des créatures selon le chapitre (même dessin, autres couleurs)
 const SPR0={},SKC={};
 function hexInt(h){return parseInt(h.slice(1),16)}
@@ -173,7 +205,7 @@ function recolor(c,map){const o=canvasOf(c.width,c.height),g=o.getContext('2d');
  for(const k in map)mm[hexInt(P[k])]=hexInt(map[k]);
  for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const t=mm[(a[i]<<16)|(a[i+1]<<8)|a[i+2]];if(t!==undefined){a[i]=t>>16;a[i+1]=(t>>8)&255;a[i+2]=t&255}}g.putImageData(d,0,0);return o}
 function applySkin(){const sk=(CH&&CH.skin)||{};for(const k of['dino','spit','dhead','gbird','grey','alien','alienCut']){if(SPR[k]&&!SPR0[k])SPR0[k]=SPR[k];if(!SPR0[k])continue;
- if(sk[k]){const key=CH.id+k;SPR[k]=SKC[key]||(SKC[key]=Array.isArray(SPR0[k])?SPR0[k].map(c=>recolor(c,sk[k])):recolor(SPR0[k],sk[k]))}else SPR[k]=SPR0[k]}}
+ const art=CH&&CH.art&&CH.art[k];if(art){const key=CH.id+'art'+k;SPR[k]=SKC[key]||(SKC[key]=art())}else if(sk[k]){const key=CH.id+k;SPR[k]=SKC[key]||(SKC[key]=Array.isArray(SPR0[k])?SPR0[k].map(c=>recolor(c,sk[k])):recolor(SPR0[k],sk[k]))}else SPR[k]=SPR0[k]}}
 // porte : seul ce sprite change quand le passage s'ouvre, le décor reste le même
 let doorCache=null;
 function doorSprite(){if(doorCache)return doorCache;const o=canvasOf(64,56),g=o.getContext('2d');const px=(c,x,y,w=1,h=1)=>{g.fillStyle=P[c];g.fillRect(x|0,y|0,w,h)};
@@ -205,7 +237,7 @@ function drawHero(h,blink){const back=h.face==='up',fr=(vxMoving(h)&&(h.walk%0.3
  X.drawImage(img,-12,-12);drawArm(h,0,-1,false);X.restore()}
 function vxMoving(h){return h.stop<=0&&(moveVec()||h.air||h.roll>0)}
 function draw(){X.save();if(shake>0)X.translate((Math.random()*4-2)|0,(Math.random()*4-2)|0);
- if(SCREENS[state]){SCREENS[state].draw();X.restore();return}
+ if(SCREENS[state]){SCREENS[state].draw();X.restore();drawCaption();return}
  if(state==='title'){X.drawImage(room('ufo'),0,0);X.globalAlpha=.6;X.fillStyle=P['0'];X.fillRect(0,0,W,H);X.globalAlpha=1;
   txt('GRON GRON',W/2,54,'3',16);txt('Prologue',W/2,78,'w');txt('Version 10',W/2,92,'2');
   const L=['Une famille, une clairière, des baies...','et un vaisseau venu du ciel.'];L.forEach((l,i)=>txt(l,W/2,124+i*14,'w'));

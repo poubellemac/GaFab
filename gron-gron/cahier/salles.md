@@ -20,3 +20,8 @@ Trois salles vues du dessus, réutilisées par tous les chapitres. Zone où l'on
 - Puis le boss (20 PV, 48 px), avec 2 petits gris : il marche, charge 1,5 s, tire un laser très long.
 - Prologue : avec la lance, cinématique sans combat ; sans la lance, combat puis cinématique (module prologue).
 - Chapitre 1 : toujours le combat ; boss mort → `chapterDone()`.
+
+## v10.1
+- Jungle : `spawnDino` prend ses PV dans `CH.dinoHp`, et `hurt(e,fx,fy,dmg)` accepte des dégâts. Dans un chapitre, la salle vidée affiche « Salle vidée ! », puis `goNext('jungle')` au bout de 1,6 s (`S.clearT`). Il n'y a ni bâton ni porte.
+- Jungle et vaisseau : dans un chapitre, les tirs passent par `chFire` et `spearStep` du moteur. Au prologue, le code d'avant ne change pas.
+- Vaisseau, dans un chapitre : après les 2 vagues, il n'y a pas de boss. On voit « Les petits gris sont vaincus ! », puis `chapterDone()`.

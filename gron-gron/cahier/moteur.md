@@ -45,3 +45,15 @@ Chaque ennemi tué en lâche une. Elles vivent 10 s et clignotent à partir de 7
 
 ## Couleurs des créatures (`applySkin`)
 Pour chaque chapitre, `skin` donne, sprite par sprite (`dino`, `spit`, `dhead`, `gbird`, `grey`, `alien`, `alienCut`), une table « lettre de palette → nouvelle couleur ». Le moteur recolore les sprites d'origine et garde le résultat en cache.
+
+## Armes des chapitres (v10.1)
+- `equip=[gauche,droite]` est sauvegardé avec les pièces. Les armes sont `pierre` (cailloux, ou couteaux si acheté), `lance` (toujours possédée) et `massue` (si achetée). `slotW(i)` vérifie qu'on possède bien l'arme.
+- `aimDir(h)` : visée vers la souris si `tir360` est acquis, sinon arrondie à 4 directions. Au prologue, `tir360` est inclus.
+- `chFire(h,cibles,toucher)` gère les 2 clics :
+  - cailloux : vitesse 160, portée `stoneRange()`, arrêt de 0,2 s sauf avec « tir en marchant » ;
+  - lance : vitesse 230, portée de la moitié de la salle, `LANCE_DMG`=5. Elle se plante, et on la ramasse en passant dessus (`spearStep`, `spearDraw`) ;
+  - massue : coup immédiat en arc de 180°, portée `MASSUE_R`=36, `MASSUE_DMG`=3, recharge 0,5 s (`swingDraw`).
+- `stoneDmg()` : 1, puis 2 avec le silex, puis 3 avec les couteaux. `stoneDraw` dessine une lame quand les couteaux sont acquis.
+- Bandeau des chapitres (`chHud`) : stage, armes « G:… D:… » (avec « (sol) » si la lance est plantée), pièces, vie, version.
+- `applySkin` : un chapitre peut fournir `art[clé]()`, un dessin complet qui remplace le sprite. Sinon, il fournit `skin[clé]`, une recoloration.
+- La lance fait aussi 5 dégâts au prologue.

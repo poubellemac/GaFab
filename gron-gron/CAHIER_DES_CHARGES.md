@@ -153,6 +153,7 @@ Des boutons sautent directement à Stage 1, 2, 3, au Boss ou à la Cinématique.
 | v8 | Lance-javelot, accès secret par le vide, stage devant le vaisseau, deux fins (détails en section 20). |
 | v9 | Falaise pleine largeur, sortie en haut, double saut corrigé, viseurs (détails en section 21). |
 | v10 | Modules, passage secret par le trou, geste du bras, résumé, arbre, chapitre 1 (détails en section 22 et dans `cahier/`). |
+| v10.1 | Chapitre 1 = les 3 premiers stages d'origine (raptors redessinés, aliens verts, sans nid ni boss) ; 2 arbres séparés (armes / personnage) ; 2 armes portées au choix ; lance 5 dégâts ; couteaux ; massue ; tir à 360° à acheter (détails dans `cahier/`). |
 
 ## 14. Où sont les fichiers
 

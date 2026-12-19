@@ -1,5 +1,5 @@
 const cv=document.getElementById('c'),X=cv.getContext('2d');X.imageSmoothingEnabled=false;
-const W=384,H=288,VER='v11';
+const W=384,H=288,VER='v11.1';
 const FL={x0:32,x1:352,y0:66,y1:256};// zone où l'on marche
 const DOOR={x0:168,x1:216};
 // ---------- palettes ----------
@@ -213,10 +213,14 @@ function applySkin(){const sk=(CH&&CH.skin)||{};for(const k of['dino','spit','dh
  const art=CH&&CH.art&&CH.art[k];if(art){const key=CH.id+'art'+k;SPR[k]=SKC[key]||(SKC[key]=art())}else if(sk[k]){const key=CH.id+k;SPR[k]=SKC[key]||(SKC[key]=Array.isArray(SPR0[k])?SPR0[k].map(c=>recolor(c,sk[k])):recolor(SPR0[k],sk[k]))}else SPR[k]=SPR0[k]}}
 // porte : seul ce sprite change quand le passage s'ouvre, le décor reste le même
 let doorCache=null;
+// sortie : un petit escalier de pierre tout simple qui monte vers le haut
 function doorSprite(){if(doorCache)return doorCache;const o=canvasOf(64,56),g=o.getContext('2d');const px=(c,x,y,w=1,h=1)=>{g.fillStyle=P[c];g.fillRect(x|0,y|0,w,h)};
+ px('0',14,0,36,8);for(let i=0;i<7;i++){const y=8+i*7,w=18+i*2.2,x=32-w;px('o',x-1,y,w*2+2,7);px('u',x,y,w*2,6);px('R',x,y,w*2,2);px('r',x,y+2,w*2,1)}
+ px('o',10,8,3,48);px('o',51,8,3,48);return doorCache=o}
+function oldDoorSprite(){const o=canvasOf(64,56),g=o.getContext('2d');const px=(c,x,y,w=1,h=1)=>{g.fillStyle=P[c];g.fillRect(x|0,y|0,w,h)};
  for(let y=6;y<56;y++){const w=20+10*(y-6)/50;px('J',32-w,y,w*2,1)}for(let i=0;i<50;i++)px('j',14+((i*37)%36),10+((i*23)%44),2,1);
  px('o',3,0,8,56);px('N',4,1,6,55);px('n',5,1,3,55);px('o',53,0,8,56);px('N',54,1,6,55);px('n',55,1,3,55);px('o',2,0,60,7);px('N',3,1,58,5);px('n',4,2,56,2);
- return doorCache=o}
+ return o}
 // ---------- mise à jour ----------
 function update(dt){T+=dt;if(capT>0){capT-=dt;if(capT<=0)caption=''}shake=Math.max(0,shake-dt);
  if(state==='story'){story.update(dt);return}

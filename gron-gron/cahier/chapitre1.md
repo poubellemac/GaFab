@@ -11,3 +11,10 @@
   - raptor : 20×16 px, vu de 3/4 comme les dinos du prologue. Orange avec des rayures, ventre clair, griffes. 2 images de marche, plus une image gueule ouverte quand il vise.
   - alien vert : 12×12 px, grosse tête verte à 3 yeux, combinaison grise avec ceinture jaune.
 - Crachats recolorés en orange (clé `skin`).
+
+## v11.1
+- Entre les stages : quand la salle est vidée, l'escalier apparaît en haut (« Salle vidée ! Prends l'escalier en haut. »). On passe au stage suivant en le montant, et non plus automatiquement.
+- Le stage 3 se passe au **volcan** (`volcanoRoom` dans `chapitre1.js`, clés `room` et `roomName` du chapitre), et plus devant le vaisseau :
+  - ciel rouge et volcan qui fume ;
+  - grotte au pied du volcan, d'où sortent les aliens verts ;
+  - sol de roche sombre et rivières de lave sur les côtés (décor).

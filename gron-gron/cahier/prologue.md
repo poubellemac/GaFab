@@ -35,3 +35,7 @@ Clairière paisible : papillons, oiseaux, fleurs. La famille cueille des baies. 
 - Au prologue, Gron Gron ne lance qu'**un caillou à la fois** : il doit attendre que le caillou en vol disparaisse avant d'en lancer un autre.
 - Code : `startStage(kind)` avec `kind` = `jungle`, `marais` ou `carriere`. Les variantes sont dans `salles.js` (`STG`, `ITEMS`, `groundLayer`, `spawnCroc`, `crocStep`, `drawCroc`). L'enchaînement est dans `CHAPTERS[0].next` de `prologue.js`.
 - Boutons de test sous le jeu : Stage 1 (clairière), Stage 2 (falaise), Stage 3 (marais), Stage 4 (carrière), Nid (secret), Frise des âges (ouvre la frise dans un nouvel onglet), Vaisseau.
+
+## v11.1
+- Sous l'eau, les crocodiles nagent 2 fois moins vite : 1,1 fois leur vitesse de marche, au lieu de 2,2.
+- Sortie des salles vues du dessus : un petit escalier de pierre tout simple (`doorSprite`) remplace la porte en bois. L'ancien dessin est gardé dans `oldDoorSprite`.

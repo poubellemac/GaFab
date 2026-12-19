@@ -43,7 +43,7 @@ footer{color:var(--mut);font-size:14px}
 @media(prefers-reduced-motion:no-preference){.era{transition:box-shadow .2s}}
 </style></head><body>
 <header>
-<h1>Frise des âges <small class="ver">v7 · 17/12/2026</small></h1>
+<h1>Frise des âges <small class="ver">v8 · 19/12/2026</small></h1>
 <p>Outil de développement Gron Gron (<a href="#lignees" style="color:var(--acc)">lignées d’armes du jeu</a>) : de la première pierre taillée au futur, ce que chaque époque a inventé et avec quoi on s'y battait. Clique une époque sur la frise pour aller à sa fiche. Échelle logarithmique : plus on remonte, plus le temps est compressé.</p>
 <svg id="frise" role="img" aria-label="Frise chronologique des âges"></svg>
 <div class="bar" role="group" aria-label="Filtre">
@@ -71,7 +71,7 @@ laser:["........","###.....","########","###.#.#.","##......","##......","......
 const E=[
 {id:"paleo",n:"Paléolithique",s:"Pierre taillée",a:3300000,b:12000,c:"#8d8a80",i:"caillou",gg:1,
 k:["Premiers outils de pierre taillée (−3,3 Ma)","Maîtrise du feu (vers −400 000)","Vêtements, aiguille à chas (vers −40 000)","Peintures rupestres : Chauvet (−36 000), Lascaux (−18 000)","Travail de l’os et du bois de renne : harpons (vers −90 000, Afrique), aiguilles à chas, pointes de sagaie"],
-w:["Cailloux lancés, gourdin, massue","Biface (pierre taillée sur deux faces)","Lance en bois (Schöningen, −300 000), puis à pointe de pierre","Propulseur (vers −20 000)","Branche os : gourdin en os, pointe de sagaie en os, harpon barbelé","Arc et flèches (premières traces vers −60 000, Afrique)"],
+w:["Cailloux lancés, gourdin, massue","Biface (pierre taillée sur deux faces)","Lance en bois (Schöningen, −300 000), puis à pointe de pierre","Propulseur (vers −20 000)","Boomerang en bois (grotte d’Obłazowa en Pologne vers −30 000 ; Australie)","Branche os : gourdin en os, pointe de sagaie en os, harpon barbelé","Arc et flèches (premières traces vers −60 000, Afrique)"],
 e:["Petits dinos cracheurs (fiction, prévus au stage 1)","Mammouth","Tigre à dents de sabre","Ours des cavernes","Meute de loups","Clan rival, Néandertaliens","Petits gris (aliens)"],
 an:["Mammouth laineux", "Tigre à dents de sabre", "Ours des cavernes", "Lion des cavernes", "Rhinocéros laineux", "Hyène des cavernes", "Loups", "Aurochs", "Mégacéros (cerf géant)"]},
 {id:"meso",n:"Mésolithique",s:"Chasseurs-cueilleurs",a:12000,b:8000,c:"#7d9a6a",i:"arc",
@@ -233,7 +233,7 @@ const LG=[
 ["Missile",[[0,"Rocher roulé"],[4,"Catapulte"],[6,"Trébuchet, fusée chinoise"],[7,"Canon"],[9,"Roquette"],[10,"Missile"]]],
 ["Lance-flammes",[[0,"Torche"],[3,"Flèche enflammée"],[6,"Feu grégeois, lance à feu"],[9,"Lance-flammes"]]],
 ["Explosifs posés",[[0,"Piège à fosse"],[5,"Chausse-trape"],[7,"Mine à poudre"],[9,"Mine moderne"],[10,"C4"]]],
-["Lancer",[[0,"Caillou, couteau de silex"],[5,"Hache de jet"],[6,"Shuriken"],[9,"Grenade"]]],
+["Lancer",[[0,"Caillou, couteau de silex, boomerang"],[5,"Hache de jet"],[6,"Shuriken"],[9,"Grenade"]]],
 ["Non létal",[[0,"Bâton"],[5,"Filet"],[7,"Bolas"],[9,"Gaz"],[10,"Taser"],[12,"Arme sonique"]]],
 ["Drone",[[1,"Animal dressé"],[5,"Pigeon voyageur"],[8,"Ballon"],[9,"Avion télécommandé"],[11,"Drone"]]]];
 const at=(l,i)=>{let r=null;for(const [e,n] of l[1])if(e<=i)r=[e,n];return r};

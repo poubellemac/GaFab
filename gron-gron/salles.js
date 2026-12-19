@@ -7,7 +7,7 @@ function spawnDino(){const s=Math.random()*3|0;let x,y,tx,ty;
  S.en.push({x,y,tx,ty,r:6,hp:(CH&&CH.dinoHp)||(S.kind==='carriere'?3:1),sp:20,emerge:.9,flash:0,face:1,ai:'walk',aiT:1.5+Math.random()*1.5,ang:0});puff(x,y,'v',10);beep(120,.15,'sawtooth',.03)}
 function hurt(e,fx,fy,dmg){e.hp-=dmg||stoneDmg();e.flash=.15;e.x+=fx*4;e.y+=fy*4;beep(e.hp>0?300:160,.08,'square',.05,60);puff(e.x,e.y-6,'y',e.hp>0?4:12);
  if(e.hp<=0){kill();S.en.splice(S.en.indexOf(e),1);S.killed++;S.coinsOnFloor.push({x:e.x,y:e.y,t:0,vz:60,z:0});
-  if(S.killed>=S.total&&CH.id){S.clearT=1.6;say('Salle vidée !',1.6)}else if(S.killed>=S.total){const k=S.kind==='marais'?'lien':S.kind==='carriere'?'pierre':'stick';S.items.push({kind:k,x:clamp(e.x,50,330),y:clamp(e.y,90,240),t:0});say('Le dernier ennemi lâche '+ITEMS[k].a+' ! Ramasse-le pour ouvrir le passage.',4)}else if(!S.en.length)S.spawnT=1}}
+  if(S.killed>=S.total&&CH.id){S.door=true;beep(600,.1,'square',.05);say('Salle vidée ! Prends l\'escalier en haut.',3)}else if(S.killed>=S.total){const k=S.kind==='marais'?'lien':S.kind==='carriere'?'pierre':'stick';S.items.push({kind:k,x:clamp(e.x,50,330),y:clamp(e.y,90,240),t:0});say('Le dernier ennemi lâche '+ITEMS[k].a+' ! Ramasse-le pour ouvrir le passage.',4)}else if(!S.en.length)S.spawnT=1}}
 // ---------- STAGE SECRET : le nid de l'oiseau géant (vue du dessus) ----------
 let nestLayer=null;
 function buildNest(){
@@ -143,7 +143,7 @@ const st4={
   for(const l of S.lasers)l.t-=dt;S.lasers=S.lasers.filter(l=>l.t>0);
   for(const c of S.coinsOnFloor){c.t+=dt;if(c.vz||c.z>0){c.z+=c.vz*dt;c.vz-=300*dt;if(c.z<0){c.z=0;c.vz=c.vz<-30?-c.vz*.4:0}}if(Math.hypot(c.x-h.x,c.y-h.y)<coinR()&&h.z<10){c.got=1;gainCoin();beep(988,.06,'square',.04)}}
   S.coinsOnFloor=S.coinsOnFloor.filter(c=>!c.got&&c.t<10)},
- draw(){X.drawImage(shipRoom(S.doorT>0?'open':'closed'),0,0);
+ draw(){X.drawImage(CH.room?CH.room(S.doorT>0):shipRoom(S.doorT>0?'open':'closed'),0,0);
   for(const c of S.coinsOnFloor){if(c.t>7&&(c.t*(c.t>9?16:8)|0)%2)continue;shadow(c.x,c.y+3,8,.25);X.drawImage(SPR.coin[(c.t*8|0)%4],c.x-4|0,c.y-6-c.z|0)}
   const sp=S.spearObj;if(sp&&!sp.fly&&!CH.id){X.save();X.translate(sp.x|0,sp.y|0);X.rotate(sp.ang);X.globalAlpha=.3;X.fillStyle='#000';X.fillRect(-16,2,24,2);X.globalAlpha=1;X.rotate(-.9*Math.sign(Math.cos(sp.ang)||1));weapon(-22,18,true);X.restore();if((T*3|0)%2){X.fillStyle=P.w;X.fillRect(sp.x+3|0,sp.y-14|0,1,1)}}
   const L=[];for(const e of S.en)L.push({y:e.y,d:()=>{shadow(e.x,e.y+1,12,.3);if(e.flash>0&&(T*30|0)%2)return;X.drawImage(SPR.grey,e.x-6|0,e.y-12|0);
@@ -160,7 +160,7 @@ const st4={
   if(b&&b.hp>0&&S.phase==='boss'&&!b.emerge){X.fillStyle=P['0'];X.fillRect(142,14,100,6);X.fillStyle=P.d;X.fillRect(143,15,b.hp/20*98|0,4)}},
  hud(){X.fillStyle=P['0'];X.fillRect(0,0,W,11);if(CH.id)chHud('CH1-3');else{txt('LE VAISSEAU',4,2,'3',8,'left');txt(S.spearInHand?'Pierre+Lance':(S.spearObj?'Lance au sol':'Pierre'),W/2-44,2,'w');
   X.drawImage(SPR.coin[0],W/2+20,1);txt('x'+coins,W/2+30,2,'w',8,'left');txt('VIE 1',W-34,2,'3',8,'right')}txt(VER,W-4,2,'w',8,'right');
-  if(state==='intro'){X.globalAlpha=.88;X.fillStyle=P['0'];X.fillRect(0,96,W,92);X.globalAlpha=1;txt(CH.id?'CHAPITRE 1 – STAGE 3':'DEVANT LE VAISSEAU',W/2,106,'3',16);txt(CH.id?'Devant le vaisseau':hasSpear?'Avec la lance':'Sans la lance',W/2,128,'w');txt(hasSpear?'Clic droit : lancer la lance (à ramasser ensuite).':'Attention aux lasers des petits gris !',W/2,146,'2');if((T*2|0)%2)txt('Cliquer pour commencer',W/2,170,'3')}
+  if(state==='intro'){X.globalAlpha=.88;X.fillStyle=P['0'];X.fillRect(0,96,W,92);X.globalAlpha=1;txt(CH.id?'CHAPITRE 1 – STAGE 3':'DEVANT LE VAISSEAU',W/2,106,'3',16);txt(CH.id?(CH.roomName||'Devant le vaisseau'):hasSpear?'Avec la lance':'Sans la lance',W/2,128,'w');txt(hasSpear?'Clic droit : lancer la lance (à ramasser ensuite).':'Attention aux lasers des petits gris !',W/2,146,'2');if((T*2|0)%2)txt('Cliquer pour commencer',W/2,170,'3')}
   if(state==='dead'&&T>.6){X.globalAlpha=.9;X.fillStyle=P['0'];X.fillRect(0,110,W,56);X.globalAlpha=1;txt('Gron Gron est tombé !',W/2,122,'w');if(T>.8)txt('Cliquer pour recommencer (tes pièces sont gardées)',W/2,144,'3')}}};
 // ---------- VARIANTES DE LA JUNGLE : le marais (stage 3) et la carrière (stage 4) du prologue ----------
 const STG={jungle:[1,'La clairière'],marais:[3,'Le marais'],carriere:[4,'La carrière']};
@@ -183,7 +183,7 @@ function crocFrames(){if(SPR.croc)return SPR.croc;const R=['1','q','g'];
 function spawnCroc(){crocFrames();const s=Math.random()*2|0,x=s?60:324,y=110+Math.random()*110;
  S.en.push({croc:1,x,y,tx:x,ty:y,r:8,hp:3,sp:22,emerge:.9,flash:0,face:1,ai:'walk',aiT:2+Math.random()*2,dive:0,bub:0});puff(x,y,'S',10);beep(110,.2,'sine',.04,60)}
 function crocStep(e,h,dt,dx,dy,d){
- if(e.dive>0){e.dive-=dt;e.x+=dx/d*e.sp*2.2*dt;e.y+=dy/d*e.sp*2.2*dt;e.bub-=dt;if(e.bub<=0){e.bub=.12;S.parts.push({x:e.x+Math.random()*8-4,y:e.y-2,vx:0,vy:-10,t:.5,c:'L'})}
+ if(e.dive>0){e.dive-=dt;e.x+=dx/d*e.sp*1.1*dt;e.y+=dy/d*e.sp*1.1*dt;e.bub-=dt;if(e.bub<=0){e.bub=.12;S.parts.push({x:e.x+Math.random()*8-4,y:e.y-2,vx:0,vy:-10,t:.5,c:'L'})}
   if(e.dive<=0){e.dive=0;puff(e.x,e.y-4,'S',8);beep(200,.15,'sine',.04,400);e.aiT=2+Math.random()*1.5}}
  else{e.x+=dx/d*e.sp*dt;e.y+=dy/d*e.sp*dt;if(e.aiT<=0){e.dive=2.5;puff(e.x,e.y-4,'S',8);beep(300,.2,'sine',.04,120)}}
  e.x=clamp(e.x,FL.x0,FL.x1);e.y=clamp(e.y,FL.y0,FL.y1);pushOut(e,e.r);if(!e.dive&&d<e.r+8&&h.z<6)die()}

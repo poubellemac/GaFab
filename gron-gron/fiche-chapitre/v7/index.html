@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gron Gron : fiche chapitre (maquette)</title>
+<meta name="claude:search" content="Formulaire pour décrire un chapitre du jeu Gron Gron : identité, stages et ennemis, boss, récompenses, nouveautés, narration et son. Style vert Game Boy. Un exemple pré-rempli se charge, la fiche s'enregistre en ligne avec un code équipe, et s'exporte ou s'importe en JSON.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --tres-fonce: #0f380f; --fonce: #306230; --clair: #8bac0f; --sol: #9bbc0f; --reflet: #e0f8c0;
+    --papier: #f4f9e6; --texte: #1b2a12; --bord: #b9cf8c; --alerte: #a33a1a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--tres-fonce); color: var(--texte);
+         font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { background: var(--fonce); color: var(--reflet); padding: 18px 16px 14px; text-align: center;
+           border-bottom: 4px solid var(--clair); }
+  header h1 { font-family: "Press Start 2P", monospace; font-size: 18px; margin: 0 0 10px; letter-spacing: 1px; }
+  header p { margin: 0; font-size: 14px; opacity: .9; }
+  .badge { display: inline-block; background: var(--clair); color: var(--tres-fonce); font-weight: 700;
+           padding: 2px 8px; border-radius: 3px; font-size: 12px; margin-left: 6px; vertical-align: middle; }
+  .barre { position: sticky; top: 0; z-index: 10; background: var(--tres-fonce); padding: 10px 12px;
+           display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; border-bottom: 2px solid var(--fonce); }
+  main { max-width: 920px; margin: 0 auto; padding: 16px 12px 60px; }
+  section.rub { background: var(--papier); border: 3px solid var(--clair); border-radius: 6px; margin: 0 0 18px; }
+  section.rub > h2 { font-family: "Press Start 2P", monospace; font-size: 12px; line-height: 1.6; margin: 0;
+           background: var(--sol); color: var(--tres-fonce); padding: 10px 14px; border-bottom: 3px solid var(--clair); }
+  .corps { padding: 14px; }
+  .aide { font-size: 13px; color: #4d6236; margin: -4px 0 10px; }
+  .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 14px; }
+  label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 3px; }
+  label small { font-weight: 400; color: #5d7044; }
+  input[type=text], input[type=number], input[type=password], textarea, select {
+    width: 100%; padding: 7px 9px; border: 2px solid var(--bord); border-radius: 4px; background: #fff;
+    font: inherit; color: inherit; }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--fonce); }
+  textarea { min-height: 58px; resize: vertical; }
+  .champ { margin-bottom: 10px; }
+  .plein { grid-column: 1 / -1; }
+  .titre-ennemis { font-family: "Press Start 2P", monospace; font-size: 10px; color: var(--fonce); margin: 14px 0 6px; padding-top: 10px; border-top: 1px dashed var(--bord); }
+  #frise-import { border: 3px solid var(--clair); background: #f3f9e3; }
+  #frise-import fieldset { border: 1px solid var(--bord); border-radius: 6px; margin: 8px 0; padding: 6px 10px; }
+  #frise-import legend { font-weight: 700; color: var(--fonce); }
+  #frise-import label.coche { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; font-weight: 400; cursor: pointer; }
+  #frise-import label.coche input { width: 20px; height: 20px; flex: none; margin-top: 1px; }
+  #frise-import .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  .bloc { border: 2px dashed var(--bord); border-radius: 6px; padding: 12px; margin: 12px 0; background: #fbfdf5; }
+  .bloc > .titre-bloc { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .bloc > .titre-bloc b { font-family: "Press Start 2P", monospace; font-size: 10px; color: var(--fonce); }
+  .ligne { display: grid; grid-template-columns: 1.4fr .8fr .6fr .7fr .7fr 1.1fr .6fr auto; gap: 6px; align-items: end;
+           margin-bottom: 6px; }
+  .ligne.entete { font-size: 11px; font-weight: 700; color: #4d6236; margin-bottom: 2px; }
+  .ligne.attaque { grid-template-columns: 1.2fr .6fr .7fr 1.5fr auto; }
+  .etape { display: grid; grid-template-columns: 34px 1fr auto; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .etape span { font-family: "Press Start 2P", monospace; font-size: 10px; color: var(--fonce); text-align: center; }
+  button { font: 600 13px system-ui, sans-serif; border: 2px solid var(--clair); background: var(--fonce);
+           color: var(--reflet); padding: 7px 12px; border-radius: 4px; cursor: pointer; }
+  button:hover { background: var(--clair); color: var(--tres-fonce); }
+  button.discret { background: transparent; color: var(--fonce); border-color: var(--bord); padding: 4px 9px; }
+  button.discret:hover { background: var(--sol); }
+  button.retirer { background: transparent; color: var(--alerte); border-color: #e2b8a8; padding: 4px 8px; }
+  .choix { display: flex; gap: 14px; flex-wrap: wrap; padding-top: 4px; }
+  .choix label { font-weight: 400; display: flex; gap: 5px; align-items: center; }
+  #sortie { display: none; }
+  #sortie.visible { display: block; }
+  #json { font: 12px/1.4 ui-monospace, Consolas, monospace; min-height: 280px; background: #102010; color: var(--reflet);
+          border-color: var(--fonce); }
+  .msg { text-align: center; color: var(--reflet); font-size: 13px; min-height: 18px; margin-top: 6px; }
+  .msg.err { color: #ffb4a0; }
+  .manque { border-color: var(--alerte) !important; background: #fff3ef !important; }
+  .enligne { background: var(--fonce); color: var(--reflet); border: 3px solid var(--clair); border-radius: 6px;
+             padding: 12px 14px; margin: 0 0 18px; }
+  .enligne h2 { font-family: "Press Start 2P", monospace; font-size: 11px; margin: 0 0 10px; color: var(--sol); }
+  .enligne label { color: var(--reflet); }
+  .enligne input { color: var(--texte); }
+  .enligne .grille { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); align-items: end; }
+  .enligne .etat { font-size: 13px; margin: 10px 0 0; color: var(--sol); }
+  .enligne button { border-color: var(--sol); }
+  #liste { margin-top: 10px; }
+  #liste .item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 9px;
+                 background: var(--tres-fonce); border-radius: 4px; margin-top: 5px; font-size: 14px; }
+  #liste .item small { color: var(--sol); }
+  #liste .item.courante { outline: 2px solid var(--sol); }
+  footer { text-align: center; color: var(--sol); font-size: 12px; padding: 0 12px 30px; }
+  @media (max-width: 720px) {
+    .ligne, .ligne.attaque { grid-template-columns: 1fr 1fr; }
+    .ligne.entete { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>FICHE CHAPITRE</h1>
+  <p style="font-size:12px;opacity:.8;margin:0 0 6px">Version v7 · 17/12/2026</p>
+  <p>Gron Gron : décrire un nouveau chapitre du jeu <span class="badge">EN TEST</span></p>
+  <p style="margin-top:6px;font-size:12px">La fiche est gardée dans ce navigateur pendant que tu la remplis. « Enregistrer en ligne » l'envoie à l'équipe.</p>
+</header>
+
+<div class="barre">
+  <button type="button" id="btnExemple">Charger l'exemple : Prologue</button>
+  <button type="button" id="btnVider">Nouvelle fiche vide</button>
+  <button type="button" id="btnImporter">Importer un fichier</button>
+  <button type="button" id="btnExporter">Exporter la fiche (JSON)</button>
+  <button type="button" id="btnFrise" onclick="window.open('https://poubellemac.github.io/GaFab/gron-gron/frise-des-ages/','_blank','noopener')">Ouvrir la frise des âges</button>
+  <input type="file" id="fichier" accept=".json,application/json" hidden>
+</div>
+<div class="msg" id="msg"></div>
+
+<main>
+<div class="enligne" id="enligne">
+  <h2>EN LIGNE</h2>
+  <div class="grille">
+    <div class="champ"><label for="code">Code équipe</label><input type="password" id="code" autocomplete="off"></div>
+    <div class="champ"><label for="auteur">Ton prénom</label><input type="text" id="auteur" placeholder="ex. Fabien"></div>
+    <div class="champ"><button type="button" id="btnEnregistrer" style="width:100%">Enregistrer en ligne</button></div>
+    <div class="champ"><button type="button" id="btnListe" style="width:100%">Voir les fiches en ligne</button></div>
+  </div>
+  <p class="etat" id="etat"></p>
+  <div id="liste"></div>
+</div>
+
+<form id="fiche" autocomplete="off" onsubmit="return false">
+
+<!-- 1. IDENTITÉ -->
+<section class="rub">
+  <h2>1. Identité</h2>
+  <div class="corps">
+    <div class="grille">
+      <div class="champ"><label>Numéro du chapitre *</label><input type="number" min="0" data-k="identite.numero" required></div>
+      <div class="champ"><label>Nom *</label><input type="text" data-k="identite.nom" placeholder="ex. Le Prologue" required></div>
+      <div class="champ"><label>Époque <small>(<a href="https://poubellemac.github.io/GaFab/gron-gron/frise-des-ages/" target="_blank" rel="noopener">voir la frise</a>)</small></label><input type="text" data-k="identite.epoque" placeholder="ex. Préhistoire, Égypte..."></div>
+      <div class="champ"><label>Style graphique</label>
+        <select data-k="identite.style">
+          <option value=""></option><option>Game Boy (4 verts)</option><option>8 bits</option>
+          <option>16 bits</option><option>3D façon Doom</option><option>Autre</option>
+        </select></div>
+      <div class="champ plein"><label>Palette <small>(couleurs principales, codes ou mots)</small></label><input type="text" data-k="identite.palette" placeholder="ex. #0f380f, #306230, #8bac0f, #9bbc0f"></div>
+      <div class="champ plein"><label>Résumé en 1 phrase</label><input type="text" data-k="identite.resume" placeholder="Ce qui se passe dans ce chapitre"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. ACCÈS -->
+<section class="rub">
+  <h2>2. Accès</h2>
+  <div class="corps">
+    <div class="grille">
+      <div class="champ"><label>Compétences ou armes requises</label><textarea data-k="acces.requis" placeholder="ex. lance, tir en diagonale"></textarea></div>
+      <div class="champ"><label>Chapitres à finir avant</label><textarea data-k="acces.prealables" placeholder="ex. 0, 1"></textarea></div>
+      <div class="champ"><label>Rejouable ?</label>
+        <div class="choix">
+          <label><input type="radio" name="rejouable" data-k="acces.rejouable" value="oui" checked> oui</label>
+          <label><input type="radio" name="rejouable" data-k="acces.rejouable" value="non"> non</label>
+        </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. STAGES -->
+<section class="rub">
+  <h2>3. Stages</h2>
+  <div class="corps">
+    <p class="aide">Un bloc par stage (une salle à vider). Dans chaque stage, une ligne par type d'ennemi.</p>
+    <div id="stages"></div>
+    <button type="button" id="btnStage">+ Ajouter un stage</button>
+  </div>
+</section>
+
+<!-- 4. BOSS -->
+<section class="rub">
+  <h2>4. Boss</h2>
+  <div class="corps">
+    <div class="choix" style="margin-bottom:10px">
+      <label><input type="radio" name="bossPresent" data-k="boss.present" value="oui" checked> Il y a un boss</label>
+      <label><input type="radio" name="bossPresent" data-k="boss.present" value="non"> Pas de boss</label>
+    </div>
+    <div class="grille">
+      <div class="champ"><label>Nom du boss</label><input type="text" data-k="boss.nom"></div>
+      <div class="champ"><label>Taille <small>(px, GG = 24)</small></label><input type="text" data-k="boss.taille" placeholder="ex. 48 × 48"></div>
+      <div class="champ"><label>Points de vie</label><input type="number" min="0" data-k="boss.pv"></div>
+      <div class="champ"><label>Vitesse <small>(px/s, GG = 60)</small></label><input type="number" min="0" data-k="boss.vitesse"></div>
+      <div class="champ plein"><label>Accompagné de</label><input type="text" data-k="boss.accompagnement" placeholder="ex. 2 petits gris"></div>
+    </div>
+    <div class="bloc">
+      <div class="titre-bloc"><b>ATTAQUES</b><button type="button" class="discret" id="btnAttaque">+ attaque</button></div>
+      <div class="ligne attaque entete"><div>Nom</div><div>Dégâts</div><div>Charge (s)</div><div>Direction / forme</div><div></div></div>
+      <div id="attaques"></div>
+    </div>
+    <div class="champ"><label>Comportement</label><textarea data-k="boss.comportement" placeholder="Comment il bouge, quand il attaque, ses phases..."></textarea></div>
+  </div>
+</section>
+
+<!-- 5. RÉCOMPENSES -->
+<section class="rub">
+  <h2>5. Récompenses</h2>
+  <div class="corps">
+    <div class="grille">
+      <div class="champ"><label>Argent par ennemi <small>(pièces)</small></label><input type="number" min="0" data-k="recompenses.argent_par_ennemi"></div>
+      <div class="champ"><label>Bonus de fin de chapitre</label><input type="number" min="0" data-k="recompenses.bonus_fin"></div>
+      <div class="champ plein"><label>Objets lâchés</label><textarea data-k="recompenses.objets" placeholder="ex. le dernier lézard lâche un bâton"></textarea></div>
+      <div class="champ plein"><label>Nœuds de l'arbre d'évolution débloqués</label><textarea data-k="recompenses.noeuds_arbre" placeholder="ex. pierre taillée, propulseur"></textarea></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. NOUVEAUTÉS -->
+<section class="rub">
+  <h2>6. Nouveautés</h2>
+  <div class="corps">
+    <div class="grille">
+      <div class="champ"><label>Nouvelle arme ou compétence</label><textarea data-k="nouveautes.arme"></textarea></div>
+      <div class="champ"><label>Nouvelle mécanique</label><textarea data-k="nouveautes.mecanique"></textarea></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. NARRATION -->
+<section class="rub">
+  <h2>7. Narration</h2>
+  <div class="corps">
+    <p class="aide">Cinématiques en 3 à 5 étapes, une phrase par étape.</p>
+    <div class="bloc">
+      <div class="titre-bloc"><b>CINÉMATIQUE D'ENTRÉE</b><button type="button" class="discret" data-ajout-etape="entree">+ étape</button></div>
+      <div id="etapes-entree"></div>
+    </div>
+    <div class="bloc">
+      <div class="titre-bloc"><b>CINÉMATIQUE DE SORTIE</b><button type="button" class="discret" data-ajout-etape="sortie">+ étape</button></div>
+      <div id="etapes-sortie"></div>
+    </div>
+    <div class="champ"><label>Lien avec le chapitre suivant</label><textarea data-k="narration.lien_suivant"></textarea></div>
+  </div>
+</section>
+
+<!-- 8. SON ET AMBIANCE -->
+<section class="rub">
+  <h2>8. Son et ambiance</h2>
+  <div class="corps">
+    <div class="grille">
+      <div class="champ"><label>Musique</label><textarea data-k="son.musique" placeholder="style, tempo, instruments..."></textarea></div>
+      <div class="champ"><label>Ambiance du décor</label><textarea data-k="son.ambiance" placeholder="bruits de fond, lumière, météo..."></textarea></div>
+      <div class="champ plein"><label>Bruitages particuliers</label><textarea data-k="son.effets"></textarea></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. DIVERS -->
+<section class="rub">
+  <h2>9. Divers</h2>
+  <div class="corps">
+    <div class="champ"><label>Remarques, idées, questions <small>(texte libre)</small></label><textarea data-k="divers.remarques" style="min-height:100px" placeholder="Tout ce qui ne rentre pas ailleurs"></textarea></div>
+  </div>
+</section>
+
+<!-- EXPORT -->
+<section class="rub" id="sortie">
+  <h2>Fiche exportée (JSON)</h2>
+  <div class="corps">
+    <p class="aide">C'est ce fichier que le jeu lira plus tard. Tu peux le copier ou le télécharger.</p>
+    <textarea id="json" readonly></textarea>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+      <button type="button" id="btnCopier">Copier</button>
+      <button type="button" id="btnTelecharger">Télécharger le fichier</button>
+    </div>
+  </div>
+</section>
+
+</form>
+</main>
+<footer>Fiche chapitre v0.3 : enregistrement en ligne (Supabase). Sauvegarde automatique dans ce navigateur.</footer>
+
+<template id="tpl-stage">
+  <div class="bloc stage">
+    <div class="titre-bloc"><b class="num-stage">STAGE</b><button type="button" class="retirer" data-retirer-stage>Retirer ce stage</button></div>
+    <div class="grille">
+      <div class="champ"><label>Nom du stage</label><input type="text" data-s="nom"></div>
+      <div class="champ"><label>Décor</label><input type="text" data-s="decor"></div>
+      <div class="champ"><label>Sortie <small>(où et quand)</small></label><input type="text" data-s="sortie" placeholder="ex. porte du haut, ouverte à la fin"></div>
+    </div>
+    <div class="titre-ennemis">Ennemis du stage</div>
+    <div class="ligne entete"><div>Type d'ennemi</div><div>Taille (px)</div><div>PV</div><div>Vitesse</div><div>Dégâts</div><div>Origine (d'où il sort)</div><div>Nombre</div><div></div></div>
+    <div class="ennemis"></div>
+    <button type="button" class="discret" data-ajout-ennemi>+ ennemi</button>
+    <div class="grille" style="margin-top:10px">
+      <div class="champ"><label>Vagues</label><input type="text" data-s="vagues" placeholder="ex. 1, puis 2, puis 3"></div>
+      <div class="champ"><label>Déclenchement des vagues</label><input type="text" data-s="declenchement" placeholder="ex. quand la précédente est morte"></div>
+      <div class="champ"><label>Objet de fin</label><input type="text" data-s="objet_fin" placeholder="ex. bâton"></div>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-ennemi">
+  <div class="ligne ennemi">
+    <input type="text" data-e="type" placeholder="Type">
+    <input type="text" data-e="taille" placeholder="Taille">
+    <input type="number" min="0" data-e="pv" placeholder="PV">
+    <input type="number" min="0" data-e="vitesse" placeholder="px/s">
+    <input type="text" data-e="degats" placeholder="Dégâts">
+    <input type="text" data-e="origine" placeholder="Origine">
+    <input type="number" min="0" data-e="nombre" placeholder="Nb">
+    <button type="button" class="retirer" data-retirer title="Retirer">✕</button>
+  </div>
+</template>
+
+<template id="tpl-attaque">
+  <div class="ligne attaque">
+    <input type="text" data-a="nom" placeholder="Nom">
+    <input type="text" data-a="degats" placeholder="Dégâts">
+    <input type="number" min="0" step="0.1" data-a="charge" placeholder="s">
+    <input type="text" data-a="direction" placeholder="Direction / forme">
+    <button type="button" class="retirer" data-retirer title="Retirer">✕</button>
+  </div>
+</template>
+
+<template id="tpl-etape">
+  <div class="etape"><span class="n"></span><input type="text" data-etape><button type="button" class="retirer" data-retirer title="Retirer">✕</button></div>
+</template>
+
+<script>
+"use strict";
+const CLE = "grongron_fiche_chapitre_v1";
+const FORMAT = "grongron-fiche-chapitre";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const form = $("#fiche");
+
+/* ---------- Exemple : le Prologue (d'après CAHIER_DES_CHARGES.md) ---------- */
+const PROLOGUE = {
+  format: FORMAT, version: 1,
+  identite: { numero: 0, nom: "Le Prologue", epoque: "Préhistoire (avec quelques dinosaures)",
+    style: "Game Boy (4 verts)", palette: "#0f380f, #306230, #8bac0f, #9bbc0f, #e0f8c0 (ou palette Couleurs)",
+    resume: "Les aliens enlèvent la famille de Gron Gron ; il traverse la jungle jusqu'à leur vaisseau et affronte leur chef." },
+  acces: { requis: "aucun (début du jeu)", prealables: "aucun", rejouable: "oui" },
+  stages: [
+    { nom: "La forêt", decor: "Jungle, lianes sur les 3 murs", sortie: "Porte du haut, ouverte une fois le bâton ramassé",
+      ennemis: [{ type: "Petit lézard", taille: "12 × 12", pv: 1, vitesse: 16, degats: "contact = mort", origine: "lianes des murs (0,9 s pour sortir)", nombre: 6 }],
+      vagues: "1, puis 2, puis 3", declenchement: "1,2 s avant la 1re, puis 1 s après la mort de la précédente", objet_fin: "Bâton (lâché par le dernier lézard)" },
+    { nom: "Les lézards", decor: "Jungle, lianes sur les 3 murs", sortie: "Porte du haut, après l'animation de la lance",
+      ennemis: [{ type: "Lézard normal", taille: "24 × 24", pv: 3, vitesse: 24, degats: "contact = mort", origine: "lianes des murs", nombre: 6 }],
+      vagues: "1, puis 2, puis 3", declenchement: "quand la précédente est morte", objet_fin: "Corde de lézard : bâton + corde + pierre = LANCE (3,2 s)" },
+    { nom: "Devant le vaisseau", decor: "Lianes à gauche et à droite, mur du haut métallique avec porte automatique et 2 hublots", sortie: "La porte s'ouvre et le boss arrive",
+      ennemis: [{ type: "Petit gris", taille: "12 × 12", pv: 5, vitesse: 20, degats: "contact = mort", origine: "porte du vaisseau", nombre: 6 }],
+      vagues: "2 vagues de 3", declenchement: "la 2e sort quand il ne reste qu'un gris de la 1re", objet_fin: "aucun" },
+    { nom: "Le boss", decor: "Devant le vaisseau", sortie: "Cinématique de fin",
+      ennemis: [{ type: "Petit gris (escorte)", taille: "12 × 12", pv: 5, vitesse: 20, degats: "contact = mort", origine: "porte, avec le boss", nombre: 2 }],
+      vagues: "1 vague avec le boss", declenchement: "le boss sort de la porte en 1,6 s", objet_fin: "aucun" }
+  ],
+  boss: { present: "oui", nom: "Boss alien gris", taille: "48 × 48", pv: 20, vitesse: 14, accompagnement: "2 petits gris",
+    attaques: [
+      { nom: "Contact", degats: "mort", charge: 0, direction: "corps à corps" },
+      { nom: "Pistolaser", degats: "100 (mort)", charge: 1.5, direction: "rayon droit de 10 px vers GG (direction figée), dure 0,35 s" }
+    ],
+    comportement: "Marche vers GG pendant 2 s puis 1,6 à 2,6 s selon les cycles, sans venir à moins de 40 px. Puis il s'arrête, vise, charge (boule lumineuse + ligne en pointillé) et tire. Pour l'éviter : sortir de la ligne." },
+  recompenses: { argent_par_ennemi: 0, bonus_fin: 0,
+    objets: "Stage 1 : bâton. Stage 2 : corde de lézard (devient la lance).",
+    noeuds_arbre: "aucun (l'arbre arrive après le Prologue)" },
+  nouveautes: { arme: "Pierre (stage 1), bâton (stage 2), lance (stages 3 et 4)",
+    mecanique: "Vagues d'ennemis, combinaison d'objets, tir en marchant (seulement dans le Prologue)" },
+  narration: {
+    entree: ["Le vaisseau des aliens se pose près de la grotte.", "Les aliens enlèvent la famille de Gron Gron.", "Gron Gron prend une pierre et part à leur poursuite dans la jungle."],
+    sortie: ["L'alien à genoux tranche le bras de GG avec une lame de lumière.", "GG lance sa lance et coupe le bras de l'alien, qui est téléporté.", "Le vaisseau décolle, GG s'écroule.", "Le bras de l'alien rampe vers GG et se soude : il devient immortel.", "GG se relève avec le bras gris : READY TO PLAY."],
+    lien_suivant: "« Gron Gron est immortel. Prochaine époque... » : il poursuit le vaisseau dans le temps." },
+  son: { musique: "Pas de musique pour l'instant.", ambiance: "Jungle préhistorique, puis métal du vaisseau.",
+    effets: "Bips Web Audio : tir, coup, ennemi touché, ennemi mort, objet ramassé, charge et tir du laser, mort, cinématique." },
+  divers: { remarques: "Les 4 stages du Prologue restent tels quels. Les nouvelles règles (massue lancée, pièces, arrêt de 0,2 s par tir) commencent au chapitre 1." }
+};
+
+const VIDE = {
+  format: FORMAT, version: 1,
+  identite: {}, acces: { rejouable: "oui" },
+  stages: [{ ennemis: [{}] }],
+  boss: { present: "oui", attaques: [{}] },
+  recompenses: {}, nouveautes: {},
+  narration: { entree: ["", "", ""], sortie: ["", "", ""] }, son: {}, divers: {}
+};
+
+/* ---------- Construction des blocs ---------- */
+function cloner(id) { return $("#" + id).content.firstElementChild.cloneNode(true); }
+
+function ajouterEnnemi(stageEl, e = {}) {
+  const l = cloner("tpl-ennemi");
+  $$("[data-e]", l).forEach(i => i.value = e[i.dataset.e] ?? "");
+  $(".ennemis", stageEl).appendChild(l);
+}
+function ajouterStage(s = {}) {
+  const b = cloner("tpl-stage");
+  $$("[data-s]", b).forEach(i => i.value = s[i.dataset.s] ?? "");
+  (s.ennemis && s.ennemis.length ? s.ennemis : [{}]).forEach(e => ajouterEnnemi(b, e));
+  $("#stages").appendChild(b);
+  numeroter();
+}
+function ajouterAttaque(a = {}) {
+  const l = cloner("tpl-attaque");
+  $$("[data-a]", l).forEach(i => i.value = a[i.dataset.a] ?? "");
+  $("#attaques").appendChild(l);
+}
+function ajouterEtape(quoi, texte = "") {
+  const l = cloner("tpl-etape");
+  $("[data-etape]", l).value = texte;
+  $("#etapes-" + quoi).appendChild(l);
+  numeroter();
+}
+function numeroter() {
+  $$("#stages .stage").forEach((s, i) => $(".num-stage", s).textContent = "STAGE " + (i + 1));
+  ["entree", "sortie"].forEach(q => $$("#etapes-" + q + " .etape").forEach((e, i) => $(".n", e).textContent = i + 1));
+}
+
+/* ---------- Lire / remplir le formulaire ---------- */
+function lire() {
+  const d = { format: FORMAT, version: 1, date_export: new Date().toISOString() };
+  const nombres = el => el.type === "number" ? (el.value === "" ? null : Number(el.value)) : el.value.trim();
+  $$("[data-k]", form).forEach(el => {
+    if (el.type === "radio" && !el.checked) return;
+    const [r, c] = el.dataset.k.split(".");
+    (d[r] ??= {})[c] = nombres(el);
+  });
+  d.stages = $$("#stages .stage").map(b => {
+    const s = {};
+    $$("[data-s]", b).forEach(i => s[i.dataset.s] = i.value.trim());
+    s.ennemis = $$(".ennemi", b).map(l => { const e = {}; $$("[data-e]", l).forEach(i => e[i.dataset.e] = nombres(i)); return e; });
+    return s;
+  });
+  d.identite.nombre_stages = d.stages.length;
+  d.boss.attaques = $$("#attaques .ligne").map(l => { const a = {}; $$("[data-a]", l).forEach(i => a[i.dataset.a] = nombres(i)); return a; });
+  d.narration = d.narration || {};
+  ["entree", "sortie"].forEach(q => d.narration[q] = $$("#etapes-" + q + " [data-etape]").map(i => i.value.trim()));
+  return d;
+}
+
+function remplir(d) {
+  form.reset();
+  $$("[data-k]", form).forEach(el => {
+    const [r, c] = el.dataset.k.split(".");
+    const v = d[r] ? d[r][c] : undefined;
+    if (el.type === "radio") { if (v !== undefined) el.checked = (el.value === v); }
+    else el.value = v ?? "";
+  });
+  $("#stages").innerHTML = ""; (d.stages && d.stages.length ? d.stages : [{}]).forEach(ajouterStage);
+  $("#attaques").innerHTML = ""; ((d.boss && d.boss.attaques) || [{}]).forEach(ajouterAttaque);
+  ["entree", "sortie"].forEach(q => {
+    $("#etapes-" + q).innerHTML = "";
+    ((d.narration && d.narration[q]) || ["", "", ""]).forEach(t => ajouterEtape(q, t));
+  });
+  $$(".manque").forEach(e => e.classList.remove("manque"));
+}
+
+/* ---------- Sauvegarde locale ---------- */
+let minuteur;
+function sauver() { clearTimeout(minuteur); minuteur = setTimeout(() => localStorage.setItem(CLE, JSON.stringify(lire())), 300); }
+form.addEventListener("input", sauver);
+form.addEventListener("change", sauver);
+window.addEventListener("pagehide", () => { clearTimeout(minuteur); localStorage.setItem(CLE, JSON.stringify(lire())); });
+
+function message(t, err) { const m = $("#msg"); m.textContent = t; m.className = "msg" + (err ? " err" : ""); clearTimeout(m._t); m._t = setTimeout(() => m.textContent = "", 4000); }
+
+/* ---------- Boutons ---------- */
+form.addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  if (b.hasAttribute("data-retirer")) { b.parentElement.remove(); numeroter(); sauver(); }
+  else if (b.hasAttribute("data-retirer-stage")) {
+    if ($$("#stages .stage").length > 1) { b.closest(".stage").remove(); numeroter(); sauver(); }
+    else message("Il faut au moins un stage.", true);
+  }
+  else if (b.hasAttribute("data-ajout-ennemi")) { ajouterEnnemi(b.closest(".stage")); sauver(); }
+  else if (b.dataset.ajoutEtape) {
+    const q = b.dataset.ajoutEtape;
+    if ($$("#etapes-" + q + " .etape").length >= 5) message("5 étapes maximum.", true);
+    else { ajouterEtape(q); sauver(); }
+  }
+});
+$("#btnStage").onclick = () => { ajouterStage(); sauver(); };
+$("#btnAttaque").onclick = () => { ajouterAttaque(); sauver(); };
+
+$("#btnExemple").onclick = () => { remplir(PROLOGUE); ficheEnLigne(null); sauver(); message("Exemple du Prologue chargé."); };
+$("#btnVider").onclick = ev => {
+  const b = ev.currentTarget;
+  if (!b.dataset.sur) {   // 1er clic : demander confirmation dans le bouton
+    b.dataset.sur = "1"; b.textContent = "Sûr ? Cliquer encore pour effacer";
+    b._t = setTimeout(() => { delete b.dataset.sur; b.textContent = "Nouvelle fiche vide"; }, 3000);
+    return;
+  }
+  clearTimeout(b._t); delete b.dataset.sur; b.textContent = "Nouvelle fiche vide";
+  remplir(VIDE); ficheEnLigne(null); sauver(); message("Nouvelle fiche vide.");
+};
+
+function nomFichier(d) {
+  const n = String(d.identite.numero ?? "x").padStart(2, "0");
+  const nom = (d.identite.nom || "sans-nom").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return `chapitre-${n}-${nom}.json`;
+}
+$("#btnExporter").onclick = () => {
+  const obligatoires = $$("[required]", form);
+  obligatoires.forEach(e => e.classList.toggle("manque", !e.value.trim()));
+  const manque = obligatoires.find(e => !e.value.trim());
+  if (manque) { manque.focus(); message("Il manque le numéro ou le nom du chapitre.", true); return; }
+  const d = lire();
+  $("#json").value = JSON.stringify(d, null, 2);
+  $("#sortie").classList.add("visible");
+  $("#sortie").scrollIntoView({ behavior: "smooth" });
+};
+$("#btnCopier").onclick = async () => {
+  try { await navigator.clipboard.writeText($("#json").value); message("Copié."); }
+  catch { $("#json").select(); document.execCommand("copy"); message("Copié."); }
+};
+$("#btnTelecharger").onclick = () => {
+  const d = JSON.parse($("#json").value);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([$("#json").value], { type: "application/json" }));
+  a.download = nomFichier(d); a.click(); message("Si rien ne se télécharge, utilise Copier."); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$("#btnImporter").onclick = () => $("#fichier").click();
+$("#fichier").onchange = async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.format !== FORMAT) throw new Error();
+    remplir(d); ficheEnLigne(null); sauver(); message("Fiche importée : " + f.name);
+  } catch { message("Ce fichier n'est pas une fiche chapitre.", true); }
+  ev.target.value = "";
+};
+
+/* ---------- En ligne (Supabase, projet bac à sable) ---------- */
+// Clé publique : faite pour être dans la page. Les fonctions SQL vérifient le code équipe.
+const SUPABASE_URL = "https://hepwtaxbnxnpmancrrxe.supabase.co";
+const SUPABASE_CLE = "sb_publishable_0WjSlf9O9NTAmjeN9B-SEA_0o2Q5mD3";
+const CLE_ID = "grongron_fiche_id", CLE_CODE = "grongron_code", CLE_AUTEUR = "grongron_auteur";
+const memo = {
+  lire: k => { try { return localStorage.getItem(k) || ""; } catch { return ""; } },
+  ecrire: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} }
+};
+let idEnLigne = memo.lire(CLE_ID) || null;
+
+async function rpc(fonction, params) {
+  let r;
+  try {
+    r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fonction}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: SUPABASE_CLE },
+      body: JSON.stringify(params)
+    });
+  } catch { throw new Error("Pas de connexion au serveur (internet, ou base en pause)."); }
+  const texte = await r.text();
+  let d = null; try { d = JSON.parse(texte); } catch {}
+  if (!r.ok) throw new Error((d && d.message) || "Erreur du serveur (" + r.status + ").");
+  return d;
+}
+function dateFr(iso) { return iso ? new Date(iso).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : ""; }
+function etat(t) { $("#etat").textContent = t; }
+function ficheEnLigne(id, info) {
+  idEnLigne = id; memo.ecrire(CLE_ID, id);
+  etat(id ? "Fiche en cours : enregistrée en ligne" + (info ? " (" + info + ")" : "") + ". « Enregistrer » la met à jour."
+          : "Fiche en cours : pas encore en ligne. « Enregistrer » crée une nouvelle fiche.");
+  $$("#liste .item").forEach(i => i.classList.toggle("courante", i.dataset.id === id));
+}
+function identifiants() {
+  const code = $("#code").value.trim(), auteur = $("#auteur").value.trim();
+  if (!code) { $("#code").focus(); throw new Error("Entre le code équipe."); }
+  if (!auteur) { $("#auteur").focus(); throw new Error("Entre ton prénom."); }
+  memo.ecrire(CLE_CODE, code); memo.ecrire(CLE_AUTEUR, auteur);
+  return { code, auteur };
+}
+async function avecBouton(b, travail) {
+  const t = b.textContent; b.disabled = true; b.textContent = "...";
+  try { await travail(); } catch (e) { message(e.message, true); }
+  finally { b.disabled = false; b.textContent = t; }
+}
+$("#btnEnregistrer").onclick = ev => avecBouton(ev.currentTarget, async () => {
+  const { code, auteur } = identifiants();
+  const d = lire();
+  if (!String(d.identite.nom || "").trim() || d.identite.numero === null) throw new Error("Il manque le numéro ou le nom du chapitre.");
+  const id = await rpc("gafab_enregistrer", { p_code: code, p_fiche: d, p_auteur: auteur, p_id: idEnLigne });
+  ficheEnLigne(id, "le " + dateFr(new Date().toISOString()) + " par " + auteur);
+  message("Fiche enregistrée en ligne.");
+  if ($("#liste").childElementCount) await afficherListe(code);
+});
+async function afficherListe(code) {
+  const fiches = await rpc("gafab_lister", { p_code: code });
+  const l = $("#liste"); l.innerHTML = "";
+  if (!fiches.length) { l.textContent = "Aucune fiche en ligne pour l'instant."; return; }
+  fiches.forEach(f => {
+    const div = document.createElement("div"); div.className = "item"; div.dataset.id = f.id;
+    const txt = document.createElement("span");
+    txt.textContent = `Chapitre ${f.numero ?? "?"} : ${f.nom || "sans nom"} `;
+    const pt = document.createElement("small"); pt.textContent = `(${f.auteur || "?"}, ${dateFr(f.modifie_le)})`;
+    txt.appendChild(pt);
+    const b = document.createElement("button"); b.type = "button"; b.className = "discret"; b.textContent = "Ouvrir";
+    b.style.color = "var(--reflet)";
+    b.onclick = () => avecBouton(b, async () => {
+      const d = await rpc("gafab_lire", { p_code: code, p_id: f.id });
+      remplir(d); ficheEnLigne(f.id, "chapitre " + (f.numero ?? "?") + ", modifiée le " + dateFr(f.modifie_le)); sauver();
+      message("Fiche ouverte : " + (f.nom || "sans nom"));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    div.append(txt, b); l.appendChild(div);
+  });
+  ficheEnLigne(idEnLigne);
+}
+$("#btnListe").onclick = ev => avecBouton(ev.currentTarget, async () => {
+  const { code } = identifiants(); await afficherListe(code);
+});
+$("#code").value = memo.lire(CLE_CODE); $("#auteur").value = memo.lire(CLE_AUTEUR);
+ficheEnLigne(idEnLigne);
+
+/* ---------- Démarrage ---------- */
+try { const s = JSON.parse(localStorage.getItem(CLE)); remplir(s && s.format === FORMAT ? s : VIDE); }
+catch { remplir(VIDE); }
+
+/* ---------- Import depuis la frise des âges (?epoque=...) : choix par cases à cocher ---------- */
+(() => {
+  const q = new URLSearchParams(location.search);
+  const epoque = q.get("epoque");
+  if (!epoque) return;
+  const liste = k => (q.get(k) || "").split(q.get(k) && q.get(k).includes("|") ? "|" : " ; ").map(x => x.trim()).filter(Boolean);
+  const champ = k => $(`[data-k="${k}"]`, form);
+  const ajoute = (k, lignes) => { const el = champ(k); if (!el || !lignes.length) return; el.value = (el.value.trim() ? el.value.trim() + "\n" : "") + lignes.join("\n"); };
+  history.replaceState(null, "", location.pathname);
+  const groupes = [
+    ["armes", "Armes du jeu disponibles", "→ Nouvelle arme ou compétence"],
+    ["hist", "Armes historiques", "→ Nouvelle arme ou compétence"],
+    ["ennemis", "Ennemis (humains, monstres, boss)", "→ ennemis du stage choisi"],
+    ["animaux", "Animaux de l'époque", "→ ennemis du stage choisi"],
+    ["decouvertes", "Grandes découvertes", "→ Remarques"]
+  ].filter(g => liste(g[0]).length);
+  const box = document.createElement("section");
+  box.className = "bloc"; box.id = "frise-import";
+  const h = document.createElement("div"); h.className = "titre-bloc";
+  const hb = document.createElement("b"); hb.textContent = "DEPUIS LA FRISE : " + epoque.toUpperCase(); h.appendChild(hb); box.appendChild(h);
+  const intro = document.createElement("p"); intro.style.margin = "0 0 6px";
+  intro.textContent = "Coche ce que tu veux garder, puis « Ajouter la sélection ». Rien n'est effacé dans la fiche : le texte s'ajoute à la suite.";
+  box.appendChild(intro);
+  groupes.forEach(([k, titre, dest]) => {
+    const fs = document.createElement("fieldset"); fs.dataset.g = k;
+    const lg = document.createElement("legend"); lg.textContent = titre + " "; const sm = document.createElement("small"); sm.textContent = dest; lg.appendChild(sm); fs.appendChild(lg);
+    const tout = document.createElement("button"); tout.type = "button"; tout.className = "discret"; tout.textContent = "Tout cocher / décocher";
+    tout.onclick = () => { const c = $$("input", fs); const v = !c.every(i => i.checked); c.forEach(i => i.checked = v); };
+    fs.appendChild(tout);
+    liste(k).forEach(v => { const l = document.createElement("label"); l.className = "coche"; const i = document.createElement("input"); i.type = "checkbox"; i.value = v; const sp = document.createElement("span"); sp.textContent = v; l.append(i, sp); fs.appendChild(l); });
+    box.appendChild(fs);
+  });
+  const act = document.createElement("div"); act.className = "actions";
+  const lab = document.createElement("label"); lab.textContent = "Ennemis et animaux dans le stage ";
+  const sel = document.createElement("select"); sel.id = "frise-stage"; lab.appendChild(sel);
+  const majStages = () => { const n = $$("#stages .stage").length || 1; const v = sel.value; sel.innerHTML = ""; for (let i = 1; i <= n; i++) { const o = document.createElement("option"); o.value = i; o.textContent = i; sel.appendChild(o); } if (v && v <= n) sel.value = v; };
+  majStages(); sel.addEventListener("focus", majStages);
+  const ok = document.createElement("button"); ok.type = "button"; ok.textContent = "Ajouter la sélection";
+  const fermer = document.createElement("button"); fermer.type = "button"; fermer.className = "discret"; fermer.textContent = "Fermer";
+  act.append(lab, ok, fermer); box.appendChild(act);
+  form.parentNode.insertBefore(box, form);
+  const coches = k => $$(`fieldset[data-g="${k}"] input:checked`, box).map(i => i.value);
+  ok.onclick = () => {
+    champ("identite.epoque").value = epoque;
+    ajoute("nouveautes.arme", [...coches("armes"), ...coches("hist")]);
+    ajoute("divers.remarques", coches("decouvertes").map(x => "Découverte (" + epoque + ") : " + x));
+    const ens = [...coches("ennemis"), ...coches("animaux")];
+    if (ens.length) {
+      const st = $$("#stages .stage")[Number(sel.value) - 1] || $$("#stages .stage")[0];
+      $$(".ennemi", st).filter(l => $$("[data-e]", l).every(i => !i.value)).forEach(l => l.remove());
+      ens.forEach(x => ajouterEnnemi(st, { type: x }));
+    }
+    $$("input:checked", box).forEach(i => i.checked = false);
+    sauver();
+    message("Sélection ajoutée à la fiche (" + epoque + ").");
+  };
+  fermer.onclick = () => box.remove();
+  champ("identite.epoque").value = epoque; sauver();
+  box.scrollIntoView({ block: "start" });
+})();
+</script>
+</body>
+</html>

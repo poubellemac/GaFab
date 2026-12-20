@@ -12,7 +12,10 @@ h1,h2,h3,.px{font-family:Silkscreen,monospace;font-weight:700;line-height:1.05}
 h1{font-size:clamp(28px,5vw,48px);margin:0 0 8px;color:var(--acc)}
 header,main,footer{max-width:1240px;margin:auto;padding:24px 16px}
 header p{margin:0;color:var(--mut);max-width:70ch}
-#frise{width:100%;height:440px;display:block;margin-top:18px;cursor:pointer}
+#frise{width:100%;min-width:700px;height:440px;display:block;cursor:pointer}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.fr{margin-top:18px}.glisse{display:none;font-size:13px;color:var(--mut);margin:4px 0 0}
+@media(max-width:720px){.glisse{display:block}header,main,footer{padding:16px 12px}.era{padding:12px}.mx{font-size:12px}}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0}
 .bar button{font:600 16px Rubik,sans-serif;min-height:44px;padding:0 16px;border:2px solid var(--line);background:var(--pan);color:var(--ink);border-radius:0;cursor:pointer}
 .bar button[aria-pressed=true]{background:var(--acc);color:#0f2a12;border-color:var(--acc)}
@@ -43,9 +46,10 @@ footer{color:var(--mut);font-size:14px}
 @media(prefers-reduced-motion:no-preference){.era{transition:box-shadow .2s}}
 </style></head><body>
 <header>
-<h1>Frise des âges <small class="ver">v8 · 19/12/2026</small></h1>
+<h1>Frise des âges <small class="ver">v9 · 19/12/2026</small></h1>
 <p>Outil de développement Gron Gron (<a href="#lignees" style="color:var(--acc)">lignées d’armes du jeu</a>) : de la première pierre taillée au futur, ce que chaque époque a inventé et avec quoi on s'y battait. Clique une époque sur la frise pour aller à sa fiche. Échelle logarithmique : plus on remonte, plus le temps est compressé.</p>
-<svg id="frise" role="img" aria-label="Frise chronologique des âges"></svg>
+<div class="scroll fr"><svg id="frise" role="img" aria-label="Frise chronologique des âges"></svg></div>
+<p class="glisse">← Glisse la frise et les tableaux avec le doigt →</p>
 <div class="bar" role="group" aria-label="Filtre">
 <button id="f-all" aria-pressed="true">Tout</button><button id="f-dec" aria-pressed="false">Découvertes</button><button id="f-arm" aria-pressed="false">Armes</button><button id="f-ene" aria-pressed="false">Ennemis</button>
 </div>

@@ -50,3 +50,4 @@ Toutes les notes « Prochaine version » ci-dessus sont codées. Choix de Claude
 - Grotte D3 : les flèches de sortie ne se voient pas dans le noir. Les dessiner au-dessus de l'obscurité (et plus grandes).
 - Chauves-souris : deux yeux rouges bien visibles, aussi dans le noir (dessinés au-dessus de l'obscurité).
 - Os : une fois l'os gagné, les autres squelettes n'en donnent plus (aujourd'hui chaque squelette en donne un, avec message et animation).
+- G3 : les corps des ours (puis squelettes) et les rochers doivent rester visibles au-dessus de l'herbe (aujourd'hui l'herbe les recouvre). Seule exception : le bébé tigre caché.

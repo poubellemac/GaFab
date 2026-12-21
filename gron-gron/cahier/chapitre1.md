@@ -51,3 +51,4 @@ Toutes les notes « Prochaine version » ci-dessus sont codées. Choix de Claude
 - Chauves-souris : deux yeux rouges bien visibles, aussi dans le noir (dessinés au-dessus de l'obscurité).
 - Os : une fois l'os gagné, les autres squelettes n'en donnent plus (aujourd'hui chaque squelette en donne un, avec message et animation).
 - G3 : les corps des ours (puis squelettes) et les rochers doivent rester visibles au-dessus de l'herbe (aujourd'hui l'herbe les recouvre). Seule exception : le bébé tigre caché.
+- Rochers : seuls les 3 rochers du coin en bas à droite sont fixes. Les 1 ou 2 autres sont placés au hasard à chaque nouvelle partie du chapitre (aujourd'hui toujours au même endroit, car le tirage dépend du nom de la salle). Pendant une même partie, ils gardent leur place.

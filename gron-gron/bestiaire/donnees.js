@@ -14,7 +14,7 @@ champs:[
  {k:'vitesse',n:'Vitesse (GG)',a:'Vitesse de déplacement. 1 = vitesse de Gron Gron (70 px/s), 0,5 = deux fois plus lent.'},
  {k:'attaque',n:'Attaque toutes les (s)',a:'Temps moyen en secondes entre deux attaques (crachat, tir, morsure…).'},
  {k:'pieces',n:'Pièces lâchées',a:'Pièces qui tombent quand l\'ennemi meurt.'},
- {k:'stun',n:'Stun : ralenti (%)',a:'« Stun dégâts » : quand on touche l\'ennemi, il est ralenti de ce pourcentage. 50 = deux fois plus lent. 0 = pas d\'effet (boss).'},
+ {k:'stun',n:'Stun : ralenti (%)',a:'Stun dégâts : ennemi touché ralenti de X % (50 = deux fois plus lent). Sauf les boss (0).'},
  {k:'stun_duree',n:'Stun : durée (s)',a:'Durée du ralenti après chaque touche, en secondes (0,25 à 0,5 conseillé).'}],
 chapitres:['Prologue','Chapitre 1'],
 // ---------- ARMES (onglet Armes de la page dev) ----------

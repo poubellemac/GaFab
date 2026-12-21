@@ -31,3 +31,6 @@ Copie exacte du chapitre 1, sans bébé tigre à trouver : pour jouer avec le co
 - Exception : le mammouth peut prendre un rocher et le lancer (déjà son attaque).
 - Exception aussi : le T-rex ne contourne pas, il continue à s'assommer contre les rochers (confirmé par Gaël le 21/12).
 - Squelette : la première fois que Gron Gron passe dessus, il ramasse un os (petite animation). L'os sert à fabriquer le couteau en os (arbre des armes, à préciser).
+- Stage G3 (herbes hautes) : aujourd'hui l'herbe cache Gron Gron et les ennemis. Elle ne doit cacher que les pieds, ou rien.
+- Le compagnon (bébé tigre) ne doit pas être visible : il reste caché derrière les 3 rochers du coin.
+- Les 3 rochers du coin (toutes les salles) : aujourd'hui en ligne diagonale. À remplacer par un angle (forme en L, coin d'un carré) ou un arc de cercle serré, qui ferme le coin bas-droit où se cache le compagnon.

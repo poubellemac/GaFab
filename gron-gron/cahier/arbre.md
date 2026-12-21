@@ -69,3 +69,4 @@ Le bouton « Upgrades » de l'écran de progression ouvre l'arbre des armes. Les
   - S'il est touché et qu'il lui reste des cœurs, il clignote et devient invincible pendant 1 à 1,5 s, puis continue le stage.
   - À 0 cœur, il meurt et recommence le stage, avec la règle des pièces : on perd les pièces et les bonus gagnés pendant le stage.
   - Il retrouve tous ses cœurs à la fin de chaque chapitre.
+  - Après une mort, il recommence le stage avec le nombre de cœurs qu'il avait en y entrant.

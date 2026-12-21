@@ -35,8 +35,8 @@ label.aide{cursor:help}.tabs{display:flex;gap:6px;margin:4px 0}.tabs button{font
 </head>
 <body>
 <main>
-<h1>Bestiaire développeur <small>v5 · Gron Gron</small></h1>
-<p class="aide">Deux onglets : Ennemis et Armes. Change une valeur : elle est enregistrée dans ce navigateur et le jeu la prend au prochain rechargement (même navigateur, même site). Une case orange = valeur changée par rapport au fichier. « Exporter » donne le texte à me coller pour rendre les changements définitifs dans le dépôt. Laisse la souris sur le nom d'un champ pour voir son explication. Unités : taille et vitesse en GG (1 GG = Gron Gron), dégâts en cœurs, attaque = secondes entre deux attaques.</p>
+<h1>Bestiaire développeur <small>v6 · Gron Gron</small></h1>
+<p class="aide">Trois onglets : Ennemis, Armes et Compagnon. Change une valeur : elle est enregistrée dans ce navigateur et le jeu la prend au prochain rechargement (même navigateur, même site). Une case orange = valeur changée par rapport au fichier. « Exporter » donne le texte à me coller pour rendre les changements définitifs dans le dépôt. Laisse la souris sur le nom d'un champ pour voir son explication. Unités : taille et vitesse en GG (1 GG = Gron Gron), dégâts en cœurs, attaque = secondes entre deux attaques.</p>
 <div class="bar">
  <a class="btn" href="../index.html">Ouvrir le jeu</a>
  <a class="btn" href="joueur.html">Bestiaire joueur</a>
@@ -45,11 +45,12 @@ label.aide{cursor:help}.tabs{display:flex;gap:6px;margin:4px 0}.tabs button{font
  <button id="raz">Annuler tous mes changements</button>
  <button id="razk">Remettre les compteurs de tués à zéro</button>
 </div>
-<div class="tabs"><button id="t-en" class="on">Ennemis</button><button id="t-ar">Armes</button></div>
+<div class="tabs"><button id="t-en" class="on">Ennemis</button><button id="t-ar">Armes</button><button id="t-co">Compagnon</button></div>
 <div id="msg" role="status"></div>
 <textarea id="out" hidden readonly></textarea>
 <div id="liste"></div>
 <div id="armes" hidden></div>
+<div id="compa" hidden></div>
 <script src="donnees.js"></script>
 <script>
 const D=window.GGB_DATA,K='ggb_reglages';
@@ -73,8 +74,6 @@ for(const ch of D.chapitres){
   const c=el('div','champs');for(const k of D.champs)champ(c,e,k.k,k.n,e[k.k],k.a);
   for(const k in e.extra||{})champ(c,e,k,k.replace(/_/g,' '),e.extra[k],'Réglage propre à cet ennemi (voir le texte en dessous).');
   f.appendChild(c);f.appendChild(el('div','comp',e.comportement));liste.appendChild(f)}}
-liste.appendChild(el('h2',null,'Compagnons'));
-for(const e of D.compagnons){const f=el('div','fiche');const t=el('div','titre');t.append(el('span','ic',e.icone),el('b',null,e.nom),el('span','lieu','📍 '+e.chapitre+' — '+e.lieux.join(' ; ')),el('span','id',e.id));f.append(t,el('div','comp',e.comportement));liste.appendChild(f)}
 liste.appendChild(el('h2',null,'Idées venues de la frise des âges ('+D.frise.length+', pas encore dans le jeu)'));
 const tb=el('table');const hr=el('tr');['','Nom','Époques / chapitres','Note'].forEach(x=>hr.appendChild(el('th',null,x)));tb.appendChild(hr);
 for(const e of D.frise){const r=el('tr');r.append(el('td',null,e.icone),el('td',null,e.nom+(e.boss?' (boss)':'')),el('td',null,e.epoques.map(k=>D.epoques[k]||k).join(', ')),el('td',null,e.note||''));tb.appendChild(r)}
@@ -85,9 +84,15 @@ arm.appendChild(el('h2',null,'Armes'));
 arm.appendChild(el('p','aide','Portée en GG (1 GG = taille de Gron Gron), vitesse de l\'objet en vitesses de Gron Gron, Lancée : 1 = lancée, 0 = contact. Le stun (ralenti quand on touche) se règle par ennemi, dans l\'onglet Ennemis. Prix : 1er achat, puis + par achat.'));
 for(const e of D.armes){const f=el('div','fiche');const t=el('div','titre');t.append(el('span','ic',e.icone),el('b',null,e.nom),el('span','id',e.id));f.appendChild(t);
  const c=el('div','champs');for(const k of D.champs_armes)champ(c,e,k.k,k.n,e[k.k],k.a);for(const k in e.extra||{})champ(c,e,k,k.replace(/_/g,' '),e.extra[k],'Réglage propre à cette arme (voir le texte en dessous).');f.append(c,el('div','comp',e.effet));arm.appendChild(f)}
-const tab=a=>{document.getElementById('liste').hidden=a;arm.hidden=!a;document.getElementById('t-en').classList.toggle('on',!a);document.getElementById('t-ar').classList.toggle('on',a);history.replaceState(null,'',a?'#armes':'#ennemis')};
-document.getElementById('t-en').addEventListener('click',()=>tab(false));document.getElementById('t-ar').addEventListener('click',()=>tab(true));
-if(location.hash==='#armes')tab(true);
+// ---------- onglet Compagnon ----------
+const cop=document.getElementById('compa');
+cop.appendChild(el('h2',null,'Compagnons'));
+for(const e of D.compagnons){const f=el('div','fiche');const t=el('div','titre');t.append(el('span','ic',e.icone),el('b',null,e.nom),el('span','lieu','📍 '+e.chapitre+' — '+e.lieux.join(' ; ')),el('span','id',e.id));f.appendChild(t);
+ const c=el('div','champs');for(const k of D.champs_compagnon||[])if(e[k.k]!==undefined)champ(c,e,k.k,k.n,e[k.k],k.a);f.append(c,el('div','comp',e.comportement));cop.appendChild(f)}
+const PAGES={ennemis:[document.getElementById('liste'),'t-en'],armes:[arm,'t-ar'],compagnon:[cop,'t-co']};
+const tab=n=>{for(const k in PAGES){PAGES[k][0].hidden=k!==n;document.getElementById(PAGES[k][1]).classList.toggle('on',k===n)}history.replaceState(null,'',' #'.trim()+n)};
+for(const k in PAGES)document.getElementById(PAGES[k][1]).addEventListener('click',()=>tab(k));
+if(PAGES[location.hash.slice(1)])tab(location.hash.slice(1));
 document.getElementById('exp').addEventListener('click',()=>{const o=document.getElementById('out');o.hidden=false;
  o.value=Object.keys(R).length?'Réglages bestiaire (v'+D.version+') :\n'+JSON.stringify(R,null,1):'Aucun changement.';o.select();
  navigator.clipboard&&navigator.clipboard.writeText(o.value).then(()=>msg('Copié : colle-le-moi dans la conversation.'),()=>msg('Sélectionne le texte et copie-le.'))});

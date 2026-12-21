@@ -45,3 +45,7 @@ Copie exacte du chapitre 1, sans bébé tigre à trouver : pour jouer avec le co
 
 ## v12.1 (codé le 21/12 soir)
 Toutes les notes « Prochaine version » ci-dessus sont codées. Choix de Claude : prix fronde 60, arc 80, massue à dents 40, hache 60, marteau 80, propulseur 50 (réglables dans l'onglet Armes du bestiaire) ; ralenti appliqué en réduisant le déplacement (les minuteries d'attaque continuent) ; bébé tigre totalement caché dans l'herbe de G3 ; le compagnon rapporte la lance et le cœur du stage secret ; T-rex : recul 0,35 s à 90°, puis 2 s assommé, le rocher roule ~1,5 largeur ; Frogger : voies 19 px, bandes sûres 11 px, les animaux trop proches poussent celui de devant.
+
+## Prochaine version (après v12.1, NE PAS CODER avant le go)
+- Grotte D3 : les flèches de sortie ne se voient pas dans le noir. Les dessiner au-dessus de l'obscurité (et plus grandes).
+- Chauves-souris : deux yeux rouges bien visibles, aussi dans le noir (dessinés au-dessus de l'obscurité).

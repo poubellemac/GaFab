@@ -110,3 +110,4 @@ Toutes les notes « Prochaine version » ci-dessus sont codées. Choix de Claude
 - BUG : le rond de la branche cailloux affiche « Couteaux » alors que la prochaine étape est la fronde. brName affiche l'arme actuelle : il doit nommer l'étape à venir.
 - Infobulle : retirer la ligne « Prix », déjà écrit sous le rond. Ajouter les dégâts infligés.
 - Fronde 1, 2, 3 avant l'arc : chaque niveau tire 1, puis 2, puis 3 pierres d'un coup (en éventail).
+- Prix validés (21/12 22h23) : fronde 60, 70, 80 ; arc 90 (réglables dans l'onglet Armes).

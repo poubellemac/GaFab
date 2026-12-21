@@ -30,13 +30,13 @@ td,th{border-bottom:1px solid #243020;padding:4px 6px;text-align:left;vertical-a
 th{color:#b8d86a;font-weight:normal}
 textarea{width:100%;min-height:140px;font:12px monospace;background:#0c120b;color:#dfe8d0;border:1px solid #3a4c33}
 #msg{color:#e0a040;min-height:1.5em}
-.tabs{display:flex;gap:6px;margin:4px 0}.tabs button{font-size:15px;padding:8px 22px}.tabs button.on{background:#b8d86a;color:#10180f;border-color:#b8d86a}
+label.aide{cursor:help}.tabs{display:flex;gap:6px;margin:4px 0}.tabs button{font-size:15px;padding:8px 22px}.tabs button.on{background:#b8d86a;color:#10180f;border-color:#b8d86a}
 </style>
 </head>
 <body>
 <main>
-<h1>Bestiaire développeur <small>v2 · Gron Gron</small></h1>
-<p class="aide">Deux onglets : Ennemis et Armes. Change une valeur : elle est enregistrée dans ce navigateur et le jeu la prend au prochain rechargement (même navigateur, même site). Une case orange = valeur changée par rapport au fichier. « Exporter » donne le texte à me coller pour rendre les changements définitifs dans le dépôt. Unités : taille et vitesse en GG (1 GG = Gron Gron), dégâts en cœurs, attaque = secondes entre deux attaques.</p>
+<h1>Bestiaire développeur <small>v3 · Gron Gron</small></h1>
+<p class="aide">Deux onglets : Ennemis et Armes. Change une valeur : elle est enregistrée dans ce navigateur et le jeu la prend au prochain rechargement (même navigateur, même site). Une case orange = valeur changée par rapport au fichier. « Exporter » donne le texte à me coller pour rendre les changements définitifs dans le dépôt. Laisse la souris sur le nom d'un champ pour voir son explication. Unités : taille et vitesse en GG (1 GG = Gron Gron), dégâts en cœurs, attaque = secondes entre deux attaques.</p>
 <div class="bar">
  <a class="btn" href="../index.html">Ouvrir le jeu</a>
  <a class="btn" href="joueur.html">Bestiaire joueur</a>
@@ -58,8 +58,8 @@ const save=()=>{localStorage.setItem(K,JSON.stringify(R))};
 const el=(t,cls,txt)=>{const e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
 const msg=t=>{document.getElementById('msg').textContent=t};
 const liste=document.getElementById('liste');
-function champ(f,e,k,nom,base){
- const l=el('label',null,nom),i=el('input');i.type='number';i.step='any';
+function champ(f,e,k,nom,base,aide){
+ const l=el('label',null,nom),i=el('input');if(aide){l.title=aide;l.classList.add('aide');l.firstChild.textContent=nom+' ⓘ'}i.type='number';i.step='any';
  const cur=R[e.id]&&R[e.id][k]!==undefined?R[e.id][k]:base;i.value=cur;if(+cur!==+base)i.classList.add('modif');
  i.addEventListener('change',()=>{const v=i.value;R[e.id]=R[e.id]||{};
   if(v===''||+v===+base){delete R[e.id][k];if(!Object.keys(R[e.id]).length)delete R[e.id];i.value=base;i.classList.remove('modif')}
@@ -70,8 +70,8 @@ for(const ch of D.chapitres){
  for(const e of D.ennemis.filter(x=>x.chapitre===ch)){
   const f=el('div','fiche'+(e.boss?' boss':''));const t=el('div','titre');
   t.append(el('span','ic',e.icone),el('b',null,e.nom+(e.boss?' (boss)':'')),el('span','lieu','📍 '+ch+' — '+e.lieux.join(' ; ')),el('span','id',e.id));f.appendChild(t);
-  const c=el('div','champs');for(const k of D.champs)champ(c,e,k.k,k.n,e[k.k]);
-  for(const k in e.extra||{})champ(c,e,k,k.replace(/_/g,' '),e.extra[k]);
+  const c=el('div','champs');for(const k of D.champs)champ(c,e,k.k,k.n,e[k.k],k.a);
+  for(const k in e.extra||{})champ(c,e,k,k.replace(/_/g,' '),e.extra[k],'Réglage propre à cet ennemi (voir le texte en dessous).');
   f.appendChild(c);f.appendChild(el('div','comp',e.comportement));liste.appendChild(f)}}
 liste.appendChild(el('h2',null,'Compagnons'));
 for(const e of D.compagnons){const f=el('div','fiche');const t=el('div','titre');t.append(el('span','ic',e.icone),el('b',null,e.nom),el('span','lieu','📍 '+e.chapitre+' — '+e.lieux.join(' ; ')),el('span','id',e.id));f.append(t,el('div','comp',e.comportement));liste.appendChild(f)}
@@ -82,9 +82,9 @@ liste.appendChild(tb);
 // ---------- onglet Armes ----------
 const arm=document.getElementById('armes');
 arm.appendChild(el('h2',null,'Armes'));
-arm.appendChild(el('p','aide','Portée en GG (1 GG = taille de Gron Gron), vitesse de l\'objet en vitesses de Gron Gron, Lancée : 1 = lancée, 0 = contact. Stun = durée du ralenti sur l\'ennemi touché (le % est réglé par ennemi). Prix : 1er achat, puis + par achat.'));
+arm.appendChild(el('p','aide','Portée en GG (1 GG = taille de Gron Gron), vitesse de l\'objet en vitesses de Gron Gron, Lancée : 1 = lancée, 0 = contact. Le stun (ralenti quand on touche) se règle par ennemi, dans l\'onglet Ennemis. Prix : 1er achat, puis + par achat.'));
 for(const e of D.armes){const f=el('div','fiche');const t=el('div','titre');t.append(el('span','ic',e.icone),el('b',null,e.nom),el('span','id',e.id));f.appendChild(t);
- const c=el('div','champs');for(const k of D.champs_armes)champ(c,e,k.k,k.n,e[k.k]);f.append(c,el('div','comp',e.effet));arm.appendChild(f)}
+ const c=el('div','champs');for(const k of D.champs_armes)champ(c,e,k.k,k.n,e[k.k],k.a);f.append(c,el('div','comp',e.effet));arm.appendChild(f)}
 const tab=a=>{document.getElementById('liste').hidden=a;arm.hidden=!a;document.getElementById('t-en').classList.toggle('on',!a);document.getElementById('t-ar').classList.toggle('on',a);history.replaceState(null,'',a?'#armes':'#ennemis')};
 document.getElementById('t-en').addEventListener('click',()=>tab(false));document.getElementById('t-ar').addEventListener('click',()=>tab(true));
 if(location.hash==='#armes')tab(true);

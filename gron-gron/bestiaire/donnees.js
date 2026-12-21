@@ -8,28 +8,40 @@
 window.GGB_DATA={
 version:'1',
 champs:[
- {k:'taille',n:'Taille (GG)'},{k:'pv',n:'PV'},{k:'degats',n:'Dégâts (cœurs)'},
- {k:'vitesse',n:'Vitesse (GG)'},{k:'attaque',n:'Attaque toutes les (s)'},{k:'pieces',n:'Pièces lâchées'},{k:'stun',n:'Ralenti si touché (%)'}],
+ {k:'taille',n:'Taille (GG)',a:'Taille de l\'ennemi. 1 = taille de Gron Gron. Plus grand que 1 : corps au sol, la lance reste plantée, 2 cœurs perdus.'},
+ {k:'pv',n:'PV',a:'Points de vie : nombre de dégâts à encaisser avant de mourir (caillou = 1, couteau = 3, massue = 3, lance = 6).'},
+ {k:'degats',n:'Dégâts (cœurs)',a:'Cœurs perdus par Gron Gron quand l\'ennemi le touche.'},
+ {k:'vitesse',n:'Vitesse (GG)',a:'Vitesse de déplacement. 1 = vitesse de Gron Gron (70 px/s), 0,5 = deux fois plus lent.'},
+ {k:'attaque',n:'Attaque toutes les (s)',a:'Temps moyen en secondes entre deux attaques (crachat, tir, morsure…).'},
+ {k:'pieces',n:'Pièces lâchées',a:'Pièces qui tombent quand l\'ennemi meurt.'},
+ {k:'stun',n:'Stun : ralenti (%)',a:'« Stun dégâts » : quand on touche l\'ennemi, il est ralenti de ce pourcentage. 50 = deux fois plus lent. 0 = pas d\'effet (boss).'},
+ {k:'stun_duree',n:'Stun : durée (s)',a:'Durée du ralenti après chaque touche, en secondes (0,25 à 0,5 conseillé).'}],
 chapitres:['Prologue','Chapitre 1'],
 // ---------- ARMES (onglet Armes de la page dev) ----------
 // portée en GG (1 GG = 24 px), vitesse du projectile en vitesses de Gron Gron (1 = 70 px/s),
 // lancee : 1 = arme lancée, 0 = arme de contact ; nombre = projectiles en l'air au départ (max = avec tous les achats) ;
-// cadence = secondes entre deux coups ; stun = durée du ralenti sur l'ennemi touché (s) ;
+// cadence = secondes entre deux coups ;
 // prix = prix du 1er achat, prix_plus = ce qu'ajoute chaque achat suivant de la même branche.
 champs_armes:[
- {k:'degats',n:'Dégâts'},{k:'portee',n:'Portée (GG)'},{k:'lancee',n:'Lancée (1/0)'},{k:'vitesse',n:'Vitesse objet'},
- {k:'nombre',n:'Nombre en l\'air'},{k:'nombre_max',n:'Nombre max'},{k:'cadence',n:'Entre 2 coups (s)'},{k:'stun',n:'Stun (s)'},
- {k:'prix',n:'Prix'},{k:'prix_plus',n:'+ par achat'}],
+ {k:'degats',n:'Dégâts',a:'PV retirés à l\'ennemi touché.'},
+ {k:'portee',n:'Portée (GG)',a:'Distance maximale. 1 GG = taille de Gron Gron (24 px). La salle fait 16 GG de large.'},
+ {k:'lancee',n:'Lancée (1/0)',a:'1 = arme qu\'on lance (projectile), 0 = arme de contact (coup en arc).'},
+ {k:'vitesse',n:'Vitesse objet',a:'Vitesse du projectile. 1 = vitesse de Gron Gron. 0 pour une arme de contact.'},
+ {k:'nombre',n:'Nombre en l\'air',a:'Projectiles en l\'air en même temps au départ, sans achat.'},
+ {k:'nombre_max',n:'Nombre max',a:'Projectiles en l\'air en même temps quand tout est acheté.'},
+ {k:'cadence',n:'Entre 2 coups (s)',a:'Temps minimal en secondes entre deux tirs ou deux coups.'},
+ {k:'prix',n:'Prix',a:'Prix en pièces du premier achat dans l\'arbre.'},
+ {k:'prix_plus',n:'+ par achat',a:'Ce que chaque achat suivant de la même branche coûte en plus (ex. 20, puis 25, 30, 35).'}],
 armes:[
-{id:'arme_baton',nom:'Bâton',icone:'🦯',degats:1,portee:1.5,lancee:0,vitesse:0,nombre:1,nombre_max:1,cadence:.45,stun:.3,prix:0,prix_plus:0,
+{id:'arme_baton',nom:'Bâton',icone:'🦯',degats:1,portee:1.5,lancee:0,vitesse:0,nombre:1,nombre_max:1,cadence:.45,prix:0,prix_plus:0,
  effet:'Trouvé à la fin de la clairière (prologue). Coup en arc de 180° devant Gron Gron. Remplacé par la massue.'},
-{id:'arme_caillou',nom:'Cailloux',icone:'🪨',degats:1,portee:5.3,lancee:1,vitesse:2.3,nombre:1,nombre_max:4,cadence:.35,stun:.3,prix:20,prix_plus:5,
+{id:'arme_caillou',nom:'Cailloux',icone:'🪨',degats:1,portee:5.3,lancee:1,vitesse:2.3,nombre:1,nombre_max:4,cadence:.35,prix:20,prix_plus:5,
  effet:'Rebondit sur les bords ; un touché après rebond rapporte une pièce d\'or. Achats : 2, 3 puis 4 cailloux en l\'air (20, 25, 30 pièces).'},
-{id:'arme_couteaux',nom:'Couteaux',icone:'🔪',degats:3,portee:5.3,lancee:1,vitesse:2.3,nombre:1,nombre_max:4,cadence:.35,stun:.3,prix:35,prix_plus:5,
+{id:'arme_couteaux',nom:'Couteaux',icone:'🔪',degats:3,portee:5.3,lancee:1,vitesse:2.3,nombre:1,nombre_max:4,cadence:.35,prix:35,prix_plus:5,
  effet:'Remplacent les cailloux après les 4 cailloux. 3 fois les dégâts du caillou. Prix proposés : 35, 40, 45, 50 (à valider).'},
-{id:'arme_massue',nom:'Massue',icone:'🏏',degats:3,portee:1.5,lancee:0,vitesse:0,nombre:1,nombre_max:1,cadence:.5,stun:.5,prix:20,prix_plus:0,
+{id:'arme_massue',nom:'Massue',icone:'🏏',degats:3,portee:1.5,lancee:0,vitesse:0,nombre:1,nombre_max:1,cadence:.5,prix:20,prix_plus:0,
  effet:'Bâton + lien + pierre (fin de la carrière). Coup en arc de 180° devant Gron Gron.'},
-{id:'arme_lance',nom:'Lance',icone:'🗡️',degats:6,portee:8,lancee:1,vitesse:3.3,nombre:1,nombre_max:1,cadence:.5,stun:.3,prix:20,prix_plus:0,
+{id:'arme_lance',nom:'Lance',icone:'🗡️',degats:6,portee:8,lancee:1,vitesse:3.3,nombre:1,nombre_max:1,cadence:.5,prix:20,prix_plus:0,
  effet:'Javelot. Reste plantée dans un ennemi plus grand que Gron Gron jusqu\'à sa mort, puis se ramasse. Gratuite si trouvée au nid.'}
 ],
 ennemis:[
@@ -335,5 +347,5 @@ frise:[
 {"id":"f_vers_des_sables","nom":"Vers des sables","icone":"👽","epoques":["planete"]},
 {"id":"f_plantes_carnivores","nom":"Plantes carnivores","icone":"🌿","epoques":["planete"]}
 ]};
-// stun : un ennemi touché est ralenti (50 % par défaut, pendant le « Stun » de l'arme) ; les boss n'y sont pas sensibles
-for(const e of GGB_DATA.ennemis)if(e.stun===undefined)e.stun=e.boss?0:50;
+// stun dégâts : un ennemi touché est ralenti de 50 % pendant 0,3 s (par défaut) ; les boss n'y sont pas sensibles
+for(const e of GGB_DATA.ennemis){if(e.stun===undefined)e.stun=e.boss?0:50;if(e.stun_duree===undefined)e.stun_duree=e.boss?0:.3}

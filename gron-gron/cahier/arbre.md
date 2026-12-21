@@ -31,3 +31,28 @@ Au départ, Gron Gron ne lance qu'un caillou à la fois. Chaque achat « N caill
 | Tir | Tir à 360° (3) : viser vers la souris, sinon 4 directions ; Tir rapide (5) ; Tir en marchant (8) | « Tireur d'élite » |
 
 - Bouton « < SORTIE » : retour à l'arbre des armes.
+
+## Prochaine version (décidé le 21/12, pas encore codé)
+Le bouton « Upgrades » de l'écran de progression ouvre l'arbre des armes. Les prix sont provisoires.
+
+### Arbre des armes
+- **Cailloux** : au départ, un seul caillou à la fois. +1 caillou en même temps coûte **10 pièces**, 3 fois (jusqu'à 4 cailloux).
+- **Couteaux**, juste après les cailloux : ils apparaissent en **grisé** tant qu'ils ne sont pas disponibles, pour qu'on voie qu'il y a une suite. Ils marchent comme les cailloux mais font plus de dégâts : un seul couteau à la fois au départ, puis +1 couteau par amélioration, 3 fois.
+- **Lance** : la fabriquer coûte **20 pièces**. Elle est gratuite si on l'a trouvée (au nid).
+- Une évolution qu'on ne peut pas encore acheter est affichée en grisé, pour voir ce qui reste à débloquer.
+
+### Arbre de Gron Gron (clic sur Gron Gron)
+- La branche « Déplacement » devient **« Plus vite »** : 100 pièces par amélioration (taux à préciser).
+- La branche « Tir » devient **« Double saut »** : 100 pièces.
+- Nouvelle branche **« Roulade »** :
+  1. roulade simple, 50 pièces ;
+  2. tirer pendant la roulade, 100 pièces (en grisé avant d'être disponible) ;
+  3. immortel pendant la roulade, 100 pièces (en grisé) ;
+  4. double roulade, 100 pièces (en grisé).
+- Si le joueur a trouvé le **compagnon**, un rond « compagnon » apparaît à côté de Gron Gron. Un clic dessus ouvre l'arbre du compagnon.
+
+### Compagnon (à préparer)
+- Il suit Gron Gron partout. Il est immortel pour l'instant : on ne peut pas le tuer. Sa durée de vie reste à définir.
+- Quand Gron Gron tue un ennemi, le compagnon va chercher la pièce et la lui ramène. Dès qu'il l'a prise, la pièce ne disparaît plus et n'est plus sur le terrain.
+- Améliorations : il ramène 1 pièce à la fois au départ, puis 2, puis 3.
+- Dans certains cas, il pourra aussi ramener une arme, par exemple la lance plantée.

@@ -105,3 +105,8 @@ Toutes les notes « Prochaine version » ci-dessus sont codées. Choix de Claude
 - Lance trouvée au nid (raccourci) = déjà acquise, rien à payer. Massue fabriquée à la carrière (chemin normal) = déjà acquise, rien à payer. L'autre arme reste à acheter. Le code v12.1 l'ajoute déjà aux achats (salles.js), mais Gaël voit encore un prix : bug à trouver (sauvegarde ? affichage du rond ?) et à corriger.
 - Gaël a fait le prologue PAR LE RACCOURCI (nid) et voit quand même la lance payante dans l'arbre : bug confirmé à corriger.
 - Affichage de l'arbre (Gaël, 21/12) : pour chaque branche, montrer le rond en cours (achat suivant, avec son prix) ET, plus loin sur la branche, un petit point grisé pour ce qui viendra juste après (un seul). Quand le rond en cours est acheté, il est absorbé : le point grisé devient le rond en cours et un nouveau point grisé apparaît. Ex. : Cailloux en cours → point grisé « Couteaux » une fois les cailloux finis. Pareil pour la lance et la massue. Si une branche se divise en deux, deux points grisés. Zone de l'arbre encore 50 % plus petite.
+
+### Retours 21/12 22h20 (capture cahier/captures/arbre_fronde.png, NE PAS CODER)
+- BUG : le rond de la branche cailloux affiche « Couteaux » alors que la prochaine étape est la fronde. brName affiche l'arme actuelle : il doit nommer l'étape à venir.
+- Infobulle : retirer la ligne « Prix », déjà écrit sous le rond. Ajouter les dégâts infligés.
+- Fronde 1, 2, 3 avant l'arc : chaque niveau tire 1, puis 2, puis 3 pierres d'un coup (en éventail).

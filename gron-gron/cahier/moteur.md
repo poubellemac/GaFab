@@ -78,3 +78,6 @@ Toutes les notes « Prochaine version » ci-dessus sont codées. Choix de Claude
 - RÈGLE ABSOLUE (Gaël, 21/12) : quand un ennemi apparaît ou réapparaît (vague, sortie d'un trou, plongée du crocodile, tête de dino…), pendant 1 à 1,5 s il ne fait aucun dégât, et il reste immobile. Prologue et tous les chapitres.
 - Variante proposée par Gaël : un ennemi n'apparaît jamais à moins de 2 à 3 GG (48 à 72 px) de Gron Gron. On garde les deux (confirmé) : distance minimale ET délai. Délai = 1 s par défaut, réglage par ennemi dans le bestiaire (champ « apparition (s) »).
 - Champ « apparition » prêt dans le bestiaire (branche claude/project-thread-bd516a, commit dcc2983) : la fusionner avec la prochaine mise à jour du jeu.
+
+### Chapitre 2 : résistance des ennemis (21/12 22h20, NE PAS CODER)
+- PV des ennemis × multiplicateur du chapitre (1,5 proposé, ×2 à confirmer), même principe que les pièces : un seul coefficient par chapitre, appliqué à la valeur du bestiaire.

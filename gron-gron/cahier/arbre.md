@@ -56,3 +56,10 @@ Le bouton « Upgrades » de l'écran de progression ouvre l'arbre des armes. Les
 - Quand Gron Gron tue un ennemi, le compagnon va chercher la pièce et la lui ramène. Dès qu'il l'a prise, la pièce ne disparaît plus et n'est plus sur le terrain.
 - Améliorations : il ramène 1 pièce à la fois au départ, puis 2, puis 3.
 - Dans certains cas, il pourra aussi ramener une arme, par exemple la lance plantée.
+
+### Précisions du 21/12
+- **Plus vite** : on garde bien +1 % de vitesse par achat (100 pièces). L'arbre dure tout le jeu et les pièces s'accumulent : un gain plus fort rendrait Gron Gron trop rapide pour être jouable.
+- **Couteaux** : ils se débloquent une fois les 4 cailloux achetés. Le couteau validé **remplace** alors le rond des cailloux dans l'arbre, pour que l'arbre ne grandisse pas trop.
+- **Durée de vie du compagnon** (pas encore fixée) : soit un temps chronométré, soit 1 ou 2 chapitres.
+- **Chapitres prévus** : 10 à 15. Chaque chapitre a un passage secret. Un chapitre sur 3 a un compagnon à trouver.
+- **Compagnon du chapitre 1** : un bébé tigre à dents de sabre (dicté « bébé dans le sabin », à confirmer).

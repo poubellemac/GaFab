@@ -68,3 +68,4 @@ Pour chaque chapitre, `skin` donne, sprite par sprite (`dino`, `spit`, `dhead`, 
 ## Prochaine version (notes du 21/12 soir, NE PAS CODER avant le go)
 - RÈGLE GÉNÉRALE (prologue et tous les chapitres) : un ennemi touché par un tir est ralenti de 50 % pendant un court instant. Durée = réglage par ennemi « stun dégâts » dans la page développeur du bestiaire (0,3 s par défaut). Ne s'applique PAS aux boss (grand gris, oiseau géant, T-rex).
 - Pièces par chapitre (Gaël, 21/12) : multiplicateur par chapitre appliqué au nombre de pièces de base de chaque ennemi (réglage « pièces » du bestiaire). Prologue × 1, chapitre 1 × 2, chapitre 2 × 3. Le multiplicateur est un réglage du chapitre (CHAPTERS[i].pieces), le bestiaire garde la valeur de base.
+- Vitesse des ennemis (Gaël, 21/12) : RÈGLE GÉNÉRALE, aucun ennemi ne dépasse la vitesse de marche de Gron Gron. Chauves-souris de la grotte D3 : 50 % de la vitesse de Gron Gron (elles sont à 120 % en v12).

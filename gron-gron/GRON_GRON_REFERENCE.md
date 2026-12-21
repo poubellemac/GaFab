@@ -114,6 +114,7 @@ Règles d'affichage :
 - Écran principal = **arbre des armes** autour de GG. Clic sur GG = **arbre du personnage** (bouton Sortie pour revenir).
 - Chaque branche montre le rond en cours (achat suivant, prix sous le rond) et **un seul point grisé** pour la suite. À l'achat, le rond est absorbé et le point grisé devient le rond en cours. Branche qui se divise = 2 points. [À FAIRE : affichage encore 50 % plus petit.]
 - Infobulle au survol : effet et **dégâts** (pas le prix, déjà sous le rond). [À FAIRE]
+- Titres sur deux lignes : « ARBRE DES COMPÉTENCES », puis « ARMES », « GRON GRON » ou « COMPAGNON ». Présentation plus soignée (alignements, espacements). [À FAIRE]
 - Bouton par arme pour la mettre sur le clic gauche ou droit.
 - Prix réglables dans l'onglet Armes du bestiaire.
 

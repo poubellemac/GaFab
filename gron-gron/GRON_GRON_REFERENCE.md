@@ -137,6 +137,8 @@ Règles d'affichage :
 | Cœurs | +1 cœur : 1 000 (3 cœurs max) |
 | Compagnon | voir section 8 |
 
+- Frise des âges [À FAIRE] : mettre à jour le tableau des lignées d'armes avec cet arbre (cailloux → couteaux → fronde 1-2-3 → arc ; massue → massue à dents → hache polie → marteau ; lance → propulseur). Artifact + copie du dépôt, version de la frise +1.
+
 ## 10. Armes : valeurs actuelles (bestiaire)
 Portée en GG (24 px), vitesse du projectile en GG (70 px/s), cadence = secondes entre 2 coups.
 

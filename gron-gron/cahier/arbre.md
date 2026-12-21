@@ -86,3 +86,4 @@ Le bouton « Upgrades » de l'écran de progression ouvre l'arbre des armes. Les
 
 ## Prochaine version (notes du 21/12 soir, NE PAS CODER avant le go)
 - Prix ×10 (Gaël, 21/12, confirmé) : +1 cœur 100 → 1 000 pièces ; immortel en roulade 100 → 1 000. Rien d'autre ne change pour l'instant (double roulade, double saut, tir en roulade restent à 100 ; cailloux, couteaux, vitesse inchangés).
+- Massue (Gaël, 21/12) : le coup de massue est trop lent. Le rendre 15 à 20 % plus rapide (choix : 20 %, l'animation du coup dure 20 % de moins).

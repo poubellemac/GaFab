@@ -85,4 +85,4 @@ Le bouton « Upgrades » de l'écran de progression ouvre l'arbre des armes. Les
 - Objectifs : prologue (5 min, 25 pièces, secret, anachronie) ; chapitres 1 et 2 (12 min, 60 pièces, secret, compagnon pour le 1, anachronie). L'anachronie reste grisée tant qu'il n'y a pas d'arme d'une autre époque. Nombres de pièces choisis par Claude.
 
 ## Prochaine version (notes du 21/12 soir, NE PAS CODER avant le go)
-- Prix ×10 pour les gros bonus (Gaël, 21/12, lecture à confirmer) : +1 cœur 100 → 1 000 pièces ; immortel en roulade 100 → 1 000. Autres candidats proposés à Gaël : double roulade, double saut, tir en roulade. Les achats « petits » (cailloux, couteaux, vitesse +1 %) ne changent pas.
+- Prix ×10 (Gaël, 21/12, confirmé) : +1 cœur 100 → 1 000 pièces ; immortel en roulade 100 → 1 000. Rien d'autre ne change pour l'instant (double roulade, double saut, tir en roulade restent à 100 ; cailloux, couteaux, vitesse inchangés).

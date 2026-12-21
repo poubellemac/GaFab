@@ -39,3 +39,11 @@ Clairière paisible : papillons, oiseaux, fleurs. La famille cueille des baies. 
 ## v11.1
 - Sous l'eau, les crocodiles nagent 2 fois moins vite : 1,1 fois leur vitesse de marche, au lieu de 2,2.
 - Sortie des salles vues du dessus : un petit escalier de pierre tout simple (`doorSprite`) remplace la porte en bois. L'ancien dessin est gardé dans `oldDoorSprite`.
+
+## Prochaine version (décidé le 21/12, pas encore codé)
+- Écran titre : afficher les touches (ZQSD ou flèches, Espace pour sauter).
+- Prologue : un seul saut (pas de double saut), un seul caillou à la fois, pas de roulade. Une option sous le jeu permet de l'activer pour tester. Ailleurs, la roulade s'achète dans l'arbre du personnage.
+- Bâton (trouvé à la fin de la clairière) : utilisable au clic droit à partir de la falaise, y compris sur la falaise. Coup en arc, 1 dégât.
+- Carrière : en ramassant la pierre, une petite animation montre bâton + lien + pierre = **massue** (« La massue est là ! »). La massue remplace le bâton au clic droit (3 dégâts).
+- Devant le vaisseau : l'intro affiche « Avec la massue » ou « Avec la lance ». Par le chemin normal (massue), après les petits gris, combat obligatoire contre le grand gris (20 PV), puis l'ancienne cinématique. Par le raccourci du nid (lance), cinématique sans combat.
+- **Règle générale des pièces (tout le jeu)** : les pièces gagnées pendant un stage ne comptent qu'une fois le stage terminé. Si Gron Gron meurt, il repart avec le nombre de pièces qu'il avait en entrant dans le stage. Cette règle remplace celle du 16/12, où les pièces étaient gardées à la mort.

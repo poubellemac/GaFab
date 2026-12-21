@@ -21,3 +21,4 @@
 
 ## Prochaine version (décidé le 21/12, pas encore codé)
 - Dans un chapitre, quand on revient dans un stage déjà terminé, la salle est vide : il n'y a pas de combat à refaire et la sortie est déjà ouverte. La règle vaut pour le chapitre 1 et les suivants.
+- **Cœurs** (21/12) : les ennemis plus petits que Gron Gron font perdre 1 cœur, les plus gros 2 cœurs. Le passage secret mène à un stage secret qui rapporte 1 cœur de plus.

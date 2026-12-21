@@ -67,3 +67,4 @@ Modèle donné par Gaël : l'écran de progression de *We March as One* (capture
   4. **Anachronie** : finir le chapitre avec une arme qui n'est pas de la bonne époque.
   5. **Compagnon** (seulement s'il y en a un dans le chapitre) : l'avoir trouvé. Si l'objectif reste grisé, le joueur sait qu'il a raté le compagnon et peut rejouer pour le chercher.
 - **Meilleurs scores** : on garde le meilleur résultat de chaque chapitre (temps, pièces, objectifs réussis). En HTML, ils sont gardés dans le navigateur (`localStorage`), comme les pièces. Ils sont donc perdus si on change de navigateur ou si on vide ses données. **Pour la version « en dur » (Godot)** : prévoir un vrai fichier de sauvegarde, puis une sauvegarde en ligne (Supabase).
+- **Cœurs** (21/12) : au prologue, tous les ennemis font perdre 1 cœur.

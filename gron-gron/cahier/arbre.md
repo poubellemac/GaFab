@@ -63,3 +63,4 @@ Le bouton « Upgrades » de l'écran de progression ouvre l'arbre des armes. Les
 - **Durée de vie du compagnon** (pas encore fixée) : soit un temps chronométré, soit 1 ou 2 chapitres.
 - **Chapitres prévus** : 10 à 15. Chaque chapitre a un passage secret. Un chapitre sur 3 a un compagnon à trouver.
 - **Compagnon du chapitre 1** : un bébé tigre à dents de sabre (dicté « bébé dans le sabin », à confirmer).
+- **Cœurs** (21/12) : nouvelle compétence de Gron Gron, **+1 cœur pour 100 pièces**. Le nombre de cœurs au départ reste à préciser (aujourd'hui, Gron Gron n'a qu'une vie, « VIE 1 »).

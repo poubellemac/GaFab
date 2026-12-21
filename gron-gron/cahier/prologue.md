@@ -47,3 +47,16 @@ Clairière paisible : papillons, oiseaux, fleurs. La famille cueille des baies. 
 - Carrière : en ramassant la pierre, une petite animation montre bâton + lien + pierre = **massue** (« La massue est là ! »). La massue remplace le bâton au clic droit (3 dégâts).
 - Devant le vaisseau : l'intro affiche « Avec la massue » ou « Avec la lance ». Par le chemin normal (massue), après les petits gris, combat obligatoire contre le grand gris (20 PV), puis l'ancienne cinématique. Par le raccourci du nid (lance), cinématique sans combat.
 - **Règle générale des pièces (tout le jeu)** : les pièces gagnées pendant un stage ne comptent qu'une fois le stage terminé. Si Gron Gron meurt, il repart avec le nombre de pièces qu'il avait en entrant dans le stage. Cette règle remplace celle du 16/12, où les pièces étaient gardées à la mort.
+- Falaise : **seule la tête du bas** (trou en x 170, y 214) ouvre le passage secret quand on la tue. La tête du haut ne l'ouvre pas : il n'y a qu'un seul passage secret.
+
+## Écran de progression des chapitres (décidé le 21/12, pas encore codé)
+Modèle donné par Gaël : l'écran de progression de *We March as One* (capture dans les fichiers du projet : `gron-gron/modele_progression_gael.png`).
+- Fin d'un chapitre : la page de résumé, puis un bouton **« Suivant »**.
+- « Suivant » ouvre l'écran de progression :
+  - à gauche, la liste des chapitres (Prologue, Chapitre 1, etc.) ;
+  - à droite, le détail du chapitre sélectionné : meilleur temps, pièces récupérées, passage secret trouvé ou non, et les **objectifs**.
+- Objectifs (exemples) : 40 pièces gagnées grâce aux rebonds ; passage secret trouvé ; chapitre fini en moins de 5 minutes.
+  - Un objectif réussi affiche une petite icône (couronne, etc.).
+  - Un objectif pas encore réussi est grisé, pour voir ce qui reste à faire.
+- Boutons de cet écran : **démarrer** le chapitre suivant, **Upgrades** (ouvre l'arbre des compétences), **Rejouer** le chapitre sélectionné pour améliorer ses stats.
+- Les records et objectifs sont gardés dans le navigateur, comme les pièces.

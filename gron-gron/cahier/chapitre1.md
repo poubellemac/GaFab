@@ -25,3 +25,9 @@ L'ancien chapitre 1 (3 stages à la suite, v10.1 à v11.1) est décrit dans old_
 
 ## Chapitre 2
 Copie exacte du chapitre 1, sans bébé tigre à trouver : pour jouer avec le compagnon. Ouvert quand le chapitre 1 est fini (écran de progression) ou par le bouton « Chapitre 2 ».
+
+## Prochaine version (notes du 21/12 soir, NE PAS CODER avant le go)
+- Rochers : TOUS les ennemis les contournent (ils ne passent plus à travers). La tortue du stage secret GG3 est le cas signalé par Gaël.
+- Exception : le mammouth peut prendre un rocher et le lancer (déjà son attaque).
+- T-rex : il devait s'assommer contre un rocher, à confirmer avec Gaël (question posée).
+- Squelette : la première fois que Gron Gron passe dessus, il ramasse un os (petite animation). L'os sert à fabriquer le couteau en os (arbre des armes, à préciser).

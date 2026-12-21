@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gron Gron – bestiaire développeur</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#10180f;color:#dfe8d0;font:14px/1.5 system-ui,sans-serif}
+main{max-width:1300px;margin:0 auto;padding:14px 16px 40px}
+h1{font-size:22px;margin:0;color:#b8d86a}h1 small{font-size:13px;color:#8a9a7a;font-weight:normal}
+h2{font-size:17px;color:#b8d86a;margin:26px 0 8px;border-bottom:1px solid #2c3a28;padding-bottom:4px}
+p.aide{color:#a8b898;margin:6px 0 12px;max-width:900px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;position:sticky;top:0;background:#10180f;padding:8px 0;z-index:2}
+button,a.btn{font:13px system-ui,sans-serif;min-height:36px;padding:6px 12px;border:1px solid #4d6a3a;border-radius:6px;background:#26391f;color:#e8f0d8;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button:hover,a.btn:hover{background:#34502a}
+.fiche{background:#182316;border:1px solid #2c3a28;border-radius:8px;padding:10px 12px;margin:8px 0}
+.fiche.boss{border-color:#7a3a22}
+.titre{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.titre b{font-size:16px}.ic{font-size:22px}
+.lieu{color:#c9b36a;font-size:13px}.id{color:#6f7f62;font:12px monospace}
+.champs{display:flex;flex-wrap:wrap;gap:8px 14px;margin:8px 0 4px}
+label{display:flex;flex-direction:column;font-size:11px;color:#a8b898}
+input{width:92px;font:14px monospace;padding:4px 6px;background:#0c120b;color:#fff;border:1px solid #3a4c33;border-radius:4px}
+input.modif{border-color:#e0a040;background:#2a1f0c}
+.comp{color:#cdd6c0;font-size:13px;margin-top:4px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{border-bottom:1px solid #243020;padding:4px 6px;text-align:left;vertical-align:top}
+th{color:#b8d86a;font-weight:normal}
+textarea{width:100%;min-height:140px;font:12px monospace;background:#0c120b;color:#dfe8d0;border:1px solid #3a4c33}
+#msg{color:#e0a040;min-height:1.5em}
+</style>
+</head>
+<body>
+<main>
+<h1>Bestiaire développeur <small>v1 · Gron Gron</small></h1>
+<p class="aide">Change une valeur : elle est enregistrée dans ce navigateur et le jeu la prend au prochain rechargement (même navigateur, même site). Une case orange = valeur changée par rapport au fichier. « Exporter » donne le texte à me coller pour rendre les changements définitifs dans le dépôt. Unités : taille et vitesse en GG (1 GG = Gron Gron), dégâts en cœurs, attaque = secondes entre deux attaques.</p>
+<div class="bar">
+ <a class="btn" href="../index.html">Ouvrir le jeu</a>
+ <a class="btn" href="joueur.html">Bestiaire joueur</a>
+ <a class="btn" href="../frise-des-ages/index.html">Frise des âges</a>
+ <button id="exp">Exporter mes changements</button>
+ <button id="raz">Annuler tous mes changements</button>
+ <button id="razk">Remettre les compteurs de tués à zéro</button>
+</div>
+<div id="msg" role="status"></div>
+<textarea id="out" hidden readonly></textarea>
+<div id="liste"></div>
+<script src="donnees.js"></script>
+<script>
+const D=window.GGB_DATA,K='ggb_reglages';
+let R={};try{R=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+const save=()=>{localStorage.setItem(K,JSON.stringify(R))};
+const el=(t,cls,txt)=>{const e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const msg=t=>{document.getElementById('msg').textContent=t};
+const liste=document.getElementById('liste');
+function champ(f,e,k,nom,base){
+ const l=el('label',null,nom),i=el('input');i.type='number';i.step='any';
+ const cur=R[e.id]&&R[e.id][k]!==undefined?R[e.id][k]:base;i.value=cur;if(+cur!==+base)i.classList.add('modif');
+ i.addEventListener('change',()=>{const v=i.value;R[e.id]=R[e.id]||{};
+  if(v===''||+v===+base){delete R[e.id][k];if(!Object.keys(R[e.id]).length)delete R[e.id];i.value=base;i.classList.remove('modif')}
+  else{R[e.id][k]=+v;i.classList.add('modif')}save();msg('Enregistré. Recharge le jeu pour tester.')});
+ l.appendChild(i);f.appendChild(l)}
+for(const ch of D.chapitres){
+ liste.appendChild(el('h2',null,ch));
+ for(const e of D.ennemis.filter(x=>x.chapitre===ch)){
+  const f=el('div','fiche'+(e.boss?' boss':''));const t=el('div','titre');
+  t.append(el('span','ic',e.icone),el('b',null,e.nom+(e.boss?' (boss)':'')),el('span','lieu','📍 '+ch+' — '+e.lieux.join(' ; ')),el('span','id',e.id));f.appendChild(t);
+  const c=el('div','champs');for(const k of D.champs)champ(c,e,k.k,k.n,e[k.k]);
+  for(const k in e.extra||{})champ(c,e,k,k.replace(/_/g,' '),e.extra[k]);
+  f.appendChild(c);f.appendChild(el('div','comp',e.comportement));liste.appendChild(f)}}
+liste.appendChild(el('h2',null,'Compagnons'));
+for(const e of D.compagnons){const f=el('div','fiche');const t=el('div','titre');t.append(el('span','ic',e.icone),el('b',null,e.nom),el('span','lieu','📍 '+e.chapitre+' — '+e.lieux.join(' ; ')),el('span','id',e.id));f.append(t,el('div','comp',e.comportement));liste.appendChild(f)}
+liste.appendChild(el('h2',null,'Idées venues de la frise des âges ('+D.frise.length+', pas encore dans le jeu)'));
+const tb=el('table');const hr=el('tr');['','Nom','Époques / chapitres','Note'].forEach(x=>hr.appendChild(el('th',null,x)));tb.appendChild(hr);
+for(const e of D.frise){const r=el('tr');r.append(el('td',null,e.icone),el('td',null,e.nom+(e.boss?' (boss)':'')),el('td',null,e.epoques.map(k=>D.epoques[k]||k).join(', ')),el('td',null,e.note||''));tb.appendChild(r)}
+liste.appendChild(tb);
+document.getElementById('exp').addEventListener('click',()=>{const o=document.getElementById('out');o.hidden=false;
+ o.value=Object.keys(R).length?'Réglages bestiaire (v'+D.version+') :\n'+JSON.stringify(R,null,1):'Aucun changement.';o.select();
+ navigator.clipboard&&navigator.clipboard.writeText(o.value).then(()=>msg('Copié : colle-le-moi dans la conversation.'),()=>msg('Sélectionne le texte et copie-le.'))});
+document.getElementById('raz').addEventListener('click',()=>{if(!confirm('Annuler tous les réglages faits ici ?'))return;R={};save();location.reload()});
+document.getElementById('razk').addEventListener('click',()=>{if(!confirm('Remettre tous les compteurs de tués à zéro ?'))return;localStorage.removeItem('ggb_compteurs');msg('Compteurs remis à zéro.')});
+</script>
+</main>
+</body>
+</html>

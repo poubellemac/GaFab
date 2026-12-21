@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gron Gron – bestiaire</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0f380f;padding:16px}.lien{font:10px "Press Start 2P",monospace;color:#c8e890;display:inline-block;margin:0 0 12px}</style>
+</head>
+<body>
+<a class="lien" href="../index.html">← Retour au jeu</a> <a class="lien" href="index.html">Bestiaire développeur</a>
+<div id="b"></div>
+<script src="donnees.js"></script>
+<script src="../bestiaire-jeu.js"></script>
+<script>
+// mode test : joueur.html?demo montre quelques cases croisées sans toucher aux vrais compteurs
+let demo=null;
+if(location.search.includes('demo')){demo={};['dino_cracheur','oiseau_falaise','crocodile','raptor','tigre_sabre','bebe_tigre','f_loups'].forEach((id,i)=>{demo[id]={vu:1,tues:i===4?0:3+i*2}})}
+GGB.ouvrir(document.getElementById('b'),demo);
+</script>
+</body>
+</html>

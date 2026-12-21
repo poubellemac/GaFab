@@ -83,3 +83,6 @@ Le bouton « Upgrades » de l'écran de progression ouvre l'arbre des armes. Les
 - Chaque rond montre l'achat suivant, puis le d'après en grisé (« puis… »).
 - Écran de progression (We March as One) : liste des chapitres, records (meilleur temps, record de pièces, secret, compagnon), objectifs avec couronne, boutons Démarrer / Upgrades / Rejouer. Records dans le navigateur (clé gg_best).
 - Objectifs : prologue (5 min, 25 pièces, secret, anachronie) ; chapitres 1 et 2 (12 min, 60 pièces, secret, compagnon pour le 1, anachronie). L'anachronie reste grisée tant qu'il n'y a pas d'arme d'une autre époque. Nombres de pièces choisis par Claude.
+
+## Prochaine version (notes du 21/12 soir, NE PAS CODER avant le go)
+- Prix ×10 pour les gros bonus (Gaël, 21/12, lecture à confirmer) : +1 cœur 100 → 1 000 pièces ; immortel en roulade 100 → 1 000. Autres candidats proposés à Gaël : double roulade, double saut, tir en roulade. Les achats « petits » (cailloux, couteaux, vitesse +1 %) ne changent pas.

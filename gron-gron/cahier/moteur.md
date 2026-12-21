@@ -80,4 +80,4 @@ Toutes les notes « Prochaine version » ci-dessus sont codées. Choix de Claude
 - Champ « apparition » prêt dans le bestiaire (branche claude/project-thread-bd516a, commit dcc2983) : la fusionner avec la prochaine mise à jour du jeu.
 
 ### Chapitre 2 : résistance des ennemis (21/12 22h20, NE PAS CODER)
-- PV des ennemis × multiplicateur du chapitre (1,5 proposé, ×2 à confirmer), même principe que les pièces : un seul coefficient par chapitre, appliqué à la valeur du bestiaire.
+- ABANDONNÉ (Gaël, 21/12 22h21) : pas de multiplicateur de PV par chapitre. Chaque ennemi garde une seule valeur de PV, réglée dans le bestiaire (les animaux changent d'un univers à l'autre).

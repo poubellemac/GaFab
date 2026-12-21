@@ -74,3 +74,4 @@ Le bouton « Upgrades » de l'écran de progression ouvre l'arbre des armes. Les
   - elle fait **6 dégâts** (5 aujourd'hui) ;
   - lancée sur un ennemi plus grand que Gron Gron, elle reste plantée dans l'ennemi tant qu'il n'est pas mort ;
   - une fois l'ennemi mort, Gron Gron peut la récupérer.
+  - pendant que la lance est plantée, Gron Gron se bat avec son autre arme ; la lance reste dans l'ennemi jusqu'à ce qu'il meure (confirmé par Gaël).

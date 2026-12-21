@@ -60,3 +60,10 @@ Modèle donné par Gaël : l'écran de progression de *We March as One* (capture
   - Un objectif pas encore réussi est grisé, pour voir ce qui reste à faire.
 - Boutons de cet écran : **démarrer** le chapitre suivant, **Upgrades** (ouvre l'arbre des compétences), **Rejouer** le chapitre sélectionné pour améliorer ses stats.
 - Les records et objectifs sont gardés dans le navigateur, comme les pièces.
+- **Objectifs, identiques pour tous les chapitres** (précisé le 21/12) :
+  1. **Temps** : finir le chapitre en moins de N minutes (5 min pour le prologue).
+  2. **Pièces** : atteindre un nombre de pièces (par exemple 40 grâce aux rebonds).
+  3. **Stage bonus** : avoir trouvé le passage secret.
+  4. **Anachronie** : finir le chapitre avec une arme qui n'est pas de la bonne époque.
+  5. **Compagnon** (seulement s'il y en a un dans le chapitre) : l'avoir trouvé. Si l'objectif reste grisé, le joueur sait qu'il a raté le compagnon et peut rejouer pour le chercher.
+- **Meilleurs scores** : on garde le meilleur résultat de chaque chapitre (temps, pièces, objectifs réussis). En HTML, ils sont gardés dans le navigateur (`localStorage`), comme les pièces. Ils sont donc perdus si on change de navigateur ou si on vide ses données. **Pour la version « en dur » (Godot)** : prévoir un vrai fichier de sauvegarde, puis une sauvegarde en ligne (Supabase).

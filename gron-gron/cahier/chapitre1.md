@@ -29,5 +29,5 @@ Copie exacte du chapitre 1, sans bébé tigre à trouver : pour jouer avec le co
 ## Prochaine version (notes du 21/12 soir, NE PAS CODER avant le go)
 - Rochers : TOUS les ennemis les contournent (ils ne passent plus à travers). La tortue du stage secret GG3 est le cas signalé par Gaël.
 - Exception : le mammouth peut prendre un rocher et le lancer (déjà son attaque).
-- T-rex : il devait s'assommer contre un rocher, à confirmer avec Gaël (question posée).
+- Exception aussi : le T-rex ne contourne pas, il continue à s'assommer contre les rochers (confirmé par Gaël le 21/12).
 - Squelette : la première fois que Gron Gron passe dessus, il ramasse un os (petite animation). L'os sert à fabriquer le couteau en os (arbre des armes, à préciser).

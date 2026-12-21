@@ -107,7 +107,7 @@ Copie exacte du chapitre 1, sans compagnon à trouver : sert à tester le compag
 - Chapitre 1 : bébé tigre à dents de sabre. Il suit Gron Gron partout, à la vitesse de GG. Immortel pour l'instant.
 - Quand GG tue un ennemi, il va chercher la pièce et la ramène ; dès qu'il l'a prise, elle ne disparaît plus.
 - Son arbre (rond à côté de GG dans l'arbre du personnage, visible une fois trouvé) : ramène 2 pièces (100), 3 pièces (100), plus rapide (100), **ramène les objets** (100 : lance plantée, cœur du secret, objets au sol).
-- [IDÉE] Durée de vie : chrono ou 1 à 2 chapitres. Nom à lui donner. Évolue avec les époques (tigre/loup → chien → drone).
+- [IDÉE, 21/12] Durée de vie : le compagnon ne vaut que pour quelques chapitres. Arrivé au chapitre 3 ou 4, il disparaît et on peut en trouver un nouveau. On récupère l'ancien en refaisant sa mission (ex. G3 du chapitre 1). À tester : faut-il le garder ou non ? Nom à lui donner. Évolue avec les époques (tigre/loup → chien → drone).
 
 ## 9. Arbre d'évolution
 Règles d'affichage :

@@ -112,3 +112,4 @@ Toutes les notes « Prochaine version » ci-dessus sont codées. Choix de Claude
 - Fronde 1, 2, 3 avant l'arc : chaque niveau tire 1, puis 2, puis 3 pierres d'un coup (en éventail).
 - Prix validés (21/12 22h23) : fronde 60, 70, 80 ; arc 90 (réglables dans l'onglet Armes).
 - Titres des 3 écrans (Gaël, 21/12 22h29) : sur deux lignes, « ARBRE DES COMPÉTENCES » puis, à la ligne, « ARMES », « GRON GRON » ou « COMPAGNON ». L'arbre entier doit être plus soigné (alignements, espacements, lisibilité), sans nouveau graphisme particulier.
+- Durée de vie du compagnon (idée de Gaël, 21/12 22h32, à tester) : valable sur quelques chapitres seulement ; au chapitre 3 ou 4 il disparaît et un nouveau compagnon est à trouver ; on récupère l'ancien en refaisant sa mission (G3 du chapitre 1). Garder ou non : à essayer.

@@ -70,3 +70,7 @@ Le bouton « Upgrades » de l'écran de progression ouvre l'arbre des armes. Les
   - À 0 cœur, il meurt et recommence le stage, avec la règle des pièces : on perd les pièces et les bonus gagnés pendant le stage.
   - Il retrouve tous ses cœurs à la fin de chaque chapitre.
   - Après une mort, il recommence le stage avec le nombre de cœurs qu'il avait en y entrant.
+- **Lance** (21/12, valable partout où il y a la lance) :
+  - elle fait **6 dégâts** (5 aujourd'hui) ;
+  - lancée sur un ennemi plus grand que Gron Gron, elle reste plantée dans l'ennemi tant qu'il n'est pas mort ;
+  - une fois l'ennemi mort, Gron Gron peut la récupérer.

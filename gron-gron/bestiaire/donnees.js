@@ -55,7 +55,7 @@ ennemis:[
  lieux:['D3 : grotte obscure (vagues 3-5-5)'],taille:.3,pv:1,degats:1,vitesse:1,attaque:1,pieces:1,
  comportement:'Vole en zigzag vers la lumière de Gron Gron.'},
 {id:'trex',nom:'T-rex',icone:'🦖',chapitre:'Chapitre 1',boss:true,
- lieux:['M3 : boss'],taille:2,pv:30,degats:5,vitesse:1.2,attaque:2,pieces:10,extra:{morsure:5,pietine:2,visee:2,etourdi:2,gueule_ouverte:10},
+ lieux:['M3 : boss'],taille:2,pv:30,degats:5,vitesse:1.2,attaque:2,pieces:10,extra:{morsure:5,pietine:3,visee:2,etourdi:2,gueule_ouverte:10},
  comportement:'Va près d\'un bord, vise 2 s (direction affichée), fonce, puis 3 morsures (devant, 45° gauche, 45° droite). Rocher heurté = étourdi 2 s. Mort : gueule ouverte 10 s, entrée de la salle secrète.'},
 {id:'tortue_geante',nom:'Tortue géante',icone:'🐢',chapitre:'Chapitre 1',boss:true,
  lieux:['GG3 : salle secrète volcanique'],taille:2,pv:10,degats:3,vitesse:.5,attaque:3,pieces:5,extra:{portee_cou:2,rentre_tete:.5,coeur_bonus:1},

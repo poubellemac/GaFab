@@ -76,4 +76,4 @@ Toutes les notes « Prochaine version » ci-dessus sont codées. Choix de Claude
 
 ## Prochaine version (après v12.1, NE PAS CODER avant le go)
 - RÈGLE ABSOLUE (Gaël, 21/12) : quand un ennemi apparaît ou réapparaît (vague, sortie d'un trou, plongée du crocodile, tête de dino…), pendant 1 à 1,5 s il ne fait aucun dégât, et il reste immobile. Prologue et tous les chapitres.
-- Variante proposée par Gaël : un ennemi n'apparaît jamais à moins de 2 à 3 GG (48 à 72 px) de Gron Gron. Remplace ou complète le délai de 1,2 s : à confirmer.
+- Variante proposée par Gaël : un ennemi n'apparaît jamais à moins de 2 à 3 GG (48 à 72 px) de Gron Gron. On garde les deux (confirmé) : distance minimale ET délai. Délai = 1 s par défaut, réglage par ennemi dans le bestiaire (champ « apparition (s) »).

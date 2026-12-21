@@ -64,3 +64,8 @@ Le bouton « Upgrades » de l'écran de progression ouvre l'arbre des armes. Les
 - **Chapitres prévus** : 10 à 15. Chaque chapitre a un passage secret. Un chapitre sur 3 a un compagnon à trouver.
 - **Compagnon du chapitre 1** : un bébé tigre à dents de sabre (dicté « bébé dans le sabin », à confirmer).
 - **Cœurs** (21/12) : nouvelle compétence de Gron Gron, **+1 cœur pour 100 pièces**. Le nombre de cœurs au départ reste à préciser (aujourd'hui, Gron Gron n'a qu'une vie, « VIE 1 »).
+- **Cœurs, suite** (21/12) :
+  - Gron Gron commence avec **1 cœur**.
+  - S'il est touché et qu'il lui reste des cœurs, il clignote et devient invincible pendant 1 à 1,5 s, puis continue le stage.
+  - À 0 cœur, il meurt et recommence le stage, avec la règle des pièces : on perd les pièces et les bonus gagnés pendant le stage.
+  - Il retrouve tous ses cœurs à la fin de chaque chapitre.

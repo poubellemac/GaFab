@@ -30,12 +30,13 @@ td,th{border-bottom:1px solid #243020;padding:4px 6px;text-align:left;vertical-a
 th{color:#b8d86a;font-weight:normal}
 textarea{width:100%;min-height:140px;font:12px monospace;background:#0c120b;color:#dfe8d0;border:1px solid #3a4c33}
 #msg{color:#e0a040;min-height:1.5em}
+.tabs{display:flex;gap:6px;margin:4px 0}.tabs button{font-size:15px;padding:8px 22px}.tabs button.on{background:#b8d86a;color:#10180f;border-color:#b8d86a}
 </style>
 </head>
 <body>
 <main>
-<h1>Bestiaire développeur <small>v1 · Gron Gron</small></h1>
-<p class="aide">Change une valeur : elle est enregistrée dans ce navigateur et le jeu la prend au prochain rechargement (même navigateur, même site). Une case orange = valeur changée par rapport au fichier. « Exporter » donne le texte à me coller pour rendre les changements définitifs dans le dépôt. Unités : taille et vitesse en GG (1 GG = Gron Gron), dégâts en cœurs, attaque = secondes entre deux attaques.</p>
+<h1>Bestiaire développeur <small>v2 · Gron Gron</small></h1>
+<p class="aide">Deux onglets : Ennemis et Armes. Change une valeur : elle est enregistrée dans ce navigateur et le jeu la prend au prochain rechargement (même navigateur, même site). Une case orange = valeur changée par rapport au fichier. « Exporter » donne le texte à me coller pour rendre les changements définitifs dans le dépôt. Unités : taille et vitesse en GG (1 GG = Gron Gron), dégâts en cœurs, attaque = secondes entre deux attaques.</p>
 <div class="bar">
  <a class="btn" href="../index.html">Ouvrir le jeu</a>
  <a class="btn" href="joueur.html">Bestiaire joueur</a>
@@ -44,9 +45,11 @@ textarea{width:100%;min-height:140px;font:12px monospace;background:#0c120b;colo
  <button id="raz">Annuler tous mes changements</button>
  <button id="razk">Remettre les compteurs de tués à zéro</button>
 </div>
+<div class="tabs"><button id="t-en" class="on">Ennemis</button><button id="t-ar">Armes</button></div>
 <div id="msg" role="status"></div>
 <textarea id="out" hidden readonly></textarea>
 <div id="liste"></div>
+<div id="armes" hidden></div>
 <script src="donnees.js"></script>
 <script>
 const D=window.GGB_DATA,K='ggb_reglages';
@@ -76,6 +79,15 @@ liste.appendChild(el('h2',null,'Idées venues de la frise des âges ('+D.frise.l
 const tb=el('table');const hr=el('tr');['','Nom','Époques / chapitres','Note'].forEach(x=>hr.appendChild(el('th',null,x)));tb.appendChild(hr);
 for(const e of D.frise){const r=el('tr');r.append(el('td',null,e.icone),el('td',null,e.nom+(e.boss?' (boss)':'')),el('td',null,e.epoques.map(k=>D.epoques[k]||k).join(', ')),el('td',null,e.note||''));tb.appendChild(r)}
 liste.appendChild(tb);
+// ---------- onglet Armes ----------
+const arm=document.getElementById('armes');
+arm.appendChild(el('h2',null,'Armes'));
+arm.appendChild(el('p','aide','Portée en GG (1 GG = taille de Gron Gron), vitesse de l\'objet en vitesses de Gron Gron, Lancée : 1 = lancée, 0 = contact. Stun = durée du ralenti sur l\'ennemi touché (le % est réglé par ennemi). Prix : 1er achat, puis + par achat.'));
+for(const e of D.armes){const f=el('div','fiche');const t=el('div','titre');t.append(el('span','ic',e.icone),el('b',null,e.nom),el('span','id',e.id));f.appendChild(t);
+ const c=el('div','champs');for(const k of D.champs_armes)champ(c,e,k.k,k.n,e[k.k]);f.append(c,el('div','comp',e.effet));arm.appendChild(f)}
+const tab=a=>{document.getElementById('liste').hidden=a;arm.hidden=!a;document.getElementById('t-en').classList.toggle('on',!a);document.getElementById('t-ar').classList.toggle('on',a);history.replaceState(null,'',a?'#armes':'#ennemis')};
+document.getElementById('t-en').addEventListener('click',()=>tab(false));document.getElementById('t-ar').addEventListener('click',()=>tab(true));
+if(location.hash==='#armes')tab(true);
 document.getElementById('exp').addEventListener('click',()=>{const o=document.getElementById('out');o.hidden=false;
  o.value=Object.keys(R).length?'Réglages bestiaire (v'+D.version+') :\n'+JSON.stringify(R,null,1):'Aucun changement.';o.select();
  navigator.clipboard&&navigator.clipboard.writeText(o.value).then(()=>msg('Copié : colle-le-moi dans la conversation.'),()=>msg('Sélectionne le texte et copie-le.'))});

@@ -1,6 +1,6 @@
 // ===================== BESTIAIRE GRON GRON : CÔTÉ JEU =====================
 // Fichier à part (demande de Gaël, 21/12). Charger APRÈS bestiaire/donnees.js.
-// GGB.p(id,'pv')      -> réglage d'un ennemi (réglage de la page dev s'il existe, sinon donnees.js)
+// GGB.p(id,'pv')      -> réglage d'un ennemi ou d'une arme (ex. GGB.p('arme_lance','degats')) (réglage de la page dev s'il existe, sinon donnees.js)
 // GGB.vu(id)          -> l'ennemi (ou le compagnon) a été croisé
 // GGB.tue(id)         -> +1 tué (compte aussi comme croisé)
 // GGB.ouvrir(cible?,compteurs?) -> affiche le bestiaire joueur (par-dessus la page, ou dans l'élément cible)
@@ -12,7 +12,7 @@ const lire=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){retur
 const ecrire=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let C=lire('ggb_compteurs');
 const R=lire('ggb_reglages');
-const par={};for(const e of[...D.ennemis,...(D.compagnons||[]),...(D.frise||[])])par[e.id]=e;
+const par={};for(const e of[...D.ennemis,...(D.armes||[]),...(D.compagnons||[]),...(D.frise||[])])par[e.id]=e;
 
 function p(id,k){const r=R[id];if(r&&r[k]!==undefined&&r[k]!=='')return +r[k];const e=par[id];if(!e)return undefined;
  if(e[k]!==undefined)return e[k];return e.extra?e.extra[k]:undefined}

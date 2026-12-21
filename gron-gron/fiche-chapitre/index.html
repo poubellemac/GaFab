@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gron Gron : fiche chapitre (maquette)</title>
-<meta name="claude:search" content="Formulaire pour décrire un chapitre du jeu Gron Gron : identité, stages et ennemis, boss, récompenses, nouveautés, narration et son. Style vert Game Boy. Un exemple pré-rempli se charge, la fiche s'enregistre en ligne avec un code équipe, et s'exporte ou s'importe en JSON.">
+<title>Gron Gron : fiche chapitre</title>
+<meta name="claude:search" content="Formulaire pour décrire un chapitre du jeu Gron Gron salle par salle : forme du chapitre en grille cliquable (carré, 8, 9, ligne, libre), fiche de chaque salle avec ennemis, chemins, rochers, secret et compagnon, règles communes, commentaires et bugs. Style vert Game Boy. Enregistrement en ligne avec un code équipe, export JSON.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -115,19 +115,50 @@
     .etape { grid-template-columns: 26px 1fr auto; }
     .ajout-com { grid-template-columns: 1fr; }
   }
+  label > input[type], label > textarea, label > select { margin-top: 3px; font-weight: 400; }
+  .carte { display: grid; gap: 6px; max-width: 560px; margin: 10px auto 8px; }
+  .case { position: relative; min-height: 78px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+          background: #fbfdf5; color: var(--texte); border: 2px dashed var(--bord); border-radius: 6px; padding: 14px 4px; overflow: hidden; }
+  .case:hover { background: var(--reflet); color: var(--texte); }
+  .case .cid { font-family: "Press Start 2P", monospace; font-size: 10px; color: var(--fonce); }
+  .case .plus { font-size: 22px; color: var(--bord); line-height: 1; }
+  .case .cnom { font-size: 12px; font-weight: 600; text-align: center; line-height: 1.2; overflow-wrap: anywhere; }
+  .case.pleine { border-style: solid; border-color: var(--clair); background: #fff; }
+  .case.depart { background: #e6f5c0; } .case.boss { background: #ffe3d6; border-color: var(--alerte); } .case.secret { background: #e3e0f5; border-color: #6a5fb0; }
+  .case.ouverte { outline: 3px solid var(--fonce); outline-offset: 1px; }
+  .case .pastille { font-size: 9px; }
+  .fl { position: absolute; font-size: 13px; font-weight: 700; color: var(--fonce); line-height: 1; }
+  .fl.haut { top: 2px; left: 50%; transform: translateX(-50%); } .fl.bas { bottom: 2px; left: 50%; transform: translateX(-50%); }
+  .fl.gauche { left: 3px; top: 50%; transform: translateY(-50%); } .fl.droite { right: 3px; top: 50%; transform: translateY(-50%); }
+  .fl.autre { top: 2px; right: 4px; color: #b07a00; }
+  .pastille { display: inline-block; font: 700 10px system-ui, sans-serif; padding: 1px 5px; border-radius: 3px; margin-left: 4px; color: #fff; background: var(--fonce); }
+  .pastille.depart { background: var(--fonce); } .pastille.boss { background: var(--alerte); } .pastille.secret { background: #6a5fb0; }
+  .hors { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; font-size: 13px; margin: 6px 0; }
+  .mini-case { min-height: 0; padding: 6px 10px; flex-direction: row; gap: 6px; }
+  .legende { text-align: center; font-size: 12px; color: #4d6236; }
+  details.salle { border: 2px solid var(--bord); border-radius: 6px; margin: 0 0 10px; background: #fbfdf5; scroll-margin-top: 70px; }
+  details.salle[open] { border-color: var(--clair); }
+  details.salle.boss { border-left: 6px solid var(--alerte); } details.salle.secret { border-left: 6px solid #6a5fb0; } details.salle.depart { border-left: 6px solid var(--fonce); }
+  details.salle > summary { cursor: pointer; padding: 10px 12px; font-weight: 700; list-style-position: inside; }
+  details.salle > summary .cid { font-family: "Press Start 2P", monospace; font-size: 10px; color: var(--fonce); }
+  details.salle > summary small { font-weight: 400; color: #5d7044; }
+  .corps-salle { padding: 4px 12px 12px; }
+  .bloc.ennemi .grille { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .chemins .choix label { font-weight: 400; }
+  .chemins input[type=checkbox] { width: 20px; height: 20px; }
 </style>
 </head>
 <body>
 <header>
   <h1>FICHE CHAPITRE</h1>
-  <p style="font-size:12px;opacity:.8;margin:0 0 6px">Version v8 · 19/12/2026</p>
-  <p>Gron Gron : décrire un nouveau chapitre du jeu <span class="badge">EN TEST</span></p>
+  <p style="font-size:12px;opacity:.8;margin:0 0 6px">Version v9 · 21/12/2026</p>
+  <p>Gron Gron : décrire un chapitre, salle par salle <span class="badge">EN TEST</span></p>
   <p style="margin-top:6px;font-size:12px">La fiche est gardée dans ce navigateur pendant que tu la remplis. « Enregistrer en ligne » l'envoie à l'équipe.</p>
 </header>
 
 <div class="barre">
+  <button type="button" id="btnChap1">Charger : Chapitre 1 âge de pierre</button>
   <button type="button" id="btnExemple">Charger : Prologue (jeu v11.1)</button>
-  <button type="button" id="btnChap1">Charger : Chapitre 1 (jeu v11.1)</button>
   <button type="button" id="btnVider">Nouvelle fiche vide</button>
   <button type="button" id="btnImporter">Importer un fichier</button>
   <button type="button" id="btnExporter">Exporter la fiche (JSON)</button>
@@ -157,14 +188,14 @@
   <div class="corps">
     <div class="grille">
       <div class="champ"><label>Numéro du chapitre *</label><input type="number" min="0" data-k="identite.numero" required></div>
-      <div class="champ"><label>Nom *</label><input type="text" data-k="identite.nom" placeholder="ex. Le Prologue" required></div>
-      <div class="champ"><label>Époque <small>(<a href="https://poubellemac.github.io/GaFab/gron-gron/frise-des-ages/" target="_blank" rel="noopener">voir la frise</a>)</small></label><input type="text" data-k="identite.epoque" placeholder="ex. Préhistoire, Égypte..."></div>
+      <div class="champ"><label>Nom *</label><input type="text" data-k="identite.nom" placeholder="ex. Âge de pierre" required></div>
+      <div class="champ"><label>Époque</label><input type="text" data-k="identite.epoque" placeholder="ex. Préhistoire, Égypte..."></div>
       <div class="champ"><label>Style graphique</label>
         <select data-k="identite.style">
           <option value=""></option><option>Game Boy (4 verts)</option><option>8 bits</option>
           <option>16 bits</option><option>3D façon Doom</option><option>Autre</option>
         </select></div>
-      <div class="champ plein"><label>Palette <small>(couleurs principales, codes ou mots)</small></label><input type="text" data-k="identite.palette" placeholder="ex. #0f380f, #306230, #8bac0f, #9bbc0f"></div>
+      <div class="champ plein"><label>Palette <small>(couleurs principales, codes ou mots)</small></label><input type="text" data-k="identite.palette"></div>
       <div class="champ plein"><label>Résumé en 1 phrase</label><input type="text" data-k="identite.resume" placeholder="Ce qui se passe dans ce chapitre"></div>
     </div>
   </div>
@@ -186,56 +217,65 @@
   </div>
 </section>
 
-<!-- 3. STAGES -->
+<!-- 3. FORME DU CHAPITRE -->
 <section class="rub">
-  <h2>3. Stages</h2>
+  <h2>3. Forme du chapitre</h2>
   <div class="corps">
-    <p class="aide">Un bloc par stage (une salle à vider). Dans chaque stage, une ligne par type d'ennemi.</p>
-    <div id="stages"></div>
-    <button type="button" id="btnStage">+ Ajouter un stage</button>
-  </div>
-</section>
-
-<!-- 4. BOSS -->
-<section class="rub">
-  <h2>4. Boss</h2>
-  <div class="corps">
-    <div class="choix" style="margin-bottom:10px">
-      <label><input type="radio" name="bossPresent" data-k="boss.present" value="oui" checked> Il y a un boss</label>
-      <label><input type="radio" name="bossPresent" data-k="boss.present" value="non"> Pas de boss</label>
-    </div>
+    <p class="aide">Chaque case est une salle. Colonnes G (gauche), M (milieu), D (droite) ; lignes 1 (bas) à 3 (haut). Clique une case vide (+) pour ajouter une salle, une salle pour ouvrir sa fiche.</p>
     <div class="grille">
-      <div class="champ"><label>Nom du boss</label><input type="text" data-k="boss.nom"></div>
-      <div class="champ"><label>Taille <small>(px, GG = 24)</small></label><input type="text" data-k="boss.taille" placeholder="ex. 48 × 48"></div>
-      <div class="champ"><label>Points de vie</label><input type="number" min="0" data-k="boss.pv"></div>
-      <div class="champ"><label>Vitesse <small>(px/s, GG = 60)</small></label><input type="number" min="0" data-k="boss.vitesse"></div>
-      <div class="champ plein"><label>Accompagné de</label><input type="text" data-k="boss.accompagnement" placeholder="ex. 2 petits gris"></div>
+      <div class="champ"><label for="forme">Forme</label><select id="forme"></select></div>
+      <div class="champ libre-seul"><label for="nbCol">Colonnes</label><input type="number" id="nbCol" min="1" max="7"></div>
+      <div class="champ libre-seul"><label for="nbLig">Lignes</label><input type="number" id="nbLig" min="1" max="9"></div>
     </div>
-    <div class="bloc">
-      <div class="titre-bloc"><b>ATTAQUES</b><button type="button" class="discret" id="btnAttaque">+ attaque</button></div>
-      <div class="ligne attaque entete"><div>Nom</div><div>Dégâts</div><div>Charge (s)</div><div>Direction / forme</div><div></div></div>
-      <div id="attaques"></div>
-    </div>
-    <div class="champ"><label>Comportement</label><textarea data-k="boss.comportement" placeholder="Comment il bouge, quand il attaque, ses phases..."></textarea></div>
+    <div id="carte" class="carte" role="grid" aria-label="Carte du chapitre"></div>
+    <div id="hors-carte" class="hors"></div>
+    <p class="legende"><span class="pastille depart">DÉPART</span> <span class="pastille boss">BOSS</span> <span class="pastille secret">SECRET</span> Les flèches montrent les sorties ; ★ = autre sortie (fin du chapitre, passage secret…).</p>
+    <div id="retirees" class="hors"></div>
   </div>
 </section>
 
-<!-- 5. RÉCOMPENSES -->
+<!-- 4. SALLES -->
 <section class="rub">
-  <h2>5. Récompenses</h2>
+  <h2>4. Les salles</h2>
+  <div class="corps">
+    <p class="aide">Une fiche par salle, avec les mêmes questions que ta feuille. Tailles et vitesses en « GG » : 1 GG = la taille ou la vitesse de Gron Gron.</p>
+    <div id="salles"></div>
+  </div>
+</section>
+
+<!-- 5. RÈGLES COMMUNES -->
+<section class="rub">
+  <h2>5. Règles communes</h2>
+  <div class="corps">
+    <div class="grille">
+      <div class="champ"><label>Cœurs au départ</label><input type="number" min="0" data-k="regles.coeurs_depart"></div>
+      <div class="champ"><label>Cœurs au maximum</label><input type="number" min="0" data-k="regles.coeurs_max"></div>
+      <div class="champ"><label>Temps visé pour le chapitre</label><input type="text" data-k="regles.temps_vise" placeholder="ex. environ 12 minutes"></div>
+      <div class="champ plein"><label>Rochers</label><input type="text" data-k="regles.rochers" placeholder="ex. 3 en bas à droite + 1 ou 2 au hasard"></div>
+      <div class="champ plein"><label>Murs</label><input type="text" data-k="regles.murs"></div>
+      <div class="champ plein"><label>Salle déjà vidée, corps des ennemis</label><input type="text" data-k="regles.salles_videes"></div>
+      <div class="champ plein"><label>Minuteur</label><input type="text" data-k="regles.minuteur"></div>
+      <div class="champ plein"><label>Autres règles</label><textarea data-k="regles.autres"></textarea></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. RÉCOMPENSES -->
+<section class="rub">
+  <h2>6. Récompenses</h2>
   <div class="corps">
     <div class="grille">
       <div class="champ"><label>Argent par ennemi <small>(pièces)</small></label><input type="number" min="0" data-k="recompenses.argent_par_ennemi"></div>
       <div class="champ"><label>Bonus de fin de chapitre</label><input type="number" min="0" data-k="recompenses.bonus_fin"></div>
-      <div class="champ plein"><label>Objets lâchés</label><textarea data-k="recompenses.objets" placeholder="ex. le dernier lézard lâche un bâton"></textarea></div>
-      <div class="champ plein"><label>Nœuds de l'arbre d'évolution débloqués</label><textarea data-k="recompenses.noeuds_arbre" placeholder="ex. pierre taillée, propulseur"></textarea></div>
+      <div class="champ plein"><label>Objets lâchés</label><textarea data-k="recompenses.objets"></textarea></div>
+      <div class="champ plein"><label>Nœuds de l'arbre d'évolution débloqués</label><textarea data-k="recompenses.noeuds_arbre"></textarea></div>
     </div>
   </div>
 </section>
 
-<!-- 6. NOUVEAUTÉS -->
+<!-- 7. NOUVEAUTÉS -->
 <section class="rub">
-  <h2>6. Nouveautés</h2>
+  <h2>7. Nouveautés</h2>
   <div class="corps">
     <div class="grille">
       <div class="champ"><label>Nouvelle arme ou compétence</label><textarea data-k="nouveautes.arme"></textarea></div>
@@ -244,9 +284,9 @@
   </div>
 </section>
 
-<!-- 7. NARRATION -->
+<!-- 8. NARRATION -->
 <section class="rub">
-  <h2>7. Narration</h2>
+  <h2>8. Narration</h2>
   <div class="corps">
     <p class="aide">Cinématiques en 3 à 5 étapes, une phrase par étape.</p>
     <div class="bloc">
@@ -261,39 +301,37 @@
   </div>
 </section>
 
-<!-- 8. SON ET AMBIANCE -->
+<!-- 9. SON -->
 <section class="rub">
-  <h2>8. Son et ambiance</h2>
+  <h2>9. Son et ambiance</h2>
   <div class="corps">
     <div class="grille">
-      <div class="champ"><label>Musique</label><textarea data-k="son.musique" placeholder="style, tempo, instruments..."></textarea></div>
-      <div class="champ"><label>Ambiance du décor</label><textarea data-k="son.ambiance" placeholder="bruits de fond, lumière, météo..."></textarea></div>
+      <div class="champ"><label>Musique</label><textarea data-k="son.musique"></textarea></div>
+      <div class="champ"><label>Ambiance</label><textarea data-k="son.ambiance"></textarea></div>
       <div class="champ plein"><label>Bruitages particuliers</label><textarea data-k="son.effets"></textarea></div>
     </div>
   </div>
 </section>
 
-<!-- 9. DIVERS -->
+<!-- 10. DIVERS -->
 <section class="rub">
-  <h2>9. Divers</h2>
+  <h2>10. Divers</h2>
   <div class="corps">
-    <div class="champ"><label>Remarques, idées, questions <small>(texte libre)</small></label><textarea data-k="divers.remarques" style="min-height:100px" placeholder="Tout ce qui ne rentre pas ailleurs"></textarea></div>
+    <div class="champ"><label>Remarques, idées, questions <small>(texte libre)</small></label><textarea data-k="divers.remarques" style="min-height:100px"></textarea></div>
   </div>
 </section>
 
-<!-- 10. COMMENTAIRES -->
+<!-- 11. COMMENTAIRES -->
 <section class="rub" id="rub-coms">
-  <h2>10. Commentaires et bugs</h2>
+  <h2>11. Commentaires et bugs</h2>
   <div class="corps">
-    <p class="aide">Les commentaires sont enregistrés en ligne (code équipe en haut), avec le prénom et la date. Ils ne s'effacent jamais : on les marque « corrigé ».
-      Chaque stage a aussi sa propre zone de commentaires, sous son bloc.</p>
+    <p class="aide">Enregistrés en ligne (code équipe en haut), avec le prénom et la date. Ils ne s'effacent jamais : on les marque « corrigé ». Chaque salle a aussi sa zone, au bas de sa fiche.</p>
     <div id="bilan-coms" class="bilan"></div>
     <div class="coms" data-coms data-general></div>
     <button type="button" class="discret" id="btnComsMaj">Recharger les commentaires</button>
   </div>
 </section>
 
-<!-- EXPORT -->
 <section class="rub" id="sortie">
   <h2>Fiche exportée (JSON)</h2>
   <div class="corps">
@@ -308,51 +346,7 @@
 
 </form>
 </main>
-<footer>Fiche chapitre v0.3 : enregistrement en ligne (Supabase). Sauvegarde automatique dans ce navigateur.</footer>
-
-<template id="tpl-stage">
-  <div class="bloc stage">
-    <div class="titre-bloc"><b class="num-stage">STAGE</b><button type="button" class="retirer" data-retirer-stage>Retirer ce stage</button></div>
-    <div class="grille">
-      <div class="champ"><label>Nom du stage</label><input type="text" data-s="nom"></div>
-      <div class="champ"><label>Décor</label><input type="text" data-s="decor"></div>
-      <div class="champ"><label>Sortie <small>(où et quand)</small></label><input type="text" data-s="sortie" placeholder="ex. porte du haut, ouverte à la fin"></div>
-    </div>
-    <div class="titre-ennemis">Ennemis du stage</div>
-    <div class="ligne entete"><div>Type d'ennemi</div><div>Taille (px)</div><div>PV</div><div>Vitesse</div><div>Dégâts</div><div>Origine (d'où il sort)</div><div>Nombre</div><div></div></div>
-    <div class="ennemis"></div>
-    <button type="button" class="discret" data-ajout-ennemi>+ ennemi</button>
-    <div class="grille" style="margin-top:10px">
-      <div class="champ"><label>Vagues</label><input type="text" data-s="vagues" placeholder="ex. 1, puis 2, puis 3"></div>
-      <div class="champ"><label>Déclenchement des vagues</label><input type="text" data-s="declenchement" placeholder="ex. quand la précédente est morte"></div>
-      <div class="champ"><label>Objet de fin</label><input type="text" data-s="objet_fin" placeholder="ex. bâton"></div>
-    </div>
-    <div class="coms" data-coms></div>
-  </div>
-</template>
-
-<template id="tpl-ennemi">
-  <div class="ligne ennemi">
-    <label class="mini"><span>Type d'ennemi</span><input type="text" data-e="type" placeholder="Type"></label>
-    <label class="mini"><span>Taille (px)</span><input type="text" data-e="taille" placeholder="Taille"></label>
-    <label class="mini"><span>PV</span><input type="number" min="0" data-e="pv" placeholder="PV"></label>
-    <label class="mini"><span>Vitesse (px/s)</span><input type="number" min="0" data-e="vitesse" placeholder="px/s"></label>
-    <label class="mini"><span>Dégâts</span><input type="text" data-e="degats" placeholder="Dégâts"></label>
-    <label class="mini"><span>Origine</span><input type="text" data-e="origine" placeholder="Origine"></label>
-    <label class="mini"><span>Nombre</span><input type="number" min="0" data-e="nombre" placeholder="Nb"></label>
-    <button type="button" class="retirer" data-retirer title="Retirer">✕</button>
-  </div>
-</template>
-
-<template id="tpl-attaque">
-  <div class="ligne attaque">
-    <label class="mini"><span>Nom</span><input type="text" data-a="nom" placeholder="Nom"></label>
-    <label class="mini"><span>Dégâts</span><input type="text" data-a="degats" placeholder="Dégâts"></label>
-    <label class="mini"><span>Charge (s)</span><input type="number" min="0" step="0.1" data-a="charge" placeholder="s"></label>
-    <label class="mini"><span>Direction / forme</span><input type="text" data-a="direction" placeholder="Direction / forme"></label>
-    <button type="button" class="retirer" data-retirer title="Retirer">✕</button>
-  </div>
-</template>
+<footer>Fiche chapitre v9 : carte du chapitre et fiches salles. Sauvegarde automatique dans ce navigateur.</footer>
 
 <template id="tpl-etape">
   <div class="etape"><span class="n"></span><input type="text" data-etape><button type="button" class="retirer" data-retirer title="Retirer">✕</button></div>
@@ -365,9 +359,320 @@ const FORMAT = "grongron-fiche-chapitre";
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const form = $("#fiche");
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
 
-/* ---------- Exemple : le Prologue (d'après CAHIER_DES_CHARGES.md) ---------- */
-/* ---------- Chapitres du jeu (d'après gron-gron/cahier/, jeu v11.1) ---------- */
+/* ---------- Formes de chapitre ---------- */
+// motif : lignes du haut vers le bas ; une lettre = une salle, un point = case vide
+const FORMES = {
+  carre3:  { nom: "Carré 3 × 3 (9 salles)", c: 3, l: 3, motif: ["GMD", "GMD", "GMD"] },
+  carre3s: { nom: "Carré 3 × 3 + salle secrète (10)", c: 3, l: 3, motif: ["GMD", "GMD", "GMD"], secret: true },
+  huit:    { nom: "Le « 8 » (13 salles)", c: 3, l: 5, motif: ["GMD", "G.D", "GMD", "G.D", "GMD"] },
+  neuf:    { nom: "Le « 9 » (12 salles)", c: 3, l: 5, motif: ["GMD", "G.D", "GMD", "..D", "GMD"] },
+  ligne:   { nom: "Ligne (salles à la suite, de bas en haut)" },
+  libre:   { nom: "Libre (choisis la taille, coche les cases)" }
+};
+const ROLES = { normale: "Salle normale", depart: "Départ", boss: "Boss", secret: "Secrète" };
+const CHAMPS_ENNEMI = [
+  ["type", "Ennemi", "text", "ex. ours"], ["nombre", "Quantité / vagues", "text", "ex. 2/4/4"],
+  ["apparition", "Apparition", "text", "ex. par le haut"], ["taille", "Taille (GG)", "text", "ex. 1,5"],
+  ["vie", "Vie", "number", ""], ["vitesse", "Vitesse (GG)", "text", "ex. 0,75"],
+  ["degats", "Dégâts", "text", "ex. 2 par coup de patte"], ["temps", "Temps entre visée et attaque", "text", "ex. 1,5 s"],
+  ["attaque", "Détail de l'attaque", "area", ""], ["cycle", "Cycle d'attaque", "area", ""]
+];
+const CHAMPS_SALLE = [
+  ["nom", "Nom de la salle", "text", "ex. Le mammouth"], ["decor", "Décor / sol", "text", "ex. plaine, hautes herbes"],
+  ["murs", "Murs", "text", "ex. forêt"], ["rochers", "Rochers", "text", "ex. 3 en bas à droite + 1 au hasard"],
+  ["bonus", "Pièces, objets, bonus", "area", ""], ["secret", "Secret (où, comment y entrer)", "area", ""],
+  ["compagnon", "Compagnon", "area", ""], ["detail", "Détail", "area", ""]
+];
+
+let CARTE = { forme: "carre3", colonnes: 3, lignes: 3 };
+let SALLES = [];          // { id, hors, actif, role, nom, ..., sorties:[ids], autres_sorties, ennemis:[...] }
+let ouverte = null;       // id de la salle dont la fiche est ouverte
+
+const nomsCol = n => n === 3 ? ["G", "M", "D"] : n === 1 ? [""] : "ABCDEFG".slice(0, n).split("");
+const idCase = (c, l) => nomsCol(CARTE.colonnes)[c] + (l + 1);
+const salle = id => SALLES.find(s => s.id === id);
+function position(id) {
+  const cols = nomsCol(CARTE.colonnes);
+  for (let c = 0; c < CARTE.colonnes; c++) for (let l = 0; l < CARTE.lignes; l++) if (idCase(c, l) === id) return { c, l };
+  return null;
+}
+function voisins(id) {
+  const p = position(id); if (!p) return [];
+  return [["↑", 0, 1, "haut"], ["↓", 0, -1, "bas"], ["←", -1, 0, "gauche"], ["→", 1, 0, "droite"]]
+    .map(([f, dc, dl, cote]) => ({ f, cote, c: p.c + dc, l: p.l + dl }))
+    .filter(v => v.c >= 0 && v.l >= 0 && v.c < CARTE.colonnes && v.l < CARTE.lignes)
+    .map(v => ({ ...v, id: idCase(v.c, v.l) }));
+}
+const enCarte = s => !s.hors && s.actif && position(s.id);
+const visibles = () => [
+  ...SALLES.filter(enCarte).sort((a, b) => position(b.id).l - position(a.id).l || position(a.id).c - position(b.id).c),
+  ...SALLES.filter(s => s.hors && s.actif)
+];
+function nouvelleSalle(id, extra = {}) {
+  const s = { id, hors: false, actif: true, role: "normale", nom: "", decor: "", murs: "", rochers: "", bonus: "", secret: "", compagnon: "", detail: "",
+              sorties: [], autres_sorties: "", ennemis: [], ...extra };
+  SALLES.push(s); return s;
+}
+
+/* ---------- Dessin de la carte ---------- */
+function dessinerCarte() {
+  $("#forme").value = CARTE.forme;
+  $("#nbCol").value = CARTE.colonnes; $("#nbLig").value = CARTE.lignes;
+  $$(".libre-seul").forEach(e => e.hidden = CARTE.forme !== "libre");
+  const g = $("#carte"); g.innerHTML = "";
+  g.style.gridTemplateColumns = `repeat(${CARTE.colonnes}, minmax(0, 1fr))`;
+  for (let l = CARTE.lignes - 1; l >= 0; l--) for (let c = 0; c < CARTE.colonnes; c++) {
+    const id = idCase(c, l), s = salle(id), b = el("button", "case");
+    b.type = "button"; b.dataset.id = id;
+    if (s && s.actif) {
+      b.classList.add("pleine", s.role); if (id === ouverte) b.classList.add("ouverte");
+      b.append(el("span", "cid", id), el("span", "cnom", s.nom || "(sans nom)"));
+      if (s.role !== "normale") b.append(el("span", "pastille " + s.role, ROLES[s.role].toUpperCase()));
+      voisins(id).filter(v => s.sorties.includes(v.id) && salle(v.id) && salle(v.id).actif).forEach(v => b.append(el("span", "fl " + v.cote, v.f)));
+      if (s.autres_sorties) b.append(el("span", "fl autre", "★"));
+      b.title = "Ouvrir la fiche de " + id;
+    } else { b.append(el("span", "cid", id), el("span", "plus", "+")); b.title = "Ajouter une salle en " + id; }
+    g.appendChild(b);
+  }
+  const h = $("#hors-carte"); h.innerHTML = "";
+  h.append(el("span", "", "Hors carte : "));
+  SALLES.filter(s => s.hors && s.actif).forEach(s => {
+    const b = el("button", "case pleine mini-case " + s.role); b.type = "button"; b.dataset.id = s.id;
+    b.append(el("span", "cid", s.id), el("span", "cnom", s.nom || "(sans nom)")); h.appendChild(b);
+  });
+  const add = el("button", "discret", "+ salle hors carte (secrète)"); add.type = "button"; add.id = "btnHors"; h.appendChild(add);
+  const r = $("#retirees"); r.innerHTML = "";
+  const ret = SALLES.filter(s => !s.actif || (!s.hors && !position(s.id)));
+  if (ret.length) {
+    r.append(el("span", "", "Salles retirées (gardées, rien n'est effacé) : "));
+    ret.forEach(s => { const b = el("button", "discret", "↺ " + s.id + (s.nom ? " " + s.nom : "")); b.type = "button"; b.dataset.remettre = s.id; r.appendChild(b); });
+  }
+}
+
+/* ---------- Fiches salles ---------- */
+function champ(obj, cle, label, type, ph, onInput) {
+  const w = el("div", "champ" + (type === "area" ? " plein" : ""));
+  const lab = el("label", "", label); w.appendChild(lab);
+  const i = type === "area" ? el("textarea") : el("input");
+  if (type !== "area") i.type = type;
+  if (ph) i.placeholder = ph;
+  i.value = obj[cle] ?? "";
+  i.addEventListener("input", () => { obj[cle] = type === "number" ? (i.value === "" ? null : Number(i.value)) : i.value; if (onInput) onInput(); sauver(); });
+  lab.appendChild(i); // le champ est dans son libellé (accessibilité)
+  return w;
+}
+function blocEnnemi(s, e, n) {
+  const b = el("div", "bloc ennemi");
+  const t = el("div", "titre-bloc"); t.appendChild(el("b", "", "ENNEMI " + n));
+  const x = el("button", "retirer", "Retirer cet ennemi"); x.type = "button";
+  x.onclick = () => { s.ennemis.splice(s.ennemis.indexOf(e), 1); dessinerSalles(); sauver(); };
+  t.appendChild(x); b.appendChild(t);
+  const g = el("div", "grille");
+  CHAMPS_ENNEMI.forEach(([k, lab, ty, ph]) => g.appendChild(champ(e, k, lab, ty, ph)));
+  b.appendChild(g); return b;
+}
+function ficheSalle(s) {
+  const d = el("details", "salle " + s.role); d.id = "salle-" + s.id; d.open = s.id === ouverte;
+  const sum = el("summary");
+  sum.append(el("span", "cid", s.id), el("span", "", " " + (s.nom || "(sans nom)")));
+  if (s.role !== "normale") sum.append(el("span", "pastille " + s.role, ROLES[s.role].toUpperCase()));
+  if (s.ennemis.length) sum.append(el("small", "", " · " + s.ennemis.map(e => e.type || "?").join(", ")));
+  d.appendChild(sum);
+  d.addEventListener("toggle", () => { if (d.open) { ouverte = s.id; $$("#carte .case").forEach(c => c.classList.toggle("ouverte", c.dataset.id === s.id)); } });
+  const corps = el("div", "corps-salle");
+  const haut = el("div", "grille");
+  const r = el("div", "champ"); const rl = el("label", "", "Rôle"); const sel = el("select");
+  Object.entries(ROLES).forEach(([k, v]) => { const o = el("option", "", v); o.value = k; sel.appendChild(o); });
+  sel.value = s.role; sel.onchange = () => { s.role = sel.value; dessinerCarte(); dessinerSalles(); sauver(); };
+  rl.appendChild(sel); r.appendChild(rl); haut.appendChild(r);
+  CHAMPS_SALLE.slice(0, 4).forEach(([k, lab, ty, ph]) => haut.appendChild(champ(s, k, lab, ty, ph, k === "nom" ? () => { dessinerCarte(); clearTimeout(form._rc); form._rc = setTimeout(afficherComs, 400); } : null)));
+  corps.appendChild(haut);
+  // chemins / sorties
+  const ch = el("div", "bloc chemins"); ch.appendChild(el("div", "titre-bloc")).appendChild(el("b", "", "CHEMINS (SORTIES)"));
+  const v = voisins(s.id);
+  if (v.length) {
+    const box = el("div", "choix");
+    v.forEach(n => {
+      const l = el("label"); const c = el("input"); c.type = "checkbox"; c.checked = s.sorties.includes(n.id);
+      const vs = salle(n.id), existe = vs && vs.actif;
+      c.disabled = !existe && !c.checked;
+      c.onchange = () => { s.sorties = c.checked ? [...new Set([...s.sorties, n.id])] : s.sorties.filter(x => x !== n.id); dessinerCarte(); sauver(); };
+      l.append(c, document.createTextNode(` ${n.f} ${n.id}${existe ? (vs.nom ? " (" + vs.nom + ")" : "") : " (pas de salle)"}`)); box.appendChild(l);
+    });
+    ch.appendChild(box);
+  }
+  ch.appendChild(champ(s, "autres_sorties", "Autres sorties", "text", "ex. haut : fin du chapitre ; gueule du T-rex → GG3", () => dessinerCarte()));
+  corps.appendChild(ch);
+  // ennemis
+  corps.appendChild(el("div", "titre-ennemis", "Ennemis de la salle"));
+  s.ennemis.forEach((e, i) => corps.appendChild(blocEnnemi(s, e, i + 1)));
+  const ae = el("button", "discret", "+ ennemi"); ae.type = "button";
+  ae.onclick = () => { s.ennemis.push({}); ouverte = s.id; dessinerSalles(); sauver(); };
+  corps.appendChild(ae);
+  const bas = el("div", "grille"); bas.style.marginTop = "10px";
+  CHAMPS_SALLE.slice(4).forEach(([k, lab, ty, ph]) => bas.appendChild(champ(s, k, lab, ty, ph)));
+  corps.appendChild(bas);
+  // retirer la salle (elle est gardée dans « salles retirées »)
+  const rt = el("button", "retirer", "Retirer cette salle de la carte"); rt.type = "button";
+  rt.onclick = () => { s.actif = false; if (ouverte === s.id) ouverte = null; toutDessiner(); sauver(); message("Salle " + s.id + " retirée (gardée en bas de la carte)."); };
+  corps.appendChild(rt);
+  const coms = el("div", "coms"); coms.dataset.coms = ""; coms.dataset.salle = s.id; corps.appendChild(coms);
+  d.appendChild(corps);
+  return d;
+}
+function dessinerSalles() {
+  const z = $("#salles"); z.innerHTML = "";
+  const v = visibles();
+  if (!v.length) z.appendChild(el("p", "aide", "Aucune salle : clique une case de la carte."));
+  v.forEach(s => z.appendChild(ficheSalle(s)));
+  if (typeof afficherComs === "function" && $("[data-general]")) { try { afficherComs(); } catch {} }
+}
+function toutDessiner() { dessinerCarte(); dessinerSalles(); }
+function ouvrir(id) {
+  ouverte = id; toutDessiner();
+  const d = $("#salle-" + CSS.escape(id)); if (d) d.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* ---------- Changer de forme (rien n'est supprimé) ---------- */
+function appliquerForme(f) {
+  CARTE.forme = f; const F = FORMES[f];
+  if (F.motif) {
+    CARTE.colonnes = F.c; CARTE.lignes = F.l;
+    const voulu = new Set();
+    F.motif.forEach((row, i) => row.split("").forEach((ch, c) => { if (ch !== ".") voulu.add(idCase(c, F.l - 1 - i)); }));
+    SALLES.filter(s => !s.hors).forEach(s => s.actif = voulu.has(s.id));
+    voulu.forEach(id => { if (!salle(id)) nouvelleSalle(id); });
+    if (F.secret && !SALLES.some(s => s.hors && s.actif)) nouvelleSalle(prochainHors(), { hors: true, role: "secret", nom: "Salle secrète" });
+  } else if (f === "ligne") {
+    CARTE.colonnes = 1; CARTE.lignes = Math.max(1, SALLES.filter(s => !s.hors && s.actif).length || 3);
+    SALLES.filter(s => !s.hors && s.actif && !position(s.id)).forEach(s => s.actif = false);
+    for (let l = 0; l < CARTE.lignes; l++) { const id = idCase(0, l); const s = salle(id); if (!s) nouvelleSalle(id); else s.actif = true; }
+  }
+  nettoyer(); toutDessiner(); sauver();
+}
+// une salle sans rien de rempli peut disparaître sans perte (cases créées par un changement de forme)
+const estVide = s => !s.ennemis.length && !s.sorties.length && !s.autres_sorties && s.role === "normale" &&
+  ["nom", "decor", "murs", "rochers", "bonus", "secret", "compagnon", "detail"].every(k => !String(s[k] || "").trim());
+function nettoyer() { SALLES = SALLES.filter(s => s.actif || !estVide(s)); }
+function prochainHors() { let n = 1; while (salle("S" + n)) n++; return "S" + n; }
+
+$("#forme").innerHTML = Object.entries(FORMES).map(([k, v]) => `<option value="${k}">${v.nom}</option>`).join("");
+$("#forme").onchange = ev => appliquerForme(ev.target.value);
+["#nbCol", "#nbLig"].forEach(sel => $(sel).addEventListener("change", () => {
+  CARTE.colonnes = Math.min(7, Math.max(1, Number($("#nbCol").value) || 1));
+  CARTE.lignes = Math.min(9, Math.max(1, Number($("#nbLig").value) || 1));
+  toutDessiner(); sauver();
+}));
+$("#carte").addEventListener("click", ev => {
+  const b = ev.target.closest(".case"); if (!b) return;
+  const id = b.dataset.id, s = salle(id);
+  if (s && s.actif) { ouvrir(id); return; }
+  if (s) s.actif = true; else nouvelleSalle(id);
+  if (CARTE.forme !== "libre") CARTE.forme = "libre";
+  ouvrir(id); sauver(); message("Salle " + id + " ajoutée.");
+});
+$("#hors-carte").addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  if (b.id === "btnHors") { const s = nouvelleSalle(prochainHors(), { hors: true, role: "secret", nom: "Salle secrète" }); ouvrir(s.id); sauver(); return; }
+  if (b.dataset.id) ouvrir(b.dataset.id);
+});
+$("#retirees").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-remettre]"); if (!b) return;
+  const s = salle(b.dataset.remettre); s.actif = true;
+  if (!s.hors && !position(s.id)) { // salle hors de la grille actuelle : on passe en libre et on agrandit
+    CARTE.forme = "libre";
+    const m = /^([A-Z]?)(\d+)$/.exec(s.id);
+    if (m) { CARTE.lignes = Math.max(CARTE.lignes, Number(m[2])); }
+  }
+  ouvrir(s.id); sauver();
+});
+
+/* ---------- Ancien format (v1 : liste de stages) → carte en ligne ---------- */
+function convertir(d) {
+  if (d.carte && d.salles) return d;
+  const st = d.stages || [];
+  const salles = st.map((s, i) => ({
+    id: String(i + 1), hors: false, actif: true, role: i === 0 ? "depart" : "normale",
+    nom: s.nom || "", decor: s.decor || "", murs: "", rochers: "",
+    bonus: s.objet_fin ? "Objet de fin : " + s.objet_fin : "", secret: "", compagnon: "",
+    detail: [s.vagues && "Vagues : " + s.vagues, s.declenchement && "Déclenchement : " + s.declenchement].filter(Boolean).join("\n"),
+    sorties: i < st.length - 1 ? [String(i + 2)] : [], autres_sorties: s.sortie || "",
+    ennemis: (s.ennemis || []).filter(e => Object.values(e).some(v => v !== "" && v !== null && v !== undefined))
+      .map(e => ({ type: e.type || "", nombre: e.nombre ?? "", apparition: e.origine || "", taille: e.taille || "", vie: e.pv ?? null,
+                   vitesse: e.vitesse ?? "", degats: e.degats || "", temps: "", attaque: "", cycle: "" }))
+  }));
+  const b = d.boss || {};
+  if (b.present === "oui" && (b.nom || b.pv)) {
+    salles.push({ id: String(salles.length + 1), hors: false, actif: true, role: "boss", nom: b.nom || "Boss", decor: "", murs: "", rochers: "", bonus: "", secret: "", compagnon: "",
+      detail: b.comportement || "", sorties: [], autres_sorties: "",
+      ennemis: [{ type: b.nom || "Boss", nombre: "1", apparition: b.accompagnement ? "avec " + b.accompagnement : "", taille: b.taille || "", vie: b.pv ?? null, vitesse: b.vitesse ?? "",
+                  degats: (b.attaques || []).map(a => [a.nom, a.degats].filter(Boolean).join(" ")).join(" ; "), temps: (b.attaques || []).map(a => a.charge).filter(x => x !== null && x !== undefined && x !== "").join(" / "),
+                  attaque: (b.attaques || []).map(a => a.direction).filter(Boolean).join(" ; "), cycle: "" }] });
+    if (salles.length > 1) salles[salles.length - 2].sorties.push(String(salles.length));
+  } else if (b.comportement) {
+    d.divers = d.divers || {}; d.divers.remarques = [d.divers.remarques, "Boss : " + [b.nom, b.comportement].filter(Boolean).join(" : ")].filter(Boolean).join("\n");
+  }
+  return { ...d, version: 2, carte: { forme: "ligne", colonnes: 1, lignes: Math.max(1, salles.length) }, salles };
+}
+
+/* ---------- Étapes de narration ---------- */
+function ajouterEtape(quoi, texte = "") {
+  const l = $("#tpl-etape").content.firstElementChild.cloneNode(true);
+  $("[data-etape]", l).value = texte;
+  $("#etapes-" + quoi).appendChild(l); numeroter();
+}
+function numeroter() { ["entree", "sortie"].forEach(q => $$("#etapes-" + q + " .etape").forEach((e, i) => $(".n", e).textContent = i + 1)); }
+
+/* ---------- Lire / remplir ---------- */
+function lire() {
+  const d = { format: FORMAT, version: 2, date_export: new Date().toISOString() };
+  const val = e => e.type === "number" ? (e.value === "" ? null : Number(e.value)) : e.value.trim();
+  $$("[data-k]", form).forEach(e => {
+    if (e.type === "radio" && !e.checked) return;
+    const [r, c] = e.dataset.k.split("."); (d[r] ??= {})[c] = val(e);
+  });
+  d.carte = { ...CARTE };
+  d.salles = JSON.parse(JSON.stringify(SALLES));
+  d.identite.nombre_salles = SALLES.filter(s => s.actif && (s.hors || position(s.id))).length;
+  d.narration = d.narration || {};
+  ["entree", "sortie"].forEach(q => d.narration[q] = $$("#etapes-" + q + " [data-etape]").map(i => i.value.trim()));
+  return d;
+}
+function remplir(d0) {
+  const d = convertir(JSON.parse(JSON.stringify(d0)));
+  form.reset();
+  $$("[data-k]", form).forEach(e => {
+    const [r, c] = e.dataset.k.split("."); const v = d[r] ? d[r][c] : undefined;
+    if (e.type === "radio") { if (v !== undefined) e.checked = (e.value === v); } else e.value = v ?? "";
+  });
+  CARTE = { forme: "carre3", colonnes: 3, lignes: 3, ...(d.carte || {}) };
+  SALLES = (d.salles || []).map(s => ({ hors: false, actif: true, role: "normale", sorties: [], ennemis: [], autres_sorties: "", ...s, id: String(s.id) }));
+  ouverte = null;
+  ["entree", "sortie"].forEach(q => { $("#etapes-" + q).innerHTML = ""; ((d.narration && d.narration[q]) || ["", "", ""]).forEach(t => ajouterEtape(q, t)); });
+  $$(".manque").forEach(e => e.classList.remove("manque"));
+  toutDessiner();
+  if (typeof planifierComs === "function") { try { planifierComs(); } catch {} }
+}
+
+/* ---------- Sauvegarde locale ---------- */
+let minuteur;
+function sauver() { clearTimeout(minuteur); minuteur = setTimeout(() => { try { localStorage.setItem(CLE, JSON.stringify(lire())); } catch {} }, 300); }
+form.addEventListener("input", ev => { if (ev.target.closest("[data-k], [data-etape]")) sauver(); });
+form.addEventListener("change", ev => { if (ev.target.closest("[data-k]")) sauver(); });
+window.addEventListener("pagehide", () => { clearTimeout(minuteur); try { localStorage.setItem(CLE, JSON.stringify(lire())); } catch {} });
+function message(t, err) { const m = $("#msg"); m.textContent = t; m.className = "msg" + (err ? " err" : ""); clearTimeout(m._t); m._t = setTimeout(() => m.textContent = "", 4000); }
+
+form.addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  if (b.hasAttribute("data-retirer") && b.closest(".etape")) { b.parentElement.remove(); numeroter(); sauver(); }
+  else if (b.dataset.ajoutEtape) {
+    const q = b.dataset.ajoutEtape;
+    if ($$("#etapes-" + q + " .etape").length >= 5) message("5 étapes maximum.", true); else { ajouterEtape(q); sauver(); }
+  }
+});
+
 const DINO = (pv, n) => ({ type: "Petit dino cracheur", taille: "20 × 16", pv, vitesse: 20, degats: "contact ou crachat (80 px/s) = mort", origine: "murs gauche, droite ou haut (0,9 s pour sortir)", nombre: n });
 const GRIS = { type: "Petit gris", taille: "12 × 12", pv: 5, vitesse: 20, degats: "contact ou laser = mort", origine: "porte du vaisseau", nombre: 6 };
 const PROLOGUE = {
@@ -411,182 +716,102 @@ const PROLOGUE = {
   son: { musique: "", ambiance: "Jungle, falaise venteuse, marais, métal du vaisseau.", effets: "Bips Web Audio (tir, coup, ennemi touché ou mort, objet, laser, mort)." },
   divers: { remarques: "Chemin normal : clairière → falaise → marais → carrière → vaisseau. Chemin secret : clairière → falaise → nid → vaisseau." }
 };
+
+/* ---------- Exemple : Chapitre 1 « âge de pierre » (feuille de Gaël, cahier/chapitre1_carte.md) ---------- */
+const E = (o) => ({ type: "", nombre: "", apparition: "", taille: "", vie: null, vitesse: "", degats: "", temps: "", attaque: "", cycle: "", ...o });
+const ROCHERS = "3 en bas à droite + 1 ou 2 au hasard (rochers du prologue)";
+const S = (id, o) => ({ id, hors: false, actif: true, role: "normale", nom: "", decor: "", murs: "forêt", rochers: ROCHERS, bonus: "", secret: "", compagnon: "", detail: "", sorties: [], autres_sorties: "", ennemis: [], ...o });
 const CHAPITRE1 = {
-  format: FORMAT, version: 1,
-  identite: { numero: 1, nom: "Chapitre 1", epoque: "Préhistoire", style: "Game Boy (4 verts)", palette: "Raptors orange rayés, crachats orange, aliens verts, volcan rouge",
-    resume: "Gron Gron, armé de ses cailloux et de sa lance, affronte des raptors dans la jungle puis des aliens verts au pied du volcan." },
-  acces: { requis: "2 armes choisies dans l'arbre des armes ; capacités achetées dans l'arbre du personnage", prealables: "0 (Prologue)", rejouable: "oui" },
-  stages: [
-    { nom: "La clairière", decor: "Jungle vue du dessus", sortie: "« Salle vidée ! » puis escalier en haut",
-      ennemis: [{ type: "Raptor (crache comme les dinos)", taille: "20 × 16", pv: 1, vitesse: 20, degats: "contact ou crachat orange = mort", origine: "murs gauche, droite ou haut", nombre: 6 }],
-      vagues: "1, puis 2, puis 3", declenchement: "quand la vague précédente est morte", objet_fin: "aucun" },
-    { nom: "La jungle", decor: "Jungle vue du dessus", sortie: "« Salle vidée ! » puis escalier en haut",
-      ennemis: [{ type: "Raptor", taille: "20 × 16", pv: 3, vitesse: 20, degats: "contact ou crachat orange = mort", origine: "murs gauche, droite ou haut", nombre: 6 }],
-      vagues: "1, puis 2, puis 3", declenchement: "quand la vague précédente est morte", objet_fin: "aucun" },
-    { nom: "Le volcan", decor: "Ciel rouge, volcan qui fume, grotte au pied du volcan, roche sombre, rivières de lave sur les côtés", sortie: "« Les petits gris sont vaincus ! » puis résumé du chapitre et arbre",
-      ennemis: [{ type: "Alien vert (3 yeux)", taille: "12 × 12", pv: 5, vitesse: 20, degats: "contact ou laser = mort", origine: "la grotte", nombre: 6 }],
-      vagues: "2 vagues de 3", declenchement: "la 2e quand il n'en reste qu'un de la 1re. Ils visent 1 s puis tirent un laser sur la moitié de la salle", objet_fin: "aucun" }
+  format: FORMAT, version: 2,
+  identite: { numero: 1, nom: "Âge de pierre", epoque: "Préhistoire", style: "Game Boy (4 verts)", palette: "",
+    resume: "Une carte de 3 × 3 salles autour du départ, un T-rex au bout, une salle secrète dans sa gueule et un compagnon caché." },
+  acces: { requis: "Armes choisies dans l'arbre", prealables: "0 (Prologue)", rejouable: "oui" },
+  carte: { forme: "carre3s", colonnes: 3, lignes: 3 },
+  salles: [
+    S("M1", { role: "depart", nom: "Départ : vélociraptors", detail: "Priorité : reprendre les caractéristiques des raptors du chapitre 1, stage 1 (v11.1).", sorties: ["G1", "D1", "M2"],
+      ennemis: [E({ type: "Vélociraptor", nombre: "2/3/4", apparition: "la dernière vague sort quand il ne reste qu'un raptor", taille: "0,4", vie: 3, vitesse: "0,7", degats: "1", attaque: "tire ou touche GG (comme le chapitre 1 v11.1)" })] }),
+    S("G1", { nom: "Le mammouth", decor: "plaine, hautes herbes", sorties: ["G2", "M1"],
+      ennemis: [E({ type: "Mammouth", nombre: "1", apparition: "par le chemin de G2", taille: "2", vie: 20, vitesse: "0,75", degats: "piétinement 3, rocher 2", temps: "1,5 s",
+        attaque: "Va au rocher le plus proche, le prend et le lance sur GG.", cycle: "Vise GG au moment où il prend le rocher, va de rocher en rocher. Les rochers restent dans la salle et il peut les reprendre." })] }),
+    S("D1", { nom: "L'arbre", decor: "herbe haute, un arbre au milieu", bonus: "Passer sous l'arbre : 3 pièces, 4 fois au maximum.", sorties: ["M1", "D2"], detail: "Pas d'ennemi." }),
+    S("G2", { nom: "Insectes géants", decor: "marécage", sorties: ["G1", "G3"],
+      ennemis: [E({ type: "Insecte géant", nombre: "2/4/4", apparition: "les 4 derniers sortent quand il ne reste qu'un insecte", taille: "0,5", vie: 3, vitesse: "0,5", degats: "1",
+        attaque: "Se dirige vers GG.", cycle: "S'il y a plus de 2 ennemis à moins de 2 GG de GG, le dernier arrivé fait demi-tour, jusqu'à ce qu'il en reste 1 ou 0." })] }),
+    S("M2", { nom: "Le « Frogger »", decor: "5 voies à traverser", rochers: "aucun", sorties: ["M3"], autres_sorties: "on entre par M1, on sort uniquement vers le haut (M3)",
+      detail: "Pas de tir, pas de saut : GG se déplace case par case en haut, en bas, à gauche et à droite.", bonus: "Les mammouths poussent des pièces : 15 au maximum.",
+      ennemis: [E({ type: "Mammouths et rhinocéros", nombre: "en continu sur 5 voies", attaque: "Passent sur les voies ; il faut les éviter." })] }),
+    S("D2", { nom: "Tigre à dents de sabre", decor: "au moins 5 rochers (avec les 3 du coin)", murs: "forêt ; en haut, une falaise avec l'entrée de la grotte (D3)", rochers: "au moins 5 (avec les 3 du coin)", sorties: ["D1", "D3"],
+      detail: "Si GG a trouvé le compagnon, le tigre devient immortel et inoffensif : il va se coucher entre les 3 rochers du coin.",
+      ennemis: [E({ type: "Tigre à dents de sabre", nombre: "1", apparition: "par le haut", taille: "1", vie: 10, vitesse: "1,1", degats: "2",
+        attaque: "N'attaque que s'il voit GG. Si GG est derrière un rocher, il lui tourne le dos et s'éloigne doucement dans la mauvaise direction.", cycle: "Quand il voit GG : pause, il se ramasse, puis court là où il l'a vu, et recommence." })] }),
+    S("G3", { nom: "Les ours", decor: "plaine, hautes herbes (on ne voit pas les pieds de GG)", sorties: ["G2", "M3"],
+      compagnon: "Bébé tigre à dents de sabre, caché en bas à droite, au croisement de la ligne qui monte par le rocher le plus bas et de celle qui part du bord droit par le rocher le plus à droite. GG le ramasse en passant dessus (animation de 2 s).",
+      ennemis: [E({ type: "Ours", nombre: "2", apparition: "1 puis 1", taille: "1,5", vie: 10, vitesse: "1", degats: "2 par coup de patte",
+        attaque: "Marche vers GG. À 1,5 GG, il se lève sur ses pattes arrière (0,5 s).", cycle: "Puis avance là où était GG en donnant des coups de patte pendant 2 s, à vitesse 0,5 GG." })] }),
+    S("M3", { role: "boss", nom: "Boss T-rex", decor: "plaine, hautes herbes", sorties: ["G3", "D3"], autres_sorties: "haut : fin du chapitre ; gueule du T-rex mort (10 s) → salle secrète GG3",
+      secret: "À sa mort, il tombe la gueule ouverte : passer dedans dans les 10 s mène à la salle secrète GG3.",
+      ennemis: [E({ type: "T-rex", nombre: "1", apparition: "par la porte de sortie", taille: "2", vie: 30, degats: "morsure 5, piétinement 3", temps: "2 s",
+        attaque: "Va près d'un bord, vise GG (la direction s'affiche), attend 2 s puis fonce. S'arrête là où était GG et donne 3 coups de dents : devant, à 45° à gauche, à 45° à droite.",
+        cycle: "Retourne au bord le plus proche et recommence. S'il heurte un rocher : il s'arrête sans mordre, étourdi 2 s (étoiles), puis recommence." })] }),
+    S("D3", { nom: "La grotte obscure", decor: "noir complet, cercle de lumière autour de GG, quelques torches", murs: "roche", sorties: ["D2", "M3"],
+      bonus: "Peinture rupestre au fond : 5 pièces, une seule fois.",
+      ennemis: [E({ type: "Chauves-souris (essaims)", nombre: "3/5/5", taille: "0,3", vie: 1, degats: "1", attaque: "Volent en zigzag vers la lumière." })] }),
+    S("GG3", { hors: true, role: "secret", nom: "Salle secrète volcanique", decor: "volcanique", murs: "roche volcanique", autres_sorties: "en haut, puis retour au boss (M3)",
+      bonus: "Morte, la tortue donne 1 cœur de plus (jamais au-delà de 3).", detail: "Ne se joue qu'une fois par sauvegarde. On y entre par la gueule du T-rex mort.",
+      ennemis: [E({ type: "Tortue géante", nombre: "1", apparition: "par le haut", taille: "2", vie: 10, vitesse: "0,5", degats: "3", temps: "3 s",
+        attaque: "Rentre la tête (0,5 s), puis l'allonge de 2 GG vers GG, seulement dans un angle de 180° devant elle. Touchable seulement à la tête et au cou.", cycle: "Attaque quand GG est à 2 GG, toutes les 3 s." })] })
   ],
-  boss: { present: "non", attaques: [] },
-  recompenses: { argent_par_ennemi: null, bonus_fin: null, objets: "aucun objet de fin de salle", noeuds_arbre: "selon l'arbre des armes et du personnage" },
-  nouveautes: { arme: "2 armes portées (clic gauche et clic droit), choisies dans l'arbre", mecanique: "Escalier pour passer au stage suivant ; décor du volcan" },
-  narration: { entree: [], sortie: [], lien_suivant: "" },
-  son: {}, divers: { remarques: "Reprend les 3 premiers stages d'origine (v1 à v3) : pas de falaise, pas de nid, pas de boss." }
+  regles: { coeurs_depart: 1, coeurs_max: 3, temps_vise: "environ 12 minutes (avec le temps de chercher la salle secrète et le compagnon)", rochers: ROCHERS,
+    murs: "même sprite de forêt pour tous les murs du chapitre 1, sauf le haut de D2 (falaise)",
+    salles_videes: "une salle vidée reste vide ; les gros ennemis laissent leur corps, puis un squelette quand on revient",
+    minuteur: "option : après 3 à 4 min dans une salle, compte à rebours de 2 min ; désactivé par défaut", autres: "Unités : 1 GG = taille ou vitesse de Gron Gron. Armes : celles choisies dans l'arbre." },
+  recompenses: { objets: "Compagnon (bébé tigre, G3) ; cœur (tortue, GG3)", noeuds_arbre: "" },
+  nouveautes: { arme: "", mecanique: "Carte de salles à explorer ; Frogger ; grotte obscure ; compagnon ; salle secrète" },
+  narration: { entree: [], sortie: [], lien_suivant: "" }, son: {},
+  divers: { remarques: "Ce chapitre remplacera le chapitre 1 actuel (3 stages à la suite)." }
 };
+const PROLOGUE_CARTE = (() => { const d = convertir(PROLOGUE); const n = d.salles.find(s => /nid/i.test(s.nom)); if (n) n.role = "secret"; return d; })();
+const VIDE = { format: FORMAT, version: 2, identite: {}, acces: { rejouable: "oui" }, carte: { forme: "carre3", colonnes: 3, lignes: 3 },
+  salles: ["G", "M", "D"].flatMap(c => [1, 2, 3].map(l => S(c + l, { murs: "", rochers: "", role: c + l === "M1" ? "depart" : "normale" }))),
+  regles: {}, recompenses: {}, nouveautes: {}, narration: { entree: ["", "", ""], sortie: ["", "", ""] }, son: {}, divers: {} };
 
-const VIDE = {
-  format: FORMAT, version: 1,
-  identite: {}, acces: { rejouable: "oui" },
-  stages: [{ ennemis: [{}] }],
-  boss: { present: "oui", attaques: [{}] },
-  recompenses: {}, nouveautes: {},
-  narration: { entree: ["", "", ""], sortie: ["", "", ""] }, son: {}, divers: {}
-};
-
-/* ---------- Construction des blocs ---------- */
-function cloner(id) { return $("#" + id).content.firstElementChild.cloneNode(true); }
-
-function ajouterEnnemi(stageEl, e = {}) {
-  const l = cloner("tpl-ennemi");
-  $$("[data-e]", l).forEach(i => i.value = e[i.dataset.e] ?? "");
-  $(".ennemis", stageEl).appendChild(l);
-}
-function ajouterStage(s = {}) {
-  const b = cloner("tpl-stage");
-  $$("[data-s]", b).forEach(i => i.value = s[i.dataset.s] ?? "");
-  (s.ennemis && s.ennemis.length ? s.ennemis : [{}]).forEach(e => ajouterEnnemi(b, e));
-  $("#stages").appendChild(b);
-  numeroter();
-}
-function ajouterAttaque(a = {}) {
-  const l = cloner("tpl-attaque");
-  $$("[data-a]", l).forEach(i => i.value = a[i.dataset.a] ?? "");
-  $("#attaques").appendChild(l);
-}
-function ajouterEtape(quoi, texte = "") {
-  const l = cloner("tpl-etape");
-  $("[data-etape]", l).value = texte;
-  $("#etapes-" + quoi).appendChild(l);
-  numeroter();
-}
-function numeroter() {
-  $$("#stages .stage").forEach((s, i) => $(".num-stage", s).textContent = "STAGE " + (i + 1));
-  ["entree", "sortie"].forEach(q => $$("#etapes-" + q + " .etape").forEach((e, i) => $(".n", e).textContent = i + 1));
-}
-
-/* ---------- Lire / remplir le formulaire ---------- */
-function lire() {
-  const d = { format: FORMAT, version: 1, date_export: new Date().toISOString() };
-  const nombres = el => el.type === "number" ? (el.value === "" ? null : Number(el.value)) : el.value.trim();
-  $$("[data-k]", form).forEach(el => {
-    if (el.type === "radio" && !el.checked) return;
-    const [r, c] = el.dataset.k.split(".");
-    (d[r] ??= {})[c] = nombres(el);
-  });
-  d.stages = $$("#stages .stage").map(b => {
-    const s = {};
-    $$("[data-s]", b).forEach(i => s[i.dataset.s] = i.value.trim());
-    s.ennemis = $$(".ennemi", b).map(l => { const e = {}; $$("[data-e]", l).forEach(i => e[i.dataset.e] = nombres(i)); return e; });
-    return s;
-  });
-  d.identite.nombre_stages = d.stages.length;
-  d.boss.attaques = $$("#attaques .ligne").map(l => { const a = {}; $$("[data-a]", l).forEach(i => a[i.dataset.a] = nombres(i)); return a; });
-  d.narration = d.narration || {};
-  ["entree", "sortie"].forEach(q => d.narration[q] = $$("#etapes-" + q + " [data-etape]").map(i => i.value.trim()));
-  return d;
-}
-
-function remplir(d) {
-  form.reset();
-  $$("[data-k]", form).forEach(el => {
-    const [r, c] = el.dataset.k.split(".");
-    const v = d[r] ? d[r][c] : undefined;
-    if (el.type === "radio") { if (v !== undefined) el.checked = (el.value === v); }
-    else el.value = v ?? "";
-  });
-  $("#stages").innerHTML = ""; (d.stages && d.stages.length ? d.stages : [{}]).forEach(ajouterStage);
-  $("#attaques").innerHTML = ""; ((d.boss && d.boss.attaques) || [{}]).forEach(ajouterAttaque);
-  ["entree", "sortie"].forEach(q => {
-    $("#etapes-" + q).innerHTML = "";
-    ((d.narration && d.narration[q]) || ["", "", ""]).forEach(t => ajouterEtape(q, t));
-  });
-  $$(".manque").forEach(e => e.classList.remove("manque"));
-  if (typeof afficherComs === "function" && $("[data-general]")) { try { afficherComs(); planifierComs(); } catch {} }
-}
-
-/* ---------- Sauvegarde locale ---------- */
-let minuteur;
-function sauver() { clearTimeout(minuteur); minuteur = setTimeout(() => localStorage.setItem(CLE, JSON.stringify(lire())), 300); }
-form.addEventListener("input", sauver);
-form.addEventListener("change", sauver);
-window.addEventListener("pagehide", () => { clearTimeout(minuteur); localStorage.setItem(CLE, JSON.stringify(lire())); });
-
-function message(t, err) { const m = $("#msg"); m.textContent = t; m.className = "msg" + (err ? " err" : ""); clearTimeout(m._t); m._t = setTimeout(() => m.textContent = "", 4000); }
-
-/* ---------- Boutons ---------- */
-form.addEventListener("click", ev => {
-  const b = ev.target.closest("button"); if (!b) return;
-  if (b.hasAttribute("data-retirer")) { b.parentElement.remove(); numeroter(); sauver(); }
-  else if (b.hasAttribute("data-retirer-stage")) {
-    if ($$("#stages .stage").length > 1) { b.closest(".stage").remove(); numeroter(); afficherComs(); sauver(); }
-    else message("Il faut au moins un stage.", true);
-  }
-  else if (b.hasAttribute("data-ajout-ennemi")) { ajouterEnnemi(b.closest(".stage")); sauver(); }
-  else if (b.dataset.ajoutEtape) {
-    const q = b.dataset.ajoutEtape;
-    if ($$("#etapes-" + q + " .etape").length >= 5) message("5 étapes maximum.", true);
-    else { ajouterEtape(q); sauver(); }
-  }
-});
-$("#btnStage").onclick = () => { ajouterStage(); afficherComs(); sauver(); };
-$("#btnAttaque").onclick = () => { ajouterAttaque(); sauver(); };
-
-$("#btnExemple").onclick = () => { remplir(PROLOGUE); ficheEnLigne(null); sauver(); message("Prologue (jeu v11.1) chargé."); };
-$("#btnChap1").onclick = () => { remplir(CHAPITRE1); ficheEnLigne(null); sauver(); message("Chapitre 1 (jeu v11.1) chargé."); };
+/* ---------- Boutons du haut ---------- */
+$("#btnChap1").onclick = () => { remplir(CHAPITRE1); ficheEnLigne(null); sauver(); message("Chapitre 1 « âge de pierre » chargé."); };
+$("#btnExemple").onclick = () => { remplir(PROLOGUE_CARTE); ficheEnLigne(null); sauver(); message("Prologue (jeu v11.1) chargé."); };
 $("#btnVider").onclick = ev => {
   const b = ev.currentTarget;
-  if (!b.dataset.sur) {   // 1er clic : demander confirmation dans le bouton
-    b.dataset.sur = "1"; b.textContent = "Sûr ? Cliquer encore pour effacer";
-    b._t = setTimeout(() => { delete b.dataset.sur; b.textContent = "Nouvelle fiche vide"; }, 3000);
-    return;
-  }
+  if (!b.dataset.sur) { b.dataset.sur = "1"; b.textContent = "Sûr ? Cliquer encore pour effacer";
+    b._t = setTimeout(() => { delete b.dataset.sur; b.textContent = "Nouvelle fiche vide"; }, 3000); return; }
   clearTimeout(b._t); delete b.dataset.sur; b.textContent = "Nouvelle fiche vide";
   remplir(VIDE); ficheEnLigne(null); sauver(); message("Nouvelle fiche vide.");
 };
-
 function nomFichier(d) {
   const n = String(d.identite.numero ?? "x").padStart(2, "0");
-  const nom = (d.identite.nom || "sans-nom").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const nom = (d.identite.nom || "sans-nom").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   return `chapitre-${n}-${nom}.json`;
 }
 $("#btnExporter").onclick = () => {
-  const obligatoires = $$("[required]", form);
-  obligatoires.forEach(e => e.classList.toggle("manque", !e.value.trim()));
-  const manque = obligatoires.find(e => !e.value.trim());
-  if (manque) { manque.focus(); message("Il manque le numéro ou le nom du chapitre.", true); return; }
-  const d = lire();
-  $("#json").value = JSON.stringify(d, null, 2);
-  $("#sortie").classList.add("visible");
-  $("#sortie").scrollIntoView({ behavior: "smooth" });
+  const ob = $$("[required]", form); ob.forEach(e => e.classList.toggle("manque", !e.value.trim()));
+  const m = ob.find(e => !e.value.trim());
+  if (m) { m.focus(); message("Il manque le numéro ou le nom du chapitre.", true); return; }
+  $("#json").value = JSON.stringify(lire(), null, 2);
+  $("#sortie").classList.add("visible"); $("#sortie").scrollIntoView({ behavior: "smooth" });
 };
 $("#btnCopier").onclick = async () => {
   try { await navigator.clipboard.writeText($("#json").value); message("Copié."); }
   catch { $("#json").select(); document.execCommand("copy"); message("Copié."); }
 };
 $("#btnTelecharger").onclick = () => {
-  const d = JSON.parse($("#json").value);
-  const a = document.createElement("a");
+  const d = JSON.parse($("#json").value), a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([$("#json").value], { type: "application/json" }));
   a.download = nomFichier(d); a.click(); message("Si rien ne se télécharge, utilise Copier."); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 $("#btnImporter").onclick = () => $("#fichier").click();
 $("#fichier").onchange = async ev => {
   const f = ev.target.files[0]; if (!f) return;
-  try {
-    const d = JSON.parse(await f.text());
-    if (d.format !== FORMAT) throw new Error();
-    remplir(d); ficheEnLigne(null); sauver(); message("Fiche importée : " + f.name);
-  } catch { message("Ce fichier n'est pas une fiche chapitre.", true); }
+  try { const d = JSON.parse(await f.text()); if (d.format !== FORMAT) throw new Error();
+        remplir(d); ficheEnLigne(null); sauver(); message("Fiche importée : " + f.name); }
+  catch { message("Ce fichier n'est pas une fiche chapitre.", true); }
   ev.target.value = "";
 };
 
@@ -672,12 +897,11 @@ $("#btnListe").onclick = ev => avecBouton(ev.currentTarget, async () => {
 $("#code").value = memo.lire(CLE_CODE); $("#auteur").value = memo.lire(CLE_AUTEUR);
 ficheEnLigne(idEnLigne);
 
-/* ---------- Commentaires et bugs (en ligne, par chapitre et par stage) ---------- */
+/* ---------- Commentaires et bugs (en ligne, par chapitre et par salle) ---------- */
 let COMS = [];            // commentaires du chapitre affiché
 let comsChapitre = null;  // numéro du chapitre dont les commentaires sont chargés
 let comsMinuteur;
 const numeroChapitre = () => { const v = $('[data-k="identite.numero"]', form).value; return v === "" ? null : Number(v); };
-const cleStage = (b, i) => ($('[data-s="nom"]', b).value.trim() || "Stage " + (i + 1));
 const memeStage = (a, b) => (a || "").trim().toLowerCase() === (b || "").trim().toLowerCase();
 
 function ligneCom(c, avecStage) {
@@ -711,7 +935,7 @@ function zoneCom(zone, liste, stage, titre, avecStage) {
   liste.slice().sort((a, b) => (a.etat === "corrige") - (b.etat === "corrige") || String(b.cree_le).localeCompare(String(a.cree_le)))
     .forEach(c => zone.appendChild(ligneCom(c, avecStage)));
   const f = document.createElement("div"); f.className = "ajout-com";
-  const ta = document.createElement("textarea"); ta.placeholder = stage ? "Un bug, une idée sur ce stage..." : "Un bug, une idée sur le chapitre...";
+  const ta = document.createElement("textarea"); ta.placeholder = stage ? "Un bug, une idée sur cette salle..." : "Un bug, une idée sur le chapitre...";
   ta.setAttribute("aria-label", "Nouveau commentaire");
   ta.value = brouillons[cle] || ""; ta.addEventListener("input", () => { brouillons[cle] = ta.value; });
   const b = document.createElement("button"); b.type = "button"; b.textContent = "Ajouter";
@@ -728,10 +952,12 @@ function zoneCom(zone, liste, stage, titre, avecStage) {
 }
 
 function afficherComs() {
-  const blocs = $$("#stages .stage"), cles = blocs.map(cleStage);
-  blocs.forEach((b, i) => zoneCom($("[data-coms]", b), COMS.filter(c => c.stage && memeStage(c.stage, cles[i])), cles[i], "COMMENTAIRES DU STAGE", false));
-  // zone générale : commentaires sans stage, et ceux d'un stage qui n'existe plus dans la fiche
-  const gen = COMS.filter(c => !c.stage || !cles.some(k => memeStage(k, c.stage)));
+  // une salle reçoit les commentaires notés avec son emplacement (ex. M1) ou avec son nom (anciennes fiches)
+  const pour = s => COMS.filter(c => c.stage && (memeStage(c.stage, s.id) || (s.nom && memeStage(c.stage, s.nom))));
+  const vis = visibles();
+  $$("#salles [data-salle]").forEach(z => { const s = salle(z.dataset.salle); if (s) zoneCom(z, pour(s), s.id, "COMMENTAIRES DE LA SALLE", false); });
+  // zone générale : commentaires sans salle, et ceux d'une salle qui n'est plus sur la carte
+  const gen = COMS.filter(c => !c.stage || !vis.some(s => pour(s).includes(c)));
   zoneCom($("[data-general]"), gen, null, "COMMENTAIRES GÉNÉRAUX", true);
   const n = COMS.filter(c => c.etat !== "corrige").length;
   $("#bilan-coms").textContent = comsChapitre === null ? "Commentaires pas encore chargés (il faut le code équipe et le numéro du chapitre)."
@@ -749,7 +975,6 @@ function planifierComs() { clearTimeout(comsMinuteur); comsMinuteur = setTimeout
 $("#btnComsMaj").onclick = ev => avecBouton(ev.currentTarget, () => chargerComs(false));
 form.addEventListener("input", ev => {
   if (ev.target.matches('[data-k="identite.numero"]')) planifierComs();
-  else if (ev.target.matches('[data-s="nom"]')) { clearTimeout(form._rc); form._rc = setTimeout(afficherComs, 400); }
 });
 $("#code").addEventListener("change", planifierComs);
 
@@ -769,8 +994,8 @@ catch { remplir(VIDE); }
   const groupes = [
     ["armes", "Armes du jeu disponibles", "→ Nouvelle arme ou compétence"],
     ["hist", "Armes historiques", "→ Nouvelle arme ou compétence"],
-    ["ennemis", "Ennemis (humains, monstres, boss)", "→ ennemis du stage choisi"],
-    ["animaux", "Animaux de l'époque", "→ ennemis du stage choisi"],
+    ["ennemis", "Ennemis (humains, monstres, boss)", "→ ennemis de la salle choisie"],
+    ["animaux", "Animaux de l'époque", "→ ennemis de la salle choisie"],
     ["decouvertes", "Grandes découvertes", "→ Remarques"]
   ].filter(g => liste(g[0]).length);
   const box = document.createElement("section");
@@ -790,9 +1015,9 @@ catch { remplir(VIDE); }
     box.appendChild(fs);
   });
   const act = document.createElement("div"); act.className = "actions";
-  const lab = document.createElement("label"); lab.textContent = "Ennemis et animaux dans le stage ";
+  const lab = document.createElement("label"); lab.textContent = "Ennemis et animaux dans la salle ";
   const sel = document.createElement("select"); sel.id = "frise-stage"; lab.appendChild(sel);
-  const majStages = () => { const n = $$("#stages .stage").length || 1; const v = sel.value; sel.innerHTML = ""; for (let i = 1; i <= n; i++) { const o = document.createElement("option"); o.value = i; o.textContent = i; sel.appendChild(o); } if (v && v <= n) sel.value = v; };
+  const majStages = () => { const v = sel.value; sel.innerHTML = ""; visibles().forEach(s => { const o = document.createElement("option"); o.value = s.id; o.textContent = s.id + (s.nom ? " : " + s.nom : ""); sel.appendChild(o); }); if (v && salle(v)) sel.value = v; };
   majStages(); sel.addEventListener("focus", majStages);
   const ok = document.createElement("button"); ok.type = "button"; ok.textContent = "Ajouter la sélection";
   const fermer = document.createElement("button"); fermer.type = "button"; fermer.className = "discret"; fermer.textContent = "Fermer";
@@ -805,9 +1030,8 @@ catch { remplir(VIDE); }
     ajoute("divers.remarques", coches("decouvertes").map(x => "Découverte (" + epoque + ") : " + x));
     const ens = [...coches("ennemis"), ...coches("animaux")];
     if (ens.length) {
-      const st = $$("#stages .stage")[Number(sel.value) - 1] || $$("#stages .stage")[0];
-      $$(".ennemi", st).filter(l => $$("[data-e]", l).every(i => !i.value)).forEach(l => l.remove());
-      ens.forEach(x => ajouterEnnemi(st, { type: x }));
+      const s = salle(sel.value) || visibles()[0];
+      if (s) { s.ennemis = s.ennemis.filter(e => Object.values(e).some(v => v !== "" && v !== null && v !== undefined)); ens.forEach(x => s.ennemis.push({ type: x })); ouverte = s.id; dessinerSalles(); }
     }
     $$("input:checked", box).forEach(i => i.checked = false);
     sauver();

@@ -64,3 +64,6 @@ Pour chaque chapitre, `skin` donne, sprite par sprite (`dino`, `spit`, `dhead`, 
 - `BP(id, champ, défaut)` lit le bestiaire (GGB.p) ; `kill(id)` et `seen(id)` alimentent ses compteurs.
 - Options sous le jeu : Roulade (test), Minuteur (après 3 min 30, 2 min avant de mourir de faim), Progression, Bestiaire, Chapitre 2.
 - Lance : 6 dégâts ; plantée dans un gros ennemi jusqu'à sa mort (`sp.stuck`). `meleeHit()` : bâton (1) et massue (3) du prologue.
+
+## Prochaine version (notes du 21/12 soir, NE PAS CODER avant le go)
+- RÈGLE GÉNÉRALE (prologue et tous les chapitres) : un ennemi touché par un tir est ralenti de 50 % pendant un court instant (0,25 à 0,5 s, durée exacte à confirmer avec Gaël).

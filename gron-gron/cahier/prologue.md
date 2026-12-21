@@ -72,3 +72,6 @@ Modèle donné par Gaël : l'écran de progression de *We March as One* (capture
 ## v12 (21/12/2026) : codé
 Tout ce qui est dans « Prochaine version » ci-dessus est codé : 1 saut, 1 caillou, pas de roulade (option « Roulade (test) » sous le jeu), bâton au clic droit dès la sortie du stage 1 (1 dégât, falaise comprise), fabrication de la massue à la fin de la carrière (3 dégâts), seule la tête du bas ouvre le secret, grand gris obligatoire sans la lance, cœurs, pièces du stage perdues à la mort, minuteur en option (désactivé), touches affichées sur l'écran titre, résumé → Suivant → écran de progression.
 Prologue → arbre : la lance trouvée au nid est acquise dans l'arbre ; la massue fabriquée aussi. Sinon chacune coûte 20 pièces.
+
+## Notes du 21/12 soir
+- Fin du prologue : un clic n'importe où = Suivant. On garde ce fonctionnement (Gaël).

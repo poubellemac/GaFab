@@ -90,3 +90,10 @@ Le bouton « Upgrades » de l'écran de progression ouvre l'arbre des armes. Les
 - Compagnon (Gaël, 21/12) : plus lent, il se déplace à peu près à la vitesse de Gron Gron, même quand il va chercher une pièce. Nouveau bonus dans son arbre : « plus rapide » à 100 pièces (confirmé). Son arbre : ramasser plus de pièces (2 puis 3), aller plus vite, et « ramène les objets » qui remplace « ramène la lance » (lance, os, objets au sol).
 - Prix des cailloux (Gaël, 21/12) : chaque achat coûte 5 de plus que le précédent. Confirmé : 2e caillou 20, 3e 25, 4e 30, couteaux 35, 2e couteau 40, 3e 45, 4e 50 (v12 : 10, 10, 10, 20, 20, 20, 20). Couteaux = 3 fois les dégâts du caillou, soit 3 (déjà le cas en v12).
 - Onglet dev de réglage des armes (nom, distance, jet ou non, dégâts, vitesse de l'objet, prix dans l'arbre) : confié au fil du bestiaire. Le jeu devra lire ces valeurs (comme BP pour les ennemis).
+- Couteaux : un vrai dessin de couteau (aujourd'hui on dirait des cartouches). Portée de départ des couteaux : ~35 % de plus que les cailloux (réglable).
+- Propulseur : débloqué par l'os (ramassé sur un squelette), 50 pièces, lance ×2 en portée et en dégâts.
+- Branche de loin : après les couteaux, fronde puis arc.
+- Branche massue : massue → massue à dents → hache polie (plus rapide) → gros marteau (étourdit les ennemis autour). Dégâts croissants.
+- Règle : armes de près au moins +50 % de dégâts par rapport aux armes de loin du même niveau.
+- Affichage : arbre 50 % plus petit ; infobulle au survol d'un rond (prix + effet).
+- Lance oubliée dans un stage : elle réapparaît au stage suivant.

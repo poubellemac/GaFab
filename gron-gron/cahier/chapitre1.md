@@ -38,3 +38,7 @@ Copie exacte du chapitre 1, sans bébé tigre à trouver : pour jouer avec le co
 - Rochers en angle (L) : à appliquer aux 9 salles du chapitre 1, pas seulement à G3 (Gaël, 21/12). Sauf M2 : aucun rocher (confirmé par Gaël le 21/12).
 - Sorties ouvertes : le trait qui clignote devant une sortie ouverte plaît à Gaël. Le remplacer par une flèche clignotante qui pointe vers la sortie.
 - Salle G1 : le mammouth démarre dans le coin en bas à gauche de la salle (Gaël, 21/12).
+- Stage secret (Gaël, 21/12) : plus de volcan. On entre par la bouche du T-rex mort, donc dans son ventre : décor rouge, des côtes qui ferment la salle. Le combat de la tortue se fait dedans.
+- Salle du Frogger (rhinocéros / mammouths) : une fois sur 3, 2 animaux à la queue leu leu ; une fois sur 3, un animal 20 % plus lent ; zones sûres entre les voies +20 %, voies -20 % ; 1 rhinocéros sur 5 est rouge, plus rapide, et pousse ceux de devant.
+- T-rex contre un rocher : il recule à 90° de sa direction (gauche ou droite, pour ne pas se cogner 10 fois au même rocher) ; le rocher roule dans le sens opposé sur 1 à 2 largeurs de rocher. Bug v12 : après plusieurs chocs, il s'assomme de plus en plus loin du rocher (~2 rochers).
+- Rejouer : on peut refaire n'importe quel stage ou chapitre (prologue compris) avec les armes, bonus et compagnon déjà gagnés. Les pièces suivent le multiplicateur du chapitre (×1, ×2, ×3). Anachronie = idée de machine à voyager dans le temps, gardée pour plus tard.

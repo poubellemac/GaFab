@@ -57,3 +57,10 @@ Pour chaque chapitre, `skin` donne, sprite par sprite (`dino`, `spit`, `dhead`, 
 - Bandeau des chapitres (`chHud`) : stage, armes « G:… D:… » (avec « (sol) » si la lance est plantée), pièces, vie, version.
 - `applySkin` : un chapitre peut fournir `art[clé]()`, un dessin complet qui remplace le sprite. Sinon, il fournit `skin[clé]`, une recoloration.
 - La lance fait aussi 5 dégâts au prologue.
+
+## v12 (21/12/2026)
+- Cœurs : `hearts`, `maxHearts()` (1 + coeur1 + coeur2 + coeurS, 3 max), `hurtHero(d)` (invincible 1,2 s, clignote), `drawHearts()`. Cœurs rendus en fin de chapitre.
+- Début de stage : `enterStage()` note pièces et cœurs ; `restartStage()` les remet (pièces du stage perdues à la mort).
+- `BP(id, champ, défaut)` lit le bestiaire (GGB.p) ; `kill(id)` et `seen(id)` alimentent ses compteurs.
+- Options sous le jeu : Roulade (test), Minuteur (après 3 min 30, 2 min avant de mourir de faim), Progression, Bestiaire, Chapitre 2.
+- Lance : 6 dégâts ; plantée dans un gros ennemi jusqu'à sa mort (`sp.stuck`). `meleeHit()` : bâton (1) et massue (3) du prologue.

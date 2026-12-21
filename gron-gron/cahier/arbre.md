@@ -75,3 +75,11 @@ Le bouton « Upgrades » de l'écran de progression ouvre l'arbre des armes. Les
   - lancée sur un ennemi plus grand que Gron Gron, elle reste plantée dans l'ennemi tant qu'il n'est pas mort ;
   - une fois l'ennemi mort, Gron Gron peut la récupérer.
   - pendant que la lance est plantée, Gron Gron se bat avec son autre arme ; la lance reste dans l'ennemi jusqu'à ce qu'il meure (confirmé par Gaël).
+
+## v12 (21/12/2026) : codé
+- Armes : Lance 20 (acquise si trouvée au nid) ; Cailloux : +1 caillou ×3 (10 chacun), puis Couteaux 20 (remplacent les cailloux) et +1 couteau ×3 (20 chacun) ; Massue 20 (acquise si fabriquée au prologue). Pierre taillée et silex ne sont plus proposés (un achat ancien garde son effet).
+- Gron Gron : Tir (360° 10, tir en marchant 100), Vitesse (diagonales 10, puis +1 % ×5 à 100), Saut (double saut 100), Roulade (50, puis tir en roulade, immortel, double roulade à 100), Cœurs (+1 ×2 à 100, 3 maximum).
+- Compagnon : rond à côté de Gron Gron une fois trouvé ; arbre : 2 pièces (100), 3 pièces (100), ramène la lance (100).
+- Chaque rond montre l'achat suivant, puis le d'après en grisé (« puis… »).
+- Écran de progression (We March as One) : liste des chapitres, records (meilleur temps, record de pièces, secret, compagnon), objectifs avec couronne, boutons Démarrer / Upgrades / Rejouer. Records dans le navigateur (clé gg_best).
+- Objectifs : prologue (5 min, 25 pièces, secret, anachronie) ; chapitres 1 et 2 (12 min, 60 pièces, secret, compagnon pour le 1, anachronie). L'anachronie reste grisée tant qu'il n'y a pas d'arme d'une autre époque. Nombres de pièces choisis par Claude.

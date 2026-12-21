@@ -270,3 +270,6 @@ Les sections 2 à 10 décrivent la v3, qui reste jouable dans `v3/`. La v4 rempl
 ## 22. Version 10 : modules, arbre et chapitre 1
 
 À partir de la v10, le jeu est découpé en modules, et chaque module a son propre cahier des charges dans le dossier `cahier/` : `00_LISEZMOI.md` (vue d'ensemble), `moteur.md`, `salles.md`, `prologue.md`, `arbre.md`, `chapitre1.md`. Ce sont eux qui font foi pour la suite.
+
+## 23. Version 12 : cœurs, prologue revu, arbre, progression, chapitres 1 et 2 en carte
+Détails dans `cahier/` (moteur.md, prologue.md, arbre.md, chapitre1.md, chapitre1_carte.md). v11.1 gardée dans `v11.1/`.

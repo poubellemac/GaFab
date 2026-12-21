@@ -1,4 +1,4 @@
-# Gron Gron – cahiers des charges par module (v11.1)
+# Gron Gron – cahiers des charges par module (v12)
 
 Le jeu est découpé en modules. Chaque module a son cahier des charges. Il suffit pour le refaire sans autre explication.
 

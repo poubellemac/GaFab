@@ -25,3 +25,6 @@ Trois salles vues du dessus, réutilisées par tous les chapitres. Zone où l'on
 - Jungle : `spawnDino` prend ses PV dans `CH.dinoHp`, et `hurt(e,fx,fy,dmg)` accepte des dégâts. Dans un chapitre, la salle vidée affiche « Salle vidée ! », puis `goNext('jungle')` au bout de 1,6 s (`S.clearT`). Il n'y a ni bâton ni porte.
 - Jungle et vaisseau : dans un chapitre, les tirs passent par `chFire` et `spearStep` du moteur. Au prologue, le code d'avant ne change pas.
 - Vaisseau, dans un chapitre : après les 2 vagues, il n'y a pas de boss. On voit « Les petits gris sont vaincus ! », puis `chapterDone()`.
+
+## v12 (21/12/2026)
+Contacts, crachats, lasers et plumes enlèvent 1 cœur (`hurtHero`) ; le laser du grand gris tue. Fabrication de la massue (`drawCraft`) quand on ramasse la pierre taillée. Vaisseau sans la lance : petits gris puis grand gris, puis l'ancienne cinématique.

@@ -1,5 +1,5 @@
 // ---------- PROLOGUE : enchaînement des stages ----------
-CHAPTERS[0]={id:0,name:'Prologue',begin(){state='story';T=0;caption='';story.init()},
+CHAPTERS[0]={id:0,name:'Prologue',begin(){hasSpear=false;prMelee=null;state='story';T=0;caption='';story.init()},
  next:{jungle:()=>st2.start(),falaise:()=>startStage('marais'),marais:()=>startStage('carriere'),carriere:()=>st4.start(),secret:()=>{stats.secret=true;st3.start()},nid:()=>st4.start()}};
 // ---------- l'histoire animée ----------
 const story={t:0,parts:[],
@@ -81,8 +81,10 @@ function drawSideBg(){const o=canvasOf(W,H),g=o.getContext('2d'),r=rng(23);const
  // sortie en haut
  for(const ax of[60,192,324]){px('Y',ax-1,6,3,12);for(let k=0;k<5;k++)px('Y',ax-k,6+k,2*k+1,1)}
  sideBg=o}
+// tête de dino tuée : 1 pièce ; seule la tête du bas ouvre le passage secret (en passant sur son trou avant qu'une nouvelle tête sorte)
+function headKill(o){o.bite=0;o.t=10;o.dead=true;kill('tete_dino');S.coinsOnFloor.push({x:o.x,y:o.y-14,vy:-80,t:0});puff(o.x,o.y-14,'y',14);beep(500,.2,'square',.05,120);say('Touché ! La tête de dino est morte.',1.5)}
 const st2={
- start(){if(!SPR.side)buildSide();drawSideBg();S={stageN:2,hero:{x:50,y:256,vx:0,vy:0,ground:true,dbl:false,face:1,walk:0,cd:0,stop:0,roll:0,rcd:0,drop:0},stones:[],birds:[],coinsOnFloor:[],parts:[],holes:HOLES.map(h=>({...h,t:h.off,bite:0})),birdT:2};state='intro';T=0;caption=''},
+ start(){if(!SPR.side)buildSide();drawSideBg();S={stageN:2,hero:{x:50,y:256,vx:0,vy:0,ground:true,dbl:false,face:1,walk:0,cd:0,stop:0,roll:0,rcd:0,drop:0},stones:[],birds:[],coinsOnFloor:[],parts:[],holes:HOLES.map(h=>({...h,t:h.off,bite:0})),birdT:2};state='intro';T=0;caption='';enterStage()},
  key(k){const h=S.hero;if(k===' '||k==='z'||k==='w'||k==='arrowup')this.jump();
   if(k==='s'||k==='arrowdown'){if(h.ground&&h.y<256){h.drop=.2;h.ground=false;h.y+=2}}
   const d=KEYDIR[k];if(d==='left'||d==='right'){const now=performance.now();if(lastTap[d]&&now-lastTap[d]<250)this.roll(d==='left'?-1:1);lastTap[d]=now}},
@@ -103,22 +105,27 @@ const st2={
   for(const s of S.stones){const px=s.x,py=s.y;s.x+=s.vx*dt;s.y+=s.vy*dt;s.dist+=160*dt;
    if(s.x<6||s.x>378){s.vx=-s.vx;s.x=clamp(s.x,6,378);s.b++;beep(900,.03,'square',.02)}
    if(s.y<14){s.vy=-s.vy;s.y=14;s.b++}
-   for(const o of S.holes)if(o.bite>0&&Math.abs(s.x-o.x)<13&&Math.abs(s.y-(o.y-14))<11){s.dead=1;o.bite=0;o.t=10;o.dead=true;kill();S.coinsOnFloor.push({x:o.x,y:o.y-14,vy:-80,t:0});puff(o.x,o.y-14,'y',14);beep(500,.2,'square',.05,120);say('Touché ! La tête de dino est morte.',1.5)}
+   for(const o of S.holes)if(o.bite>0&&Math.abs(s.x-o.x)<13&&Math.abs(s.y-(o.y-14))<11){s.dead=1;headKill(o)}
    if(s.dead)continue;
    if(s.dist>stoneRange()||s.y>H){s.dead=1;puff(s.x,s.y,'r',3);continue}
    for(const b of S.birds)if(Math.hypot(b.x-s.x,b.y-s.y)<9){s.dead=1;b.hp-=stoneDmg();b.flash=.15;puff(b.x,b.y,'j',10);beep(160,.08,'square',.05,60);
-    if(b.hp<=0){kill();b.dead=1;S.coinsOnFloor.push({x:b.x,y:b.y,vy:-60,t:0});if(s.b>0){S.coinsOnFloor.push({x:b.x+8,y:b.y,vy:-90,t:0,bonus:1});say('Touché par rebond : pièce d\'or bonus !',1.5)}}break}}
+    if(b.hp<=0){kill('oiseau_falaise');b.dead=1;S.coinsOnFloor.push({x:b.x,y:b.y,vy:-60,t:0});if(s.b>0){S.coinsOnFloor.push({x:b.x+8,y:b.y,vy:-90,t:0,bonus:1});say('Touché par rebond : pièce d\'or bonus !',1.5)}}break}}
   S.stones=S.stones.filter(s=>!s.dead);
+  // coup de bâton / massue (clic droit), en arc devant Gron Gron
+  if(btnR&&h.cd<=0&&h.roll<=0&&prMelee){let dx=mouse.x-h.x,dy=mouse.y-(h.y-14),dl=Math.hypot(dx,dy)||1;const fx=dx/dl,fy=dy/dl,ang=Math.atan2(fy,fx);h.face=fx<0?-1:1;h.swing={t:.25,ang,kind:prMelee};h.cd=.45;h.thr0=performance.now();h.tang=ang;h.stop=.2;beep(200,.12,'triangle',.06,80);
+   const ok=(x,y,r)=>{const ex=x-h.x,ey=y-(h.y-14);return Math.hypot(ex,ey)<MASSUE_R+r&&ex*fx+ey*fy>=-2};
+   for(const b of S.birds)if(!b.dead&&ok(b.x,b.y,6)){b.hp-=prDmg();b.flash=.15;puff(b.x,b.y,'j',8);beep(160,.08,'square',.05,60);if(b.hp<=0){kill('oiseau_falaise');b.dead=1;S.coinsOnFloor.push({x:b.x,y:b.y,vy:-60,t:0})}}
+   for(const o of S.holes)if(o.bite>0&&ok(o.x,o.y-14,10))headKill(o)}
   // oiseaux
-  S.birdT-=dt;if(S.birdT<=0&&S.birds.length<3){const side=1;S.birds.push({x:side<0?-12:W+12,y:40+Math.random()*170,dir:-side,hp:1,flash:0,ai:'cruise',t:1.5+Math.random()*1.5,vx:0,vy:0,ph:Math.random()*6});S.birdT=3+Math.random()*1.5;beep(1200,.15,'triangle',.03,1600)}
+  S.birdT-=dt;if(S.birdT<=0&&S.birds.length<3){const side=1;S.birds.push({x:side<0?-12:W+12,y:40+Math.random()*170,dir:-side,hp:1,flash:0,ai:'cruise',t:1.5+Math.random()*1.5,vx:0,vy:0,ph:Math.random()*6});S.birdT=3+Math.random()*1.5;beep(1200,.15,'triangle',.03,1600);seen('oiseau_falaise')}
   for(const b of S.birds){b.flash-=dt;b.t-=dt;
    if(b.ai==='cruise'){b.x+=b.dir*55*dt;b.y+=Math.sin(T*3+b.ph)*20*dt;if(b.t<=0&&b.x>0&&b.x<W){b.ai='dive';b.t=1.3;const dx=h.x-b.x,dy=h.y-14-b.y,d=Math.hypot(dx,dy)||1;b.vx=dx/d*115;b.vy=dy/d*115;b.dir=dx<0?-1:1;beep(900,.2,'sawtooth',.03,500)}}
    else if(b.ai==='dive'){b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.t<=0){b.ai='cruise';b.t=2+Math.random()*2}}
    if(b.x<-30||b.x>W+30||b.y<-30||b.y>H)b.dead=1;
-   if(Math.hypot(b.x-h.x,b.y-(h.y-14))<12)die()}
+   if(Math.hypot(b.x-h.x,b.y-(h.y-14))<12)hurtHero(1)}
   S.birds=S.birds.filter(b=>!b.dead);
   // trous à dino : signal 2 s, puis croc à cet endroit
-  for(const o of S.holes){o.t-=dt;if(o.dead&&o.t>0&&h.ground&&Math.abs(h.y-o.y)<2&&Math.abs(h.x-o.x)<9){beep(200,.6,'sine',.05,60);goNext('secret');return}if(o.t<=0&&!o.bite){o.dead=false;o.bite=.6;beep(120,.25,'sawtooth',.06,60);shake=.15}if(o.bite>0){o.bite-=dt;if(Math.abs(h.x-o.x)<16&&h.y<=o.y+1&&h.y>o.y-30)die();if(o.bite<=0){o.bite=0;o.t=10}}}
+  for(const o of S.holes){o.t-=dt;if(o.dead&&o===S.holes[0]&&o.t>0&&h.ground&&Math.abs(h.y-o.y)<2&&Math.abs(h.x-o.x)<9){beep(200,.6,'sine',.05,60);goNext('secret');return}if(o.t<=0&&!o.bite){o.dead=false;o.bite=.6;beep(120,.25,'sawtooth',.06,60);shake=.15;seen('tete_dino')}if(o.bite>0){o.bite-=dt;if(Math.abs(h.x-o.x)<16&&h.y<=o.y+1&&h.y>o.y-30)hurtHero(1);if(o.bite<=0){o.bite=0;o.t=10}}}
   // pièces : tombent, se posent sur les rebords, 10 s de vie
   for(const c of S.coinsOnFloor){c.t+=dt;if(!c.rest){const py=c.y;c.vy+=500*dt;c.y+=c.vy*dt;for(const[x0,x1,y]of PLAT)if(c.vy>0&&c.x>x0&&c.x<x1&&py<=y&&c.y>=y){c.y=y;c.vy=c.vy>60?-c.vy*.35:0;if(!c.vy)c.rest=1}}
    if(Math.hypot(c.x-h.x,c.y-(h.y-10))<coinR()+2){c.got=1;gainCoin();beep(988,.06,'square',.04);setTimeout(()=>beep(1318,.1,'square',.04),60)}}
@@ -130,18 +137,19 @@ const st2={
    if(o.bite>0){const k=1-o.bite/.6,sc=k<.3?k/.3:1;const img=SPR.dhead[k>.35&&k<.7?0:1];X.save();X.translate(o.x,o.y-14);X.scale(sc,sc);X.drawImage(img,-13,-10);X.restore()}}
   for(const c of S.coinsOnFloor){if(c.t>7&&(c.t*(c.t>9?16:8)|0)%2)continue;X.drawImage(SPR.coin[(c.t*8|0)%4],c.x-4|0,c.y-8|0)}
   for(const b of S.birds){if(b.flash>0&&(T*30|0)%2)continue;X.save();X.translate(b.x|0,b.y|0);if(b.dir<0)X.scale(-1,1);X.drawImage(SPR.bird[(T*8|0)%2],-9,-7);X.restore()}
-  const h=S.hero;if(!(state==='dead'&&(T>.6||(T*20|0)%2))){const img=!h.ground?SPR.side[2]:SPR.side[(h.vx&&h.walk%0.3<.15)?1:0];X.save();X.translate(h.x|0,(h.y-12)|0);if(h.roll>0)X.rotate(Math.round((1-h.roll/.25)*4)*Math.PI/2*h.face);if(h.face<0)X.scale(-1,1);X.drawImage(img,-12,-12);drawArm(h,2,-2,h.face<0);X.restore()}
+  const h=S.hero;if(h.swing){const o={x:h.x,y:h.y-4,swing:h.swing};swingDraw(o);if(!o.swing)h.swing=null}
+  if(!(state==='dead'&&(T>.6||(T*20|0)%2))&&!(S.inv>0&&(T*16|0)%2)){const img=!h.ground?SPR.side[2]:SPR.side[(h.vx&&h.walk%0.3<.15)?1:0];X.save();X.translate(h.x|0,(h.y-12)|0);if(h.roll>0)X.rotate(Math.round((1-h.roll/.25)*4)*Math.PI/2*h.face);if(h.face<0)X.scale(-1,1);X.drawImage(img,-12,-12);drawArm(h,2,-2,h.face<0);X.restore()}
   for(const s of S.stones){X.fillStyle=P.o;X.fillRect(s.x-2|0,s.y-2|0,4,4);X.fillStyle=P.R;X.fillRect(s.x-1|0,s.y-1|0,2,2)}
   for(const p of S.parts){X.fillStyle=P[p.c];X.fillRect(p.x|0,p.y|0,2,2)}},
- hud(){X.fillStyle=P['0'];X.fillRect(0,0,W,11);txt('PROLOGUE 2',4,2,'3',8,'left');txt('Pierre',W/2-40,2,'w');
-  X.drawImage(SPR.coin[0],W/2+20,1);txt('x'+coins,W/2+30,2,'w',8,'left');txt('VIE 1',W-34,2,'3',8,'right');txt(VER,W-4,2,'w',8,'right');
+ hud(){X.fillStyle=P['0'];X.fillRect(0,0,W,11);txt('PROLOGUE 2',4,2,'3',8,'left');txt(prW(),W/2-40,2,'w');
+  X.drawImage(SPR.coin[0],W/2+20,1);txt('x'+coins,W/2+30,2,'w',8,'left');drawHearts(W-34);txt(VER,W-4,2,'w',8,'right');
   if(state==='intro'){X.globalAlpha=.88;X.fillStyle=P['0'];X.fillRect(0,96,W,92);X.globalAlpha=1;txt('PROLOGUE – STAGE 2',W/2,106,'3',16);txt('La falaise',W/2,128,'w');txt('Grimpe jusqu\'à la sortie, tout en haut...',W/2,144,'2');txt('Z / Espace : sauter. S : descendre.',W/2,156,'2');if((T*2|0)%2)txt('Cliquer pour commencer',W/2,172,'3')}
-  if(state==='dead'&&T>.6){X.globalAlpha=.9;X.fillStyle=P['0'];X.fillRect(0,110,W,56);X.globalAlpha=1;txt('Gron Gron est tombé !',W/2,122,'w');if(T>.8)txt('Cliquer pour recommencer (tes pièces sont gardées)',W/2,144,'3')}}};
+  if(state==='dead'&&T>.6){X.globalAlpha=.9;X.fillStyle=P['0'];X.fillRect(0,110,W,56);X.globalAlpha=1;txt('Gron Gron est tombé !',W/2,122,'w');if(T>.8)txt('Cliquer pour recommencer (pièces du stage perdues)',W/2,144,'3')}}};
 // ---------- cinématique finale ----------
 let C4=null;
 function startCut4(withSpear){state='cut';T=0;caption='';const h=S.hero,b=S.boss;C4={spear:withSpear,hx:h.x,hy:h.y,ax:b.x,ay:b.emerge>0?60:b.y};S.en=[];S.stones=[];S.lasers=[];S.parts=[];S.spearObj=null;beep(80,1,'sawtooth',.05,30)}
 function cutSteps(){return C4.spear?[[0,'Le chef des aliens sort du vaisseau...'],[1.5,'Gron Gron lance sa lance et lui tranche le bras !'],[3.4,'L\'alien riposte et lui coupe le bras !'],[5.2,'L\'alien est téléporté dans son vaisseau...'],[6.6,'...qui s\'envole dans le ciel.'],[8.6,'Gron Gron s\'écroule près du bras de l\'alien.'],[10.2,'Le bras se soude à lui. Gron Gron devient immortel !']]
- :[[0,'L\'alien gris est à genoux...'],[1.5,'L\'alien tranche le bras de Gron Gron !'],[3.4,'Gron Gron riposte d\'une pierre taillée et lui coupe le bras !'],[5.2,'L\'alien est téléporté dans son vaisseau...'],[6.6,'...qui s\'envole dans le ciel.'],[8.6,'Gron Gron s\'écroule près du bras de l\'alien.'],[10.2,'Le bras se soude à lui. Gron Gron devient immortel !']]}
+ :[[0,'L\'alien gris est à genoux...'],[1.5,'L\'alien tranche le bras de Gron Gron !'],[3.4,'Gron Gron riposte d\'un coup de massue et lui coupe le bras !'],[5.2,'L\'alien est téléporté dans son vaisseau...'],[6.6,'...qui s\'envole dans le ciel.'],[8.6,'Gron Gron s\'écroule près du bras de l\'alien.'],[10.2,'Le bras se soude à lui. Gron Gron devient immortel !']]}
 function updCut4(dt){const st=cutSteps();for(let i=st.length-1;i>=0;i--)if(T>=st[i][0]){if(caption!==st[i][1]){say(st[i][1],99);if(i===1||i===2){shake=.3;beep(i===1?300:900,.3,'sawtooth',.06,i===1?900:100)}if(i===3)beep(200,1.2,'sine',.05,1600);if(i===4)beep(60,1.8,'sawtooth',.06,30);if(i===6)beep(300,1.6,'sine',.05,1200)}break}
  if(T>6.6&&T<8.6)shake=.1;if(T>13.5){state='ready';T=0;caption=''}}
 function drawCut4(){const t=T,c=C4,hx=lerp(c.hx,192,t),hy=lerp(c.hy,200,t),ax=192,ay=lerp(c.ay,112,t/1.2);

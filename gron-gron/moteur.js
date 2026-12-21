@@ -1,5 +1,5 @@
 const cv=document.getElementById('c'),X=cv.getContext('2d');X.imageSmoothingEnabled=false;
-const W=384,H=288,VER='v11.1';
+const W=384,H=288,VER='v12';
 const FL={x0:32,x1:352,y0:66,y1:256};// zone où l'on marche
 const DOOR={x0:168,x1:216};
 // ---------- palettes ----------
@@ -97,6 +97,7 @@ function room(kind){// open : passage ouvert en haut ; ufo : OVNI écrasé au lo
  return roomCache[key]=o}
 // ---------- état ----------
 const keys={},lastTap={};let mouse={x:192,y:160,in:false},btnL=false,btnR=false;
+let hearts=1,stageIn=null,prMelee=null,rollOpt=localStorage.getItem('gg_roll')==='1',timerOpt=localStorage.getItem('gg_timer')==='1';
 let S={},state='title',T=0,shake=0,caption='',capT=0,coins=0,hasSpear=false;
 const DIRS={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 const KEYDIR={z:'up',w:'up',arrowup:'up',s:'down',arrowdown:'down',q:'left',a:'left',arrowleft:'left',d:'right',arrowright:'right'};
@@ -124,62 +125,89 @@ function click(){if(SCREENS[state]&&SCREENS[state].click){SCREENS[state].click()
  else if(state==='dead'&&T>.8){restartStage()}
  else if(state==='ready'&&T>1.5){chapterDone()}
  else if(state==='end'&&T>1){state='title';T=0}}
-function restartStage(){const n=S.stageN||1;if(n===2)st2.start();else if(n===3)st3.start();else if(n===4)st4.start();else startStage(S.kind)}
+function restartStage(){if(stageIn){coins=stageIn.coins;hearts=stageIn.hearts;stats.coins=stageIn.sc}if(S.map){C1.restart();return}const n=S.stageN||1;if(n===2)st2.start();else if(n===3)st3.start();else if(n===4)st4.start();else startStage(S.kind)}
 document.getElementById('skip').onclick=()=>startChapter(0);
 document.getElementById('ch1').onclick=()=>startChapter(1);
+document.getElementById('ch2').onclick=()=>startChapter(2);
 document.getElementById('tree').onclick=()=>{state='tree';T=0;caption=''};
-document.getElementById('reset').onclick=()=>{if(confirm('Remettre les pièces et l\'arbre à zéro ?')){coins=0;bought.clear();equip=['pierre','lance'];saveGame()}};
-document.getElementById('st1').onclick=()=>startStage();
-document.getElementById('st2').onclick=()=>st2.start();
-document.getElementById('st3').onclick=()=>st3.start();
-document.getElementById('stM').onclick=()=>{CH=CHAPTERS[0];startStage('marais')};
-document.getElementById('stC').onclick=()=>{CH=CHAPTERS[0];startStage('carriere')};
+document.getElementById('reset').onclick=()=>{if(confirm('Remettre les pièces, l\'arbre et les records à zéro ?')){coins=0;bought.clear();equip=['pierre','lance'];saveGame();try{localStorage.removeItem('gg_best')}catch(e){}}};
+document.getElementById('prog').onclick=()=>{state='prog';T=0;caption=''};
+const rollBtn=document.getElementById('roll'),timerBtn=document.getElementById('timer');
+rollBtn.onclick=()=>{rollOpt=!rollOpt;localStorage.setItem('gg_roll',rollOpt?1:0);rollBtn.textContent='Roulade (test) : '+(rollOpt?'oui':'non')};
+timerBtn.onclick=()=>{timerOpt=!timerOpt;localStorage.setItem('gg_timer',timerOpt?1:0);timerBtn.textContent='Minuteur : '+(timerOpt?'oui':'non')};
+rollBtn.textContent='Roulade (test) : '+(rollOpt?'oui':'non');timerBtn.textContent='Minuteur : '+(timerOpt?'oui':'non');
+document.getElementById('best').onclick=()=>{if(window.GGB&&GGB.ouvrir)GGB.ouvrir();else say('Le bestiaire n\'est pas encore installé.',2)};
+document.getElementById('st1').onclick=()=>{CH=CHAPTERS[0];startStage()};
+document.getElementById('st2').onclick=()=>{CH=CHAPTERS[0];prMelee=prMelee||'baton';st2.start()};
+document.getElementById('st3').onclick=()=>{CH=CHAPTERS[0];prMelee=prMelee||'baton';st3.start()};
+document.getElementById('stM').onclick=()=>{CH=CHAPTERS[0];prMelee=prMelee||'baton';startStage('marais')};
+document.getElementById('stC').onclick=()=>{CH=CHAPTERS[0];prMelee=prMelee||'baton';startStage('carriere')};
 document.getElementById('frise').onclick=()=>window.open('https://poubellemac.github.io/GaFab/gron-gron/frise-des-ages/','_blank');
-document.getElementById('st4a').onclick=()=>{hasSpear=false;st4.start()};
-document.getElementById('st4b').onclick=()=>{hasSpear=true;st4.start()};
+document.getElementById('st4a').onclick=()=>{CH=CHAPTERS[0];hasSpear=false;prMelee='massue';st4.start()};
+document.getElementById('st4b').onclick=()=>{CH=CHAPTERS[0];hasSpear=true;prMelee='baton';st4.start()};
 document.getElementById('snd').onclick=e=>{sound=!sound;e.target.textContent='Son : '+(sound?'oui':'non')};
 const pl=()=>0;
 // ---------- actions de Gron Gron ----------
 function moveDir(){let best=null,bt=0;for(const k in keys)if(KEYDIR[k]&&keys[k]>bt){bt=keys[k];best=KEYDIR[k]}return best}
-function moveVec(){let x=0,y=0;for(const k in keys){const d=KEYDIR[k];if(d){x+=DIRS[d][0];y+=DIRS[d][1]}}x=clamp(x,-1,1);y=clamp(y,-1,1);if(x&&y&&!can('diag')){const d=moveDir();if(d)[x,y]=DIRS[d]}const l=Math.hypot(x,y);return l?[x/l,y/l]:null}
-function jump(){const h=S.hero;if(!h||h.roll>0)return;
+function moveVec(){let x=0,y=0;for(const k in keys){const d=KEYDIR[k];if(d){x+=DIRS[d][0];y+=DIRS[d][1]}}x=clamp(x,-1,1);y=clamp(y,-1,1);if(x&&y&&(!can('diag')||S.four)){const d=moveDir();if(d)[x,y]=DIRS[d]}const l=Math.hypot(x,y);return l?[x/l,y/l]:null}
+function jump(){const h=S.hero;if(!h||h.roll>0||S.noJump)return;
  if(!h.air){const m=moveVec();[h.jvx,h.jvy]=m&&h.stop<=0?[m[0]*spd(),m[1]*spd()]:[0,0];h.air=true;h.dbl=false;h.vz=128;beep(330,.12,'square',.04,520)}
  else if(!h.dbl&&can('dbl')){h.dbl=true;h.vz=128;beep(440,.12,'square',.04,700);puff(h.x,h.y-h.z,'Q',4)}}
-function roll(d){const h=S.hero;if(h.air||h.rcd>0||!can('roulade'))return;h.roll=.25;h.rcd=.55;h.face=d;[h.rvx,h.rvy]=DIRS[d].map(v=>v*190);beep(160,.15,'triangle',.05,90)}
+function roll(d){const h=S.hero;if(!h||h.air||S.noJump||!can('roulade'))return;const again=h.roll>0&&can('rdbl')&&!h.r2;if(h.rcd>0&&!again)return;h.r2=again;h.roll=.25;h.rcd=.55;h.face=d;[h.rvx,h.rvy]=DIRS[d].map(v=>v*190);beep(160,.15,'triangle',.05,90)}
 function puff(x,y,c,n=6){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=20+Math.random()*40;S.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.4,c})}}
 // collisions avec les rochers
 function pushOut(o,r){for(const k of S.rocks){const dx=o.x-k.x,dy=o.y-k.y,d=Math.hypot(dx,dy)||1;if(d<k.r+r){o.x=k.x+dx/d*(k.r+r);o.y=k.y+dy/d*(k.r+r)}}}
 // ---------- chapitres, capacités, statistiques, sauvegarde ----------
 const CHAPTERS={},SCREENS={};let CH=null;
-let stats={coins:0,kills:0,deaths:0,secret:false};
+let stats={coins:0,kills:0,deaths:0,secret:false,comp:false,t0:0,time:0};
 let bought=new Set(),equip=['pierre','lance'];
 function loadGame(){try{const s=JSON.parse(localStorage.getItem('gg_save')||'{}');coins=s.coins||0;bought=new Set(s.bought||[]);if(Array.isArray(s.equip))equip=s.equip}catch(e){}}
 function saveGame(){try{localStorage.setItem('gg_save',JSON.stringify({coins,bought:[...bought],equip}))}catch(e){}}
-function startChapter(id){CH=CHAPTERS[id];stats={coins:0,kills:0,deaths:0,secret:false};caption='';applySkin();CH.begin()}
+function startChapter(id){CH=CHAPTERS[id];stats={coins:0,kills:0,deaths:0,secret:false,comp:false,t0:performance.now(),time:0};hearts=maxHearts();caption='';applySkin();CH.begin()}
 function goNext(from){(CH.next[from]||CH.next.default)()}
-function chapterDone(){state='stats';T=0;caption=''}
-function gainCoin(){coins++;stats.coins++;saveGame()}
-function kill(){stats.kills++}
+function chapterDone(){stats.time=(performance.now()-stats.t0)/1000;hearts=maxHearts();saveBest();saveGame();state='stats';T=0;caption=''}
+function gainCoin(){coins++;stats.coins++}
+function kill(id){stats.kills++;if(id)try{window.GGB&&GGB.tue(id)}catch(e){}}
+function seen(id){try{window.GGB&&GGB.vu(id)}catch(e){}}
+// réglage d'un ennemi lu dans le bestiaire (bestiaire/donnees.js), avec une valeur par défaut si le fichier manque
+function BP(id,k,d){try{if(window.GGB&&GGB.p){const v=GGB.p(id,k);if(v!==undefined&&v!==null&&v!==''&&!isNaN(v))return +v}}catch(e){}return d}
+// ---------- cœurs ----------
+// 1 cœur au départ, +1 par achat dans l'arbre (100 pièces), +1 au stage secret du chapitre 1 ; 3 au maximum
+const maxHearts=()=>Math.min(3,1+['coeur1','coeur2','coeurS'].filter(b=>bought.has(b)).length);
+// début de stage : on note les pièces et les cœurs ; à la mort, on revient à ces valeurs
+function enterStage(){stageIn={coins,hearts,sc:stats.coins};if(S)S.inv=0;saveGame()}
+function hurtHero(d=1){const h=S.hero;if(state!=='play'||!h||S.inv>0)return;if(h.roll>0&&can('rimm'))return;hearts-=d;if(hearts<=0){hearts=0;die();return}S.inv=1.2;shake=.2;beep(220,.25,'square',.06,90);puff(h.x,h.y-8,'B',6);say('Aïe ! Il reste '+hearts+' cœur'+(hearts>1?'s':'')+'.',1.2)}
+function heartAt(x,y,full){const c=full?P.B:P.u;X.fillStyle=P.o;X.fillRect(x,y+1,7,3);X.fillRect(x+1,y,2,6);X.fillRect(x+4,y,2,6);X.fillRect(x+2,y+5,3,2);
+ X.fillStyle=c;X.fillRect(x+1,y+1,2,3);X.fillRect(x+4,y+1,2,3);X.fillRect(x+2,y+3,3,2);X.fillRect(x+3,y+5,1,1);if(full){X.fillStyle=P.w;X.fillRect(x+1,y+1,1,1)}}
+function drawHearts(xr){const n=maxHearts();for(let i=0;i<n;i++)heartAt(xr-(n-i)*9,2,i<hearts)}
+// ---------- records par chapitre (gardés dans le navigateur) ----------
+const OBJ={0:[['time','Finir en moins de 5 min',s=>s.time<=300],['coins','Ramasser 25 pièces',s=>s.coins>=25],['secret','Trouver le passage secret',s=>s.secret],['anach','Anachronie : arme d\'une autre époque',s=>false]],
+ 1:[['time','Finir en moins de 12 min',s=>s.time<=720],['coins','Ramasser 60 pièces',s=>s.coins>=60],['secret','Trouver le stage secret',s=>s.secret],['comp','Trouver le compagnon',s=>s.comp],['anach','Anachronie : arme d\'une autre époque',s=>false]]};
+function loadBest(){try{return JSON.parse(localStorage.getItem('gg_best')||'{}')}catch(e){return{}}}
+function saveBest(){const B=loadBest(),id=CH?CH.id:0,b=B[id]||{obj:{}};b.done=1;b.time=b.time?Math.min(b.time,stats.time):stats.time;b.coins=Math.max(b.coins||0,stats.coins);b.secret=b.secret||stats.secret;b.comp=b.comp||stats.comp;
+ for(const[k,,f]of OBJ[id]||[])if(f(stats))b.obj[k]=1;B[id]=b;try{localStorage.setItem('gg_best',JSON.stringify(B))}catch(e){}}
 // capacités : au prologue Gron Gron a tout ce qu'il savait faire ; ensuite, seulement ce qui est acheté dans l'arbre
-const PROLOGUE_CAN=['diag','roulade','dbl','tir360'];
-function can(a){return CH&&CH.id===0?PROLOGUE_CAN.includes(a):bought.has(a)}
+// prologue : 1 seul saut, pas de roulade (sauf option de test), diagonales et tir à 360°
+const PROLOGUE_CAN=['diag','tir360'];
+function can(a){if(a==='roulade'&&rollOpt)return true;return CH&&CH.id===0?PROLOGUE_CAN.includes(a):bought.has(a)}
 // cailloux en l'air en même temps : 1 au départ, +1 par achat (2, 3, 4 cailloux)
-const maxStones=()=>1+['c2','c3','c4'].filter(b=>can(b)).length,stoneOk=()=>S.stones.length<maxStones();
-const spd=()=>can('vite')?88:70,stoneRange=()=>can('taille')?W*.42:W/3,stoneDmg=()=>can('couteaux')?3:can('silex')?2:1,stoneCd=()=>can('silext')?.25:.35,coinR=()=>can('aimant')?40:12;
+const nb=L=>L.filter(b=>can(b)).length;
+const maxStones=()=>can('couteaux')?1+nb(['k2','k3','k4']):1+nb(['c2','c3','c4']),stoneOk=()=>S.stones.length<maxStones();
+const spd=()=>70*(1+.01*nb(['v1','v2','v3','v4','v5'])),stoneRange=()=>can('taille')?W*.42:W/3,stoneDmg=()=>can('couteaux')?3:can('silex')?2:1,stoneCd=()=>can('silext')?.25:.35,coinR=()=>can('aimant')?40:12;
 // tir : la pierre part et le bras fait un petit geste
 function throwStone(h,s){S.stones.push(s);h.thr0=performance.now();h.tang=Math.atan2(s.vy,s.vx)}
 function drawArm(h,ox,oy,flip){if(!h.thr0)return;const k=(performance.now()-h.thr0)/250;if(k>=1)return;let a=h.tang;if(flip)a=Math.PI-a;
  const back=Math.cos(a)<0?-1:1,sw=(k<.35?-1.3*(k/.35):-1.3+1.7*((k-.35)/.65))*back;
  X.save();X.translate(ox,oy);X.rotate(a+sw);X.fillStyle=P.o;X.fillRect(0,-2,12,4);X.fillStyle=P.k;X.fillRect(1,-1,9,2);X.fillStyle=P.K;X.fillRect(9,-1,2,2);X.restore()}
 // ---------- ARMES DES CHAPITRES : 2 armes portées (clic gauche / clic droit), choisies dans l'arbre ----------
-const WNAME={pierre:()=>can('couteaux')?'Couteaux':'Cailloux',lance:()=>'Lance',massue:()=>'Massue'};
-const owns=w=>w==='pierre'||w==='lance'||(w==='massue'&&bought.has('massue'));
-function slotW(i){const w=equip[i];return owns(w)?w:(i?'lance':'pierre')}
+const WNAME={pierre:()=>can('couteaux')?'Couteaux':'Cailloux',lance:()=>'Lance',massue:()=>'Massue',null:()=>'-'};
+const owns=w=>w==='pierre'||bought.has(w);
+function slotW(i){const w=equip[i];if(owns(w))return w;if(!i)return 'pierre';return owns('lance')&&equip[0]!=='lance'?'lance':owns('massue')&&equip[0]!=='massue'?'massue':null}
 // visée : vers la souris (360°) si l'évolution est achetée, sinon 4 directions
 function aimDir(h){let dx=mouse.x-h.x,dy=mouse.y-(h.y-10),dl=Math.hypot(dx,dy);if(dl<4){[dx,dy]=DIRS[h.face];dl=1}let fx=dx/dl,fy=dy/dl;if(!can('tir360'))[fx,fy]=DIRS[dir4(fx,fy)];h.face=dir4(fx,fy);return[fx,fy]}
-const LANCE_DMG=5,MASSUE_DMG=3,MASSUE_R=36;
-function chFire(h,targets,hit){if(h.cd>0||h.roll>0)return;if(S.spearInHand===undefined)S.spearInHand=true;
- for(let i=0;i<2;i++){if(!(i?btnR:btnL))continue;const w=slotW(i);if(w==='lance'&&!S.spearInHand)continue;const[fx,fy]=aimDir(h),ang=Math.atan2(fy,fx);h.thr0=performance.now();h.tang=ang;
+const LANCE_DMG=6,MASSUE_DMG=3,MASSUE_R=36;
+function chFire(h,targets,hit){if(h.cd>0||(h.roll>0&&!can('rtir'))||S.noShoot)return;if(S.spearInHand===undefined)S.spearInHand=true;
+ for(let i=0;i<2;i++){if(!(i?btnR:btnL))continue;const w=slotW(i);if(!w||(w==='lance'&&!S.spearInHand))continue;const[fx,fy]=aimDir(h),ang=Math.atan2(fy,fx);h.thr0=performance.now();h.tang=ang;
   if(w==='pierre'){if(!stoneOk())continue;S.stones.push({x:h.x+fx*8,y:h.y-4+fy*6,z:0,vx:fx*160,vy:fy*160,dist:0,b:0});h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
   else if(w==='lance'){S.spearInHand=false;S.spearObj={x:h.x,y:h.y-8,vx:fx*230,vy:fy*230,dist:0,fly:true,ang};h.cd=.5;if(!h.air)h.stop=can('marche')?0:.3;beep(300,.2,'sawtooth',.05,900)}
   else{h.swing={t:.25,ang};h.cd=.5;if(!h.air)h.stop=can('marche')?0:.2;beep(200,.12,'triangle',.06,80);
@@ -188,20 +216,25 @@ function chFire(h,targets,hit){if(h.cd>0||h.roll>0)return;if(S.spearInHand===und
 // lance-javelot : portée 1/2 salle, se plante, se ramasse en passant dessus
 function spearStep(dt,h,targets,hit){const sp=S.spearObj;if(!sp)return;
  if(sp.fly){sp.x+=sp.vx*dt;sp.y+=sp.vy*dt;sp.dist+=230*dt;let stop=sp.dist>=W/2||sp.x<FL.x0-4||sp.x>FL.x1+4||sp.y<FL.y0-6||sp.y>FL.y1+4;
-  for(const e of targets())if(Math.hypot(e.x-sp.x,e.y-6-sp.y)<e.r+4){hit(e,LANCE_DMG,sp.vx/230,sp.vy/230);stop=true;break}
+  for(const e of targets())if(Math.hypot(e.x-sp.x,e.y-(e.cy||6)-sp.y)<e.r+4){hit(e,LANCE_DMG,sp.vx/230,sp.vy/230);stop=true;const b=e.ref||e;if(b.big&&b.hp>0){sp.fly=false;sp.stuck=b;sp.ox=sp.x-b.x;sp.oy=sp.y-b.y;beep(140,.1,'square',.05);return}break}
   if(stop){sp.fly=false;sp.x=clamp(sp.x,FL.x0,FL.x1);sp.y=clamp(sp.y,FL.y0,FL.y1);puff(sp.x,sp.y,'j',5);beep(140,.1,'square',.05)}}
+ else if(sp.stuck){const b=sp.stuck;if(b.hp>0&&!b.gone){sp.x=b.x+sp.ox;sp.y=b.y+sp.oy}else{sp.stuck=null;sp.x=clamp(b.x,FL.x0,FL.x1);sp.y=clamp(b.y+4,FL.y0,FL.y1);say('La lance est tombée : va la ramasser.',1.5)}}
  else if(Math.hypot(sp.x-h.x,sp.y-h.y)<14){S.spearObj=null;S.spearInHand=true;beep(600,.08,'square',.05)}}
 function spearDraw(){const sp=S.spearObj;if(!sp)return;X.save();X.translate(sp.x|0,sp.y|0);X.rotate(sp.ang);
  if(sp.fly)weapon(-20,20,true);else{X.globalAlpha=.3;X.fillStyle='#000';X.fillRect(-16,2,24,2);X.globalAlpha=1;X.rotate(-.9*Math.sign(Math.cos(sp.ang)||1));weapon(-22,18,true)}X.restore();
  if(!sp.fly&&(T*3|0)%2){X.fillStyle=P.w;X.fillRect(sp.x+3|0,sp.y-14|0,1,1)}}
+// prologue : coup de bâton (1 dégât) puis de massue (3 dégâts), clic droit, arc de 180°
+function meleeHit(h,targets,hit,dmg,kind){const[fx,fy]=aimDir(h),ang=Math.atan2(fy,fx);h.swing={t:.25,ang,kind};h.cd=.45;h.thr0=performance.now();h.tang=ang;if(!h.air)h.stop=.2;beep(200,.12,'triangle',.06,80);
+ for(const e of targets()){const dx=e.x-h.x,dy=e.y-(e.cy||6)-(h.y-8),d=Math.hypot(dx,dy);if(d<MASSUE_R+e.r&&dx*fx+dy*fy>=-2)hit(e,dmg,fx,fy)}}
+const prDmg=()=>prMelee==='massue'?MASSUE_DMG:1;
 // massue : coup en arc de 180° devant Gron Gron
 function swingDraw(h,dt){const s=h.swing;if(!s)return;s.t-=1/60;if(s.t<=0){h.swing=null;return}const k=1-s.t/.25,a=s.ang-1.57+k*3.14;
  X.save();X.translate(h.x|0,h.y-10|0);X.globalAlpha=.35*(1-k);X.strokeStyle=P.w;X.lineWidth=3;X.beginPath();X.arc(0,0,MASSUE_R-6,s.ang-1.57,a);X.stroke();X.globalAlpha=1;
- X.rotate(a);X.fillStyle=P.o;X.fillRect(4,-2,20,4);X.fillStyle=P.t;X.fillRect(5,-1,18,2);X.fillStyle=P.o;X.fillRect(20,-4,10,8);X.fillStyle=P.T;X.fillRect(21,-3,8,6);X.fillStyle=P.t;X.fillRect(22,-3,3,2);X.restore()}
+ X.rotate(a);X.fillStyle=P.o;X.fillRect(4,-2,20,4);X.fillStyle=P.t;X.fillRect(5,-1,18,2);if(s.kind==='baton'){X.restore();return}X.fillStyle=P.o;X.fillRect(20,-4,10,8);X.fillStyle=P.T;X.fillRect(21,-3,8,6);X.fillStyle=P.t;X.fillRect(22,-3,3,2);X.restore()}
 // pierre ou couteau en vol
 function stoneDraw(s,yo){if(can('couteaux')){X.save();X.translate(s.x|0,s.y-yo|0);X.rotate(Math.atan2(s.vy,s.vx));X.fillStyle=P.o;X.fillRect(-4,-2,10,4);X.fillStyle=P.R;X.fillRect(-1,-1,6,2);X.fillStyle=P.n;X.fillRect(-3,-1,2,2);X.restore();return}
  X.fillStyle=P.o;X.fillRect(s.x-2|0,s.y-yo-2|0,4,4);X.fillStyle=P.r;X.fillRect(s.x-1|0,s.y-yo-1|0,2,2)}
-function chHud(t){txt(t,4,2,'3',8,'left');const s=n=>WNAME[slotW(n)]()+(slotW(n)==='lance'&&S.spearInHand===false?'(sol)':'');txt('G:'+s(0)+' D:'+s(1),56,2,'w',8,'left');X.drawImage(SPR.coin[0],246,1);txt('x'+coins,256,2,'w',8,'left');txt('VIE 1',W-50,2,'3',8,'right')}
+function chHud(t){txt(t,4,2,'3',8,'left');if(S.noShoot){txt('Pas de tir ici !',W/2,2,'w',8);X.drawImage(SPR.coin[0],246,1);txt('x'+coins,256,2,'w',8,'left');drawHearts(W-34);return}const s=n=>WNAME[slotW(n)]()+(slotW(n)==='lance'&&S.spearInHand===false?'(sol)':'');txt('G:'+s(0)+' D:'+s(1),56,2,'w',8,'left');X.drawImage(SPR.coin[0],246,1);txt('x'+coins,256,2,'w',8,'left');drawHearts(W-34)}
 function weaponHud(){return CH&&CH.id?WNAME[slotW(0)]()+' / '+WNAME[slotW(1)]()+(slotW(0)==='lance'||slotW(1)==='lance'?(S.spearInHand===false?' (au sol)':''):''):null}
 // couleurs des créatures selon le chapitre (même dessin, autres couleurs)
 const SPR0={},SKC={};
@@ -227,12 +260,15 @@ function update(dt){T+=dt;if(capT>0){capT-=dt;if(capT<=0)caption=''}shake=Math.m
  if(state==='cut'){updCut4(dt);return}
  if(SCREENS[state]){if(SCREENS[state].update)SCREENS[state].update(dt);return}
  if(state!=='play'&&state!=='dead')return;
+ if(S.inv>0)S.inv-=dt;
+ if(state==='play'&&timerOpt){S.tSt=(S.tSt||0)+dt;if(S.tSt>330){say('Gron Gron est mort de faim !',3);hearts=0;die();return}}
+ if(S.map){C1.update(dt);return}
  if(S.stageN===2){st2.update(dt);return}
  if(S.stageN===3){st3.update(dt);return}
  if(S.stageN===4){st4.update(dt);return}
  jungle.update(dt)
 }
-function die(){if(state!=='play')return;stats.deaths++;state='dead';T=0;shake=.4;beep(300,.6,'square',.06,40);puff(S.hero.x,S.hero.y-8,'o',14)}
+function die(){if(state!=='play')return;hearts=0;stats.deaths++;state='dead';T=0;shake=.4;beep(300,.6,'square',.06,40);puff(S.hero.x,S.hero.y-8,'o',14)}
 // ---------- dessin ----------
 function txt(s,x,y,c='w',size=8,align='center'){X.font=size+'px '+FONT;X.textAlign=align;X.textBaseline='top';X.fillStyle=P['0'];X.fillText(s,x+1,y+1);X.fillStyle=P[c];X.fillText(s,x,y)}
 function wrap(s,max){const w=s.split(' '),L=[];let l='';for(const x of w){if((l+' '+x).trim().length>max){L.push(l.trim());l=x}else l+=' '+x}if(l.trim())L.push(l.trim());return L}
@@ -240,7 +276,7 @@ function weapon(x0,len,spear){X.fillStyle=P.o;X.fillRect(x0,-2,len,4);X.fillStyl
  if(spear){const t=x0+len;X.fillStyle=P.o;for(let i=0;i<10;i++){const hw=i<4?1+i:Math.max(0,(10-i)*.6|0);X.fillRect(t+i,-hw-1,1,hw*2+2)}X.fillStyle=P.u;for(let i=1;i<9;i++){const hw=i<4?i:Math.max(0,(9-i)*.6|0);X.fillRect(t+i,-hw,1,hw*2)}X.fillStyle=P.r;for(let i=2;i<7;i++)X.fillRect(t+i,-1,1,1);X.fillStyle=P.Q||P.o;X.fillRect(t-4,-2,1,4);X.fillRect(t-2,-2,1,4)}}
 function drawHero(h,blink){const back=h.face==='up',fr=(vxMoving(h)&&(h.walk%0.3<.15))?1:0,img=(back?SPR.heroBack:SPR.hero)[fr];
  shadow(h.x,h.y+7,h.z>0?Math.max(12,20-h.z/2|0):20,.3);
- if(blink)return;
+ if(blink||(S.inv>0&&(T*16|0)%2))return;
  X.save();X.translate(h.x|0,(h.y-4-h.z)|0);
  if(h.roll>0){X.rotate(Math.round((1-h.roll/.25)*4)*Math.PI/2*(h.rvx<0||h.rvy<0?-1:1))}
  X.drawImage(img,-12,-12);drawArm(h,0,-1,false);X.restore()}
@@ -248,19 +284,22 @@ function vxMoving(h){return h.stop<=0&&(moveVec()||h.air||h.roll>0)}
 function draw(){X.save();if(shake>0)X.translate((Math.random()*4-2)|0,(Math.random()*4-2)|0);
  if(SCREENS[state]){SCREENS[state].draw();X.restore();drawCaption();return}
  if(state==='title'){X.drawImage(room('ufo'),0,0);X.globalAlpha=.6;X.fillStyle=P['0'];X.fillRect(0,0,W,H);X.globalAlpha=1;
-  txt('GRON GRON',W/2,54,'3',16);txt('Prologue',W/2,78,'w');txt('Version 10',W/2,92,'2');
-  const L=['Une famille, une clairière, des baies...','et un vaisseau venu du ciel.'];L.forEach((l,i)=>txt(l,W/2,124+i*14,'w'));
+  txt('GRON GRON',W/2,40,'3',16);txt('Prologue',W/2,62,'w');txt('Version '+VER.slice(1),W/2,76,'2');
+  const L=['Une famille, une clairière, des baies...','et un vaisseau venu du ciel.'];L.forEach((l,i)=>txt(l,W/2,98+i*12,'w'));
+  X.globalAlpha=.85;X.fillStyle=P['0'];X.fillRect(40,126,304,52);X.globalAlpha=1;txt('Z Q S D ou flèches : bouger',W/2,131,'3');txt('Espace : sauter      Souris : viser',W/2,145,'w');txt('Clic gauche / droit : armes',W/2,159,'w');
   const fr=(T*4|0)%2;shadow(192,214,16);X.drawImage(SPR.hero[fr],180,190);shadow(150,214,12);X.drawImage(SPR.dino[fr],142,198);shadow(234,214,16);X.drawImage(SPR.woman[0],222,190);
-  if((T*2|0)%2)txt('Cliquer pour jouer',W/2,236,'3');X.restore();drawCaption();return}
+  if((T*2|0)%2)txt('Cliquer ou Espace pour jouer',W/2,236,'3');X.restore();drawCaption();return}
  if(state==='story'){story.draw();X.restore();drawCaption();return}
  if(state==='end'){X.fillStyle=P['0'];X.fillRect(0,0,W,H);X.drawImage(SPR.hero[(T*3|0)%2],168,50,48,48);
   txt(S.stageN===3?'STAGE SECRET RÉUSSI':'FIN DU STAGE 2',W/2,120,'3',16);txt('Pièces ramassées : '+coins,W/2,148,'w');txt(hasSpear?'Gron Gron a retrouvé sa lance !':'Gron Gron est en haut de la falaise.',W/2,170,'2');txt('Le vaisseau fume au loin... La suite bientôt.',W/2,184,'2');if(T>1&&(T*2|0)%2)txt('Cliquer pour revenir au titre',W/2,236,'2');X.restore();return}
- if(S.stageN===2){st2.draw();X.restore();st2.hud();drawCaption();return}
+ if(S.map){C1.draw();X.restore();C1.hud();drawCaption();drawTimer();return}
+ if(S.stageN===2){st2.draw();X.restore();st2.hud();drawCaption();drawTimer();return}
  if(S.stageN===3){st3.draw();X.restore();st3.hud();drawCaption();return}
  if(state==='cut'){drawCut4();X.restore();drawCaption();return}
  if(state==='ready'){X.fillStyle=P['0'];X.fillRect(0,0,W,H);X.drawImage(SPR.heroAlien[(T*3|0)%2],168,40,48,48);txt('GRON GRON',W/2,104,'3',16);txt('est immortel.',W/2,126,'w');txt('Sa famille est emportée à travers les âges...',W/2,150,'2');txt('Pièces : '+coins,W/2,170,'w');if((T*2|0)%2)txt('READY TO PLAY',W/2,204,'3',16);if(T>1.5)txt('Cliquer pour continuer',W/2,244,'w');X.restore();return}
  if(S.stageN===4){st4.draw();X.restore();st4.hud();drawCaption();return}
- jungle.draw()}
+ jungle.draw();drawTimer()}
+function drawTimer(){if(!timerOpt||!S||!(S.tSt>210)||state!=='play')return;const r=Math.max(0,330-S.tSt|0);X.fillStyle=P['0'];X.fillRect(W/2-58,13,116,12);txt('Faim : '+(r/60|0)+':'+String(r%60).padStart(2,'0'),W/2,15,(T*2|0)%2?'B':'w',8)}
 function drawCaption(){if(!caption)return;const L=wrap(caption,46).slice(0,2);X.fillStyle=P['0'];X.fillRect(0,264,W,24);L.forEach((l,i)=>txt(l,W/2,267+i*10+(L.length===1?5:0),'w',8))}
 // ---------- viseur (4 modèles au choix) ----------
 const AIMS=['croix','cercle','lunette','flèche'];let aimType=+(localStorage.getItem('gg_aim')||0)%4;

@@ -1,29 +1,27 @@
-# Module chapitre 1 (`chapitre1.js`) – v10.1
-- Reprend les **3 premiers stages d'origine** (v1 à v3). Pas de falaise, pas de nid, pas de boss.
-  1. Stage 1, jungle (« La clairière ») : 6 raptors à 1 PV, en 3 vagues (1, puis 2, puis 3). Ils crachent comme les dinos du prologue.
-  2. Stage 2, jungle : 6 raptors à 3 PV, mêmes vagues.
-  3. Stage 3, devant le vaisseau : aliens verts à 5 PV, en 2 vagues de 3 (la 2e sort quand il n'en reste qu'un de la 1re). Ils visent 1 s, puis tirent un laser sur la moitié de la salle.
-- Pas de porte ni d'objet de fin : une salle vidée affiche « Salle vidée ! », puis on passe au stage suivant au bout de 1,6 s.
-- Fin du stage 3 : « Les petits gris sont vaincus ! », puis le résumé du chapitre, puis l'arbre.
-- Gron Gron part avec les **cailloux et la lance**. Il porte 2 armes (clic gauche et clic droit), choisies dans l'arbre des armes. Ses capacités sont celles achetées dans l'arbre du personnage.
-- Variables du chapitre : `st` (numéro du stage jungle, 1 ou 2) et `dinoHp` (1, puis 3).
-- Dessins propres au chapitre (clé `art`, qui remplace le sprite du prologue) :
-  - raptor : 20×16 px, vu de 3/4 comme les dinos du prologue. Orange avec des rayures, ventre clair, griffes. 2 images de marche, plus une image gueule ouverte quand il vise.
-  - alien vert : 12×12 px, grosse tête verte à 3 yeux, combinaison grise avec ceinture jaune.
-- Crachats recolorés en orange (clé `skin`).
+# Module chapitre1.js – chapitres 1 et 2 (v12)
 
-## v11.1
-- Entre les stages : quand la salle est vidée, l'escalier apparaît en haut (« Salle vidée ! Prends l'escalier en haut. »). On passe au stage suivant en le montant, et non plus automatiquement.
-- Le stage 3 se passe au **volcan** (`volcanoRoom` dans `chapitre1.js`, clés `room` et `roomName` du chapitre), et plus devant le vaisseau :
-  - ciel rouge et volcan qui fume ;
-  - grotte au pied du volcan, d'où sortent les aliens verts ;
-  - sol de roche sombre et rivières de lave sur les côtés (décor).
+La description complète du chapitre (salles, ennemis, valeurs) est dans **chapitre1_carte.md**, qui fait foi.
+L'ancien chapitre 1 (3 stages à la suite, v10.1 à v11.1) est décrit dans old_chapitre1_v11.md et jouable dans `v11.1/`.
 
-## Prochaine version (décidé le 21/12, pas encore codé)
-- Dans un chapitre, quand on revient dans un stage déjà terminé, la salle est vide : il n'y a pas de combat à refaire et la sortie est déjà ouverte. La règle vaut pour le chapitre 1 et les suivants.
-- **Cœurs** (21/12) : les ennemis plus petits que Gron Gron font perdre 1 cœur, les plus gros 2 cœurs. Le passage secret mène à un stage secret qui rapporte 1 cœur de plus.
-- **Corps des gros ennemis** (21/12, prologue et chapitre 1, lecture confirmée par Gaël) :
-  - un ennemi plus grand que Gron Gron laisse son corps au sol quand il meurt ;
-  - si l'on sort du stage puis qu'on y revient, un squelette remplace le corps ;
-  - quand on refait le chapitre, tout est remis à zéro : plus de corps ni de squelettes.
-  - Exception : pas de corps ni de squelette pour l'oiseau géant du nid au prologue, puisqu'on n'y retourne jamais.
+## Ce que fait le module
+- Carte 3×3 : colonnes G, M, D ; lignes 1 (bas) à 3 (haut) ; salle secrète GG3 (par la gueule du T-rex mort, pendant 10 s). Départ en M1, fin par l'escalier du haut de M3.
+- `ROOMS` : nom et sorties de chaque salle (U haut, D bas, L gauche, R droite). Sorties fermées par des troncs tant que la salle n'est pas vidée.
+- `C1.rs[salle]` : état gardé pendant le chapitre (vidée, rochers, corps, arbre, peinture, pièces de la traversée). Une salle vidée reste vide.
+- Corps : un ennemi plus grand que Gron Gron (mammouth, ours, T-rex) laisse son corps ; en revenant dans la salle, c'est un squelette. Refaire le chapitre remet tout à zéro.
+- Mort : la salle recommence avec les pièces et les cœurs qu'on avait en y entrant.
+- Rochers : 3 en bas à droite de chaque salle + 1 ou 2 au hasard (D2 : 6). Pas de rochers dans la traversée (M2).
+- Réglages des ennemis lus dans le bestiaire avec `BP(id, champ, défaut)` ; vitesse en GG (× 70 px/s).
+- Compagnon (bébé tigre, caché dans les hautes herbes de G3, coin en bas à droite derrière les 3 rochers) : suit Gron Gron, rapporte les pièces (1 à la fois, 2 et 3 dans son arbre), ramène la lance plantée si « Ramène la lance » est acheté. Avec le compagnon, le tigre de D2 dort entre les rochers.
+
+## Choix faits par Claude (à valider)
+- Tigre : rôde à 0,5 × sa vitesse, bondit à 1,8 × vers l'endroit où il a vu Gron Gron.
+- Ours : approche à 0,55 × sa vitesse ; se lève 0,5 s à 1,5 GG, puis frappe en avançant 2 s.
+- Mammouth : prend le rocher le plus proche, vise 1,5 s, le lance (2 dégâts) ; le rocher reste où il tombe. Sans rocher, il charge.
+- T-rex : va au bord le plus proche, vise 2 s (ligne rouge), charge à 3 × sa vitesse, puis 3 morsures (devant, ±45°). Un rocher l'assomme 2 s.
+- Tortue : la tête rentre 0,5 s puis sort de 2 GG ; seule la tête se touche, les pierres rebondissent sur la carapace. Donne +1 cœur (une seule fois par sauvegarde).
+- Traversée (M2) : 5 voies, mammouths et rhinocéros (2 dégâts), 15 pièces poussées par les mammouths ; touché = retour en bas.
+- Grand arbre (D1) : 3 pièces quand on passe dessous, 4 fois maximum.
+- Grotte (D3) : peinture rupestre en haut à gauche = 5 pièces, une fois.
+
+## Chapitre 2
+Copie exacte du chapitre 1, sans bébé tigre à trouver : pour jouer avec le compagnon. Ouvert quand le chapitre 1 est fini (écran de progression) ou par le bouton « Chapitre 2 ».

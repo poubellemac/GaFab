@@ -68,3 +68,7 @@ Modèle donné par Gaël : l'écran de progression de *We March as One* (capture
   5. **Compagnon** (seulement s'il y en a un dans le chapitre) : l'avoir trouvé. Si l'objectif reste grisé, le joueur sait qu'il a raté le compagnon et peut rejouer pour le chercher.
 - **Meilleurs scores** : on garde le meilleur résultat de chaque chapitre (temps, pièces, objectifs réussis). En HTML, ils sont gardés dans le navigateur (`localStorage`), comme les pièces. Ils sont donc perdus si on change de navigateur ou si on vide ses données. **Pour la version « en dur » (Godot)** : prévoir un vrai fichier de sauvegarde, puis une sauvegarde en ligne (Supabase).
 - **Cœurs** (21/12) : au prologue, tous les ennemis font perdre 1 cœur.
+
+## v12 (21/12/2026) : codé
+Tout ce qui est dans « Prochaine version » ci-dessus est codé : 1 saut, 1 caillou, pas de roulade (option « Roulade (test) » sous le jeu), bâton au clic droit dès la sortie du stage 1 (1 dégât, falaise comprise), fabrication de la massue à la fin de la carrière (3 dégâts), seule la tête du bas ouvre le secret, grand gris obligatoire sans la lance, cœurs, pièces du stage perdues à la mort, minuteur en option (désactivé), touches affichées sur l'écran titre, résumé → Suivant → écran de progression.
+Prologue → arbre : la lance trouvée au nid est acquise dans l'arbre ; la massue fabriquée aussi. Sinon chacune coûte 20 pièces.

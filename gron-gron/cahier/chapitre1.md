@@ -45,3 +45,10 @@ Copie exacte du chapitre 1, sans bébé tigre à trouver : pour jouer avec le co
 
 ## v12.1 (codé le 21/12 soir)
 Toutes les notes « Prochaine version » ci-dessus sont codées. Choix de Claude : prix fronde 60, arc 80, massue à dents 40, hache 60, marteau 80, propulseur 50 (réglables dans l'onglet Armes du bestiaire) ; ralenti appliqué en réduisant le déplacement (les minuteries d'attaque continuent) ; bébé tigre totalement caché dans l'herbe de G3 ; le compagnon rapporte la lance et le cœur du stage secret ; T-rex : recul 0,35 s à 90°, puis 2 s assommé, le rocher roule ~1,5 largeur ; Frogger : voies 19 px, bandes sûres 11 px, les animaux trop proches poussent celui de devant.
+
+## Prochaine version (après v12.1, NE PAS CODER avant le go)
+- Grotte D3 : les flèches de sortie ne se voient pas dans le noir. Les dessiner au-dessus de l'obscurité (et plus grandes).
+- Chauves-souris : deux yeux rouges bien visibles, aussi dans le noir (dessinés au-dessus de l'obscurité).
+- Os : une fois l'os gagné, les autres squelettes n'en donnent plus (aujourd'hui chaque squelette en donne un, avec message et animation).
+- G3 : les corps des ours (puis squelettes) et les rochers doivent rester visibles au-dessus de l'herbe (aujourd'hui l'herbe les recouvre). Seule exception : le bébé tigre caché.
+- Rochers : seuls les 3 rochers du coin en bas à droite sont fixes. Les 1 ou 2 autres sont placés au hasard à chaque nouvelle partie du chapitre (aujourd'hui toujours au même endroit, car le tirage dépend du nom de la salle). Pendant une même partie, ils gardent leur place.

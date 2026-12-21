@@ -100,3 +100,17 @@ Le bouton « Upgrades » de l'écran de progression ouvre l'arbre des armes. Les
 
 ## v12.1 (codé le 21/12 soir)
 Toutes les notes « Prochaine version » ci-dessus sont codées. Choix de Claude : prix fronde 60, arc 80, massue à dents 40, hache 60, marteau 80, propulseur 50 (réglables dans l'onglet Armes du bestiaire) ; ralenti appliqué en réduisant le déplacement (les minuteries d'attaque continuent) ; bébé tigre totalement caché dans l'herbe de G3 ; le compagnon rapporte la lance et le cœur du stage secret ; T-rex : recul 0,35 s à 90°, puis 2 s assommé, le rocher roule ~1,5 largeur ; Frogger : voies 19 px, bandes sûres 11 px, les animaux trop proches poussent celui de devant.
+
+## Prochaine version (après v12.1, NE PAS CODER avant le go)
+- Lance trouvée au nid (raccourci) = déjà acquise, rien à payer. Massue fabriquée à la carrière (chemin normal) = déjà acquise, rien à payer. L'autre arme reste à acheter. Le code v12.1 l'ajoute déjà aux achats (salles.js), mais Gaël voit encore un prix : bug à trouver (sauvegarde ? affichage du rond ?) et à corriger.
+- Gaël a fait le prologue PAR LE RACCOURCI (nid) et voit quand même la lance payante dans l'arbre : bug confirmé à corriger.
+- Affichage de l'arbre (Gaël, 21/12) : pour chaque branche, montrer le rond en cours (achat suivant, avec son prix) ET, plus loin sur la branche, un petit point grisé pour ce qui viendra juste après (un seul). Quand le rond en cours est acheté, il est absorbé : le point grisé devient le rond en cours et un nouveau point grisé apparaît. Ex. : Cailloux en cours → point grisé « Couteaux » une fois les cailloux finis. Pareil pour la lance et la massue. Si une branche se divise en deux, deux points grisés. Zone de l'arbre encore 50 % plus petite.
+
+### Retours 21/12 22h20 (capture cahier/captures/arbre_fronde.png, NE PAS CODER)
+- BUG : le rond de la branche cailloux affiche « Couteaux » alors que la prochaine étape est la fronde. brName affiche l'arme actuelle : il doit nommer l'étape à venir.
+- Infobulle : retirer la ligne « Prix », déjà écrit sous le rond. Ajouter les dégâts infligés.
+- Fronde 1, 2, 3 avant l'arc : chaque niveau tire 1, puis 2, puis 3 pierres d'un coup (en éventail).
+- Prix validés (21/12 22h23) : fronde 60, 70, 80 ; arc 90 (réglables dans l'onglet Armes).
+- Titres des 3 écrans (Gaël, 21/12 22h29) : sur deux lignes, « ARBRE DES COMPÉTENCES » puis, à la ligne, « ARMES », « GRON GRON » ou « COMPAGNON ». L'arbre entier doit être plus soigné (alignements, espacements, lisibilité), sans nouveau graphisme particulier.
+- Durée de vie du compagnon (idée de Gaël, 21/12 22h32, à tester) : valable sur quelques chapitres seulement ; au chapitre 3 ou 4 il disparaît et un nouveau compagnon est à trouver ; on récupère l'ancien en refaisant sa mission (G3 du chapitre 1). Garder ou non : à essayer.
+- Frise des âges (Gaël, 21/12 22h35) : mettre à jour la lignée d'armes du jeu avec l'arbre actuel (aujourd'hui elle passe de caillou à fronde sans les couteaux). Artifact + dépôt, version +1.

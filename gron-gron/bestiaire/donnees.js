@@ -15,7 +15,8 @@ champs:[
  {k:'attaque',n:'Attaque toutes les (s)',a:'Temps moyen en secondes entre deux attaques (crachat, tir, morsure…).'},
  {k:'pieces',n:'Pièces lâchées',a:'Pièces qui tombent quand l\'ennemi meurt.'},
  {k:'stun',n:'Stun : ralenti (%)',a:'Stun dégâts : ennemi touché ralenti de X % (50 = deux fois plus lent). Sauf les boss (0).'},
- {k:'stun_duree',n:'Stun : durée (s)',a:'Durée du ralenti après chaque touche, en secondes (0,25 à 0,5 conseillé).'}],
+ {k:'stun_duree',n:'Stun : durée (s)',a:'Durée du ralenti après chaque touche, en secondes (0,25 à 0,5 conseillé).'},
+ {k:'apparition',n:'Apparition (s)',a:'Quand l\'ennemi apparaît ou réapparaît, il reste immobile et ne fait aucun dégât pendant ce temps, en secondes.'}],
 chapitres:['Prologue','Chapitre 1'],
 // ---------- ARMES (onglet Armes de la page dev) ----------
 // portée en GG (1 GG = 24 px), vitesse du projectile en vitesses de Gron Gron (1 = 70 px/s),
@@ -362,4 +363,4 @@ frise:[
 {"id":"f_plantes_carnivores","nom":"Plantes carnivores","icone":"🌿","epoques":["planete"]}
 ]};
 // stun dégâts : un ennemi touché est ralenti de 50 % pendant 0,3 s (par défaut) ; les boss n'y sont pas sensibles
-for(const e of GGB_DATA.ennemis){if(e.stun===undefined)e.stun=e.boss?0:50;if(e.stun_duree===undefined)e.stun_duree=e.boss?0:.3}
+for(const e of GGB_DATA.ennemis){if(e.stun===undefined)e.stun=e.boss?0:50;if(e.stun_duree===undefined)e.stun_duree=e.boss?0:.3;if(e.apparition===undefined)e.apparition=1}

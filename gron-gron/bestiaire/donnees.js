@@ -18,6 +18,14 @@ champs:[
  {k:'stun_duree',n:'Stun : durée (s)',a:'Durée du ralenti après chaque touche, en secondes (0,25 à 0,5 conseillé).'},
  {k:'apparition',n:'Apparition (s)',a:'Quand l\'ennemi apparaît ou réapparaît, il reste immobile et ne fait aucun dégât pendant ce temps, en secondes.'}],
 chapitres:['Prologue','Chapitre 1'],
+// ---------- COMPAGNON (onglet Compagnon de la page dev) ----------
+champs_compagnon:[
+ {k:'vitesse',n:'Vitesse de départ',a:'Vitesse de déplacement du compagnon au départ. 1 = vitesse de Gron Gron.'},
+ {k:'vitesse_achat',n:'Bonus achat vitesse (×)',a:'Multiplie la vitesse quand l\'achat « plus vite » du compagnon est fait (1,3 = 30 % plus vite).'},
+ {k:'pieces',n:'Pièces ramenées',a:'Pièces que le compagnon ramène à la fois au départ.'},
+ {k:'pieces_max',n:'Pièces max',a:'Pièces ramenées à la fois quand tous les achats sont faits.'},
+ {k:'prix',n:'Prix des achats',a:'Prix en pièces de chaque achat dans l\'arbre du compagnon.'},
+ {k:'dernier_chapitre',n:'Dernier chapitre valide',a:'Le compagnon disparaît après ce chapitre. On le récupère en refaisant sa mission (chapitre où on l\'a trouvé).'}],
 // ---------- ARMES (onglet Armes de la page dev) ----------
 // portée en GG (1 GG = 24 px), vitesse du projectile en vitesses de Gron Gron (1 = 70 px/s),
 // lancee : 1 = arme lancée, 0 = arme de contact ; nombre = projectiles en l'air au départ (max = avec tous les achats) ;
@@ -114,6 +122,7 @@ ennemis:[
 ],
 compagnons:[
 {id:'bebe_tigre',nom:'Bébé tigre à dents de sabre',icone:'🐯',chapitre:'Chapitre 1',lieux:['G3, caché en bas à droite'],
+ vitesse:1,vitesse_achat:1.3,pieces:1,pieces_max:3,prix:100,dernier_chapitre:3,
  comportement:'Suit Gron Gron, immortel, rapporte les pièces. Rend le tigre de D2 inoffensif.'}
 ],
 // ---------- IDÉES VENUES DE LA FRISE DES ÂGES (pas encore dans le jeu) ----------

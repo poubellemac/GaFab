@@ -49,3 +49,4 @@ Toutes les notes « Prochaine version » ci-dessus sont codées. Choix de Claude
 ## Prochaine version (après v12.1, NE PAS CODER avant le go)
 - Grotte D3 : les flèches de sortie ne se voient pas dans le noir. Les dessiner au-dessus de l'obscurité (et plus grandes).
 - Chauves-souris : deux yeux rouges bien visibles, aussi dans le noir (dessinés au-dessus de l'obscurité).
+- Os : une fois l'os gagné, les autres squelettes n'en donnent plus (aujourd'hui chaque squelette en donne un, avec message et animation).

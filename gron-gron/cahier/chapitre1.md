@@ -37,3 +37,4 @@ Copie exacte du chapitre 1, sans bébé tigre à trouver : pour jouer avec le co
 - Capture de Gaël (cahier/captures/20261221_G3_herbes_rochers_gael.png) : herbe = cache seulement les pieds (confirmé). Rochers du coin : garder le rocher du bas (280,248) et celui de droite (344,200) ; déplacer celui du milieu (316,226) au coin de l'angle, vers (282,202) : même x que le rocher du bas, même y que le rocher de droite. Le compagnon reste derrière, vers (336,244).
 - Rochers en angle (L) : à appliquer aux 9 salles du chapitre 1, pas seulement à G3 (Gaël, 21/12). Sauf M2 : aucun rocher (confirmé par Gaël le 21/12).
 - Sorties ouvertes : le trait qui clignote devant une sortie ouverte plaît à Gaël. Le remplacer par une flèche clignotante qui pointe vers la sortie.
+- Salle G1 : le mammouth démarre dans le coin en bas à gauche de la salle (Gaël, 21/12).

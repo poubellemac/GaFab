@@ -18,3 +18,6 @@
   - ciel rouge et volcan qui fume ;
   - grotte au pied du volcan, d'où sortent les aliens verts ;
   - sol de roche sombre et rivières de lave sur les côtés (décor).
+
+## Prochaine version (décidé le 21/12, pas encore codé)
+- Dans un chapitre, quand on revient dans un stage déjà terminé, la salle est vide : il n'y a pas de combat à refaire et la sortie est déjà ouverte. La règle vaut pour le chapitre 1 et les suivants.

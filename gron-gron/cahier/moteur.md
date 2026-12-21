@@ -66,4 +66,4 @@ Pour chaque chapitre, `skin` donne, sprite par sprite (`dino`, `spit`, `dhead`, 
 - Lance : 6 dégâts ; plantée dans un gros ennemi jusqu'à sa mort (`sp.stuck`). `meleeHit()` : bâton (1) et massue (3) du prologue.
 
 ## Prochaine version (notes du 21/12 soir, NE PAS CODER avant le go)
-- RÈGLE GÉNÉRALE (prologue et tous les chapitres) : un ennemi touché par un tir est ralenti de 50 % pendant un court instant (0,25 à 0,5 s, durée exacte à confirmer avec Gaël).
+- RÈGLE GÉNÉRALE (prologue et tous les chapitres) : un ennemi touché par un tir est ralenti de 50 % pendant un court instant. Durée = réglage par ennemi « stun dégâts » dans la page développeur du bestiaire (0,3 s par défaut). Ne s'applique PAS aux boss (grand gris, oiseau géant, T-rex).

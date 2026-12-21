@@ -6,7 +6,7 @@ Colonnes G (gauche), M (milieu), D (droite). Lignes 1 (bas) à 3 (haut). Départ
 
 | | G | M | D |
 |---|---|---|---|
-| 3 | Ours ×2 (compagnon caché) | **Boss T-rex** → fin du chapitre | à créer (voir plus bas) |
+| 3 | Ours ×2 (compagnon caché) | **Boss T-rex** → fin du chapitre | Grotte obscure (chauves-souris) |
 | 2 | Insectes géants | **Frogger** (M1 → M3) | Tigre à dents de sabre |
 | 1 | Mammouth | **Départ** : vélociraptors | Arbre (pas d'ennemi) |
 
@@ -19,7 +19,7 @@ Salle secrète **GG3** (volcanique) : on y entre par la gueule du T-rex mort, pu
 - Les gros ennemis laissent leur corps au sol, puis un squelette quand on revient dans la salle.
 - Cœurs : 1 au départ, 3 au maximum.
 - Armes : celles choisies dans l'arbre.
-- Objectif de temps : à fixer entre 10 et 15 minutes.
+- Objectif de temps : environ 12 minutes. Il faut aussi le temps de chercher la salle secrète et le compagnon.
 
 ## Les salles
 - **M1, départ** : vélociraptors (comme le chapitre 1 v11.1), en vagues de 2, 3 et 4. La dernière vague sort quand il ne reste qu'un raptor. Taille 0,4 GG, 3 PV, vitesse 0,7, 1 dégât. Sorties vers G1, D1 et M2.
@@ -47,7 +47,12 @@ Salle secrète **GG3** (volcanique) : on y entre par la gueule du T-rex mort, pu
   - Elle n'est touchable qu'à la tête et au cou.
   - Morte, elle donne **1 cœur de plus** (jamais au-delà de 3). Elle ne se joue **qu'une fois par sauvegarde**.
   - Sortie vers le haut, puis retour au boss.
-- **D3** : Gaël laisse carte blanche à Claude (proposition à faire).
+- **D3, la grotte obscure** (proposée par Claude, validée par Gaël) :
+  - noir complet, sauf un cercle de lumière autour de Gron Gron et quelques torches au mur ;
+  - essaims de chauves-souris en vagues de 3, 5 puis 5 ; elles font 0,3 GG, ont 1 PV, font 1 dégât et volent en zigzag vers la lumière ;
+  - au fond, une peinture rupestre : passer devant rapporte 5 pièces, une seule fois ;
+  - sorties vers D2 et M3.
+  - En **D2**, le mur du haut devient une **falaise** au lieu de la forêt : on y voit l'entrée de la grotte.
 
 ## Minuteur de stage (option, prologue et chapitre 1)
-Après 3 à 4 minutes dans un stage, un compte à rebours de 2 minutes démarre. À zéro, Gron Gron meurt de faim ou d'épuisement. On peut activer ou désactiver le minuteur avec un bouton sous le jeu.
+Après 3 à 4 minutes dans un stage, un compte à rebours de 2 minutes démarre. À zéro, Gron Gron meurt de faim ou d'épuisement. On peut activer ou désactiver le minuteur avec un bouton sous le jeu. **Désactivé par défaut** : on doit pouvoir prendre tout son temps.

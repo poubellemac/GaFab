@@ -114,3 +114,11 @@ Toutes les notes « Prochaine version » ci-dessus sont codées. Choix de Claude
 - Titres des 3 écrans (Gaël, 21/12 22h29) : sur deux lignes, « ARBRE DES COMPÉTENCES » puis, à la ligne, « ARMES », « GRON GRON » ou « COMPAGNON ». L'arbre entier doit être plus soigné (alignements, espacements, lisibilité), sans nouveau graphisme particulier.
 - Durée de vie du compagnon (idée de Gaël, 21/12 22h32, à tester) : valable sur quelques chapitres seulement ; au chapitre 3 ou 4 il disparaît et un nouveau compagnon est à trouver ; on récupère l'ancien en refaisant sa mission (G3 du chapitre 1). Garder ou non : à essayer.
 - Frise des âges (Gaël, 21/12 22h35) : mettre à jour la lignée d'armes du jeu avec l'arbre actuel (aujourd'hui elle passe de caillou à fronde sans les couteaux). Artifact + dépôt, version +1.
+
+## v12.2 (codé le 21/12, nuit)
+- Titres sur 2 lignes (`topBar(titre, sous-titre)`) : « ARBRE DES COMPÉTENCES » + ARMES / GRON GRON / COMPAGNON.
+- Chaque branche : rond de l'achat suivant (son nom au-dessus, ou à gauche pour la branche du haut ; prix dessous ou à droite ; niveau n/N en petit), puis UN point grisé relié en pointillés (survol = ce qui vient ensuite, avec son prix). Les achats faits ne sont plus des points sur le trait. Positions resserrées (rond à ~70 px du centre au lieu de ~90, rayon 11).
+- Bug « lance/massue payantes » : c'était le nom de la branche (« Lance », « Massue ») qui restait affiché alors que le rond vendait le propulseur ou la massue à dents. Le nom est maintenant celui de l'achat suivant.
+- Infobulle : nom, effet, dégâts (onglet Armes), plus de ligne Prix.
+- Fronde 1/2/3 : nœuds fronde, f2, f3 (60, 70, 80 : prix_plus 10 dans l'onglet Armes), arc 90.
+- Compagnon : prix des achats = BP('bebe_tigre','prix'), pièces rapportées = pieces..pieces_max, vitesse = vitesse × vitesse_achat avec « Plus rapide », présent seulement jusqu'au chapitre dernier_chapitre (3) (`petOn`).

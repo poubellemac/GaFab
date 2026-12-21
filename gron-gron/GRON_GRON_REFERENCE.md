@@ -1,11 +1,11 @@
 # Gron Gron : cahier des charges complet (document de référence)
 
-Version du document : 1 (21/12/2026), état du jeu : **v12.1**.
+Version du document : 2 (21/12/2026), état du jeu : **v12.2**.
 Ce fichier est **la référence unique** pour refaire le jeu, par exemple sous Godot. Il se met à jour au fil de l'eau : on ne le duplique pas. Une ancienne version se renomme en `old_…`.
 Copies : Google Doc https://docs.google.com/document/d/1I88xm_UTABssNvDT9EPATD1CAUKo3w2r5HVbdRDGIec (dossier gafab) et dépôt GitHub `poubellemac/GaFab`, fichier `gron-gron/GRON_GRON_REFERENCE.md`.
 Le détail technique de la version HTML est dans `gron-gron/cahier/*.md`. Les valeurs chiffrées des ennemis et des armes sont dans `gron-gron/bestiaire/donnees.js`, réglables dans la page développeur du bestiaire.
 
-Légende : **[FAIT]** = codé en v12.1. **[À FAIRE]** = décidé par Gaël, prévu pour la prochaine mise à jour. **[IDÉE]** = gardé pour plus tard.
+Légende : **[FAIT]** = codé (v12.2). **[À FAIRE]** = décidé par Gaël, prévu pour la prochaine mise à jour. **[IDÉE]** = gardé pour plus tard.
 
 ---
 
@@ -24,7 +24,7 @@ Légende : **[FAIT]** = codé en v12.1. **[À FAIRE]** = décidé par Gaël, pr�
 - Tir : Gron Gron s'arrête 0,2 s à chaque tir (sauf « tir en marchant »). Geste du bras visible à chaque tir (0,25 s).
 
 ## 3. RÈGLES ABSOLUES (valables partout)
-1. **Apparition des ennemis** [À FAIRE] : un ennemi qui apparaît ou réapparaît (vague, trou, plongée…) est **immobile et inoffensif pendant 1 s** (réglable par ennemi : champ « apparition »), ET il n'apparaît **jamais à moins de 2 à 3 GG** de Gron Gron.
+1. **Apparition des ennemis** [FAIT] : un ennemi qui apparaît ou réapparaît (vague, trou, plongée…) est **immobile et inoffensif pendant 1 s** (réglable par ennemi : champ « apparition »), ET il n'apparaît **jamais à moins de 2,5 GG** (60 px) de Gron Gron. Pendant ce délai il clignote, et on peut déjà le toucher. Valable aussi pour les ennemis présents à l'entrée d'une salle et pour le crocodile qui sort de l'eau. Exceptions : les boss qui entrent (T-rex, grand gris, oiseau géant) et les têtes de dino de la falaise, déjà annoncées 2 s avant par un signal.
 2. **Vitesse** [FAIT] : aucun ennemi ne se déplace plus vite que Gron Gron. Les attaques (charge, piqué) gardent leur vitesse.
 3. **Ralenti à l'impact (« stun dégâts »)** [FAIT] : un ennemi touché est ralenti de 50 % pendant 0,3 s (réglable par ennemi). Jamais sur les boss.
 4. **Pièces à la mort** [FAIT] : les pièces gagnées dans un stage ne comptent qu'à la fin du stage. Si Gron Gron meurt, il repart avec les pièces et les cœurs qu'il avait en entrant dans le stage.
@@ -68,7 +68,7 @@ Clairière paisible, la famille cueille des baies. Un vaisseau enlève la femme 
    - Avec la lance (raccourci) : cinématique sans combat.
 ### Cinématique finale
 Gron Gron coupe le bras du boss (lance, ou pierre taillée), l'alien coupe celui de Gron Gron et se téléporte, le vaisseau s'envole, Gron Gron s'écroule, le bras alien se soude à lui. READY TO PLAY.
-- La lance trouvée ou la massue fabriquée sont **acquises gratuitement** dans l'arbre. [À FAIRE : bug, elles apparaissent encore payantes.]
+- La lance trouvée ou la massue fabriquée sont **acquises gratuitement** dans l'arbre. [FAIT : la confusion venait du nom affiché sur la branche, qui montrait l'arme déjà possédée au lieu de l'achat suivant (« Propulseur », « Massue à dents »).]
 
 ## 6. Chapitre 1 « Âge de pierre » (carte 3 × 3)
 Conception de Gaël (Google Sheets « Chapitre1 âge de pierre »). Colonnes G / M / D, lignes 1 (bas) à 3 (haut). Départ M1. Objectif ≈ 12 min.
@@ -83,9 +83,9 @@ Salle secrète : **ventre du T-rex** (on entre par sa gueule ouverte, dans les 1
 
 ### Règles communes
 - Sorties fermées (troncs) tant que la salle n'est pas vidée ; ouvertes = **flèche clignotante** vers la sortie.
-- Rochers : **3 rochers fixes en L** dans le coin bas-droit de chaque salle (sauf M2, aucun rocher), plus 1 ou 2 au hasard. [À FAIRE : les rochers non fixes doivent changer de place à chaque nouvelle partie.]
+- Rochers : **3 rochers fixes en L** dans le coin bas-droit de chaque salle (sauf M2, aucun rocher), plus 1 ou 2 au hasard. Les rochers non fixes changent de place à chaque nouvelle partie du chapitre et gardent leur place pendant la partie. [FAIT]
 - Murs : forêt partout, sauf le haut de D2 (falaise avec l'entrée de la grotte).
-- **Os** : en passant sur un squelette, Gron Gron ramasse un os (petite animation), qui débloque le propulseur. [À FAIRE : un seul os par partie.]
+- **Os** : en passant sur un squelette, Gron Gron ramasse un os (petite animation), qui débloque le propulseur. Un seul os par sauvegarde : les squelettes suivants n'en donnent plus. [FAIT]
 
 ### Les salles
 - **M1, départ** : vélociraptors (0,4 GG, 3 PV), vagues 2, 3, 4 (la dernière quand il en reste 1). Sorties G1, D1, M2.
@@ -94,8 +94,8 @@ Salle secrète : **ventre du T-rex** (on entre par sa gueule ouverte, dans les 1
 - **G2, insectes géants** (marécage) : vagues 2, 4, 4. S'il y a plus de 2 insectes à moins de 2 GG de GG, le dernier arrivé fait demi-tour.
 - **M2, traversée « Frogger »** (clin d'œil) : pas de tir, pas de saut, déplacement case par case. 5 voies de mammouths et rhinocéros. 1 fois sur 3, 2 animaux à la queue leu leu ; 1 fois sur 3, un animal 20 % plus lent ; 1 rhinocéros sur 5 est rouge, plus rapide, et pousse ceux de devant. Les mammouths poussent des pièces (15 max). Touché = retour en bas. Sortie uniquement vers M3.
 - **D2, tigre à dents de sabre** : au moins 5 rochers. Il n'attaque que s'il voit GG ; caché derrière un rocher, GG le voit s'éloigner. Quand il le voit : pause, se ramasse, bondit vers l'endroit vu. **Avec le compagnon, il dort entre les rochers du coin.**
-- **G3, ours ×2** (hautes herbes : elles ne cachent que les pieds) : l'ours approche, se lève 0,5 s à 1,5 GG, puis avance 2 s en donnant des coups de patte (2 dégâts). **Compagnon caché** derrière les 3 rochers du coin. [À FAIRE : corps des ours et rochers visibles au-dessus de l'herbe.]
-- **D3, grotte obscure** : noir sauf un cercle de lumière autour de GG et des torches. Chauves-souris (0,3 GG, 1 PV, 50 % de la vitesse de GG) en vagues 3, 5, 5, en zigzag vers la lumière. Peinture rupestre = 5 pièces, une fois. [À FAIRE : flèches de sortie et yeux rouges des chauves-souris visibles dans le noir.]
+- **G3, ours ×2** (hautes herbes : elles ne cachent que les pieds) : l'ours approche, se lève 0,5 s à 1,5 GG, puis avance 2 s en donnant des coups de patte (2 dégâts). **Compagnon caché** derrière les 3 rochers du coin. Corps, squelettes et rochers restent visibles au-dessus de l'herbe. [FAIT]
+- **D3, grotte obscure** : noir sauf un cercle de lumière autour de GG et des torches. Chauves-souris (0,3 GG, 1 PV, 50 % de la vitesse de GG) en vagues 3, 5, 5, en zigzag vers la lumière. Peinture rupestre = 5 pièces, une fois. Flèches de sortie et yeux rouges des chauves-souris dessinés au-dessus du noir. [FAIT]
 - **M3, boss T-rex** (30 PV, 5 dégâts par morsure, 3 en piétinant) : va au bord, vise 2 s (direction affichée), fonce là où était GG, 3 morsures (devant, ±45°), recommence. Contre un rocher : recule à 90° de sa direction, le rocher roule de 1 à 2 largeurs dans l'autre sens, puis il est assommé 2 s (étoiles). Mort : il tombe gueule ouverte (10 s pour entrer). Sortie du haut = fin du chapitre.
 - **Ventre du T-rex (secret)** : décor rouge, côtes en guise de murs. Tortue géante (10 PV, 3 dégâts) : rentre la tête 0,5 s puis l'allonge de 2 GG vers GG, dans un angle de 180° devant elle, toutes les 3 s. Seuls la tête et le cou se touchent. Morte : **+1 cœur** (3 max), une seule fois par sauvegarde.
 - **Compagnon trouvé** : message en fin de chapitre, « va voir l'arbre de Gron Gron ».
@@ -105,6 +105,7 @@ Copie exacte du chapitre 1, sans compagnon à trouver : sert à tester le compag
 
 ## 8. Compagnon
 - Chapitre 1 : bébé tigre à dents de sabre. Il suit Gron Gron partout, à la vitesse de GG. Immortel pour l'instant.
+- Réglages dans l'onglet Compagnon du bestiaire : vitesse (1), vitesse après achat (1,3), pièces rapportées (1 au départ, 3 max), prix des achats (100), dernier chapitre valide (3). [FAIT]
 - Quand GG tue un ennemi, il va chercher la pièce et la ramène ; dès qu'il l'a prise, elle ne disparaît plus.
 - Son arbre (rond à côté de GG dans l'arbre du personnage, visible une fois trouvé) : ramène 2 pièces (100), 3 pièces (100), plus rapide (100), **ramène les objets** (100 : lance plantée, cœur du secret, objets au sol).
 - [IDÉE, 21/12] Durée de vie : le compagnon ne vaut que pour quelques chapitres. Arrivé au chapitre 3 ou 4, il disparaît et on peut en trouver un nouveau. On récupère l'ancien en refaisant sa mission (ex. G3 du chapitre 1). À tester : faut-il le garder ou non ? Nom à lui donner. Évolue avec les époques (tigre/loup → chien → drone).
@@ -112,20 +113,20 @@ Copie exacte du chapitre 1, sans compagnon à trouver : sert à tester le compag
 ## 9. Arbre d'évolution
 Règles d'affichage :
 - Écran principal = **arbre des armes** autour de GG. Clic sur GG = **arbre du personnage** (bouton Sortie pour revenir).
-- Chaque branche montre le rond en cours (achat suivant, prix sous le rond) et **un seul point grisé** pour la suite. À l'achat, le rond est absorbé et le point grisé devient le rond en cours. Branche qui se divise = 2 points. [À FAIRE : affichage encore 50 % plus petit.]
-- Infobulle au survol : effet et **dégâts** (pas le prix, déjà sous le rond). [À FAIRE]
-- Titres sur deux lignes : « ARBRE DES COMPÉTENCES », puis « ARMES », « GRON GRON » ou « COMPAGNON ». Présentation plus soignée (alignements, espacements). [À FAIRE]
+- Chaque branche montre le rond en cours (achat suivant, prix sous le rond) et **un seul point grisé** pour la suite. À l'achat, le rond est absorbé et le point grisé devient le rond en cours. Branche qui se divise = 2 points. Le niveau de la branche (ex. 7/11) est affiché en petit. Survol du point grisé : ce qui vient ensuite. Zone de l'arbre resserrée. [FAIT]
+- Infobulle au survol : effet et **dégâts** (pas le prix, déjà sous le rond). [FAIT]
+- Titres sur deux lignes : « ARBRE DES COMPÉTENCES », puis « ARMES », « GRON GRON » ou « COMPAGNON ». Présentation plus soignée (alignements, espacements, cadre des armes portées). [FAIT]
 - Bouton par arme pour la mettre sur le clic gauche ou droit.
 - Prix réglables dans l'onglet Armes du bestiaire.
 
 ### Arbre des armes (prix en pièces)
 | Branche | Achats |
 |---|---|
-| De loin | +1 caillou en l'air : 20, 25, 30 (4 max) → Couteaux 35 (remplacent les cailloux, 3 dégâts, portée +35 %) → +1 couteau : 40, 45, 50 → Fronde 60, 70, 80 (1, 2 puis 3 pierres d'un coup, en éventail) [À FAIRE : niveaux 2 et 3] → Arc 90 [aujourd'hui 80] |
+| De loin | +1 caillou en l'air : 20, 25, 30 (4 max) → Couteaux 35 (remplacent les cailloux, 3 dégâts, portée +35 %) → +1 couteau : 40, 45, 50 → Fronde 60, 70, 80 (1, 2 puis 3 pierres d'un coup, en éventail) → Arc 90 |
 | De près | Massue 20 (gratuite si fabriquée) → massue à dents 40 → hache en pierre polie 60 (plus rapide) → gros marteau 80 (étourdit les ennemis autour) |
 | Lance | Lance 20 (gratuite si trouvée au nid) → Propulseur 50 (débloqué par l'os : portée et dégâts ×2) |
 
-[À FAIRE : bug, la branche de loin affiche « Couteaux » au lieu du nom de l'étape suivante (Fronde).]
+Le nom écrit sur chaque branche est celui de l'achat suivant. [FAIT]
 
 ### Arbre du personnage
 | Branche | Achats |
@@ -137,7 +138,7 @@ Règles d'affichage :
 | Cœurs | +1 cœur : 1 000 (3 cœurs max) |
 | Compagnon | voir section 8 |
 
-- Frise des âges [À FAIRE] : mettre à jour le tableau des lignées d'armes avec cet arbre (cailloux → couteaux → fronde 1-2-3 → arc ; massue → massue à dents → hache polie → marteau ; lance → propulseur). Artifact + copie du dépôt, version de la frise +1.
+- Frise des âges [FAIT, frise v10] : section « Arbre des armes du jeu » avec cet arbre (cailloux → couteaux → fronde 1-2-3 → arc ; massue → massue à dents → hache polie → marteau ; lance → propulseur).
 
 ## 10. Armes : valeurs actuelles (bestiaire)
 Portée en GG (24 px), vitesse du projectile en GG (70 px/s), cadence = secondes entre 2 coups.
@@ -147,8 +148,8 @@ Portée en GG (24 px), vitesse du projectile en GG (70 px/s), cadence = secondes
 | Bâton | 1 | 1,5 | non | – | 1/1 | 0,36 | 0 | 0 |
 | Cailloux | 1 | 5,3 | oui | 2,3 | 1/4 | 0,35 | 20 | 5 |
 | Couteaux | 3 | 7,2 | oui | 2,3 | 1/4 | 0,35 | 35 | 5 |
-| Fronde | 4 | 8,5 | oui | 3 | 1/4 | 0,4 | 60 | 0 |
-| Arc | 5 | 10 | oui | 4 | 1/4 | 0,45 | 80 | 0 |
+| Fronde | 4 | 8,5 | oui | 3 | 1/4 | 0,4 | 60 | 10 |
+| Arc | 5 | 10 | oui | 4 | 1/4 | 0,45 | 90 | 0 |
 | Massue | 3 | 1,5 | non | – | 1/1 | 0,4 | 20 | 0 |
 | Massue à dents | 5 | 1,5 | non | – | 1/1 | 0,4 | 40 | 0 |
 | Hache en pierre polie | 6 | 1,6 | non | – | 1/1 | 0,3 | 60 | 0 |
@@ -156,7 +157,7 @@ Portée en GG (24 px), vitesse du projectile en GG (70 px/s), cadence = secondes
 | Lance | 6 | 8 | oui | 3,3 | 1/1 | 0,5 | 20 | 0 |
 | Propulseur (lance) | 12 | 16 | oui | 4,5 | 1/1 | 0,5 | 50 | 0 |
 
-Coups de massue et de bâton : animation 20 % plus rapide (fait). [À FAIRE : fronde à 70 et 80 pour les niveaux 2 et 3, arc à 90.]
+Coups de massue et de bâton : animation 20 % plus rapide. Fronde : 60, puis 70 et 80 pour les niveaux 2 et 3 (+10 par achat) ; arc 90. [FAIT]
 
 ## 11. Ennemis : valeurs actuelles (bestiaire)
 Taille et vitesse en GG ; dégâts en cœurs ; attaque = secondes entre 2 attaques ; stun = ralenti % / durée s.
@@ -179,7 +180,7 @@ Taille et vitesse en GG ; dégâts en cœurs ; attaque = secondes entre 2 attaqu
 | T-rex (boss) | Ch.1 M3 | 2 | 30 | 5 | 1,2 | 2 | 10 | 0 |
 | Tortue géante (boss) | Ch.1 secret | 2 | 10 | 3 | 0,5 | 3 | 5 | 0 |
 
-Pièces réelles = pièces de base × multiplicateur du chapitre. [À FAIRE : champ « apparition » = 1 s pour tous.]
+Pièces réelles = pièces de base × multiplicateur du chapitre. Champ « apparition » = 1 s pour tous. [FAIT]
 
 ## 12. Bestiaire (pages séparées)
 - **Page développeur** : tous les réglages des ennemis (onglet Ennemis) et des armes (onglet Armes), modifiables sans mise à jour du jeu ; bouton Exporter pour les rendre définitifs.
@@ -200,6 +201,6 @@ Pièces réelles = pièces de base × multiplicateur du chapitre. [À FAIRE : ch
 - Structure des chapitres : chaque chapitre a une forme (carré 3×3, « 8 », « 9 »…), chaque case est un stage.
 
 ## 15. Historique des versions
-v1–v3 prototype (15/12) · v4–v9 prologue refait, falaise, nid, vaisseau (16–18/12) · v10 jeu découpé en modules (19/12) · v10.1 arbres séparés, chapitre 1 en 3 stages · v11 prologue à 2 chemins (marais, carrière) · v11.1 escaliers, volcan, frise v8 · v12 cœurs, progression, chapitre 1 en carte 3×3, chapitre 2, compagnon, bestiaire (21/12) · **v12.1** bestiaire branché, nouvelles armes, ralenti, Frogger varié, ventre du T-rex, boutons groupés (21/12 soir).
+v1–v3 prototype (15/12) · v4–v9 prologue refait, falaise, nid, vaisseau (16–18/12) · v10 jeu découpé en modules (19/12) · v10.1 arbres séparés, chapitre 1 en 3 stages · v11 prologue à 2 chemins (marais, carrière) · v11.1 escaliers, volcan, frise v8 · v12 cœurs, progression, chapitre 1 en carte 3×3, chapitre 2, compagnon, bestiaire (21/12) · v12.1 bestiaire branché, nouvelles armes, ralenti, Frogger varié, ventre du T-rex, boutons groupés (21/12 soir) · **v12.2** règle d'apparition, arbre des compétences refait (titres, point grisé, infobulle avec dégâts, fronde 1-2-3), un seul os, G3 et grotte plus lisibles, rochers aléatoires, onglet Compagnon branché (21/12 nuit).
 
 Jeu en ligne : https://poubellemac.github.io/GaFab/gron-gron/ (compte GitHub : poubellemac).

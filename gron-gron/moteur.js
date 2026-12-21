@@ -1,5 +1,5 @@
 const cv=document.getElementById('c'),X=cv.getContext('2d');X.imageSmoothingEnabled=false;
-const W=384,H=288,VER='v12.1';
+const W=384,H=288,VER='v12.2';
 const FL={x0:32,x1:352,y0:66,y1:256};// zone où l'on marche
 const DOOR={x0:168,x1:216};
 // ---------- palettes ----------
@@ -171,6 +171,12 @@ function gainCoin(){coins++;stats.coins++}
 function kill(id){stats.kills++;if(id)try{window.GGB&&GGB.tue(id)}catch(e){}}
 function seen(id){try{window.GGB&&GGB.vu(id)}catch(e){}}
 // réglage d'un ennemi lu dans le bestiaire (bestiaire/donnees.js), avec une valeur par défaut si le fichier manque
+// RÈGLE ABSOLUE (v12.2) : un ennemi qui apparaît reste immobile et inoffensif pendant « apparition » s (1 s, bestiaire),
+// et n'apparaît jamais à moins de SPAWN_MIN px (2,5 GG) de Gron Gron.
+const SPAWN_MIN=60;
+function APP(e){return BP(e.id||'?','apparition',1)}
+function farFrom(x,y){const h=S&&S.hero;return !h||Math.hypot(x-h.x,y-h.y)>=SPAWN_MIN}
+function calmDraw(o){if(o.e&&o.e.calm>0){X.save();X.globalAlpha=(T*8|0)%2?.35:.75;o.d();X.restore()}else o.d()}
 function BP(id,k,d){try{if(window.GGB&&GGB.p){const v=GGB.p(id,k);if(v!==undefined&&v!==null&&v!==''&&!isNaN(v))return +v}}catch(e){}return d}
 // ---------- cœurs ----------
 // 1 cœur au départ, +1 par achat dans l'arbre (100 pièces), +1 au stage secret du chapitre 1 ; 3 au maximum
@@ -228,7 +234,7 @@ function aimDir(h){let dx=mouse.x-h.x,dy=mouse.y-(h.y-10),dl=Math.hypot(dx,dy);i
 const MASSUE_R=36;
 function chFire(h,targets,hit){if(h.cd>0||(h.roll>0&&!can('rtir'))||S.noShoot)return;if(S.spearInHand===undefined)S.spearInHand=true;
  for(let i=0;i<2;i++){if(!(i?btnR:btnL))continue;const w=slotW(i);if(!w||(w==='lance'&&!S.spearInHand))continue;const[fx,fy]=aimDir(h),ang=Math.atan2(fy,fx);h.thr0=performance.now();h.tang=ang;
-  if(w==='pierre'){if(!stoneOk())continue;const v=stoneSpd();S.stones.push({x:h.x+fx*8,y:h.y-4+fy*6,z:0,vx:fx*v,vy:fy*v,dist:0,b:0,k:rangedId()});h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
+  if(w==='pierre'){if(!stoneOk())continue;const v=stoneSpd();const k=rangedId(),nv=k==='fronde'?1+(can('f2')?1:0)+(can('f3')?1:0):1;for(let j=0;j<nv;j++){const a=ang+(j-(nv-1)/2)*.2;S.stones.push({x:h.x+fx*8,y:h.y-4+fy*6,z:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v,dist:0,b:0,k})}/* fronde 2 et 3 : 2 ou 3 pierres d'un coup, en éventail */h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
   else if(w==='lance'){S.spearInHand=false;const v=lanceSpd();S.spearObj={x:h.x,y:h.y-8,vx:fx*v,vy:fy*v,dist:0,fly:true,ang};h.cd=.5;if(!h.air)h.stop=can('marche')?0:.3;beep(300,.2,'sawtooth',.05,900)}
   else{const m=meleeId(),R=wv(MW,m,1)*24;h.swing={t:m==='hache'?.15:.2,d:m==='hache'?.15:.2,ang,kind:m,R};h.cd=wv(MW,m,3);if(!h.air)h.stop=can('marche')?0:.2;beep(200,.12,'triangle',.06,80);
    const hitL=[];for(const e of targets()){const dx=e.x-h.x,dy=e.y-6-(h.y-8),d=Math.hypot(dx,dy);if(d<R+e.r&&dx*fx+dy*fy>=-2){hitL.push(e);hit(e,wv(MW,m,0),fx,fy)}}

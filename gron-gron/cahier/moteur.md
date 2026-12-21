@@ -81,3 +81,7 @@ Toutes les notes « Prochaine version » ci-dessus sont codées. Choix de Claude
 
 ### Chapitre 2 : résistance des ennemis (21/12 22h20, NE PAS CODER)
 - ABANDONNÉ (Gaël, 21/12 22h21) : pas de multiplicateur de PV par chapitre. Chaque ennemi garde une seule valeur de PV, réglée dans le bestiaire (les animaux changent d'un univers à l'autre).
+
+## v12.2 (codé le 21/12, nuit)
+- Règle absolue d'apparition : `APP(e)` = BP(id,'apparition',1). Quand `emerge` finit (vagues, crocodile qui sort de l'eau) ou à l'entrée d'une salle du chapitre 1, `e.calm` = 1 s : l'ennemi ne bouge pas, n'attaque pas, ne blesse pas ; il clignote (`calmDraw`) et peut déjà être touché. `farFrom(x,y)` : un ennemi n'apparaît jamais à moins de `SPAWN_MIN` = 60 px (2,5 GG) de Gron Gron (`spawnDino`, `spawnEdge`, `spawnCroc`). Non concernés : boss qui entrent, têtes de dino de la falaise (déjà annoncées 2 s avant).
+- Fronde 2 et 3 : 2 ou 3 pierres d'un coup, en éventail (écart 0,2 rad).

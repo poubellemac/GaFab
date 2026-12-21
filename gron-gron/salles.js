@@ -2,9 +2,9 @@ function placeRocks(nn){const n=nn||1+(Math.random()<.5?1:0),R=[];let tries=0;wh
 function startStage(kind){kind=kind||'jungle';applySkin();S={kind,waves:kind==='carriere'?[2,3,4]:[1,2,3],total:kind==='carriere'?9:6,hero:{x:192,y:228,z:0,vz:0,face:'up',walk:0,cd:0,stop:0,roll:0,rcd:0,air:false,dbl:false,jvx:0,jvy:0},stones:[],spits:[],en:[],items:[],coinsOnFloor:[],parts:[],rocks:kind==='marais'?[]:placeRocks(kind==='carriere'?3:0),wave:0,killed:0,spawnT:1.2,door:false,smoke:[]};
  state='intro';T=0;caption='';enterStage()}
 // ---------- ennemis : petits dinos cracheurs ----------
-function spawnDino(){const s=Math.random()*3|0;let x,y,tx,ty;
- if(s===0){x=14;y=90+Math.random()*150;tx=44;ty=y}else if(s===1){x=370;y=90+Math.random()*150;tx=340;ty=y}else{x=40+Math.random()*300;if(Math.abs(x-192)<30)x+=60;y=50;tx=x;ty=78}
- S.en.push({x,y,tx,ty,r:6,hp:(CH&&CH.dinoHp)||BP('dino_cracheur',S.kind==='carriere'?'pv_carriere':'pv',S.kind==='carriere'?3:1),sp:20,emerge:.9,flash:0,face:1,ai:'walk',aiT:1.5+Math.random()*1.5,ang:0});puff(x,y,'v',10);beep(120,.15,'sawtooth',.03);seen('dino_cracheur')}
+function spawnDino(){let x,y,tx,ty,n=0;do{const s=Math.random()*3|0;
+ if(s===0){x=14;y=90+Math.random()*150;tx=44;ty=y}else if(s===1){x=370;y=90+Math.random()*150;tx=340;ty=y}else{x=40+Math.random()*300;if(Math.abs(x-192)<30)x+=60;y=50;tx=x;ty=78}}while(!farFrom(tx,ty)&&++n<15);
+ S.en.push({id:'dino_cracheur',x,y,tx,ty,r:6,hp:(CH&&CH.dinoHp)||BP('dino_cracheur',S.kind==='carriere'?'pv_carriere':'pv',S.kind==='carriere'?3:1),sp:20,emerge:.9,flash:0,face:1,ai:'walk',aiT:1.5+Math.random()*1.5,ang:0});puff(x,y,'v',10);beep(120,.15,'sawtooth',.03);seen('dino_cracheur')}
 function hurt(e,fx,fy,dmg){e.hp-=dmg||stoneDmg();e.flash=.15;stun(e,e.croc?'crocodile':'dino_cracheur');e.x+=fx*4;e.y+=fy*4;beep(e.hp>0?300:160,.08,'square',.05,60);puff(e.x,e.y-6,'y',e.hp>0?4:12);
  if(e.hp<=0){kill(e.croc?'crocodile':'dino_cracheur');S.en.splice(S.en.indexOf(e),1);S.killed++;S.coinsOnFloor.push({x:e.x,y:e.y,t:0,vz:60,z:0});
   if(S.killed>=S.total&&CH.id){S.door=true;beep(600,.1,'square',.05);say('Salle vidée ! Prends l\'escalier en haut.',3)}else if(S.killed>=S.total){const k=S.kind==='marais'?'lien':S.kind==='carriere'?'pierre':'stick';S.items.push({kind:k,x:clamp(e.x,50,330),y:clamp(e.y,90,240),t:0});say('Le dernier ennemi lâche '+ITEMS[k].a+' ! Ramasse-le pour ouvrir le passage.',4)}else if(!S.en.length)S.spawnT=1}}
@@ -94,7 +94,7 @@ const st4={
  start(){if(!SPR.alien){SPR.alien=alien(0);SPR.alienCut=alien(1);SPR.grey=spr(greyRows4,{o:'a'})}
   applySkin();S={stageN:4,hero:{x:192,y:236,z:0,vz:0,face:'up',walk:0,cd:0,stop:0,roll:0,rcd:0,air:false,dbl:false,jvx:0,jvy:0},stones:[],lasers:[],coinsOnFloor:[],parts:[],rocks:[],en:[],items:[],
    spearInHand:hasSpear,spearObj:null,wave:0,killed:0,spawnT:1.4,doorT:0,boss:null,phase:'waves'};state='intro';T=0;caption='';enterStage()},
- spawnGreys(n){for(let i=0;i<n;i++)S.en.push({x:192+(i-(n-1)/2)*12,y:34,tx:192+(i-(n-1)/2)*60,ty:86,r:6,hp:BP('petit_gris','pv',5),sp:20,emerge:1+i*.2,flash:0,ai:'walk',aiT:2+Math.random()*1.5,ang:0});S.doorT=1.8;beep(90,.4,'sawtooth',.04,60);seen('petit_gris')},
+ spawnGreys(n){for(let i=0;i<n;i++)S.en.push({id:'petit_gris',x:192+(i-(n-1)/2)*12,y:34,tx:192+(i-(n-1)/2)*60,ty:86,r:6,hp:BP('petit_gris','pv',5),sp:20,emerge:1+i*.2,flash:0,ai:'walk',aiT:2+Math.random()*1.5,ang:0});S.doorT=1.8;beep(90,.4,'sawtooth',.04,60);seen('petit_gris')},
  hitEnemy(e,dmg,vx,vy,bounced){e.hp-=dmg;e.flash=.15;if(e!==S.boss)stun(e,'petit_gris');puff(e.x,e.y-6,'c',e.hp>0?4:12);beep(e.hp>0?300:160,.08,'square',.05,60);
   if(bounced){S.coinsOnFloor.push({x:e.x+8,y:e.y,t:0,z:0,vz:80});say('Touché par rebond : pièce d\'or bonus !',1.5)}
   if(e===S.boss){if(e.hp<=0){kill('grand_gris');if(CH.id)chapterDone();else startCut4(false)}return}
@@ -130,7 +130,7 @@ const st4={
     if(!CH.id&&(S.spearInHand||S.spearObj)){startCut4(true);return}this.spawnGreys(2);say('Le chef des aliens sort du vaisseau !',2);beep(70,.8,'sawtooth',.05,40)}}
   // petits gris : marchent, visent 1 s, tirent un laser (portée 1/2 salle)
   const laser=(x,y,ang,len,w)=>{S.lasers.push({x,y,ang,len,w,t:.3});const vx=Math.cos(ang),vy=Math.sin(ang),px=h.x-x,py=h.y-8-y,al=px*vx+py*vy,pe=Math.abs(px*vy-py*vx);if(al>0&&al<len&&pe<w/2+5&&h.z<6)hurtHero(len>=500?100:1)};
-  for(const e of S.en){e.flash-=dt;if(e.emerge>0){e.emerge-=dt;e.x+=(e.tx-e.x)*Math.min(1,dt*3);e.y+=(e.ty-e.y)*Math.min(1,dt*3);if(e.emerge<0)e.emerge=0;continue}
+  for(const e of S.en){e.flash-=dt;if(e.emerge>0){e.emerge-=dt;e.x+=(e.tx-e.x)*Math.min(1,dt*3);e.y+=(e.ty-e.y)*Math.min(1,dt*3);if(e.emerge<=0){e.emerge=0;e.calm=APP(e)}continue}if(e.calm>0){e.calm-=dt;continue}
    const x0=e.x,y0=e.y,dx=h.x-e.x,dy=h.y-e.y,d=Math.hypot(dx,dy)||1;e.aiT-=dt;
    if(e.ai==='walk'){e.x+=dx/d*e.sp*dt;e.y+=dy/d*e.sp*dt;if(e.aiT<=0){e.ai='aim';e.aiT=1;e.ang=Math.atan2(h.y-8-(e.y-6),h.x-e.x);beep(500,1,'sine',.02,1100)}}
    else if(e.ai==='aim'&&e.aiT<=0){laser(e.x,e.y-6,e.ang,W/2,4);e.ai='walk';e.aiT=2.5+Math.random()*1.5;beep(1400,.2,'sawtooth',.04,300)}
@@ -149,12 +149,12 @@ const st4={
  draw(){X.drawImage(CH.room?CH.room(S.doorT>0):shipRoom(S.doorT>0?'open':'closed'),0,0);
   for(const c of S.coinsOnFloor){if(c.t>7&&(c.t*(c.t>9?16:8)|0)%2)continue;shadow(c.x,c.y+3,8,.25);X.drawImage(SPR.coin[(c.t*8|0)%4],c.x-4|0,c.y-6-c.z|0)}
   const sp=S.spearObj;if(sp&&!sp.fly&&!CH.id){X.save();X.translate(sp.x|0,sp.y|0);X.rotate(sp.ang);X.globalAlpha=.3;X.fillStyle='#000';X.fillRect(-16,2,24,2);X.globalAlpha=1;X.rotate(-.9*Math.sign(Math.cos(sp.ang)||1));weapon(-22,18,true);X.restore();if((T*3|0)%2){X.fillStyle=P.w;X.fillRect(sp.x+3|0,sp.y-14|0,1,1)}}
-  const L=[];for(const e of S.en)L.push({y:e.y,d:()=>{shadow(e.x,e.y+1,12,.3);if(e.flash>0&&(T*30|0)%2)return;X.drawImage(SPR.grey,e.x-6|0,e.y-12|0);
+  const L=[];for(const e of S.en)L.push({y:e.y,e,d:()=>{shadow(e.x,e.y+1,12,.3);if(e.flash>0&&(T*30|0)%2)return;X.drawImage(SPR.grey,e.x-6|0,e.y-12|0);
    if(e.ai==='aim'){const k=1-e.aiT;X.globalAlpha=.25+.4*k;X.strokeStyle=P.e;X.setLineDash([2,3]);X.beginPath();X.moveTo(e.x,e.y-6);X.lineTo(e.x+Math.cos(e.ang)*W/2,e.y-6+Math.sin(e.ang)*W/2);X.stroke();X.setLineDash([]);X.fillStyle=P.e;X.beginPath();X.arc(e.x,e.y-6,1+k*3,0,7);X.fill();X.globalAlpha=1}}});
   const b=S.boss;if(b&&b.hp>0&&S.phase==='boss')L.push({y:b.y,d:()=>{shadow(b.x,b.y+4,28,.3);if(!(b.flash>0&&(T*30|0)%2))X.drawImage(SPR.alien,b.x-24|0,b.y-44|0);
    if(b.ai==='charge'){const k=1-b.aiT/1.5,gx=b.x+Math.cos(b.ang)*18,gy=b.y-14+Math.sin(b.ang)*18;X.globalAlpha=.4*k;X.strokeStyle=P.e;X.setLineDash([2,4]);X.beginPath();X.moveTo(gx,gy);X.lineTo(gx+Math.cos(b.ang)*500,gy+Math.sin(b.ang)*500);X.stroke();X.setLineDash([]);X.globalAlpha=.4+.6*k;X.fillStyle=P.e;X.beginPath();X.arc(gx,gy,2+k*6,0,7);X.fill();X.globalAlpha=1}}});
   const h=S.hero;L.push({y:h.y+.5,d:()=>{if(state==='dead'){if(T<.6)drawHero(h,(T*20|0)%2)}else drawHero(h,false)}});
-  L.sort((a,c)=>a.y-c.y).forEach(o=>o.d());
+  L.sort((a,c)=>a.y-c.y).forEach(calmDraw);
   for(const l of S.lasers){X.save();X.translate(l.x,l.y);X.rotate(l.ang);X.globalAlpha=Math.min(1,l.t/.15);X.fillStyle=P.d;X.fillRect(0,-l.w/2,l.len,l.w);X.fillStyle=P.e;X.fillRect(0,-l.w/4,l.len,l.w/2);X.restore();X.globalAlpha=1}
   if(sp&&sp.fly&&!CH.id){X.save();X.translate(sp.x|0,sp.y|0);X.rotate(sp.ang);weapon(-20,20,true);X.restore()}
   if(CH.id)spearDraw();swingDraw(h);
@@ -183,11 +183,11 @@ function crocFrames(){if(SPR.croc)return SPR.croc;const R=['1','q','g'];
  return SPR.croc=[0,1].map(f=>{const g=grid(26,12);for(let x=0;x<6;x++){dot(g,x,6,'q');if(x>1)dot(g,x,7,'1')}ell(g,12,6,8,3.2,R);ell(g,21,6.5,4.5,2,R);dot(g,25,6,'q');dot(g,25,7,'q');
   dot(g,18,3,'Y');dot(g,19,3,'o');dot(g,22,8,'w');dot(g,24,8,'w');for(const x of[7,10,13,16])dot(g,x,3,'1');
   const L=f?[[8,9],[7,10],[15,9],[16,10]]:[[8,9],[9,10],[15,9],[14,10]];for(const[x,y]of L)dot(g,x,y,'q');return spr(outline(g))})}
-function spawnCroc(){crocFrames();const s=Math.random()*2|0,x=s?60:324,y=110+Math.random()*110;
- seen('crocodile');S.en.push({croc:1,x,y,tx:x,ty:y,r:8,hp:BP('crocodile','pv',3),sp:22,emerge:.9,flash:0,face:1,ai:'walk',aiT:2+Math.random()*2,dive:0,bub:0});puff(x,y,'S',10);beep(110,.2,'sine',.04,60)}
+function spawnCroc(){crocFrames();const s=Math.random()*2|0;let x=s?60:324,y=110+Math.random()*110;if(!farFrom(x,y))x=x===60?324:60;
+ seen('crocodile');S.en.push({id:'crocodile',croc:1,x,y,tx:x,ty:y,r:8,hp:BP('crocodile','pv',3),sp:22,emerge:.9,flash:0,face:1,ai:'walk',aiT:2+Math.random()*2,dive:0,bub:0});puff(x,y,'S',10);beep(110,.2,'sine',.04,60)}
 function crocStep(e,h,dt,dx,dy,d){
  if(e.dive>0){e.dive-=dt;e.x+=dx/d*e.sp*1.1*dt;e.y+=dy/d*e.sp*1.1*dt;e.bub-=dt;if(e.bub<=0){e.bub=.12;S.parts.push({x:e.x+Math.random()*8-4,y:e.y-2,vx:0,vy:-10,t:.5,c:'L'})}
-  if(e.dive<=0){e.dive=0;puff(e.x,e.y-4,'S',8);beep(200,.15,'sine',.04,400);e.aiT=2+Math.random()*1.5}}
+  if(e.dive<=0){e.dive=0;e.calm=APP(e);puff(e.x,e.y-4,'S',8);beep(200,.15,'sine',.04,400);e.aiT=2+Math.random()*1.5}}
  else{e.x+=dx/d*e.sp*dt;e.y+=dy/d*e.sp*dt;if(e.aiT<=0){e.dive=2.5;puff(e.x,e.y-4,'S',8);beep(300,.2,'sine',.04,120)}}
  e.x=clamp(e.x,FL.x0,FL.x1);e.y=clamp(e.y,FL.y0,FL.y1);pushOut(e,e.r);if(!e.dive&&d<e.r+8&&h.z<6)hurtHero(1)}
 function drawCroc(e){if(e.dive>0)return;shadow(e.x,e.y+1,18,.3);if(e.flash>0&&(T*30|0)%2)return;X.save();X.translate(e.x|0,e.y|0);if(e.face<0)X.scale(-1,1);X.drawImage(crocFrames()[(T*4|0)%2],-13,-11);X.restore()}
@@ -227,7 +227,7 @@ const jungle={
  // vagues : 1, puis 2, puis 3
  if(S.wave<S.waves.length&&S.en.length===0&&S.killed<S.total){S.spawnT-=dt;if(S.spawnT<=0){const n=S.waves[S.wave];S.wave++;say('Vague '+S.wave+' / '+S.waves.length,1.5);for(let i=0;i<n;i++)(S.kind==='marais'?spawnCroc:spawnDino)()}}
  // dinos
- for(const e of S.en){e.flash-=dt;if(e.emerge>0){e.emerge-=dt;e.x+=(e.tx-e.x)*Math.min(1,dt*3);e.y+=(e.ty-e.y)*Math.min(1,dt*3);if(e.emerge<0)e.emerge=0;continue}
+ for(const e of S.en){e.flash-=dt;if(e.emerge>0){e.emerge-=dt;e.x+=(e.tx-e.x)*Math.min(1,dt*3);e.y+=(e.ty-e.y)*Math.min(1,dt*3);if(e.emerge<=0){e.emerge=0;e.calm=APP(e)}continue}if(e.calm>0){e.calm-=dt;continue}
   const x0=e.x,y0=e.y,dx=h.x-e.x,dy=h.y-e.y,d=Math.hypot(dx,dy)||1;e.face=dx<0?-1:1;e.aiT-=dt;
   if(e.croc){crocStep(e,h,dt,dx,dy,d);slowFix(e,x0,y0,dt);continue}
   if(e.ai==='walk'){e.x+=dx/d*e.sp*dt;e.y+=dy/d*e.sp*dt;if(e.aiT<=0&&d<170){e.ai='aim';e.aiT=.6;e.ang=Math.atan2(h.y-6-(e.y-8),h.x-e.x);beep(250,.3,'sine',.03,500)}}
@@ -254,9 +254,9 @@ const jungle={
  for(const c of S.coinsOnFloor){if(c.t>7&&(c.t*(c.t>9?16:8)|0)%2)continue;shadow(c.x,c.y+3,8,.25);X.drawImage(SPR.coin[(c.t*8|0)%4],c.x-4|0,c.y-6-c.z|0)}
  // tout ce qui a une profondeur, trié par y
  const L=[];for(const k of S.rocks)L.push({y:k.y+6,d:()=>{shadow(k.x,k.y+8,28,.3);X.drawImage(SPR.rock[k.v],k.x-15|0,k.y-14|0)}});
- for(const e of S.en)L.push({y:e.y,d:()=>{if(e.croc){drawCroc(e);return}shadow(e.x,e.y+1,12,.3);if(e.flash>0&&(T*30|0)%2)return;const img=e.ai==='aim'?SPR.dino[2]:SPR.dino[(T*5|0)%2];X.save();X.translate(e.x|0,e.y|0);if(e.face<0)X.scale(-1,1);X.drawImage(img,-8,-15);X.restore();if(e.ai==='aim'&&(T*12|0)%2){X.fillStyle=P.Z;X.fillRect(e.x+e.face*8|0,e.y-12|0,2,2)}}});
+ for(const e of S.en)L.push({y:e.y,e,d:()=>{if(e.croc){drawCroc(e);return}shadow(e.x,e.y+1,12,.3);if(e.flash>0&&(T*30|0)%2)return;const img=e.ai==='aim'?SPR.dino[2]:SPR.dino[(T*5|0)%2];X.save();X.translate(e.x|0,e.y|0);if(e.face<0)X.scale(-1,1);X.drawImage(img,-8,-15);X.restore();if(e.ai==='aim'&&(T*12|0)%2){X.fillStyle=P.Z;X.fillRect(e.x+e.face*8|0,e.y-12|0,2,2)}}});
  const h=S.hero;L.push({y:h.y+.5,d:()=>{if(state==='dead'){if(T<.6)drawHero(h,(T*20|0)%2)}else drawHero(h,false)}});
- L.sort((a,b)=>a.y-b.y).forEach(o=>o.d());
+ L.sort((a,b)=>a.y-b.y).forEach(calmDraw);
  for(const p of S.spits){shadow(p.x,p.y+9,8,.25);X.drawImage(SPR.spit,p.x-4|0,p.y-4|0)}
  spearDraw();swingDraw(h);
  for(const s of S.stones){shadow(s.x,s.y+5,8,.25);stoneDraw(s,s.z/2)}

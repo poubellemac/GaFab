@@ -52,3 +52,7 @@ Toutes les notes « Prochaine version » ci-dessus sont codées. Choix de Claude
 - Os : une fois l'os gagné, les autres squelettes n'en donnent plus (aujourd'hui chaque squelette en donne un, avec message et animation).
 - G3 : les corps des ours (puis squelettes) et les rochers doivent rester visibles au-dessus de l'herbe (aujourd'hui l'herbe les recouvre). Seule exception : le bébé tigre caché.
 - Rochers : seuls les 3 rochers du coin en bas à droite sont fixes. Les 1 ou 2 autres sont placés au hasard à chaque nouvelle partie du chapitre (aujourd'hui toujours au même endroit, car le tirage dépend du nom de la salle). Pendant une même partie, ils gardent leur place.
+
+## v12.2 (codé le 21/12, nuit)
+- Un seul os par sauvegarde. G3 : l'herbe est posée sous les corps, squelettes et rochers ; seule une touffe cache les pieds des personnages. Rochers : les 3 du coin fixes, les autres tirés au hasard à chaque nouvelle partie du chapitre (`C1.seed`). Grotte D3 : flèches de sortie et yeux rouges des chauves-souris dessinés au-dessus du noir (`exitArrows`).
+- Ennemis présents à l'entrée d'une salle : 1 s immobiles et inoffensifs (règle d'apparition).

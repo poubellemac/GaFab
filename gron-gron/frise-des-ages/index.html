@@ -46,7 +46,7 @@ footer{color:var(--mut);font-size:14px}
 @media(prefers-reduced-motion:no-preference){.era{transition:box-shadow .2s}}
 </style></head><body>
 <header>
-<h1>Frise des âges <small class="ver">v9 · 19/12/2026</small></h1>
+<h1>Frise des âges <small class="ver">v10 · 21/12/2026</small></h1>
 <p>Outil de développement Gron Gron (<a href="#lignees" style="color:var(--acc)">lignées d’armes du jeu</a>) : de la première pierre taillée au futur, ce que chaque époque a inventé et avec quoi on s'y battait. Clique une époque sur la frise pour aller à sa fiche. Échelle logarithmique : plus on remonte, plus le temps est compressé.</p>
 <div class="scroll fr"><svg id="frise" role="img" aria-label="Frise chronologique des âges"></svg></div>
 <p class="glisse">← Glisse la frise et les tableaux avec le doigt →</p>
@@ -54,7 +54,13 @@ footer{color:var(--mut);font-size:14px}
 <button id="f-all" aria-pressed="true">Tout</button><button id="f-dec" aria-pressed="false">Découvertes</button><button id="f-arm" aria-pressed="false">Armes</button><button id="f-ene" aria-pressed="false">Ennemis</button>
 </div>
 </header>
-<main><section id="lignees"><h2 class="sec">Lignées d’armes du jeu</h2><p class="mut">Les 13 classes d’armes et leur version à chaque époque. Case pleine = nouvelle arme ; trait = l’arme précédente reste en service. Pistes de conception, pas d’exactitude historique stricte.</p><div class="scroll"><table class="mx" id="mx"></table></div></section><h3 class="sub">Préhistoire : deux branches, silex et os</h3><p class="mut">Les deux matériaux coexistent : la pierre taillée d’abord (−3,3 Ma), l’os travaillé surtout à partir de −90 000 (harpons d’Afrique) puis −40 000 (aiguilles, sagaies). Piste : deux branches de l’arbre d’évolution qui avancent en parallèle.</p><div class="scroll"><table class="mx so"><thead><tr><th>Branche</th><th><a href="#paleo">Paléo</a></th><th><a href="#meso">Méso</a></th><th><a href="#neo">Néo</a></th></tr></thead><tbody><tr><th>Silex</th><td><span class="nw" style="--c:#8d8a80">Caillou, biface, pointe et couteau de silex</span></td><td><span class="nw" style="--c:#7d9a6a">Microlithes, flèches à pointe de silex</span></td><td><span class="nw" style="--c:#a5874f">Hache polie, poignard de silex</span></td></tr><tr><th>Os</th><td><span class="nw" style="--c:#d8d0b8">Gourdin en os, pointe de sagaie, aiguille à chas</span></td><td><span class="nw" style="--c:#d8d0b8">Harpon barbelé, propulseur en bois de renne</span></td><td><span class="nw" style="--c:#d8d0b8">Poignard et hameçon en os</span></td></tr></tbody></table></div>
+<main><section id="lignees"><h2 class="sec">Lignées d’armes du jeu</h2><p class="mut">Les 13 classes d’armes et leur version à chaque époque. Case pleine = nouvelle arme ; trait = l’arme précédente reste en service. Pistes de conception, pas d’exactitude historique stricte.</p><div class="scroll"><table class="mx" id="mx"></table></div></section><h3 class="sub" id="arbre-jeu">Arbre des armes du jeu (âge de pierre, version 12.2)</h3><p class="mut">Les armes que Gron Gron achète dans l’arbre des compétences, dans l’ordre. Chaque arme remplace la précédente de sa branche.</p>
+<ul class="mut" style="line-height:1.9">
+<li><b>De loin</b> : cailloux (1 à 4 en l’air) → couteaux (1 à 4) → fronde 1, 2 puis 3 (1, 2 puis 3 pierres d’un coup) → arc</li>
+<li><b>De près</b> : bâton → massue → massue à dents → hache en pierre polie → gros marteau (étourdit autour)</li>
+<li><b>Lance</b> : lance (javelot) → propulseur (débloqué par l’os : portée et dégâts ×2)</li>
+</ul>
+<h3 class="sub">Préhistoire : deux branches, silex et os</h3><p class="mut">Les deux matériaux coexistent : la pierre taillée d’abord (−3,3 Ma), l’os travaillé surtout à partir de −90 000 (harpons d’Afrique) puis −40 000 (aiguilles, sagaies). Piste : deux branches de l’arbre d’évolution qui avancent en parallèle.</p><div class="scroll"><table class="mx so"><thead><tr><th>Branche</th><th><a href="#paleo">Paléo</a></th><th><a href="#meso">Méso</a></th><th><a href="#neo">Néo</a></th></tr></thead><tbody><tr><th>Silex</th><td><span class="nw" style="--c:#8d8a80">Caillou, biface, pointe et couteau de silex</span></td><td><span class="nw" style="--c:#7d9a6a">Microlithes, flèches à pointe de silex</span></td><td><span class="nw" style="--c:#a5874f">Hache polie, poignard de silex</span></td></tr><tr><th>Os</th><td><span class="nw" style="--c:#d8d0b8">Gourdin en os, pointe de sagaie, aiguille à chas</span></td><td><span class="nw" style="--c:#d8d0b8">Harpon barbelé, propulseur en bois de renne</span></td><td><span class="nw" style="--c:#d8d0b8">Poignard et hameçon en os</span></td></tr></tbody></table></div>
 <h2 class="sec">Les grands âges</h2><div class="grid" id="grid"></div><h2 class="sec" id="boite">Boîte à chapitres</h2><p class="mut">Des univers et des grands moments de l’histoire qui feraient de bons chapitres. Ils se chevauchent avec les grands âges ; on n’utilisera pas tout. Pointillés = fiction.</p><div class="grid" id="grid2"></div></main>
 <footer>Dates arrondies, repères classiques (Europe et Proche-Orient ; les âges ne commencent pas partout en même temps). Le futur est de la fiction pour le jeu. Sources : Wikipédia FR, articles Préhistoire, Âge du bronze, Âge du fer, Histoire des armes. Lien direct vers une époque : ajoute #id à l'adresse (ex. #fer).</footer>
 <script>
@@ -227,7 +233,7 @@ an:["Créatures aliens", "Vers des sables", "Plantes carnivores"]}];
 const ERA=["paleo","meso","neo","bronze","fer","antiq","ma","modernes","indus","guerres","atom","num","futur"];
 const EC=["Paléo","Méso","Néo","Bronze","Fer","Antiq.","M. Âge","Modernes","Indus.","Guerres","Atome","Numér.","Futur"];
 const LG=[
-["Arme de poing",[[0,"Caillou"],[2,"Fronde"],[6,"Arbalète de poing"],[7,"Pistolet à silex"],[8,"Revolver"],[9,"Pistolet auto"],[12,"Pistolet laser"]]],
+["Arme de poing",[[0,"Caillou, couteaux"],[2,"Fronde"],[6,"Arbalète de poing"],[7,"Pistolet à silex"],[8,"Revolver"],[9,"Pistolet auto"],[12,"Pistolet laser"]]],
 ["Mitraillette",[[1,"Arc"],[5,"Arbalète à répétition (zhuge nu)"],[6,"Orgue à canons"],[8,"Gatling"],[9,"Mitraillette"],[12,"Fusil à plasma"]]],
 ["Fusil d’assaut",[[0,"Propulseur à sagaie"],[1,"Arc"],[6,"Arquebuse"],[7,"Mousquet"],[8,"Fusil"],[10,"Fusil d’assaut"]]],
 ["Fusil à pompe",[[0,"Poignée de cailloux"],[3,"Fronde à grenaille"],[7,"Tromblon"],[8,"Fusil de chasse"],[9,"Fusil à pompe"]]],

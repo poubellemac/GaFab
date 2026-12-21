@@ -22,3 +22,7 @@
 ## Prochaine version (décidé le 21/12, pas encore codé)
 - Dans un chapitre, quand on revient dans un stage déjà terminé, la salle est vide : il n'y a pas de combat à refaire et la sortie est déjà ouverte. La règle vaut pour le chapitre 1 et les suivants.
 - **Cœurs** (21/12) : les ennemis plus petits que Gron Gron font perdre 1 cœur, les plus gros 2 cœurs. Le passage secret mène à un stage secret qui rapporte 1 cœur de plus.
+- **Corps des gros ennemis** (21/12, prologue et chapitre 1 ; « épilogue / stage 1 » dicté, lecture à confirmer) :
+  - un ennemi plus grand que Gron Gron laisse son corps au sol quand il meurt ;
+  - si l'on sort du stage puis qu'on y revient, un squelette remplace le corps ;
+  - quand on refait le chapitre, tout est remis à zéro : plus de corps ni de squelettes.

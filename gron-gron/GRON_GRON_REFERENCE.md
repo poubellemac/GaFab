@@ -2,7 +2,7 @@
 
 Version du document : 2 (21/12/2026), état du jeu : **v12.2**.
 Ce fichier est **la référence unique** pour refaire le jeu, par exemple sous Godot. Il se met à jour au fil de l'eau : on ne le duplique pas. Une ancienne version se renomme en `old_…`.
-Copies : Google Doc https://docs.google.com/document/d/1I88xm_UTABssNvDT9EPATD1CAUKo3w2r5HVbdRDGIec (dossier gafab) et dépôt GitHub `poubellemac/GaFab`, fichier `gron-gron/GRON_GRON_REFERENCE.md`.
+Copies : Google Doc « Gron Gron — cahier des charges complet (référence) » (Drive, dossier gafab) et dépôt GitHub `poubellemac/GaFab`, fichier `gron-gron/GRON_GRON_REFERENCE.md`.
 Le détail technique de la version HTML est dans `gron-gron/cahier/*.md`. Les valeurs chiffrées des ennemis et des armes sont dans `gron-gron/bestiaire/donnees.js`, réglables dans la page développeur du bestiaire.
 
 Légende : **[FAIT]** = codé (v12.2). **[À FAIRE]** = décidé par Gaël, prévu pour la prochaine mise à jour. **[IDÉE]** = gardé pour plus tard.

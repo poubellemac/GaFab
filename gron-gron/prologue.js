@@ -101,27 +101,27 @@ const st2={
   // sortie tout en haut
   if(h.y<22){beep(500,.3,'triangle',.05,900);goNext('falaise');return}
   // tir à 360° vers la souris
-  if(btnL&&h.cd<=0&&h.roll<=0&&stoneOk()){let dx=mouse.x-h.x,dy=mouse.y-(h.y-14),dl=Math.hypot(dx,dy);if(dl<4){dx=h.face;dy=0;dl=1}h.face=dx<0?-1:1;throwStone(h,{x:h.x,y:h.y-14,vx:dx/dl*160,vy:dy/dl*160,dist:0,b:0});h.cd=stoneCd();h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
-  for(const s of S.stones){const px=s.x,py=s.y;s.x+=s.vx*dt;s.y+=s.vy*dt;s.dist+=160*dt;
+  if(btnL&&h.cd<=0&&h.roll<=0&&stoneOk()){let dx=mouse.x-h.x,dy=mouse.y-(h.y-14),dl=Math.hypot(dx,dy);if(dl<4){dx=h.face;dy=0;dl=1}h.face=dx<0?-1:1;throwStone(h,{x:h.x,y:h.y-14,vx:dx/dl*stoneSpd(),vy:dy/dl*stoneSpd(),dist:0,b:0,k:rangedId()});h.cd=stoneCd();h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
+  for(const s of S.stones){const px=s.x,py=s.y;s.x+=s.vx*dt;s.y+=s.vy*dt;s.dist+=Math.hypot(s.vx,s.vy)*dt;
    if(s.x<6||s.x>378){s.vx=-s.vx;s.x=clamp(s.x,6,378);s.b++;beep(900,.03,'square',.02)}
    if(s.y<14){s.vy=-s.vy;s.y=14;s.b++}
    for(const o of S.holes)if(o.bite>0&&Math.abs(s.x-o.x)<13&&Math.abs(s.y-(o.y-14))<11){s.dead=1;headKill(o)}
    if(s.dead)continue;
    if(s.dist>stoneRange()||s.y>H){s.dead=1;puff(s.x,s.y,'r',3);continue}
-   for(const b of S.birds)if(Math.hypot(b.x-s.x,b.y-s.y)<9){s.dead=1;b.hp-=stoneDmg();b.flash=.15;puff(b.x,b.y,'j',10);beep(160,.08,'square',.05,60);
+   for(const b of S.birds)if(Math.hypot(b.x-s.x,b.y-s.y)<9){s.dead=1;b.hp-=stoneDmg();b.flash=.15;stun(b,'oiseau_falaise');puff(b.x,b.y,'j',10);beep(160,.08,'square',.05,60);
     if(b.hp<=0){kill('oiseau_falaise');b.dead=1;S.coinsOnFloor.push({x:b.x,y:b.y,vy:-60,t:0});if(s.b>0){S.coinsOnFloor.push({x:b.x+8,y:b.y,vy:-90,t:0,bonus:1});say('Touché par rebond : pièce d\'or bonus !',1.5)}}break}}
   S.stones=S.stones.filter(s=>!s.dead);
   // coup de bâton / massue (clic droit), en arc devant Gron Gron
-  if(btnR&&h.cd<=0&&h.roll<=0&&prMelee){let dx=mouse.x-h.x,dy=mouse.y-(h.y-14),dl=Math.hypot(dx,dy)||1;const fx=dx/dl,fy=dy/dl,ang=Math.atan2(fy,fx);h.face=fx<0?-1:1;h.swing={t:.25,ang,kind:prMelee};h.cd=.45;h.thr0=performance.now();h.tang=ang;h.stop=.2;beep(200,.12,'triangle',.06,80);
+  if(btnR&&h.cd<=0&&h.roll<=0&&prMelee){let dx=mouse.x-h.x,dy=mouse.y-(h.y-14),dl=Math.hypot(dx,dy)||1;const fx=dx/dl,fy=dy/dl,ang=Math.atan2(fy,fx);h.face=fx<0?-1:1;h.swing={t:.2,d:.2,ang,kind:prMelee};h.cd=wv(MW,prMelee==='massue'?'massue':'baton',3);h.thr0=performance.now();h.tang=ang;h.stop=.2;beep(200,.12,'triangle',.06,80);
    const ok=(x,y,r)=>{const ex=x-h.x,ey=y-(h.y-14);return Math.hypot(ex,ey)<MASSUE_R+r&&ex*fx+ey*fy>=-2};
-   for(const b of S.birds)if(!b.dead&&ok(b.x,b.y,6)){b.hp-=prDmg();b.flash=.15;puff(b.x,b.y,'j',8);beep(160,.08,'square',.05,60);if(b.hp<=0){kill('oiseau_falaise');b.dead=1;S.coinsOnFloor.push({x:b.x,y:b.y,vy:-60,t:0})}}
+   for(const b of S.birds)if(!b.dead&&ok(b.x,b.y,6)){b.hp-=prDmg();b.flash=.15;stun(b,'oiseau_falaise');puff(b.x,b.y,'j',8);beep(160,.08,'square',.05,60);if(b.hp<=0){kill('oiseau_falaise');b.dead=1;S.coinsOnFloor.push({x:b.x,y:b.y,vy:-60,t:0})}}
    for(const o of S.holes)if(o.bite>0&&ok(o.x,o.y-14,10))headKill(o)}
   // oiseaux
   S.birdT-=dt;if(S.birdT<=0&&S.birds.length<3){const side=1;S.birds.push({x:side<0?-12:W+12,y:40+Math.random()*170,dir:-side,hp:1,flash:0,ai:'cruise',t:1.5+Math.random()*1.5,vx:0,vy:0,ph:Math.random()*6});S.birdT=3+Math.random()*1.5;beep(1200,.15,'triangle',.03,1600);seen('oiseau_falaise')}
-  for(const b of S.birds){b.flash-=dt;b.t-=dt;
+  for(const b of S.birds){b.flash-=dt;b.t-=dt;const x0=b.x,y0=b.y;
    if(b.ai==='cruise'){b.x+=b.dir*55*dt;b.y+=Math.sin(T*3+b.ph)*20*dt;if(b.t<=0&&b.x>0&&b.x<W){b.ai='dive';b.t=1.3;const dx=h.x-b.x,dy=h.y-14-b.y,d=Math.hypot(dx,dy)||1;b.vx=dx/d*115;b.vy=dy/d*115;b.dir=dx<0?-1:1;beep(900,.2,'sawtooth',.03,500)}}
    else if(b.ai==='dive'){b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.t<=0){b.ai='cruise';b.t=2+Math.random()*2}}
-   if(b.x<-30||b.x>W+30||b.y<-30||b.y>H)b.dead=1;
+   slowFix(b,x0,y0,dt);if(b.x<-30||b.x>W+30||b.y<-30||b.y>H)b.dead=1;
    if(Math.hypot(b.x-h.x,b.y-(h.y-14))<12)hurtHero(1)}
   S.birds=S.birds.filter(b=>!b.dead);
   // trous à dino : signal 2 s, puis croc à cet endroit

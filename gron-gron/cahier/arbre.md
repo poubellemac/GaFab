@@ -97,3 +97,6 @@ Le bouton « Upgrades » de l'écran de progression ouvre l'arbre des armes. Les
 - Règle : armes de près au moins +50 % de dégâts par rapport aux armes de loin du même niveau.
 - Affichage : arbre 50 % plus petit ; infobulle au survol d'un rond (prix + effet).
 - Lance oubliée dans un stage : elle réapparaît au stage suivant.
+
+## v12.1 (codé le 21/12 soir)
+Toutes les notes « Prochaine version » ci-dessus sont codées. Choix de Claude : prix fronde 60, arc 80, massue à dents 40, hache 60, marteau 80, propulseur 50 (réglables dans l'onglet Armes du bestiaire) ; ralenti appliqué en réduisant le déplacement (les minuteries d'attaque continuent) ; bébé tigre totalement caché dans l'herbe de G3 ; le compagnon rapporte la lance et le cœur du stage secret ; T-rex : recul 0,35 s à 90°, puis 2 s assommé, le rocher roule ~1,5 largeur ; Frogger : voies 19 px, bandes sûres 11 px, les animaux trop proches poussent celui de devant.

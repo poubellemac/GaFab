@@ -1,4 +1,4 @@
-# Gron Gron – prototype (v12)
+# Gron Gron – prototype (v12.1)
 
 Jeu « room clear » vu du dessus, en pixel art façon Game Boy.
 Gron Gron, homme préhistorique, poursuit les aliens qui ont enlevé sa famille.
@@ -32,6 +32,7 @@ v1 à v3 :
 - v10 (19/12/2026) : jeu découpé en modules (`moteur.js`, `salles.js`, `prologue.js`, `arbre.js`, `chapitre1.js`, reliés par `index.html`) ; falaise : rebords collés aux murs, tête de dino tuée = 1 pièce, passage secret par le trou d'une tête morte, sortie du haut vers le vaisseau ; geste du bras au tir ; porte dessinée sans changer le décor ; résumé de chapitre, arbre d'évolution, chapitre 1. Cahiers des charges par module : `cahier/`.
 - v10.1 (19/12/2026) : chapitre 1 refait avec les 3 premiers stages (raptors et aliens verts redessinés, sans nid ni boss), arbre des armes et arbre du personnage séparés, 2 armes portées au choix, lance à 5 dégâts, couteaux, massue, tir à 360° à acheter. v10 gardée dans `v10/`.
 - v11 (19/12/2026) : prologue à 2 chemins (falaise → marais → carrière → vaisseau, ou trou secret → nid → vaisseau), crocodiles qui plongent, lien et pierre taillée à ramasser, plus de boss au prologue, cailloux limités (1 à la fois, jusqu'à 4 avec l'arbre), boutons de stage et de frise des âges. v10.1 gardée dans `v10.1/`.
+- v12.1 (21/12/2026, soir) : bestiaire branché (ennemis et armes réglables), ennemis ralentis quand on les touche, vitesse plafonnée, pièces ×2 au chapitre 1 et ×3 au chapitre 2, rochers en angle contournés, T-rex qui recule et fait rouler le rocher, ventre du T-rex, Frogger varié, os sur les squelettes, nouvelles armes (propulseur, fronde, arc, massue à dents, hache, marteau), arbre plus petit avec infobulles, boutons rangés en 3 groupes. v12 gardée dans `v12/`.
 - v12 (21/12/2026) : cœurs, pièces du stage perdues à la mort, bâton puis massue au prologue, grand gris obligatoire sans la lance, nouvel arbre (Gron Gron, compagnon), écran de progression, chapitre 1 en carte 3×3, chapitre 2. v11.1 gardée dans `v11.1/`.
 - v11.1 (19/12/2026) : crocodiles plus lents sous l'eau, escalier simple en sortie de salle, chapitre 1 avec escalier entre les stages et stage 3 au volcan. v11 gardée dans `v11/`.
 - v6 (16/12/2026) : nouveau stage 2 du prologue, la falaise vue de côté. Rebords à franchir en sautant, oiseaux qui piquent sur Gron Gron, 2 trous d'où sort une tête de dino toutes les 10 s (signal 2 s avant), chute mortelle dans le vide, sortie en haut à gauche sans devoir tout tuer. Conservée dans `v6/index.html`.

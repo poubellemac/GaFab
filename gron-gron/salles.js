@@ -5,7 +5,7 @@ function startStage(kind){kind=kind||'jungle';applySkin();S={kind,waves:kind==='
 function spawnDino(){const s=Math.random()*3|0;let x,y,tx,ty;
  if(s===0){x=14;y=90+Math.random()*150;tx=44;ty=y}else if(s===1){x=370;y=90+Math.random()*150;tx=340;ty=y}else{x=40+Math.random()*300;if(Math.abs(x-192)<30)x+=60;y=50;tx=x;ty=78}
  S.en.push({x,y,tx,ty,r:6,hp:(CH&&CH.dinoHp)||BP('dino_cracheur',S.kind==='carriere'?'pv_carriere':'pv',S.kind==='carriere'?3:1),sp:20,emerge:.9,flash:0,face:1,ai:'walk',aiT:1.5+Math.random()*1.5,ang:0});puff(x,y,'v',10);beep(120,.15,'sawtooth',.03);seen('dino_cracheur')}
-function hurt(e,fx,fy,dmg){e.hp-=dmg||stoneDmg();e.flash=.15;e.x+=fx*4;e.y+=fy*4;beep(e.hp>0?300:160,.08,'square',.05,60);puff(e.x,e.y-6,'y',e.hp>0?4:12);
+function hurt(e,fx,fy,dmg){e.hp-=dmg||stoneDmg();e.flash=.15;stun(e,e.croc?'crocodile':'dino_cracheur');e.x+=fx*4;e.y+=fy*4;beep(e.hp>0?300:160,.08,'square',.05,60);puff(e.x,e.y-6,'y',e.hp>0?4:12);
  if(e.hp<=0){kill(e.croc?'crocodile':'dino_cracheur');S.en.splice(S.en.indexOf(e),1);S.killed++;S.coinsOnFloor.push({x:e.x,y:e.y,t:0,vz:60,z:0});
   if(S.killed>=S.total&&CH.id){S.door=true;beep(600,.1,'square',.05);say('Salle vidée ! Prends l\'escalier en haut.',3)}else if(S.killed>=S.total){const k=S.kind==='marais'?'lien':S.kind==='carriere'?'pierre':'stick';S.items.push({kind:k,x:clamp(e.x,50,330),y:clamp(e.y,90,240),t:0});say('Le dernier ennemi lâche '+ITEMS[k].a+' ! Ramasse-le pour ouvrir le passage.',4)}else if(!S.en.length)S.spawnT=1}}
 // ---------- STAGE SECRET : le nid de l'oiseau géant (vue du dessus) ----------
@@ -32,9 +32,9 @@ const st3={
   if(h.air){h.z+=h.vz*dt;h.vz-=512*dt;if(h.z<=0){h.z=0;h.air=false}}
   const atDoor=S.door&&Math.abs(h.x-192)<16;h.x=clamp(h.x,atDoor&&h.y<FL.y0?178:FL.x0,atDoor&&h.y<FL.y0?206:FL.x1);h.y=clamp(h.y,atDoor?24:FL.y0,FL.y1);
   if(atDoor&&h.y<34){beep(500,.3,'triangle',.05,900);goNext('nid');return}
-  if(btnL&&h.cd<=0&&h.roll<=0&&stoneOk()){let dx=mouse.x-h.x,dy=mouse.y-(h.y-10),dl=Math.hypot(dx,dy);if(dl<4){[dx,dy]=DIRS[h.face];dl=1}h.face=dir4(dx,dy);throwStone(h,{x:h.x,y:h.y-8,vx:dx/dl*160,vy:dy/dl*160,dist:0,b:0});h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
+  if(btnL&&h.cd<=0&&h.roll<=0&&stoneOk()){let dx=mouse.x-h.x,dy=mouse.y-(h.y-10),dl=Math.hypot(dx,dy);if(dl<4){[dx,dy]=DIRS[h.face];dl=1}h.face=dir4(dx,dy);throwStone(h,{x:h.x,y:h.y-8,vx:dx/dl*stoneSpd(),vy:dy/dl*stoneSpd(),dist:0,b:0,k:rangedId()});h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
   const b=S.boss;
-  for(const s of S.stones){s.x+=s.vx*dt;s.y+=s.vy*dt;s.dist+=160*dt;
+  for(const s of S.stones){s.x+=s.vx*dt;s.y+=s.vy*dt;s.dist+=Math.hypot(s.vx,s.vy)*dt;
    if(s.x<FL.x0-6||s.x>FL.x1+6){s.vx=-s.vx;s.x=clamp(s.x,FL.x0-6,FL.x1+6);s.b++}if(s.y<FL.y0-8||s.y>FL.y1+6){s.vy=-s.vy;s.y=clamp(s.y,FL.y0-8,FL.y1+6);s.b++}
    if(s.dist>stoneRange()){s.dead=1;continue}
    if(b&&b.hp>0&&b.ai!=='enter'&&Math.hypot(b.x-s.x,b.y-s.y)<20){s.dead=1;hitB(stoneDmg(),s.b>0)}}
@@ -66,7 +66,7 @@ const st3={
    if(b.ai==='aim'){X.globalAlpha=.5;X.strokeStyle=P.Y;X.setLineDash([3,4]);X.beginPath();X.moveTo(b.x,b.y);X.lineTo(b.x+Math.cos(b.ang)*300,b.y+Math.sin(b.ang)*300);X.stroke();X.setLineDash([]);X.globalAlpha=1}
    if(!(b.flash>0&&(T*30|0)%2)){X.save();X.translate(b.x|0,b.y|0);X.rotate(b.ang+1.57);X.drawImage(SPR.gbird[(T*(b.ai==='dash'?12:5)|0)%2],-32,-24);X.restore()}
    X.fillStyle=P['0'];X.fillRect(142,14,100,6);X.fillStyle=P.Y;X.fillRect(143,15,b.hp/b.max*98|0,4)}
-  swingDraw(h);for(const s of S.stones){shadow(s.x,s.y+5,8,.25);X.fillStyle=P.o;X.fillRect(s.x-2|0,s.y-2|0,4,4);X.fillStyle=P.r;X.fillRect(s.x-1|0,s.y-1|0,2,2)}
+  swingDraw(h);for(const s of S.stones){shadow(s.x,s.y+5,8,.25);stoneDraw(s,0)}
   for(const p of S.parts){X.fillStyle=P[p.c];X.fillRect(p.x|0,p.y|0,2,2)}},
  hud(){X.fillStyle=P['0'];X.fillRect(0,0,W,11);txt(CH.id?'LE NID':'STAGE SECRET',4,2,'3',8,'left');txt(prW(),W/2-40,2,'w');
   X.drawImage(SPR.coin[0],W/2+20,1);txt('x'+coins,W/2+30,2,'w',8,'left');drawHearts(W-34);txt(VER,W-4,2,'w',8,'right');
@@ -95,7 +95,7 @@ const st4={
   applySkin();S={stageN:4,hero:{x:192,y:236,z:0,vz:0,face:'up',walk:0,cd:0,stop:0,roll:0,rcd:0,air:false,dbl:false,jvx:0,jvy:0},stones:[],lasers:[],coinsOnFloor:[],parts:[],rocks:[],en:[],items:[],
    spearInHand:hasSpear,spearObj:null,wave:0,killed:0,spawnT:1.4,doorT:0,boss:null,phase:'waves'};state='intro';T=0;caption='';enterStage()},
  spawnGreys(n){for(let i=0;i<n;i++)S.en.push({x:192+(i-(n-1)/2)*12,y:34,tx:192+(i-(n-1)/2)*60,ty:86,r:6,hp:BP('petit_gris','pv',5),sp:20,emerge:1+i*.2,flash:0,ai:'walk',aiT:2+Math.random()*1.5,ang:0});S.doorT=1.8;beep(90,.4,'sawtooth',.04,60);seen('petit_gris')},
- hitEnemy(e,dmg,vx,vy,bounced){e.hp-=dmg;e.flash=.15;puff(e.x,e.y-6,'c',e.hp>0?4:12);beep(e.hp>0?300:160,.08,'square',.05,60);
+ hitEnemy(e,dmg,vx,vy,bounced){e.hp-=dmg;e.flash=.15;if(e!==S.boss)stun(e,'petit_gris');puff(e.x,e.y-6,'c',e.hp>0?4:12);beep(e.hp>0?300:160,.08,'square',.05,60);
   if(bounced){S.coinsOnFloor.push({x:e.x+8,y:e.y,t:0,z:0,vz:80});say('Touché par rebond : pièce d\'or bonus !',1.5)}
   if(e===S.boss){if(e.hp<=0){kill('grand_gris');if(CH.id)chapterDone();else startCut4(false)}return}
   if(e.hp<=0){kill('petit_gris');S.en.splice(S.en.indexOf(e),1);S.killed++;S.coinsOnFloor.push({x:e.x,y:e.y,t:0,z:0,vz:60})}},
@@ -107,18 +107,18 @@ const st4={
   const aim=()=>{let dx=mouse.x-h.x,dy=mouse.y-(h.y-10),dl=Math.hypot(dx,dy);if(dl<4){[dx,dy]=DIRS[h.face];dl=1}h.face=dir4(dx,dy);return[dx/dl,dy/dl]};
   const tg4=()=>[...S.en.filter(e=>!e.emerge),...(S.boss&&S.boss.hp>0&&!S.boss.emerge?[S.boss]:[])],h4=(e,d,fx,fy)=>this.hitEnemy(e,d,fx,fy,false);
   if(CH.id){chFire(h,tg4,h4);spearStep(dt,h,tg4,h4)}
-  else if(btnL&&h.cd<=0&&h.roll<=0&&stoneOk()){const[fx,fy]=aim();throwStone(h,{x:h.x,y:h.y-8,vx:fx*160,vy:fy*160,dist:0,b:0});h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
+  else if(btnL&&h.cd<=0&&h.roll<=0&&stoneOk()){const[fx,fy]=aim();throwStone(h,{x:h.x,y:h.y-8,vx:fx*stoneSpd(),vy:fy*stoneSpd(),dist:0,b:0,k:rangedId()});h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
   if(!CH.id&&btnR&&!hasSpear&&prMelee&&h.cd<=0&&h.roll<=0)meleeHit(h,tg4,h4,prDmg(),prMelee);
   if(!CH.id&&btnR&&S.spearInHand&&h.cd<=0&&h.roll<=0){const[fx,fy]=aim();S.spearInHand=false;S.spearObj={x:h.x,y:h.y-8,vx:fx*230,vy:fy*230,dist:0,fly:true,ang:Math.atan2(fy,fx)};h.cd=.5;if(!h.air)h.stop=.3;beep(300,.2,'sawtooth',.05,900)}
   const targets=()=>[...S.en.filter(e=>!e.emerge),...(S.boss&&S.boss.hp>0&&!S.boss.emerge?[S.boss]:[])];
-  for(const s of S.stones){s.x+=s.vx*dt;s.y+=s.vy*dt;s.dist+=160*dt;
+  for(const s of S.stones){s.x+=s.vx*dt;s.y+=s.vy*dt;s.dist+=Math.hypot(s.vx,s.vy)*dt;
    if(s.x<FL.x0-6||s.x>FL.x1+6){s.vx=-s.vx;s.x=clamp(s.x,FL.x0-6,FL.x1+6);s.b++}if(s.y<FL.y0-8||s.y>FL.y1+6){s.vy=-s.vy;s.y=clamp(s.y,FL.y0-8,FL.y1+6);s.b++}
    if(s.dist>stoneRange()){s.dead=1;continue}
    for(const e of targets())if(Math.hypot(e.x-s.x,e.y-(e===S.boss?18:6)-s.y)<e.r+3){s.dead=1;this.hitEnemy(e,stoneDmg(),s.vx,s.vy,s.b>0);break}}
   S.stones=S.stones.filter(s=>!s.dead);
   // lance-javelot : portée 1/2 salle, se plante, à ramasser
   const sp=CH.id?null:S.spearObj;if(sp){if(sp.fly){sp.x+=sp.vx*dt;sp.y+=sp.vy*dt;sp.dist+=230*dt;let stop=sp.dist>=W/2||sp.x<FL.x0-4||sp.x>FL.x1+4||sp.y<FL.y0-6||sp.y>FL.y1+4;
-    for(const e of targets())if(Math.hypot(e.x-sp.x,e.y-(e===S.boss?18:6)-sp.y)<e.r+4){this.hitEnemy(e,LANCE_DMG,sp.vx,sp.vy,false);stop=true;break}
+    for(const e of targets())if(Math.hypot(e.x-sp.x,e.y-(e===S.boss?18:6)-sp.y)<e.r+4){this.hitEnemy(e,lanceDmg(),sp.vx,sp.vy,false);stop=true;break}
     if(stop){sp.fly=false;sp.x=clamp(sp.x,FL.x0,FL.x1);sp.y=clamp(sp.y,FL.y0,FL.y1);puff(sp.x,sp.y,'j',5);beep(140,.1,'square',.05)}}
    else if(Math.hypot(sp.x-h.x,sp.y-h.y)<14){S.spearObj=null;S.spearInHand=true;beep(600,.08,'square',.05)}}
   // vagues de petits gris (sortent par la porte)
@@ -131,10 +131,10 @@ const st4={
   // petits gris : marchent, visent 1 s, tirent un laser (portée 1/2 salle)
   const laser=(x,y,ang,len,w)=>{S.lasers.push({x,y,ang,len,w,t:.3});const vx=Math.cos(ang),vy=Math.sin(ang),px=h.x-x,py=h.y-8-y,al=px*vx+py*vy,pe=Math.abs(px*vy-py*vx);if(al>0&&al<len&&pe<w/2+5&&h.z<6)hurtHero(len>=500?100:1)};
   for(const e of S.en){e.flash-=dt;if(e.emerge>0){e.emerge-=dt;e.x+=(e.tx-e.x)*Math.min(1,dt*3);e.y+=(e.ty-e.y)*Math.min(1,dt*3);if(e.emerge<0)e.emerge=0;continue}
-   const dx=h.x-e.x,dy=h.y-e.y,d=Math.hypot(dx,dy)||1;e.aiT-=dt;
+   const x0=e.x,y0=e.y,dx=h.x-e.x,dy=h.y-e.y,d=Math.hypot(dx,dy)||1;e.aiT-=dt;
    if(e.ai==='walk'){e.x+=dx/d*e.sp*dt;e.y+=dy/d*e.sp*dt;if(e.aiT<=0){e.ai='aim';e.aiT=1;e.ang=Math.atan2(h.y-8-(e.y-6),h.x-e.x);beep(500,1,'sine',.02,1100)}}
    else if(e.ai==='aim'&&e.aiT<=0){laser(e.x,e.y-6,e.ang,W/2,4);e.ai='walk';e.aiT=2.5+Math.random()*1.5;beep(1400,.2,'sawtooth',.04,300)}
-   for(const o of S.en)if(o!==e){const ox=e.x-o.x,oy=e.y-o.y,od=Math.hypot(ox,oy)||1;if(od<14){e.x+=ox/od*20*dt;e.y+=oy/od*20*dt}}
+   slowFix(e,x0,y0,dt);for(const o of S.en)if(o!==e){const ox=e.x-o.x,oy=e.y-o.y,od=Math.hypot(ox,oy)||1;if(od<14){e.x+=ox/od*20*dt;e.y+=oy/od*20*dt}}
    e.x=clamp(e.x,FL.x0,FL.x1);e.y=clamp(e.y,FL.y0,FL.y1);if(d<e.r+8&&h.z<6)hurtHero(1)}
   // boss (sans la lance)
   const b=S.boss;if(b&&b.hp>0&&S.phase==='boss'){b.flash-=dt;
@@ -215,9 +215,9 @@ const jungle={
  if(CH.id){chFire(h,tg,(e,d,fx,fy)=>hurt(e,fx,fy,d));spearStep(dt,h,tg,(e,d,fx,fy)=>hurt(e,fx,fy,d))}
  // tir : pierre, arrêt de 0,2 s
  else if(btnL&&h.cd<=0&&h.roll<=0&&stoneOk()){let dx=mouse.x-h.x,dy=mouse.y-(h.y-10),dl=Math.hypot(dx,dy);if(dl<4){[dx,dy]=DIRS[h.face];dl=1}const fx=dx/dl,fy=dy/dl;h.face=dir4(fx,fy);
-  throwStone(h,{x:h.x+fx*8,y:h.y+fy*6,z:Math.max(8,h.z+8),vx:fx*160,vy:fy*160,dist:0,b:0});h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
+  throwStone(h,{x:h.x+fx*8,y:h.y+fy*6,z:Math.max(8,h.z+8),vx:fx*stoneSpd(),vy:fy*stoneSpd(),dist:0,b:0,k:rangedId()});h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
  if(!CH.id&&btnR&&h.cd<=0&&h.roll<=0&&prMelee)meleeHit(h,tg,(e,d,fx,fy)=>hurt(e,fx,fy,d),prDmg(),prMelee);
- for(const s of S.stones){const st=160*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.dist+=st;
+ for(const s of S.stones){const st=Math.hypot(s.vx,s.vy)*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.dist+=st;
   if(s.x<FL.x0-6||s.x>FL.x1+6){s.vx=-s.vx;s.x=clamp(s.x,FL.x0-6,FL.x1+6);s.b++;beep(900,.03,'square',.02)}
   if(s.y<FL.y0-8||s.y>FL.y1+6){s.vy=-s.vy;s.y=clamp(s.y,FL.y0-8,FL.y1+6);s.b++;beep(900,.03,'square',.02)}
   for(const k of S.rocks){const dx=s.x-k.x,dy=s.y-k.y,d=Math.hypot(dx,dy);if(d<k.r+2){const nx=dx/d,ny=dy/d,dp=s.vx*nx+s.vy*ny;if(dp<0){s.vx-=2*dp*nx;s.vy-=2*dp*ny;s.b++;beep(900,.03,'square',.02)}s.x=k.x+nx*(k.r+2);s.y=k.y+ny*(k.r+2)}}
@@ -228,11 +228,11 @@ const jungle={
  if(S.wave<S.waves.length&&S.en.length===0&&S.killed<S.total){S.spawnT-=dt;if(S.spawnT<=0){const n=S.waves[S.wave];S.wave++;say('Vague '+S.wave+' / '+S.waves.length,1.5);for(let i=0;i<n;i++)(S.kind==='marais'?spawnCroc:spawnDino)()}}
  // dinos
  for(const e of S.en){e.flash-=dt;if(e.emerge>0){e.emerge-=dt;e.x+=(e.tx-e.x)*Math.min(1,dt*3);e.y+=(e.ty-e.y)*Math.min(1,dt*3);if(e.emerge<0)e.emerge=0;continue}
-  const dx=h.x-e.x,dy=h.y-e.y,d=Math.hypot(dx,dy)||1;e.face=dx<0?-1:1;e.aiT-=dt;
-  if(e.croc){crocStep(e,h,dt,dx,dy,d);continue}
+  const x0=e.x,y0=e.y,dx=h.x-e.x,dy=h.y-e.y,d=Math.hypot(dx,dy)||1;e.face=dx<0?-1:1;e.aiT-=dt;
+  if(e.croc){crocStep(e,h,dt,dx,dy,d);slowFix(e,x0,y0,dt);continue}
   if(e.ai==='walk'){e.x+=dx/d*e.sp*dt;e.y+=dy/d*e.sp*dt;if(e.aiT<=0&&d<170){e.ai='aim';e.aiT=.6;e.ang=Math.atan2(h.y-6-(e.y-8),h.x-e.x);beep(250,.3,'sine',.03,500)}}
   else if(e.ai==='aim'&&e.aiT<=0){S.spits.push({x:e.x+e.face*6,y:e.y-8,vx:Math.cos(e.ang)*80,vy:Math.sin(e.ang)*80});e.ai='walk';e.aiT=2.5+Math.random();beep(180,.12,'square',.04,90)}
-  for(const o of S.en)if(o!==e){const ox=e.x-o.x,oy=e.y-o.y,od=Math.hypot(ox,oy)||1;if(od<14){e.x+=ox/od*20*dt;e.y+=oy/od*20*dt}}
+  slowFix(e,x0,y0,dt);for(const o of S.en)if(o!==e){const ox=e.x-o.x,oy=e.y-o.y,od=Math.hypot(ox,oy)||1;if(od<14){e.x+=ox/od*20*dt;e.y+=oy/od*20*dt}}
   e.x=clamp(e.x,FL.x0,FL.x1);e.y=clamp(e.y,FL.y0,FL.y1);pushOut(e,e.r);
   if(d<e.r+8&&h.z<6)hurtHero(1)}
  for(const p of S.spits){p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.x<FL.x0-8||p.x>FL.x1+8||p.y<FL.y0-14||p.y>FL.y1+4||S.rocks.some(k=>Math.hypot(p.x-k.x,p.y+8-k.y)<k.r+2)){p.dead=1;puff(p.x,p.y,'z',4);continue}

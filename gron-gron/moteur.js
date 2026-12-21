@@ -1,5 +1,5 @@
 const cv=document.getElementById('c'),X=cv.getContext('2d');X.imageSmoothingEnabled=false;
-const W=384,H=288,VER='v12';
+const W=384,H=288,VER='v12.1';
 const FL={x0:32,x1:352,y0:66,y1:256};// zone où l'on marche
 const DOOR={x0:168,x1:216};
 // ---------- palettes ----------
@@ -142,6 +142,7 @@ document.getElementById('st2').onclick=()=>{CH=CHAPTERS[0];prMelee=prMelee||'bat
 document.getElementById('st3').onclick=()=>{CH=CHAPTERS[0];prMelee=prMelee||'baton';st3.start()};
 document.getElementById('stM').onclick=()=>{CH=CHAPTERS[0];prMelee=prMelee||'baton';startStage('marais')};
 document.getElementById('stC').onclick=()=>{CH=CHAPTERS[0];prMelee=prMelee||'baton';startStage('carriere')};
+document.getElementById('dev').onclick=()=>window.open('bestiaire/index.html','_blank');
 document.getElementById('frise').onclick=()=>window.open('https://poubellemac.github.io/GaFab/gron-gron/frise-des-ages/','_blank');
 document.getElementById('st4a').onclick=()=>{CH=CHAPTERS[0];hasSpear=false;prMelee='massue';st4.start()};
 document.getElementById('st4b').onclick=()=>{CH=CHAPTERS[0];hasSpear=true;prMelee='baton';st4.start()};
@@ -189,34 +190,55 @@ function saveBest(){const B=loadBest(),id=CH?CH.id:0,b=B[id]||{obj:{}};b.done=1;
 // capacités : au prologue Gron Gron a tout ce qu'il savait faire ; ensuite, seulement ce qui est acheté dans l'arbre
 // prologue : 1 seul saut, pas de roulade (sauf option de test), diagonales et tir à 360°
 const PROLOGUE_CAN=['diag','tir360'];
-function can(a){if(a==='roulade'&&rollOpt)return true;return CH&&CH.id===0?PROLOGUE_CAN.includes(a):bought.has(a)}
+// rejouer le prologue une fois fini : Gron Gron garde ce qu'il a acheté (armes, bonus)
+const prologueReplay=()=>!!(loadBest()[0]||{}).done;
+function can(a){if(a==='roulade'&&rollOpt)return true;return CH&&CH.id===0?PROLOGUE_CAN.includes(a)||(prologueReplay()&&bought.has(a)):bought.has(a)}
 // cailloux en l'air en même temps : 1 au départ, +1 par achat (2, 3, 4 cailloux)
 const nb=L=>L.filter(b=>can(b)).length;
 const maxStones=()=>can('couteaux')?1+nb(['k2','k3','k4']):1+nb(['c2','c3','c4']),stoneOk=()=>S.stones.length<maxStones();
-const spd=()=>70*(1+.01*nb(['v1','v2','v3','v4','v5'])),stoneRange=()=>can('taille')?W*.42:W/3,stoneDmg=()=>can('couteaux')?3:can('silex')?2:1,stoneCd=()=>can('silext')?.25:.35,coinR=()=>can('aimant')?40:12;
+// ---------- réglages des armes : lus dans l'onglet Armes du bestiaire (BP('arme_…')), valeurs par défaut sinon ----------
+// [dégâts, portée (en GG = 24 px), vitesse (× 70 px/s), cadence (s)]
+const RW={caillou:[1,5.3,2.3,.35],couteaux:[3,7.2,2.3,.35],fronde:[4,8.5,3,.4],arc:[5,10,4,.45]};
+const MW={baton:[1,1.5,0,.36],massue:[3,1.5,0,.4],massue_dents:[5,1.5,0,.4],hache:[6,1.6,0,.3],marteau:[8,1.7,0,.45]};
+const LW={lance:[6,8,3.3,.5],propulseur:[12,16,4.5,.5]};
+const WP=(id,k,d)=>BP('arme_'+id,k,d);
+const WK=['degats','portee','vitesse','cadence'];
+const wv=(T,id,i)=>WP(id,WK[i],T[id][i]);
+const rangedId=()=>can('arc')?'arc':can('fronde')?'fronde':can('couteaux')?'couteaux':'caillou';
+const meleeId=()=>can('marteau')?'marteau':can('hache')?'hache':can('dents')?'massue_dents':'massue';
+const lanceId=()=>can('propulseur')?'propulseur':'lance';
+const spd=()=>70*(1+.01*nb(['v1','v2','v3','v4','v5'])),stoneRange=()=>wv(RW,rangedId(),1)*24,stoneDmg=()=>wv(RW,rangedId(),0),stoneCd=()=>wv(RW,rangedId(),3),stoneSpd=()=>wv(RW,rangedId(),2)*70,coinR=()=>can('aimant')?40:12;
+const lanceDmg=()=>wv(LW,lanceId(),0),lanceRange=()=>wv(LW,lanceId(),1)*24,lanceSpd=()=>wv(LW,lanceId(),2)*70;
+// ---------- stun dégâts : un ennemi touché est ralenti (réglage par ennemi dans le bestiaire ; 0 pour les boss) ----------
+function stun(e,id){const k=BP(id,'stun',e.boss?0:50);if(k>0){e.slowK=Math.min(1,k/100);e.slowT=Math.max(e.slowT||0,BP(id,'stun_duree',.3))}}
+// à appeler après le déplacement d'un ennemi : réduit le chemin parcouru pendant le ralenti
+function slowFix(e,x0,y0,dt){if(e.slowT>0){e.slowT-=dt;const f=1-e.slowK;e.x=x0+(e.x-x0)*f;e.y=y0+(e.y-y0)*f}}
 // tir : la pierre part et le bras fait un petit geste
 function throwStone(h,s){S.stones.push(s);h.thr0=performance.now();h.tang=Math.atan2(s.vy,s.vx)}
 function drawArm(h,ox,oy,flip){if(!h.thr0)return;const k=(performance.now()-h.thr0)/250;if(k>=1)return;let a=h.tang;if(flip)a=Math.PI-a;
  const back=Math.cos(a)<0?-1:1,sw=(k<.35?-1.3*(k/.35):-1.3+1.7*((k-.35)/.65))*back;
  X.save();X.translate(ox,oy);X.rotate(a+sw);X.fillStyle=P.o;X.fillRect(0,-2,12,4);X.fillStyle=P.k;X.fillRect(1,-1,9,2);X.fillStyle=P.K;X.fillRect(9,-1,2,2);X.restore()}
 // ---------- ARMES DES CHAPITRES : 2 armes portées (clic gauche / clic droit), choisies dans l'arbre ----------
-const WNAME={pierre:()=>can('couteaux')?'Couteaux':'Cailloux',lance:()=>'Lance',massue:()=>'Massue',null:()=>'-'};
+const RNAME={caillou:'Cailloux',couteaux:'Couteaux',fronde:'Fronde',arc:'Arc'},MNAME={massue:'Massue',massue_dents:'Massue dents',hache:'Hache polie',marteau:'Marteau'};
+const WNAME={pierre:()=>RNAME[rangedId()],lance:()=>can('propulseur')?'Lance+prop.':'Lance',massue:()=>MNAME[meleeId()],null:()=>'-'};
 const owns=w=>w==='pierre'||bought.has(w);
 function slotW(i){const w=equip[i];if(owns(w))return w;if(!i)return 'pierre';return owns('lance')&&equip[0]!=='lance'?'lance':owns('massue')&&equip[0]!=='massue'?'massue':null}
 // visée : vers la souris (360°) si l'évolution est achetée, sinon 4 directions
 function aimDir(h){let dx=mouse.x-h.x,dy=mouse.y-(h.y-10),dl=Math.hypot(dx,dy);if(dl<4){[dx,dy]=DIRS[h.face];dl=1}let fx=dx/dl,fy=dy/dl;if(!can('tir360'))[fx,fy]=DIRS[dir4(fx,fy)];h.face=dir4(fx,fy);return[fx,fy]}
-const LANCE_DMG=6,MASSUE_DMG=3,MASSUE_R=36;
+const MASSUE_R=36;
 function chFire(h,targets,hit){if(h.cd>0||(h.roll>0&&!can('rtir'))||S.noShoot)return;if(S.spearInHand===undefined)S.spearInHand=true;
  for(let i=0;i<2;i++){if(!(i?btnR:btnL))continue;const w=slotW(i);if(!w||(w==='lance'&&!S.spearInHand))continue;const[fx,fy]=aimDir(h),ang=Math.atan2(fy,fx);h.thr0=performance.now();h.tang=ang;
-  if(w==='pierre'){if(!stoneOk())continue;S.stones.push({x:h.x+fx*8,y:h.y-4+fy*6,z:0,vx:fx*160,vy:fy*160,dist:0,b:0});h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
-  else if(w==='lance'){S.spearInHand=false;S.spearObj={x:h.x,y:h.y-8,vx:fx*230,vy:fy*230,dist:0,fly:true,ang};h.cd=.5;if(!h.air)h.stop=can('marche')?0:.3;beep(300,.2,'sawtooth',.05,900)}
-  else{h.swing={t:.25,ang};h.cd=.5;if(!h.air)h.stop=can('marche')?0:.2;beep(200,.12,'triangle',.06,80);
-   for(const e of targets()){const dx=e.x-h.x,dy=e.y-6-(h.y-8),d=Math.hypot(dx,dy);if(d<MASSUE_R+e.r&&dx*fx+dy*fy>=-2)hit(e,MASSUE_DMG,fx,fy)}}
+  if(w==='pierre'){if(!stoneOk())continue;const v=stoneSpd();S.stones.push({x:h.x+fx*8,y:h.y-4+fy*6,z:0,vx:fx*v,vy:fy*v,dist:0,b:0,k:rangedId()});h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
+  else if(w==='lance'){S.spearInHand=false;const v=lanceSpd();S.spearObj={x:h.x,y:h.y-8,vx:fx*v,vy:fy*v,dist:0,fly:true,ang};h.cd=.5;if(!h.air)h.stop=can('marche')?0:.3;beep(300,.2,'sawtooth',.05,900)}
+  else{const m=meleeId(),R=wv(MW,m,1)*24;h.swing={t:m==='hache'?.15:.2,d:m==='hache'?.15:.2,ang,kind:m,R};h.cd=wv(MW,m,3);if(!h.air)h.stop=can('marche')?0:.2;beep(200,.12,'triangle',.06,80);
+   const hitL=[];for(const e of targets()){const dx=e.x-h.x,dy=e.y-6-(h.y-8),d=Math.hypot(dx,dy);if(d<R+e.r&&dx*fx+dy*fy>=-2){hitL.push(e);hit(e,wv(MW,m,0),fx,fy)}}
+   // gros marteau : étourdit les ennemis autour du point d'impact
+   if(m==='marteau'&&hitL.length){const rr=WP('marteau','etourdi_rayon',2)*24,du=WP('marteau','etourdi_duree',1);shake=.25;for(const e of targets()){const b=e.ref||e;if(Math.hypot(e.x-h.x,e.y-h.y)<rr+e.r&&BP(b.id,'stun',b.boss?0:50)>0){b.slowK=1;b.slowT=Math.max(b.slowT||0,du);b.dazed=du}}}}
   return}}
 // lance-javelot : portée 1/2 salle, se plante, se ramasse en passant dessus
 function spearStep(dt,h,targets,hit){const sp=S.spearObj;if(!sp)return;
- if(sp.fly){sp.x+=sp.vx*dt;sp.y+=sp.vy*dt;sp.dist+=230*dt;let stop=sp.dist>=W/2||sp.x<FL.x0-4||sp.x>FL.x1+4||sp.y<FL.y0-6||sp.y>FL.y1+4;
-  for(const e of targets())if(Math.hypot(e.x-sp.x,e.y-(e.cy||6)-sp.y)<e.r+4){hit(e,LANCE_DMG,sp.vx/230,sp.vy/230);stop=true;const b=e.ref||e;if(b.big&&b.hp>0){sp.fly=false;sp.stuck=b;sp.ox=sp.x-b.x;sp.oy=sp.y-b.y;beep(140,.1,'square',.05);return}break}
+ if(sp.fly){sp.x+=sp.vx*dt;sp.y+=sp.vy*dt;sp.dist+=Math.hypot(sp.vx,sp.vy)*dt;let stop=sp.dist>=lanceRange()||sp.x<FL.x0-4||sp.x>FL.x1+4||sp.y<FL.y0-6||sp.y>FL.y1+4;
+  for(const e of targets())if(Math.hypot(e.x-sp.x,e.y-(e.cy||6)-sp.y)<e.r+4){const v=Math.hypot(sp.vx,sp.vy)||1;hit(e,lanceDmg(),sp.vx/v,sp.vy/v);stop=true;const b=e.ref||e;if(b.big&&b.hp>0){sp.fly=false;sp.stuck=b;sp.ox=sp.x-b.x;sp.oy=sp.y-b.y;beep(140,.1,'square',.05);return}break}
   if(stop){sp.fly=false;sp.x=clamp(sp.x,FL.x0,FL.x1);sp.y=clamp(sp.y,FL.y0,FL.y1);puff(sp.x,sp.y,'j',5);beep(140,.1,'square',.05)}}
  else if(sp.stuck){const b=sp.stuck;if(b.hp>0&&!b.gone){sp.x=b.x+sp.ox;sp.y=b.y+sp.oy}else{sp.stuck=null;sp.x=clamp(b.x,FL.x0,FL.x1);sp.y=clamp(b.y+4,FL.y0,FL.y1);say('La lance est tombée : va la ramasser.',1.5)}}
  else if(Math.hypot(sp.x-h.x,sp.y-h.y)<14){S.spearObj=null;S.spearInHand=true;beep(600,.08,'square',.05)}}
@@ -224,15 +246,23 @@ function spearDraw(){const sp=S.spearObj;if(!sp)return;X.save();X.translate(sp.x
  if(sp.fly)weapon(-20,20,true);else{X.globalAlpha=.3;X.fillStyle='#000';X.fillRect(-16,2,24,2);X.globalAlpha=1;X.rotate(-.9*Math.sign(Math.cos(sp.ang)||1));weapon(-22,18,true)}X.restore();
  if(!sp.fly&&(T*3|0)%2){X.fillStyle=P.w;X.fillRect(sp.x+3|0,sp.y-14|0,1,1)}}
 // prologue : coup de bâton (1 dégât) puis de massue (3 dégâts), clic droit, arc de 180°
-function meleeHit(h,targets,hit,dmg,kind){const[fx,fy]=aimDir(h),ang=Math.atan2(fy,fx);h.swing={t:.25,ang,kind};h.cd=.45;h.thr0=performance.now();h.tang=ang;if(!h.air)h.stop=.2;beep(200,.12,'triangle',.06,80);
+function meleeHit(h,targets,hit,dmg,kind){const[fx,fy]=aimDir(h),ang=Math.atan2(fy,fx);h.swing={t:.2,d:.2,ang,kind};h.cd=wv(MW,kind==='baton'?'baton':'massue',3);h.thr0=performance.now();h.tang=ang;if(!h.air)h.stop=.2;beep(200,.12,'triangle',.06,80);
  for(const e of targets()){const dx=e.x-h.x,dy=e.y-(e.cy||6)-(h.y-8),d=Math.hypot(dx,dy);if(d<MASSUE_R+e.r&&dx*fx+dy*fy>=-2)hit(e,dmg,fx,fy)}}
-const prDmg=()=>prMelee==='massue'?MASSUE_DMG:1;
+const prDmg=()=>wv(MW,prMelee==='massue'?'massue':'baton',0);
 // massue : coup en arc de 180° devant Gron Gron
-function swingDraw(h,dt){const s=h.swing;if(!s)return;s.t-=1/60;if(s.t<=0){h.swing=null;return}const k=1-s.t/.25,a=s.ang-1.57+k*3.14;
- X.save();X.translate(h.x|0,h.y-10|0);X.globalAlpha=.35*(1-k);X.strokeStyle=P.w;X.lineWidth=3;X.beginPath();X.arc(0,0,MASSUE_R-6,s.ang-1.57,a);X.stroke();X.globalAlpha=1;
- X.rotate(a);X.fillStyle=P.o;X.fillRect(4,-2,20,4);X.fillStyle=P.t;X.fillRect(5,-1,18,2);if(s.kind==='baton'){X.restore();return}X.fillStyle=P.o;X.fillRect(20,-4,10,8);X.fillStyle=P.T;X.fillRect(21,-3,8,6);X.fillStyle=P.t;X.fillRect(22,-3,3,2);X.restore()}
+function swingDraw(h,dt){const s=h.swing;if(!s)return;s.t-=1/60;if(s.t<=0){h.swing=null;return}const k=1-s.t/(s.d||.25),a=s.ang-1.57+k*3.14,f=(c,x,y,w,hh)=>{X.fillStyle=P[c];X.fillRect(x,y,w,hh)};
+ X.save();X.translate(h.x|0,h.y-10|0);X.globalAlpha=.35*(1-k);X.strokeStyle=P.w;X.lineWidth=3;X.beginPath();X.arc(0,0,(s.R||MASSUE_R)-6,s.ang-1.57,a);X.stroke();X.globalAlpha=1;
+ X.rotate(a);f('o',4,-2,20,4);f('t',5,-1,18,2);const kd=s.kind;
+ if(kd==='baton'){X.restore();return}
+ if(kd==='hache'){f('o',18,-7,9,14);f('u',19,-6,7,12);f('w',25,-5,1,10);f('r',20,-5,2,2);X.restore();return}
+ if(kd==='marteau'){f('o',19,-7,12,14);f('u',20,-6,10,12);f('R',21,-5,8,3);f('r',20,3,10,2);X.restore();return}
+ f('o',20,-4,10,8);f('T',21,-3,8,6);f('t',22,-3,3,2);if(kd==='massue_dents')for(const[x,y]of[[22,-6],[26,-6],[24,5],[28,5],[30,-1]])f('w',x,y,2,2);X.restore()}
 // pierre ou couteau en vol
-function stoneDraw(s,yo){if(can('couteaux')){X.save();X.translate(s.x|0,s.y-yo|0);X.rotate(Math.atan2(s.vy,s.vx));X.fillStyle=P.o;X.fillRect(-4,-2,10,4);X.fillStyle=P.R;X.fillRect(-1,-1,6,2);X.fillStyle=P.n;X.fillRect(-3,-1,2,2);X.restore();return}
+function stoneDraw(s,yo){const k=s.k||rangedId(),f=(c,x,y,w,h)=>{X.fillStyle=P[c];X.fillRect(x,y,w,h)};
+ if(k==='couteaux'||k==='arc'){X.save();X.translate(s.x|0,s.y-yo|0);X.rotate(Math.atan2(s.vy,s.vx));
+  if(k==='couteaux'){f('o',-6,-2,7,4);f('n',-5,-1,5,2);f('o',1,-3,2,6);f('o',3,-2,5,4);f('w',3,-1,5,1);f('u',3,0,4,1);f('o',8,-1,2,2);f('w',8,-1,1,1)}
+  else{f('t',-9,-1,15,1);f('o',6,-2,4,4);f('u',6,-1,3,2);f('w',9,-1,1,1);f('B',-10,-3,3,2);f('B',-10,1,3,2)}X.restore();return}
+ if(k==='fronde'){f('o',s.x-3|0,s.y-yo-3|0,6,6);f('u',s.x-2|0,s.y-yo-2|0,4,4);f('w',s.x-2|0,s.y-yo-2|0,1,1);return}
  X.fillStyle=P.o;X.fillRect(s.x-2|0,s.y-yo-2|0,4,4);X.fillStyle=P.r;X.fillRect(s.x-1|0,s.y-yo-1|0,2,2)}
 function chHud(t){txt(t,4,2,'3',8,'left');if(S.noShoot){txt('Pas de tir ici !',W/2,2,'w',8);X.drawImage(SPR.coin[0],246,1);txt('x'+coins,256,2,'w',8,'left');drawHearts(W-34);return}const s=n=>WNAME[slotW(n)]()+(slotW(n)==='lance'&&S.spearInHand===false?'(sol)':'');txt('G:'+s(0)+' D:'+s(1),56,2,'w',8,'left');X.drawImage(SPR.coin[0],246,1);txt('x'+coins,256,2,'w',8,'left');drawHearts(W-34)}
 function weaponHud(){return CH&&CH.id?WNAME[slotW(0)]()+' / '+WNAME[slotW(1)]()+(slotW(0)==='lance'||slotW(1)==='lance'?(S.spearInHand===false?' (au sol)':''):''):null}

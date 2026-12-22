@@ -204,3 +204,5 @@ Pièces réelles = pièces de base × multiplicateur du chapitre. Champ « appar
 v1–v3 prototype (15/12) · v4–v9 prologue refait, falaise, nid, vaisseau (16–18/12) · v10 jeu découpé en modules (19/12) · v10.1 arbres séparés, chapitre 1 en 3 stages · v11 prologue à 2 chemins (marais, carrière) · v11.1 escaliers, volcan, frise v8 · v12 cœurs, progression, chapitre 1 en carte 3×3, chapitre 2, compagnon, bestiaire (21/12) · v12.1 bestiaire branché, nouvelles armes, ralenti, Frogger varié, ventre du T-rex, boutons groupés (21/12 soir) · **v12.2** règle d'apparition, arbre des compétences refait (titres, point grisé, infobulle avec dégâts, fronde 1-2-3), un seul os, G3 et grotte plus lisibles, rochers aléatoires, onglet Compagnon branché (21/12 nuit).
 
 Jeu en ligne : https://poubellemac.github.io/GaFab/gron-gron/ (compte GitHub : poubellemac).
+
+- [À FAIRE] (22/12) Chapitre 1, G3 : le compagnon caché laisse 2-3 pixels visibles. Ne dessiner que de l'herbe à cet endroit.

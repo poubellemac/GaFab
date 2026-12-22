@@ -56,3 +56,5 @@ Toutes les notes « Prochaine version » ci-dessus sont codées. Choix de Claude
 ## v12.2 (codé le 21/12, nuit)
 - Un seul os par sauvegarde. G3 : l'herbe est posée sous les corps, squelettes et rochers ; seule une touffe cache les pieds des personnages. Rochers : les 3 du coin fixes, les autres tirés au hasard à chaque nouvelle partie du chapitre (`C1.seed`). Grotte D3 : flèches de sortie et yeux rouges des chauves-souris dessinés au-dessus du noir (`exitArrows`).
 - Ennemis présents à l'entrée d'une salle : 1 s immobiles et inoffensifs (règle d'apparition).
+
+- [À FAIRE] (22/12) G3 : il reste 2-3 pixels visibles à l'endroit du compagnon caché (PETSPOT 330,236). Les effacer, ne laisser que de l'herbe : le bébé tigre doit être vraiment invisible.

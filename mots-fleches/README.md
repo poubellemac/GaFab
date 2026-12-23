@@ -14,6 +14,8 @@ Grille de 10 × 10, 12 × 12 ou 15 × 15 fabriquée à chaque partie, jouable su
 
 ## Versions
 
+- v6.2 (23/12/2026) : italien.
+- v6.1 (23/12/2026) : la définition disparaît dès qu'on écrit ou qu'on touche ailleurs.
 - v6 (23/12/2026) : choix de la langue (espagnol d'abord), définition affichée dès qu'on touche le mot dans la grille.
 - v5 (23/12/2026) : petites définitions gratuites, tailles 12 × 12 et 15 × 15, tableaux par taille, gardée dans `v5/`.
 - v4 (23/12/2026) : 3 places par nom, 15 secondes par indice, bouton « Règles », raison affichée quand un temps n'est pas inscrit, gardée dans `v4/`.

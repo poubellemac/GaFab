@@ -1,4 +1,4 @@
-# Gron Gron – prototype (v12.2)
+# Gron Gron – prototype (v12.3)
 
 Jeu « room clear » vu du dessus, en pixel art façon Game Boy.
 Gron Gron, homme préhistorique, poursuit les aliens qui ont enlevé sa famille.
@@ -33,6 +33,7 @@ v1 à v3 :
 - v10.1 (19/12/2026) : chapitre 1 refait avec les 3 premiers stages (raptors et aliens verts redessinés, sans nid ni boss), arbre des armes et arbre du personnage séparés, 2 armes portées au choix, lance à 5 dégâts, couteaux, massue, tir à 360° à acheter. v10 gardée dans `v10/`.
 - v11 (19/12/2026) : prologue à 2 chemins (falaise → marais → carrière → vaisseau, ou trou secret → nid → vaisseau), crocodiles qui plongent, lien et pierre taillée à ramasser, plus de boss au prologue, cailloux limités (1 à la fois, jusqu'à 4 avec l'arbre), boutons de stage et de frise des âges. v10.1 gardée dans `v10.1/`.
 - v12.2 (21/12/2026, nuit) : règle absolue d'apparition (1 s immobile et inoffensif, jamais à moins de 2,5 GG), arbre des compétences refait (titres sur 2 lignes, achat suivant + 1 point grisé, infobulle avec les dégâts, fronde 1-2-3 en éventail, arc 90), un seul os, G3 et grotte plus lisibles, rochers aléatoires à chaque partie, onglet Compagnon du bestiaire branché, frise v10. Référence complète : GRON_GRON_REFERENCE.md. v12.1 gardée dans v12.1/.
+- v12.3 (23/12/2026) : chapitre 2 d'hiver (neige, sapins blancs, montagne ; coins de la carte échangés ; loups en D2 ; rhinocéros seul en D3 ; combat ours + rhinocéros + mammouth en M2, ouvert sur 4 côtés ; boss mammouth blanc qui fait rouler les rochers ; trou vers une grotte secrète à 20 pièces). Chapitre 1 : compagnon caché vraiment invisible en G3. v12.2 gardée dans v12.2/.
 - v12.1 (21/12/2026, soir) : bestiaire branché (ennemis et armes réglables), ennemis ralentis quand on les touche, vitesse plafonnée, pièces ×2 au chapitre 1 et ×3 au chapitre 2, rochers en angle contournés, T-rex qui recule et fait rouler le rocher, ventre du T-rex, Frogger varié, os sur les squelettes, nouvelles armes (propulseur, fronde, arc, massue à dents, hache, marteau), arbre plus petit avec infobulles, boutons rangés en 3 groupes. v12 gardée dans `v12/`.
 - v12 (21/12/2026) : cœurs, pièces du stage perdues à la mort, bâton puis massue au prologue, grand gris obligatoire sans la lance, nouvel arbre (Gron Gron, compagnon), écran de progression, chapitre 1 en carte 3×3, chapitre 2. v11.1 gardée dans `v11.1/`.
 - v11.1 (19/12/2026) : crocodiles plus lents sous l'eau, escalier simple en sortie de salle, chapitre 1 avec escalier entre les stages et stage 3 au volcan. v11 gardée dans `v11/`.

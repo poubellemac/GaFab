@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gron Gron – prototype</title>
+<meta name="claude:search" content="Prototype jouable de Gron Gron, un jeu d'action room clear vu du dessus en pixel art. Prologue : la famille d'un homme des cavernes est enlevée par un OVNI, puis il affronte de petits dinosaures cracheurs dans une clairière de jungle, avec saut, double saut, roulade et pierres qui rebondissent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f380f;--ink:#c8e890;--mid:#306230;--acc:#9bbc0f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Press Start 2P",monospace;overflow-x:clip}
+main{max-width:1260px;margin:0 auto;padding:10px 16px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:8px}
+h1{font-size:22px;line-height:1.1;margin:0;color:var(--acc)}
+header p{margin:0;font-size:10px}
+#wrap{background:#1b2a1b;border:4px solid #081f08;border-radius:10px;padding:8px;display:flex;justify-content:center;box-shadow:0 6px 0 #071807}
+canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;cursor:none;background:#000}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px;align-items:center}
+.bar span{font-size:10px;margin-right:4px;min-width:120px;color:var(--acc)}
+.groups .bar{margin:8px 0;padding:8px;background:#163016;border-radius:6px}
+button{font:10px "Press Start 2P",monospace;min-height:40px;padding:8px 12px;border:3px solid #081f08;border-radius:6px;background:var(--mid);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#help{font-size:10px;line-height:2;background:#081f08;padding:10px 12px;border-radius:6px}
+small{font-size:9px;opacity:.75}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Gron Gron <small>v12.2</small></h1><p>Prologue, arbre d'évolution, chapitres 1 et 2</p></header>
+<div id="wrap"><canvas id="c" width="384" height="288"></canvas></div>
+<div id="help">ZQSD / WASD / flèches : bouger (diagonales au prologue, à acheter ensuite). Souris : viser. Clic gauche : cailloux. Clic droit : bâton puis massue au prologue ; dans les chapitres, l'arme choisie dans l'arbre (lance ou massue). Espace : sauter (et menus). Cœurs en haut à droite : un coup = 1 cœur (ou plus pour les gros ennemis), Gron Gron clignote 1 s. À la mort, on recommence le stage avec les pièces et les cœurs du début du stage. Falaise : Z / Espace = sauter, S = descendre.</div>
+<div class="groups">
+<div class="bar"><span>Jeu :</span>
+<button id="skip">Revoir l'intro</button>
+<button id="st1">Stage 1 : clairière</button>
+<button id="st2">Stage 2 : falaise</button>
+<button id="stM">Stage 3 : marais</button>
+<button id="stC">Stage 4 : carrière</button>
+<button id="st3">Nid (secret)</button>
+<button id="st4a">Vaisseau (sans lance)</button>
+<button id="st4b">Vaisseau (avec lance)</button>
+<button id="ch1">Chapitre 1</button>
+<button id="ch2">Chapitre 2</button>
+<button id="prog">Progression</button>
+<button id="tree">Arbre d'évolution</button>
+<button id="reset">Nouvelle partie</button>
+</div>
+<div class="bar"><span>Paramétrage :</span>
+<button id="best">Bestiaire</button>
+<button id="dev">Réglages développeur</button>
+<button id="frise">Frise des âges</button>
+</div>
+<div class="bar"><span>Réglages :</span>
+<button id="snd">Son : oui</button>
+<button id="aim">Viseur : croix</button>
+<button id="roll">Roulade (test) : non</button>
+<button id="timer">Minuteur : non</button>
+</div>
+</div>
+<small>Version 12.1 : bestiaire branché (réglages des ennemis et des armes), ennemis ralentis quand on les touche, rochers en angle contournés, ventre du T-rex, nouvelles armes (propulseur, fronde, arc, massue à dents, hache, marteau), arbre plus petit avec infobulles, boutons rangés. Les anciennes versions restent jouables (dossiers v1 à v12).</small>
+</main>
+<script src="../bestiaire/donnees.js" onerror="0"></script>
+<script src="../bestiaire-jeu.js" onerror="0"></script>
+<script src="moteur.js"></script>
+<script src="salles.js"></script>
+<script src="prologue.js"></script>
+<script src="arbre.js"></script>
+<script src="chapitre1.js"></script>
+<script>
+// démarrage : relie les modules entre eux
+loadGame();CH=CHAPTERS[0];hearts=maxHearts();build();fit();
+let last=performance.now();
+function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);draw();drawAim();requestAnimationFrame(loop)}
+(document.fonts?document.fonts.load('8px "Press Start 2P"').catch(()=>{}):Promise.resolve()).then(()=>requestAnimationFrame(loop));
+window.__gg={st2,st3,st4,jungle,startChapter,CHAPTERS,get bought(){return bought},setCoins:v=>{coins=v},get coins(){return coins},get stats(){return stats},get CH(){return CH},get C4(){return C4},setSpear:v=>{hasSpear=v},get S(){return S},get state(){return state},startStage,story,setState:v=>{state=v;T=0},jump,roll,C1,enterRoom,get hearts(){return hearts},set hearts(v){hearts=v},bought:()=>bought,save:saveGame};
+</script>
+</body>
+</html>

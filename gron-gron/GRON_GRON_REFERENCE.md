@@ -205,6 +205,6 @@ v1–v3 prototype (15/12) · v4–v9 prologue refait, falaise, nid, vaisseau (16
 
 Jeu en ligne : https://poubellemac.github.io/GaFab/gron-gron/ (compte GitHub : poubellemac).
 
-- [À FAIRE] (22/12) Chapitre 1, G3 : le compagnon caché laisse 2-3 pixels visibles. Ne dessiner que de l'herbe à cet endroit.
+- [FAIT v12.3] (22/12) Chapitre 1, G3 : le compagnon caché laisse 2-3 pixels visibles. Ne dessiner que de l'herbe à cet endroit.
 
-- [À FAIRE] (23/12) Chapitre 2 d'hiver (neige, sapins blancs, montagne au fond), coins de la carte échangés, combat ours + rhinocéros + mammouth en M2 à la place du Frogger, rhinocéros 15 PV / 3 dégâts / charge / assommé 2 s, loups à la place des insectes, boss = un mammouth blanc qui charge et fait rouler les rochers ; à sa mort, un trou mène à une grotte secrète avec 20 pièces. Détail : cahier/chapitre2.md.
+- [FAIT v12.3] (23/12) Chapitre 2 d'hiver (neige, sapins blancs, montagne au fond), coins de la carte échangés, combat ours + rhinocéros + mammouth en M2 à la place du Frogger, rhinocéros 15 PV / 3 dégâts / charge / assommé 2 s, loups à la place des insectes, boss = un mammouth blanc qui charge et fait rouler les rochers ; à sa mort, un trou mène à une grotte secrète avec 20 pièces. Mammouth blanc 3 GG, 40 PV, piétinement 5, rocher 2, sonné 1,5 s ; trou ouvert tant qu'on est dans la salle ; 20 pièces une seule fois par sauvegarde ; D3 = rhinocéros seul. Détail : cahier/chapitre2.md.

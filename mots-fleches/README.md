@@ -14,6 +14,7 @@ Grille de 10 × 10, 12 × 12 ou 15 × 15 fabriquée à chaque partie, jouable su
 
 ## Versions
 
+- v6.4 (23/12/2026) : la définition apparaît dans une bulle, juste à côté du mot touché.
 - v6.3 (23/12/2026) : portugais (du Portugal).
 - v6.2 (23/12/2026) : italien.
 - v6.1 (23/12/2026) : la définition disparaît dès qu'on écrit ou qu'on touche ailleurs.

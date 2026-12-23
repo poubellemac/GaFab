@@ -1,4 +1,4 @@
-// Fabrique une grille de mots fléchés carrée (10, 12 ou 15 cases de côté).
+// Fabrique une grille de mots fléchés carrée (7, 10, 12 ou 15 cases de côté).
 // Chaque case est vide, une lettre, ou une définition (2 au maximum, une vers la droite, une vers le bas).
 const sansPrecision = t => t.replace(/\s*\(.*?\)/g, '').trim();
 const enReponse = t => sansPrecision(t).replace(/^to /, '').replace(/œ/g, 'oe').replace(/ß/g, 'ss')
@@ -8,7 +8,8 @@ const enReponse = t => sansPrecision(t).replace(/^to /, '').replace(/œ/g, 'oe')
 // sens : 'en-fr' (définition en anglais, réponse en français), 'fr-en', 'es-fr'...
 // poids : les mots du niveau choisi passent avant ceux des niveaux plus faciles, qui servent à boucher les trous.
 function preparerMots(MOTS, sens, niveau, taille = 10) {
-  const niveaux = ['debut', 'moyen', 'bon'];
+  // Le niveau enfant ne se mélange pas avec les autres.
+  const niveaux = niveau === 'enfant' ? ['enfant'] : ['debut', 'moyen', 'bon'];
   const rang = niveaux.indexOf(niveau);
   const parReponse = new Map();
   for (let n = rang; n >= 0; n--) {

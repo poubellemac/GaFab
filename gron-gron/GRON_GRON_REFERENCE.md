@@ -207,4 +207,4 @@ Jeu en ligne : https://poubellemac.github.io/GaFab/gron-gron/ (compte GitHub : p
 
 - [À FAIRE] (22/12) Chapitre 1, G3 : le compagnon caché laisse 2-3 pixels visibles. Ne dessiner que de l'herbe à cet endroit.
 
-- [À FAIRE] (23/12) Chapitre 2 d'hiver (neige, sapins blancs, montagne au fond), coins de la carte échangés, combat ours + rhinocéros + mammouth en M2 à la place du Frogger, rhinocéros 15 PV / 3 dégâts / charge / assommé 2 s, loups à la place des insectes, boss = vagues de 1, 2 puis 3 mammouths laineux blancs. Détail : cahier/chapitre2.md.
+- [À FAIRE] (23/12) Chapitre 2 d'hiver (neige, sapins blancs, montagne au fond), coins de la carte échangés, combat ours + rhinocéros + mammouth en M2 à la place du Frogger, rhinocéros 15 PV / 3 dégâts / charge / assommé 2 s, loups à la place des insectes, boss = un mammouth blanc qui charge et fait rouler les rochers ; à sa mort, un trou mène à une grotte secrète avec 20 pièces. Détail : cahier/chapitre2.md.

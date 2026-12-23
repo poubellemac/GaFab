@@ -25,7 +25,18 @@ Aujourd'hui (v12.2), le chapitre 2 est une copie exacte du chapitre 1. Gaël veu
 - 15 PV, 3 dégâts, charge en ligne droite.
 - Assommé 2 s s'il heurte un rocher.
 
-## Boss M3
-- À la place du T-rex : mammouths laineux blancs (lecture de « mammouths les nœuds blancs », à confirmer).
-- Vagues de 1, puis 2, puis 3 mammouths.
+## Boss M3 : le mammouth blanc (décision du 23/12, remplace les vagues)
+- Un seul mammouth blanc, un peu plus gros que le mammouth normal. Il ne ramasse pas les rochers.
+- Il charge, puis s'arrête contre le mur qu'il a percuté.
+- S'il piétine Gron Gron : 4 ou 5 dégâts (valeur à fixer).
+- S'il percute un rocher, le rocher roule sur 30 à 40 px. L'angle suit une physique simple (selon le point d'impact). Un mur arrête le rocher.
+- Un rocher qui roule blesse aussi Gron Gron (dégâts à fixer).
 - 1 ou 2 rochers de plus dans la salle.
+- À sa mort, un trou s'ouvre dans le sol : y entrer mène à la salle secrète.
+
+## Salle secrète
+- Une grotte avec 20 pièces éparpillées, qui ne disparaissent pas.
+
+## À décider
+- Ennemi de D3 (le coordinateur propose un rhinocéros laineux seul).
+- PV du mammouth blanc, dégâts exacts du piétinement et des rochers.

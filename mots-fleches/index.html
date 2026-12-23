@@ -114,7 +114,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     <div class="lancer"><button class="action p" id="reprendre">Continuer</button>
     <button class="action" id="nouvelle">Nouvelle grille</button></div>
     <div class="deux"><button class="action" id="voirFame">🏆 Hall of Fame</button><button class="action court" id="menuRegles">Règles</button></div>
-    <p class="version">Version 7 · réponses en majuscules, sans accents</p>
+    <p class="version">Version 7.1 · réponses en majuscules, sans accents</p>
   </div>
 </div>
 <div id="attente" class="voile" hidden><div class="carte"><h2 style="margin:0;text-align:center">Préparation de la grille…</h2></div></div>
@@ -149,7 +149,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     <ul>
       <li>Lire la définition d'un mot est <b>gratuit</b> : toucher le mot dans la grille, elle s'affiche juste à côté, dans la langue de ce mot. Elle disparaît dès qu'on écrit ou qu'on touche ailleurs.</li>
       <li>Chaque indice ajoute <b>15 secondes</b>.</li>
-      <li>Chaque mot est vérifié tout seul dès qu'il est rempli : s'il est faux, il passe en <b>rouge</b>. C'est gratuit.</li>
+      <li>Chaque mot est vérifié tout seul dès qu'il est rempli : les mauvaises lettres passent en <b>rouge</b>. C'est gratuit.</li>
       <li>Le chronomètre s'arrête quand on ouvre le menu, qu'on quitte la page ou que le téléphone se verrouille.</li>
     </ul>
     <h3>Le Hall of Fame</h3>
@@ -338,7 +338,7 @@ function rafraichir() {
   $('ouvrirMenu').setAttribute('aria-label', 'Menu : ' + nomSens(etat.sens, NOM_LANGUE) + ', niveau ' + NOM_NIVEAU[etat.niveau]);
   const balise = (nom, props) => Object.assign(document.createElement(nom), props);
   const texte = definitionDe(m), langue = etat.sens.slice(0, 2);
-  const infos = message || (motRempli(m) ? (motJuste(m) ? 'Mot juste' : 'Mot faux') : '') || `${m.reponse.length} lettres, ${m.sens === 'H' ? 'vers la droite' : 'vers le bas'}`;
+  const infos = message || (motRempli(m) ? (motJuste(m) ? 'Mot juste' : 'Mauvaises lettres en rouge') : '') || `${m.reponse.length} lettres, ${m.sens === 'H' ? 'vers la droite' : 'vers le bas'}`;
   const ouvrir = () => { sensOuvert = true; rafraichir(); };
   $('texteDef').replaceChildren(
     texte ? balise('button', { className: 'mot', textContent: m.def, lang: langue, onclick: ouvrir }) : m.def,
@@ -422,12 +422,8 @@ const estFausse = i => partie.saisie[i] !== partie.grille.lettres[i];
 const motRempli = m => m.cases.every(i => partie.saisie[i]);
 const motJuste = m => !m.cases.some(estFausse);
 
-// Un mot est contrôlé seulement quand il est rempli. S'il est faux, il est rouge en entier,
-// sauf les lettres sûres : celles d'un indice ou d'un autre mot déjà juste.
-function chercherFaux() {
-  const mots = partie.grille.mots, sures = new Set([...partie.indices, ...mots.filter(motJuste).flatMap(m => m.cases)]);
-  return new Set(mots.filter(m => motRempli(m) && !motJuste(m)).flatMap(m => m.cases).filter(i => !sures.has(i)));
-}
+// Un mot est contrôlé seulement quand il est rempli : ses mauvaises lettres passent alors en rouge.
+const chercherFaux = () => new Set(partie.grille.mots.filter(motRempli).flatMap(m => m.cases).filter(estFausse));
 
 function indice() {
   const m = mot();
@@ -446,7 +442,7 @@ function finDePartie() {
   const cases = casesLettres();
   if (cases.some(i => !partie.saisie[i])) return;
   if (cases.some(estFausse)) {
-    message = 'Il reste des mots faux, en rouge'; rafraichir();
+    message = 'Il reste des erreurs, en rouge'; rafraichir();
     return;
   }
   if (!partie.finie) {

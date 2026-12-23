@@ -1,6 +1,6 @@
 # Gron Gron : cahier des charges complet (document de référence)
 
-Version du document : 2 (21/12/2026), état du jeu : **v12.2**.
+Version du document : 3 (23/12/2026), état du jeu : **v12.3**.
 Ce fichier est **la référence unique** pour refaire le jeu, par exemple sous Godot. Il se met à jour au fil de l'eau : on ne le duplique pas. Une ancienne version se renomme en `old_…`.
 Copies : Google Doc « Gron Gron — cahier des charges complet (référence) » (Drive, dossier gafab) et dépôt GitHub `poubellemac/GaFab`, fichier `gron-gron/GRON_GRON_REFERENCE.md`.
 Le détail technique de la version HTML est dans `gron-gron/cahier/*.md`. Les valeurs chiffrées des ennemis et des armes sont dans `gron-gron/bestiaire/donnees.js`, réglables dans la page développeur du bestiaire.
@@ -208,3 +208,54 @@ Jeu en ligne : https://poubellemac.github.io/GaFab/gron-gron/ (compte GitHub : p
 - [FAIT v12.3] (22/12) Chapitre 1, G3 : le compagnon caché laisse 2-3 pixels visibles. Ne dessiner que de l'herbe à cet endroit.
 
 - [FAIT v12.3] (23/12) Chapitre 2 d'hiver (neige, sapins blancs, montagne au fond), coins de la carte échangés, combat ours + rhinocéros + mammouth en M2 à la place du Frogger, rhinocéros 15 PV / 3 dégâts / charge / assommé 2 s, loups à la place des insectes, boss = un mammouth blanc qui charge et fait rouler les rochers ; à sa mort, un trou mène à une grotte secrète avec 20 pièces. Mammouth blanc 3 GG, 40 PV, piétinement 5, rocher 2, sonné 1,5 s ; trou ouvert tant qu'on est dans la salle ; 20 pièces une seule fois par sauvegarde ; D3 = rhinocéros seul. Détail : cahier/chapitre2.md.
+
+## Annexe : chapitre 2 : hiver (codé en v12.3, 23/12)
+
+Aujourd'hui (v12.2), le chapitre 2 est une copie exacte du chapitre 1. Gaël veut en faire un vrai nouveau chapitre (23/12).
+
+## Décor
+- Sol enneigé, sapins blancs à la place de la forêt.
+- Une montagne dans le fond, en haut des salles.
+
+## Carte 3×3 (coins échangés pour donner l'impression d'un nouveau chapitre)
+| | G | M | D |
+|---|---|---|---|
+| 3 | Grotte | Boss : mammouths laineux blancs | Mammouth |
+| 2 | Tigre (+ falaise de la grotte en haut) | Ours + rhinocéros + mammouth ensemble | Loups |
+| 1 | Arbre | Départ | Ours ×2 |
+
+- La grotte reste en haut à gauche ; son entrée est dans la falaise de G2.
+- Tigre et insectes échangés ; les insectes deviennent des loups (mêmes règles).
+
+## M2 : le combat du milieu (remplace le Frogger)
+- Ours, rhinocéros et mammouth attaquent en même temps. Le mammouth lance des rochers de loin, l'ours attaque de près, le rhinocéros fonce.
+- On peut entrer par M1, G2 ou D2. Les portes se ferment pendant le combat.
+- Combat fini : les 4 côtés s'ouvrent (G2, D2, M1, M3).
+
+## Rhinocéros (nouvel ennemi de combat)
+- 15 PV, 3 dégâts, charge en ligne droite.
+- Assommé 2 s s'il heurte un rocher.
+
+## Boss M3 : le mammouth blanc (décision du 23/12, remplace les vagues)
+- Un seul mammouth blanc, un peu plus gros que le mammouth normal. Il ne ramasse pas les rochers.
+- Il charge, puis s'arrête contre le mur qu'il a percuté.
+- S'il piétine Gron Gron : 4 ou 5 dégâts (valeur à fixer).
+- S'il percute un rocher, le rocher roule sur 30 à 40 px. L'angle suit une physique simple (selon le point d'impact). Un mur arrête le rocher.
+- Un rocher qui roule blesse aussi Gron Gron (dégâts à fixer).
+- 1 ou 2 rochers de plus dans la salle.
+- À sa mort, un trou s'ouvre dans le sol : y entrer mène à la salle secrète.
+
+## Salle secrète
+- Une grotte avec 20 pièces éparpillées, qui ne disparaissent pas.
+
+## Valeurs validées (23/12, « oui pour tout »)
+- Mammouth blanc : 3 GG de large, 40 PV, piétinement 5, rocher qui roule 2, sonné 1,5 s après un mur, visée 1,2 s.
+- Le trou reste ouvert tant qu'on est dans la salle ; l'escalier du haut finit le chapitre.
+- Les 20 pièces de la grotte secrète : une seule fois par sauvegarde (marqueur « sec2 »).
+- D3 : un rhinocéros seul (15 PV, 3 dégâts, visée 0,8 s, assommé 2 s contre un rocher).
+
+## Code (v12.3)
+- chapitre1.js : table ROOMS2 (carte du chapitre 2) ; RM(id) donne la salle du chapitre en cours, K(id) son type (on réutilise les types du chapitre 1 : D1 arbre, D2 falaise + tigre, D3 grotte ; nouveaux types OURS, LOUPS, TRIO, RHINO, BOSS2, SEC2).
+- Décor : winterize() recolore la verdure en neige et ajoute la montagne ; snowCanopy() pour le grand sapin.
+- Ennemis : loup (règles de l'insecte), rhino, mblanc (IA dans AI) ; valeurs dans le bestiaire (loup, rhinoceros, mammouth_blanc).
+

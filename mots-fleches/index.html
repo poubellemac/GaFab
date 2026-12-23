@@ -50,11 +50,17 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
 .action.p{background:var(--bleu);color:#fff}
 .version{text-align:center;color:#5a6e74;font-size:13px;margin:14px 0 0}
 [hidden]{display:none!important}
+#chrono{align-self:center;font-size:13px;color:#4c6067;font-variant-numeric:tabular-nums;min-width:34px;text-align:center}
+@media (max-width:379px){header button{padding:0 9px;font-size:14px}}
+/* Ordinateur : le vrai clavier suffit, la grille prend la place libérée. */
+@media (hover:hover) and (pointer:fine){#clavier{display:none}
+  :root{--t:clamp(29px,min((100vw - 12px)/10,(100dvh - 124px)/10),60px)}.large{max-width:612px}}
 </style>
 </head>
 <body>
 <header class="large">
   <button id="ouvrirMenu"></button>
+  <span id="chrono" role="timer" aria-label="Temps de jeu" aria-live="off"></span>
   <button id="indice">Indice</button>
   <button id="verifier">Vérifier</button>
 </header>
@@ -76,14 +82,15 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     <fieldset><legend>Niveau</legend><div class="choix" id="choixNiveau">
       <button data-v="debut">Début</button><button data-v="moyen">Moyen</button><button data-v="bon">Bon</button>
     </div></fieldset>
+    <p id="record"></p>
     <button class="action p" id="reprendre">Continuer la grille en cours</button>
     <button class="action" id="nouvelle">Nouvelle grille</button>
-    <p class="version">Version 1 · réponses en majuscules, sans accents</p>
+    <p class="version">Version 2 · réponses en majuscules, sans accents</p>
   </div>
 </div>
 <div id="attente" class="voile" hidden><div class="carte"><h2 style="margin:0;text-align:center">Préparation de la grille…</h2></div></div>
 <div id="bravo" class="voile" role="dialog" aria-modal="true" aria-labelledby="titreBravo" hidden>
-  <div class="carte"><h2 id="titreBravo">Bravo, grille terminée !</h2><p id="bilan"></p>
+  <div class="carte"><h2 id="titreBravo">Bravo, grille terminée !</h2><p id="bilan"></p><p id="bilanRecord"></p>
     <button class="action p" id="encore">Nouvelle grille</button>
     <button class="action" id="autreMenu">Changer de sens ou de niveau</button>
     <button class="action" id="regarder">Regarder la grille</button></div>
@@ -98,7 +105,7 @@ const NOM_SENS = { 'en-fr': 'Anglais → Français', 'fr-en': 'Français → Ang
 const NOM_NIVEAU = { debut: 'Début', moyen: 'Moyen', bon: 'Bon' };
 
 // Une partie est gardée pour chaque couple sens + niveau : changer de réglage ne fait rien perdre.
-let etat = { sens: 'en-fr', niveau: 'debut', parties: {}, recents: {} };
+let etat = { sens: 'en-fr', niveau: 'debut', parties: {}, recents: {}, records: {} };
 try { etat = { ...etat, ...JSON.parse(localStorage.getItem(CLE)) }; } catch {}
 const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch {} };
 const cle = () => etat.sens + '/' + etat.niveau;
@@ -106,6 +113,33 @@ const cle = () => etat.sens + '/' + etat.niveau;
 let partie = null, iMot = 0, iCase = 0, faux = new Set(), message = '';
 const mot = () => partie.grille.mots[iMot];
 const caseIci = () => mot().cases[iCase];
+
+// ---------- Chronomètre ----------
+// Il n'avance que si la grille est vraiment à l'écran : page cachée, téléphone verrouillé ou menu ouvert = pause.
+let dernierTop = 0;
+const enJeu = () => partie && !partie.finie && !document.hidden && !document.querySelector('.voile:not([hidden])');
+const deux = n => String(n).padStart(2, '0');
+
+function tempsCourt(ms) {
+  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+  return h ? `${h}:${deux(m)}:${deux(s % 60)}` : `${m}:${deux(s % 60)}`;
+}
+function tempsLong(ms) {
+  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+  return (h ? h + ' h ' : '') + (h || m ? m + ' min ' : '') + s % 60 + ' s';
+}
+
+function avancerChrono() {
+  const top = performance.now();
+  // Un grand trou entre deux passages veut dire que l'appareil dormait : on ne le compte pas.
+  if (dernierTop && enJeu() && top - dernierTop < 3000) partie.temps += top - dernierTop;
+  dernierTop = enJeu() ? top : 0;
+  if (partie) $('chrono').textContent = tempsCourt(partie.temps);
+}
+setInterval(avancerChrono, 500);
+setInterval(() => { if (enJeu()) sauver(); }, 5000);
+document.addEventListener('visibilitychange', () => { dernierTop = 0; if (partie) sauver(); });
+addEventListener('pagehide', () => { if (partie) sauver(); });
 
 // ---------- Affichage ----------
 const FLECHES = {
@@ -250,20 +284,33 @@ function finDePartie() {
     if (!faux.size) { message = 'Il reste des erreurs : touchez « Vérifier »'; rafraichir(); }
     return;
   }
-  partie.finie = true; sauver();
+  if (!partie.finie) {
+    avancerChrono();
+    partie.finie = true;
+    const ancien = etat.records[cle()];
+    // Une grille commencée en version 1 n'a pas été chronométrée depuis le début : pas de record.
+    partie.nouveauRecord = !partie.sansRecord && (ancien === undefined || partie.temps < ancien);
+    if (partie.nouveauRecord) etat.records[cle()] = partie.temps;
+  }
+  sauver();
+  const record = etat.records[cle()];
+  $('bilanRecord').textContent = partie.sansRecord ? 'Cette grille avait été commencée avant l\'ajout du chronomètre : le temps est partiel.'
+    : partie.nouveauRecord ? 'C\'est le meilleur temps pour ce niveau !' : `Meilleur temps pour ce niveau : ${tempsLong(record)}.`;
   const n = partie.nbIndices;
-  $('bilan').textContent = `${partie.grille.mots.length} mots trouvés, ` + (n ? `avec ${n} indice${n > 1 ? 's' : ''}.` : 'sans aucun indice.');
+  $('bilan').textContent = `Temps : ${tempsLong(partie.temps)}. ${partie.grille.mots.length} mots trouvés, ` + (n ? `avec ${n} indice${n > 1 ? 's' : ''}.` : 'sans aucun indice.');
   $('bravo').hidden = false;
 }
 
 function ouvrirPartie() {
   partie = etat.parties[cle()];
+  if (partie.temps === undefined) { partie.temps = 0; partie.sansRecord = true; }
   faux = new Set(); message = '';
   $('menu').hidden = $('bravo').hidden = true;
   const n = partie.grille.mots.findIndex(m => m.cases.some(i => !partie.saisie[i]));
   iMot = Math.max(0, n);
   iCase = Math.max(0, mot().cases.findIndex(i => !partie.saisie[i]));
   dessinerGrille();
+  dernierTop = 0; avancerChrono();
 }
 
 async function nouvelleGrille() {
@@ -278,7 +325,7 @@ async function nouvelleGrille() {
   grille.mots = ordre.map(n => grille.mots[n]);
   // Les 100 derniers mots de ce réglage sont évités dans les grilles suivantes.
   etat.recents[cle()] = [...recents, ...grille.mots.map(m => m.reponse)].slice(-100);
-  etat.parties[cle()] = { grille, saisie: Array(TAILLE * TAILLE).fill(''), indices: [], nbIndices: 0, finie: false };
+  etat.parties[cle()] = { grille, saisie: Array(TAILLE * TAILLE).fill(''), indices: [], nbIndices: 0, finie: false, temps: 0 };
   sauver();
   $('attente').hidden = true;
   ouvrirPartie();
@@ -291,6 +338,9 @@ function afficherMenu() {
   const p = etat.parties[cle()], enCours = p && !p.finie;
   $('reprendre').hidden = !enCours;
   $('nouvelle').classList.toggle('p', !enCours);
+  const record = etat.records[cle()];
+  $('record').hidden = record === undefined;
+  if (record !== undefined) $('record').textContent = 'Meilleur temps : ' + tempsLong(record);
   $('bravo').hidden = true; $('menu').hidden = false;
 }
 $('choixSens').onclick = $('choixNiveau').onclick = e => {

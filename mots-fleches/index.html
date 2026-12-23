@@ -115,7 +115,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     <div class="lancer"><button class="action p" id="reprendre">Continuer</button>
     <button class="action" id="nouvelle">Nouvelle grille</button></div>
     <div class="deux"><button class="action" id="voirFame">🏆 Hall of Fame</button><button class="action court" id="menuRegles">Règles</button></div>
-    <p class="version">Version 6.4 · réponses en majuscules, sans accents</p>
+    <p class="version">Version 6.5 · réponses en majuscules, sans accents</p>
   </div>
 </div>
 <div id="attente" class="voile" hidden><div class="carte"><h2 style="margin:0;text-align:center">Préparation de la grille…</h2></div></div>
@@ -173,8 +173,8 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
 const $ = id => document.getElementById(id);
 const CLE = 'mots-fleches-v1';
 // Les langues proposées, toujours face au français. Hors anglais, les mots sont dans langues/<code>.js, chargé à la demande.
-const NOM_LANGUE = { fr: 'Français', en: 'Anglais', es: 'Espagnol', it: 'Italien', pt: 'Portugais' };
-const NOM_COURT = { fr: 'Fr.', en: 'Angl.', es: 'Esp.', it: 'Ital.', pt: 'Port.' };
+const NOM_LANGUE = { fr: 'Français', en: 'Anglais', es: 'Espagnol', it: 'Italien', pt: 'Portugais', de: 'Allemand' };
+const NOM_COURT = { fr: 'Fr.', en: 'Angl.', es: 'Esp.', it: 'Ital.', pt: 'Port.', de: 'All.' };
 const LANGUES = {};
 const nomSens = (sens, noms) => sens.split('-').map(l => noms[l]).join(' → ');
 const langueDe = sens => sens.replace(/^fr-|-fr$/, '');

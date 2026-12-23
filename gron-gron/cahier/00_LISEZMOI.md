@@ -27,3 +27,4 @@ Rien d'autre à toucher.
 - Demander l'accord avant de coder ; questions numérotées ; réponses en français.
 - Ne rien supprimer : renommer en `old_…`. Chaque version est gardée dans `vN/`. Numéro de version visible en jeu.
 - **Référence unique pour Godot** : `gron-gron/GRON_GRON_REFERENCE.md` (+ Google Doc dans gafab). À mettre à jour à chaque version.
+- chapitre2.md : chapitre 2 d'hiver (conception en cours).

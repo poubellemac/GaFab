@@ -7,7 +7,7 @@
 <title>Mots fléchés anglais-français</title>
 <style>
 :root{--encre:#1b2a30;--bleu:#1f4e5f;--def:#d5e6ea;--fond:#eef1ee;--mot:#fff1b8;--case:#ffc83d;--faux:#c62828;
-  --t:clamp(29px,min((100vw - 12px)/10,(100dvh - 250px)/10),52px)}
+  --n:10;--t:clamp(290px/var(--n),min((100vw - 12px)/var(--n),(100dvh - 250px)/var(--n)),52px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--fond);color:var(--encre);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body{min-height:100dvh;display:flex;flex-direction:column;align-items:center;touch-action:manipulation}
@@ -17,7 +17,7 @@ button:focus-visible{outline:3px solid #e07a1f;outline-offset:1px}
 header{display:flex;gap:6px;padding-top:6px!important;padding-bottom:6px!important}
 header button{height:38px;padding:0 11px;font-weight:600;font-size:15px;background:#fff;border:1px solid #b9c8cb;white-space:nowrap}
 #ouvrirMenu{flex:1;min-width:0;background:var(--bleu);color:#fff;border-color:var(--bleu);overflow:hidden;text-overflow:ellipsis;text-align:left}
-#grille{display:grid;grid-template-columns:repeat(10,var(--t));grid-auto-rows:var(--t);border:1px solid #5f757c;background:#5f757c;user-select:none;-webkit-user-select:none}
+#grille{display:grid;grid-template-columns:repeat(var(--n),var(--t));grid-auto-rows:var(--t);border:1px solid #5f757c;background:#5f757c;user-select:none;-webkit-user-select:none}
 .c{position:relative;box-shadow:inset 0 0 0 .5px #8ba0a6;overflow:hidden}
 .vide{background:#9fb1b5}
 .lettre{background:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:calc(var(--t)*.56);cursor:pointer;padding:0}
@@ -32,6 +32,10 @@ header button{height:38px;padding:0 11px;font-weight:600;font-size:15px;backgrou
 #bandeau{display:flex;align-items:center;gap:6px;padding-top:6px;padding-bottom:6px}
 #bandeau button{width:42px;height:42px;font-size:20px;background:#fff;border:1px solid #b9c8cb;flex:none}
 #texteDef{flex:1;text-align:center;font-size:21px;font-weight:700;line-height:1.1;min-width:0}
+#texteDef .mot{padding:0;background:none;border-radius:0;font-weight:700;text-decoration:underline dotted 2px;text-underline-offset:4px}
+#texteDef .lien{background:none;border-radius:0;padding:0 2px;color:#0b5c8a;text-decoration:underline;font-size:14px;font-weight:600}
+#texteDef .sens{display:block;font-size:15px;font-weight:500;line-height:1.25;margin-top:4px}
+#bandeau #texteDef button{width:auto;height:auto;border:0}#bandeau #texteDef .mot{font-size:21px}#bandeau #texteDef .lien{font-size:14px;min-height:24px}
 #texteDef small{display:block;font-size:13px;font-weight:500;color:#4c6067;margin-top:2px}
 #clavier{display:grid;gap:5px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
 #clavier .rang{display:flex;gap:4px;justify-content:center}
@@ -70,7 +74,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
 @media (max-width:379px){header button{padding:0 9px;font-size:14px}}
 /* Ordinateur : le vrai clavier suffit, la grille prend la place libérée. */
 @media (hover:hover) and (pointer:fine){#clavier{display:none}
-  :root{--t:clamp(29px,min((100vw - 12px)/10,(100dvh - 124px)/10),60px)}.large{max-width:612px}}
+  :root{--t:clamp(290px/var(--n),min((100vw - 12px)/var(--n),(100dvh - 145px)/var(--n)),60px)}.large{max-width:612px}}
 </style>
 </head>
 <body>
@@ -98,11 +102,14 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     <fieldset><legend>Niveau</legend><div class="choix" id="choixNiveau">
       <button data-v="debut">Début</button><button data-v="moyen">Moyen</button><button data-v="bon">Bon</button>
     </div></fieldset>
+    <fieldset><legend>Taille de la grille</legend><div class="choix" id="choixTaille">
+      <button data-v="10">10 × 10</button><button data-v="12">12 × 12</button><button data-v="15">15 × 15</button>
+    </div></fieldset>
     <p id="record"></p>
     <button class="action p" id="reprendre">Continuer la grille en cours</button>
     <button class="action" id="nouvelle">Nouvelle grille</button>
     <div class="deux"><button class="action" id="voirFame">🏆 Hall of Fame</button><button class="action court" id="menuRegles">Règles</button></div>
-    <p class="version">Version 4 · réponses en majuscules, sans accents</p>
+    <p class="version">Version 5 · réponses en majuscules, sans accents</p>
   </div>
 </div>
 <div id="attente" class="voile" hidden><div class="carte"><h2 style="margin:0;text-align:center">Préparation de la grille…</h2></div></div>
@@ -120,6 +127,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
   <div class="carte"><h2 id="titreFame">🏆 Hall of Fame</h2>
     <div class="choix" id="fameSens"><button data-v="en-fr">Angl. → Fr.</button><button data-v="fr-en">Fr. → Angl.</button></div>
     <div class="choix" id="fameNiveau"><button data-v="debut">Début</button><button data-v="moyen">Moyen</button><button data-v="bon">Bon</button></div>
+    <div class="choix" id="fameTaille"><button data-v="10">10 × 10</button><button data-v="12">12 × 12</button><button data-v="15">15 × 15</button></div>
     <ol id="tableau" aria-live="polite"></ol>
     <div class="deux"><button class="action p" id="fermerFame">Fermer</button><button class="action court" id="fameRegles">Règles</button></div></div>
 </div>
@@ -133,13 +141,14 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     </ul>
     <h3>Le temps</h3>
     <ul>
+      <li>Lire la définition d'un mot est <b>gratuit</b> : toucher « Voir la définition » sous la grille. Elle est dans la langue du mot affiché.</li>
       <li>Chaque indice ajoute <b>15 secondes</b>.</li>
       <li>« Vérifier » ne coûte rien.</li>
       <li>Le chronomètre s'arrête quand on ouvre le menu, qu'on quitte la page ou que le téléphone se verrouille.</li>
     </ul>
     <h3>Le Hall of Fame</h3>
     <ul>
-      <li>6 tableaux : un pour chaque sens et chaque niveau.</li>
+      <li>Un tableau pour chaque sens, chaque niveau et chaque taille de grille.</li>
       <li>Les <b>10 meilleurs temps</b> de chaque tableau sont gardés.</li>
       <li>Le même nom peut y être <b>3 fois au maximum</b>, avec ses 3 meilleurs temps. « Papa » et « PAPA » comptent comme le même nom.</li>
       <li>À temps égal, le premier inscrit reste devant.</li>
@@ -150,21 +159,24 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     <button class="action p" id="fermerRegles" style="margin-top:16px">Fermer</button></div>
 </div>
 
-<script src="mots.js"></script>
-<script src="generateur.js"></script>
+<script src="mots.js?v=5"></script>
+<script src="definitions.js?v=5"></script>
+<script src="generateur.js?v=5"></script>
 <script>
 const $ = id => document.getElementById(id);
 const CLE = 'mots-fleches-v1';
 const NOM_SENS = { 'en-fr': 'Anglais → Français', 'fr-en': 'Français → Anglais' };
 const NOM_NIVEAU = { debut: 'Début', moyen: 'Moyen', bon: 'Bon' };
 
-// Une partie est gardée pour chaque couple sens + niveau : changer de réglage ne fait rien perdre.
-let etat = { sens: 'en-fr', niveau: 'debut', parties: {}, recents: {}, records: {}, attente: [] };
+// Une partie est gardée pour chaque réglage (sens, niveau, taille) : changer de réglage ne fait rien perdre.
+let etat = { sens: 'en-fr', niveau: 'debut', taille: 10, parties: {}, recents: {}, records: {}, attente: [] };
 try { etat = { ...etat, ...JSON.parse(localStorage.getItem(CLE)) }; } catch {}
 const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch {} };
-const cle = () => etat.sens + '/' + etat.niveau;
+const cleMots = () => etat.sens + '/' + etat.niveau;
+// Le 10 × 10 garde la clé des versions précédentes, pour retrouver les parties et les records.
+const cle = () => cleMots() + (etat.taille === 10 ? '' : '/' + etat.taille);
 
-let partie = null, iMot = 0, iCase = 0, faux = new Set(), message = '';
+let partie = null, iMot = 0, iCase = 0, faux = new Set(), message = '', sensOuvert = false;
 const mot = () => partie.grille.mots[iMot];
 const caseIci = () => mot().cases[iCase];
 
@@ -198,6 +210,22 @@ setInterval(() => { if (enJeu()) sauver(); }, 5000);
 document.addEventListener('visibilitychange', () => { dernierTop = 0; if (partie) sauver(); });
 addEventListener('pagehide', () => { if (partie) sauver(); });
 
+// ---------- Définitions ----------
+let definitions = null;
+function definitionDe(m) {
+  if (!definitions) {
+    const phrases = new Map(DEFINITIONS.trim().split('\n').map(l => { const [fr, ...p] = l.split('|'); return [fr, p]; }));
+    definitions = new Map();
+    for (const entree of Object.values(MOTS).join(',').split(/[,\n]/)) {
+      const [fr, en] = entree.trim().split('='), p = phrases.get(fr);
+      if (!p) continue;
+      definitions.set('fr-en|' + fr + '|' + enReponse(en), p[0]);
+      definitions.set('en-fr|' + en + '|' + enReponse(fr), p[1]);
+    }
+  }
+  return definitions.get(etat.sens + '|' + m.def + '|' + m.reponse);
+}
+
 // ---------- Affichage ----------
 const FLECHES = {
   'droite-H': 'M0 5H9M5.5 1.5L9 5L5.5 8.5', 'bas-V': 'M5 0V9M1.5 5.5L5 9L8.5 5.5',
@@ -222,9 +250,11 @@ function texteCase(def, t, moitie) {
 
 function dessinerGrille() {
   const g = partie.grille, zone = $('grille');
+  const cote = g.taille || 10;
+  document.documentElement.style.setProperty('--n', cote);
   zone.replaceChildren();
   const t = parseFloat(getComputedStyle(zone).gridTemplateColumns);
-  for (let i = 0; i < TAILLE * TAILLE; i++) {
+  for (let i = 0; i < cote * cote; i++) {
     let el;
     if (g.lettres[i]) {
       el = document.createElement('div');
@@ -268,12 +298,21 @@ function rafraichir() {
   document.querySelectorAll('.def div').forEach(d => d.classList.toggle('mot', +d.dataset.mot === iMot));
   $('ouvrirMenu').textContent = '☰ ' + (etat.sens === 'en-fr' ? 'Angl. → Fr.' : 'Fr. → Angl.') + ' · ' + NOM_NIVEAU[etat.niveau];
   $('ouvrirMenu').setAttribute('aria-label', 'Menu : ' + NOM_SENS[etat.sens] + ', niveau ' + NOM_NIVEAU[etat.niveau]);
-  $('texteDef').replaceChildren(m.def, Object.assign(document.createElement('small'),
-    { textContent: message || `${m.reponse.length} lettres, ${m.sens === 'H' ? 'vers la droite' : 'vers le bas'}` }));
+  const balise = (nom, props) => Object.assign(document.createElement(nom), props);
+  const texte = definitionDe(m), langue = etat.sens.slice(0, 2);
+  const infos = message || `${m.reponse.length} lettres, ${m.sens === 'H' ? 'vers la droite' : 'vers le bas'}`;
+  const basculer = () => { sensOuvert = !sensOuvert; rafraichir(); };
+  $('texteDef').replaceChildren(
+    texte ? balise('button', { className: 'mot', textContent: m.def, lang: langue, onclick: basculer }) : m.def,
+    balise('small', { textContent: infos }));
+  if (texte) $('texteDef').append(sensOuvert
+    ? balise('span', { className: 'sens', textContent: texte, lang: langue, onclick: basculer })
+    : balise('button', { className: 'lien', textContent: 'Voir la définition', onclick: basculer }));
 }
 
 // ---------- Jeu ----------
 function choisirMot(n, position) {
+  if (n !== iMot) sensOuvert = false;
   iMot = n; message = '';
   const vide = mot().cases.findIndex(i => !partie.saisie[i]);
   iCase = position ?? Math.max(0, vide);
@@ -409,10 +448,10 @@ function texteResultat(r, nom) {
 // Scores gardés sur l'appareil parce que Supabase ne répondait pas (ou que son script n'était pas à jour).
 let envoiEnCours = null;
 const envoyerAttente = () => envoiEnCours ||= (async () => {
-  while (etat.attente.length) {
-    try { await rpc('gafab_mots_proposer', etat.attente[0]); }
-    catch (e) { if (e.message === 'indisponible' || e.message.startsWith('Trop')) break; }
-    etat.attente.shift(); sauver();
+  for (const score of [...etat.attente]) {
+    try { await rpc('gafab_mots_proposer', score); }
+    catch (e) { if (e.message === 'indisponible' || e.message.startsWith('Trop')) continue; }
+    etat.attente = etat.attente.filter(x => x !== score); sauver();
   }
 })().finally(() => { envoiEnCours = null; });
 
@@ -426,6 +465,7 @@ $('formNom').onsubmit = async e => {
   $('envoyer').disabled = true;
   $('etatScore').textContent = 'Envoi…';
   const score = { p_sens: etat.sens, p_niveau: etat.niveau, p_nom: nom, p_temps_ms: total(p), p_indices: p.nbIndices };
+  if (etat.taille !== 10) score.p_taille = etat.taille;
   let texte;
   try {
     p.envoye = texte = texteResultat(await rpc('gafab_mots_proposer', score), nom);
@@ -442,15 +482,15 @@ $('formNom').onsubmit = async e => {
   $('etatScore').textContent = texte;
 };
 
-const vueFame = { sens: 'en-fr', niveau: 'debut', scores: null, erreur: '' };
+const vueFame = { sens: 'en-fr', niveau: 'debut', taille: 10, scores: null, erreur: '' };
 let retourFame = 'menu';
 
 function dessinerFame() {
-  for (const [zone, val] of [['fameSens', vueFame.sens], ['fameNiveau', vueFame.niveau]])
+  for (const [zone, val] of [['fameSens', vueFame.sens], ['fameNiveau', vueFame.niveau], ['fameTaille', String(vueFame.taille)]])
     for (const b of $(zone).children) b.setAttribute('aria-pressed', b.dataset.v === val);
-  const lignes = (vueFame.scores || []).filter(x => x.sens === vueFame.sens && x.niveau === vueFame.niveau);
+  const lignes = (vueFame.scores || []).filter(x => x.sens === vueFame.sens && x.niveau === vueFame.niveau && x.taille === vueFame.taille);
   if (!lignes.length) {
-    $('tableau').textContent = vueFame.erreur || (vueFame.scores ? 'Personne pour l\'instant : la première place est à prendre.' : 'Chargement…');
+    $('tableau').textContent = vueFame.erreur || (vueFame.ancien && vueFame.taille !== 10 ? 'Ce tableau n\'est pas encore ouvert.' : vueFame.scores ? 'Personne pour l\'instant : la première place est à prendre.' : 'Chargement…');
     return;
   }
   $('tableau').replaceChildren(...lignes.map(x => {
@@ -465,16 +505,24 @@ function dessinerFame() {
 
 async function ouvrirFame(depuis) {
   retourFame = depuis;
-  Object.assign(vueFame, { sens: etat.sens, niveau: etat.niveau, scores: null, erreur: '' });
+  Object.assign(vueFame, { sens: etat.sens, niveau: etat.niveau, taille: etat.taille, scores: null, ancien: false, erreur: '' });
   $(depuis).hidden = true; $('fame').hidden = false;
   dessinerFame();
   await envoyerAttente();
-  try { vueFame.scores = await rpc('gafab_mots_classement'); } catch (e) { vueFame.erreur = messageErreur(e); }
+  try { vueFame.scores = await rpc('gafab_mots_tableaux'); }
+  catch {
+    // Script Supabase de la version 4 : il ne connaît que les grilles 10 × 10.
+    try {
+      vueFame.scores = (await rpc('gafab_mots_classement')).map(x => ({ ...x, taille: 10 }));
+      vueFame.ancien = true;
+    } catch (e) { vueFame.erreur = messageErreur(e); }
+  }
   dessinerFame();
 }
-$('fameSens').onclick = $('fameNiveau').onclick = e => {
+$('fameSens').onclick = $('fameNiveau').onclick = $('fameTaille').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
-  vueFame[b.parentNode.id === 'fameSens' ? 'sens' : 'niveau'] = b.dataset.v;
+  if (b.parentNode.id === 'fameTaille') vueFame.taille = +b.dataset.v;
+  else vueFame[b.parentNode.id === 'fameSens' ? 'sens' : 'niveau'] = b.dataset.v;
   dessinerFame();
 };
 let retourRegles = 'menu';
@@ -489,7 +537,7 @@ $('fermerFame').onclick = () => { $('fame').hidden = true; $(retourFame).hidden 
 function ouvrirPartie() {
   partie = etat.parties[cle()];
   if (partie.temps === undefined) { partie.temps = 0; partie.sansRecord = true; }
-  faux = new Set(); message = '';
+  faux = new Set(); message = ''; sensOuvert = false;
   $('menu').hidden = $('bravo').hidden = true;
   const n = partie.grille.mots.findIndex(m => m.cases.some(i => !partie.saisie[i]));
   iMot = Math.max(0, n);
@@ -502,15 +550,15 @@ async function nouvelleGrille() {
   $('menu').hidden = $('bravo').hidden = true;
   $('attente').hidden = false;
   await new Promise(r => setTimeout(r, 30));
-  const recents = etat.recents[cle()] || [];
-  const grille = await genererGrille(preparerMots(MOTS, etat.sens, etat.niveau), new Set(recents));
+  const recents = etat.recents[cleMots()] || [];
+  const grille = await genererGrille(preparerMots(MOTS, etat.sens, etat.niveau, etat.taille), new Set(recents), etat.taille, etat.taille > 10 ? 2500 : 1500);
   // Lecture dans l'ordre : de haut en bas, puis de gauche à droite.
   const ordre = grille.mots.map((m, n) => n).sort((a, b) => grille.mots[a].cases[0] - grille.mots[b].cases[0]);
   grille.defs = grille.defs.map(d => d && Object.fromEntries(Object.entries(d).map(([k, n]) => [k, ordre.indexOf(n)])));
   grille.mots = ordre.map(n => grille.mots[n]);
   // Les 100 derniers mots de ce réglage sont évités dans les grilles suivantes.
-  etat.recents[cle()] = [...recents, ...grille.mots.map(m => m.reponse)].slice(-100);
-  etat.parties[cle()] = { grille, saisie: Array(TAILLE * TAILLE).fill(''), indices: [], nbIndices: 0, finie: false, temps: 0 };
+  etat.recents[cleMots()] = [...recents, ...grille.mots.map(m => m.reponse)].slice(-100);
+  etat.parties[cle()] = { grille, saisie: Array(grille.lettres.length).fill(''), indices: [], nbIndices: 0, finie: false, temps: 0 };
   sauver();
   $('attente').hidden = true;
   ouvrirPartie();
@@ -518,7 +566,7 @@ async function nouvelleGrille() {
 
 // ---------- Menu, boutons, clavier ----------
 function afficherMenu() {
-  for (const [zone, val] of [['choixSens', etat.sens], ['choixNiveau', etat.niveau]])
+  for (const [zone, val] of [['choixSens', etat.sens], ['choixNiveau', etat.niveau], ['choixTaille', String(etat.taille)]])
     for (const b of $(zone).children) b.setAttribute('aria-pressed', b.dataset.v === val);
   const p = etat.parties[cle()], enCours = p && !p.finie;
   $('reprendre').hidden = !enCours;
@@ -528,9 +576,10 @@ function afficherMenu() {
   if (record !== undefined) $('record').textContent = 'Votre meilleur temps : ' + tempsLong(record);
   $('bravo').hidden = true; $('menu').hidden = false;
 }
-$('choixSens').onclick = $('choixNiveau').onclick = e => {
+$('choixSens').onclick = $('choixNiveau').onclick = $('choixTaille').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
-  etat[b.parentNode.id === 'choixSens' ? 'sens' : 'niveau'] = b.dataset.v;
+  if (b.parentNode.id === 'choixTaille') etat.taille = +b.dataset.v;
+  else etat[b.parentNode.id === 'choixSens' ? 'sens' : 'niveau'] = b.dataset.v;
   sauver(); afficherMenu();
 };
 $('ouvrirMenu').onclick = $('autreMenu').onclick = afficherMenu;

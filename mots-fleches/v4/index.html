@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e5f">
+<title>Mots fléchés anglais-français</title>
+<style>
+:root{--encre:#1b2a30;--bleu:#1f4e5f;--def:#d5e6ea;--fond:#eef1ee;--mot:#fff1b8;--case:#ffc83d;--faux:#c62828;
+  --t:clamp(29px,min((100vw - 12px)/10,(100dvh - 250px)/10),52px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--fond);color:var(--encre);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100dvh;display:flex;flex-direction:column;align-items:center;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;border-radius:9px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #e07a1f;outline-offset:1px}
+.large{width:100%;max-width:540px;padding:0 6px}
+header{display:flex;gap:6px;padding-top:6px!important;padding-bottom:6px!important}
+header button{height:38px;padding:0 11px;font-weight:600;font-size:15px;background:#fff;border:1px solid #b9c8cb;white-space:nowrap}
+#ouvrirMenu{flex:1;min-width:0;background:var(--bleu);color:#fff;border-color:var(--bleu);overflow:hidden;text-overflow:ellipsis;text-align:left}
+#grille{display:grid;grid-template-columns:repeat(10,var(--t));grid-auto-rows:var(--t);border:1px solid #5f757c;background:#5f757c;user-select:none;-webkit-user-select:none}
+.c{position:relative;box-shadow:inset 0 0 0 .5px #8ba0a6;overflow:hidden}
+.vide{background:#9fb1b5}
+.lettre{background:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:calc(var(--t)*.56);cursor:pointer;padding:0}
+.lettre.mot{background:var(--mot)}.lettre.ici{background:var(--case)}
+.lettre.indice{color:#1769aa}.lettre.faux{color:var(--faux);text-decoration:line-through}
+.fleche{position:absolute;width:calc(var(--t)*.27);height:calc(var(--t)*.27);fill:none;stroke:var(--bleu);stroke-width:2;pointer-events:none}
+.fleche.droite{left:0;top:50%;transform:translateY(-50%)}.fleche.bas{top:0;left:50%;transform:translateX(-50%)}
+.fleche.droite.coude{top:28%;transform:none}.fleche.bas.coude{left:28%;transform:none}
+.def{background:var(--def);display:flex;flex-direction:column}
+.def div{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.02;font-weight:600;letter-spacing:-.02em;white-space:nowrap;cursor:pointer}
+.def div+div{border-top:1px solid #7f979d}.def div.mot{background:var(--mot)}
+#bandeau{display:flex;align-items:center;gap:6px;padding-top:6px;padding-bottom:6px}
+#bandeau button{width:42px;height:42px;font-size:20px;background:#fff;border:1px solid #b9c8cb;flex:none}
+#texteDef{flex:1;text-align:center;font-size:21px;font-weight:700;line-height:1.1;min-width:0}
+#texteDef small{display:block;font-size:13px;font-weight:500;color:#4c6067;margin-top:2px}
+#clavier{display:grid;gap:5px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+#clavier .rang{display:flex;gap:4px;justify-content:center}
+#clavier button{flex:1;max-width:52px;height:42px;font-size:19px;font-weight:600;background:#fff;box-shadow:0 1px 0 #9fb1b5;padding:0}
+#clavier button:active{background:var(--case)}#clavier .efface{max-width:80px;flex:1.7;background:#d3dcdd}
+.voile{position:fixed;inset:0;background:rgba(20,40,48,.6);display:flex;align-items:center;justify-content:center;padding:14px;z-index:5}
+.voile[hidden]{display:none}
+.carte{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:400px;max-height:100%;overflow:auto}
+h1,h2{font-size:23px;margin:0 0 14px;line-height:1.2}
+fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom:7px;padding:0}
+.choix{display:flex;gap:7px}.choix.v{flex-direction:column}
+.choix button{flex:1;min-height:50px;background:#eef3f4;border:2px solid transparent;font-size:17px;font-weight:600}
+.choix button small{display:block;font-weight:400;font-size:13px}
+.choix button[aria-pressed=true]{background:var(--mot);border-color:#d79a00}
+.action{display:block;width:100%;min-height:52px;font-size:18px;font-weight:700;margin-top:8px;background:#e3eaec}
+.action.p{background:var(--bleu);color:#fff}
+.version{text-align:center;color:#5a6e74;font-size:13px;margin:14px 0 0}
+[hidden]{display:none!important}
+#formNom label{display:block;font-weight:600;margin-bottom:6px}
+#formNom div{display:flex;gap:7px}
+#nom{flex:1;min-width:0;height:50px;border:2px solid #8ba0a6;border-radius:9px;padding:0 12px;font:inherit;font-size:18px;background:#fff;color:inherit}
+#formNom button{height:50px;padding:0 16px;font-weight:700;background:var(--mot);border:2px solid #d79a00}
+#formNom button:disabled{opacity:.5}
+#etatScore{min-height:1.3em;margin:8px 0 12px;font-weight:600}
+#tableau{list-style:none;margin:0 0 6px;padding:0;min-height:200px}
+#tableau li{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:baseline;padding:7px 8px;border-bottom:1px solid #dbe3e5;font-size:17px}
+#tableau li.moi{background:var(--mot);border-radius:7px}
+#tableau span:first-child{font-weight:700;color:var(--bleu)}
+#tableau span:nth-child(2){overflow-wrap:anywhere}
+#tableau time{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+#tableau small{display:block;font-weight:400;font-size:12px;color:#4c6067}
+.deux{display:flex;gap:7px}.deux .action{flex:1}.deux .court{flex:0 0 auto;width:auto;padding:0 16px}
+#regles h3{font-size:17px;margin:14px 0 4px}#regles ul{margin:0;padding-left:20px}#regles li{margin:5px 0;line-height:1.35}
+#fame .choix{margin-bottom:8px}#fame .choix button{min-height:42px;font-size:15px}
+#chrono{align-self:center;font-size:13px;color:#4c6067;font-variant-numeric:tabular-nums;min-width:34px;text-align:center}
+@media (max-width:379px){header button{padding:0 9px;font-size:14px}}
+/* Ordinateur : le vrai clavier suffit, la grille prend la place libérée. */
+@media (hover:hover) and (pointer:fine){#clavier{display:none}
+  :root{--t:clamp(29px,min((100vw - 12px)/10,(100dvh - 124px)/10),60px)}.large{max-width:612px}}
+</style>
+</head>
+<body>
+<header class="large">
+  <button id="ouvrirMenu"></button>
+  <span id="chrono" role="timer" aria-label="Temps de jeu" aria-live="off"></span>
+  <button id="indice">Indice</button>
+  <button id="verifier">Vérifier</button>
+</header>
+<main id="grille" aria-label="Grille de mots fléchés"></main>
+<div id="bandeau" class="large">
+  <button id="precedent" aria-label="Mot précédent">◀</button>
+  <div id="texteDef" aria-live="polite"></div>
+  <button id="suivant" aria-label="Mot suivant">▶</button>
+</div>
+<div id="clavier" class="large"></div>
+
+<div id="menu" class="voile" role="dialog" aria-modal="true" aria-labelledby="titreMenu">
+  <div class="carte">
+    <h1 id="titreMenu">Mots fléchés anglais-français</h1>
+    <fieldset><legend>Sens</legend><div class="choix v" id="choixSens">
+      <button data-v="en-fr">Anglais → Français<small>Définition en anglais, réponse en français</small></button>
+      <button data-v="fr-en">Français → Anglais<small>Définition en français, réponse en anglais</small></button>
+    </div></fieldset>
+    <fieldset><legend>Niveau</legend><div class="choix" id="choixNiveau">
+      <button data-v="debut">Début</button><button data-v="moyen">Moyen</button><button data-v="bon">Bon</button>
+    </div></fieldset>
+    <p id="record"></p>
+    <button class="action p" id="reprendre">Continuer la grille en cours</button>
+    <button class="action" id="nouvelle">Nouvelle grille</button>
+    <div class="deux"><button class="action" id="voirFame">🏆 Hall of Fame</button><button class="action court" id="menuRegles">Règles</button></div>
+    <p class="version">Version 4 · réponses en majuscules, sans accents</p>
+  </div>
+</div>
+<div id="attente" class="voile" hidden><div class="carte"><h2 style="margin:0;text-align:center">Préparation de la grille…</h2></div></div>
+<div id="bravo" class="voile" role="dialog" aria-modal="true" aria-labelledby="titreBravo" hidden>
+  <div class="carte"><h2 id="titreBravo">Bravo, grille terminée !</h2><p id="bilan"></p><p id="bilanRecord"></p>
+    <form id="formNom"><label for="nom">Votre nom pour le Hall of Fame</label>
+      <div><input id="nom" maxlength="12" autocomplete="nickname" autocapitalize="words" spellcheck="false"><button id="envoyer">Envoyer</button></div></form>
+    <p id="etatScore" role="status"></p>
+    <button class="action p" id="encore">Nouvelle grille</button>
+    <button class="action" id="bravoFame">🏆 Hall of Fame</button>
+    <button class="action" id="autreMenu">Changer de sens ou de niveau</button>
+    <button class="action" id="regarder">Regarder la grille</button></div>
+</div>
+<div id="fame" class="voile" role="dialog" aria-modal="true" aria-labelledby="titreFame" hidden>
+  <div class="carte"><h2 id="titreFame">🏆 Hall of Fame</h2>
+    <div class="choix" id="fameSens"><button data-v="en-fr">Angl. → Fr.</button><button data-v="fr-en">Fr. → Angl.</button></div>
+    <div class="choix" id="fameNiveau"><button data-v="debut">Début</button><button data-v="moyen">Moyen</button><button data-v="bon">Bon</button></div>
+    <ol id="tableau" aria-live="polite"></ol>
+    <div class="deux"><button class="action p" id="fermerFame">Fermer</button><button class="action court" id="fameRegles">Règles</button></div></div>
+</div>
+<div id="regles" class="voile" role="dialog" aria-modal="true" aria-labelledby="titreRegles" hidden>
+  <div class="carte"><h2 id="titreRegles">Les règles</h2>
+    <h3>La grille</h3>
+    <ul>
+      <li>La définition est un mot dans une langue, il faut écrire sa traduction dans l'autre.</li>
+      <li>On écrit sans accents. Pour les verbes anglais, on n'écrit pas « to ».</li>
+      <li>Toucher deux fois une case où deux mots se croisent fait passer de l'un à l'autre.</li>
+    </ul>
+    <h3>Le temps</h3>
+    <ul>
+      <li>Chaque indice ajoute <b>15 secondes</b>.</li>
+      <li>« Vérifier » ne coûte rien.</li>
+      <li>Le chronomètre s'arrête quand on ouvre le menu, qu'on quitte la page ou que le téléphone se verrouille.</li>
+    </ul>
+    <h3>Le Hall of Fame</h3>
+    <ul>
+      <li>6 tableaux : un pour chaque sens et chaque niveau.</li>
+      <li>Les <b>10 meilleurs temps</b> de chaque tableau sont gardés.</li>
+      <li>Le même nom peut y être <b>3 fois au maximum</b>, avec ses 3 meilleurs temps. « Papa » et « PAPA » comptent comme le même nom.</li>
+      <li>À temps égal, le premier inscrit reste devant.</li>
+      <li>Le nom a 12 caractères au maximum.</li>
+      <li>Un temps de moins de 30 secondes n'est pas accepté.</li>
+      <li>Sans connexion, le score est gardé sur l'appareil et envoyé plus tard.</li>
+    </ul>
+    <button class="action p" id="fermerRegles" style="margin-top:16px">Fermer</button></div>
+</div>
+
+<script src="mots.js"></script>
+<script src="generateur.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const CLE = 'mots-fleches-v1';
+const NOM_SENS = { 'en-fr': 'Anglais → Français', 'fr-en': 'Français → Anglais' };
+const NOM_NIVEAU = { debut: 'Début', moyen: 'Moyen', bon: 'Bon' };
+
+// Une partie est gardée pour chaque couple sens + niveau : changer de réglage ne fait rien perdre.
+let etat = { sens: 'en-fr', niveau: 'debut', parties: {}, recents: {}, records: {}, attente: [] };
+try { etat = { ...etat, ...JSON.parse(localStorage.getItem(CLE)) }; } catch {}
+const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch {} };
+const cle = () => etat.sens + '/' + etat.niveau;
+
+let partie = null, iMot = 0, iCase = 0, faux = new Set(), message = '';
+const mot = () => partie.grille.mots[iMot];
+const caseIci = () => mot().cases[iCase];
+
+// ---------- Chronomètre ----------
+// Il n'avance que si la grille est vraiment à l'écran : page cachée, téléphone verrouillé ou menu ouvert = pause.
+let dernierTop = 0;
+// Chaque indice coûte 15 secondes.
+const MALUS = 15000;
+const total = p => p.finie ? p.total ?? p.temps : p.temps + p.nbIndices * MALUS;
+const enJeu = () => partie && !partie.finie && !document.hidden && !document.querySelector('.voile:not([hidden])');
+const deux = n => String(n).padStart(2, '0');
+
+function tempsCourt(ms) {
+  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+  return h ? `${h}:${deux(m)}:${deux(s % 60)}` : `${m}:${deux(s % 60)}`;
+}
+function tempsLong(ms) {
+  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+  return ((h ? h + ' h ' : '') + (m ? m + ' min ' : '') + (s % 60 || s < 60 ? s % 60 + ' s' : '')).trim();
+}
+
+function avancerChrono() {
+  const top = performance.now();
+  // Un grand trou entre deux passages veut dire que l'appareil dormait : on ne le compte pas.
+  if (dernierTop && enJeu() && top - dernierTop < 3000) partie.temps += top - dernierTop;
+  dernierTop = enJeu() ? top : 0;
+  if (partie) $('chrono').textContent = tempsCourt(total(partie));
+}
+setInterval(avancerChrono, 500);
+setInterval(() => { if (enJeu()) sauver(); }, 5000);
+document.addEventListener('visibilitychange', () => { dernierTop = 0; if (partie) sauver(); });
+addEventListener('pagehide', () => { if (partie) sauver(); });
+
+// ---------- Affichage ----------
+const FLECHES = {
+  'droite-H': 'M0 5H9M5.5 1.5L9 5L5.5 8.5', 'bas-V': 'M5 0V9M1.5 5.5L5 9L8.5 5.5',
+  'bas-H': 'M2 0V6H9M6 3L9 6L6 9', 'droite-V': 'M0 2H6V9M3 6L6 9L9 6'
+};
+
+const regle = document.createElement('canvas').getContext('2d');
+
+// Coupe la définition en lignes et choisit la plus grande taille qui tient dans la case.
+function texteCase(def, t, moitie) {
+  const lignes = sansPrecision(def).split(' ').flatMap(m => {
+    if (m.length < 8) return [m];
+    const k = Math.ceil(m.length / 2);
+    return [m.slice(0, k) + '-', m.slice(k)];
+  });
+  regle.font = '600 100px ' + getComputedStyle(document.body).fontFamily;
+  const largeur = Math.max(...lignes.map(x => regle.measureText(x).width)) / 100;
+  const haut = (moitie ? t / 2 : t) - 2;
+  const taille = Math.min((t - 4) / largeur, haut / (lignes.length * 1.04), t * .34);
+  return { lignes, taille };
+}
+
+function dessinerGrille() {
+  const g = partie.grille, zone = $('grille');
+  zone.replaceChildren();
+  const t = parseFloat(getComputedStyle(zone).gridTemplateColumns);
+  for (let i = 0; i < TAILLE * TAILLE; i++) {
+    let el;
+    if (g.lettres[i]) {
+      el = document.createElement('div');
+      el.className = 'c lettre';
+      el.append(document.createElement('span'));
+      el.onclick = () => toucher(i);
+      for (const m of g.mots) if (m.cases[0] === i) {
+        const coude = (m.sens === 'H') !== (m.cote === 'droite');
+        el.insertAdjacentHTML('beforeend', `<svg class="fleche ${m.cote}${coude ? ' coude' : ''}" viewBox="0 0 10 10"><path d="${FLECHES[m.cote + '-' + m.sens]}"/></svg>`);
+      }
+    } else if (g.defs[i]) {
+      el = document.createElement('div');
+      el.className = 'c def';
+      const cotes = ['droite', 'bas'].filter(k => g.defs[i][k] !== undefined);
+      for (const k of cotes) {
+        const n = g.defs[i][k], d = document.createElement('div');
+        const { lignes, taille } = texteCase(g.mots[n].def, t, cotes.length > 1);
+        d.style.fontSize = taille + 'px';
+        d.dataset.mot = n;
+        for (const l of lignes) d.append(Object.assign(document.createElement('span'), { textContent: l }));
+        d.onclick = () => choisirMot(n);
+        el.append(d);
+      }
+    } else { el = document.createElement('div'); el.className = 'c vide'; }
+    zone.append(el);
+  }
+  rafraichir();
+}
+
+function rafraichir() {
+  const g = partie.grille, m = mot(), cases = $('grille').children;
+  for (let i = 0; i < cases.length; i++) {
+    if (!g.lettres[i]) continue;
+    const cl = cases[i].classList;
+    cases[i].firstChild.textContent = partie.saisie[i] || '';
+    cl.toggle('mot', m.cases.includes(i));
+    cl.toggle('ici', i === caseIci());
+    cl.toggle('faux', faux.has(i));
+    cl.toggle('indice', partie.indices.includes(i));
+  }
+  document.querySelectorAll('.def div').forEach(d => d.classList.toggle('mot', +d.dataset.mot === iMot));
+  $('ouvrirMenu').textContent = '☰ ' + (etat.sens === 'en-fr' ? 'Angl. → Fr.' : 'Fr. → Angl.') + ' · ' + NOM_NIVEAU[etat.niveau];
+  $('ouvrirMenu').setAttribute('aria-label', 'Menu : ' + NOM_SENS[etat.sens] + ', niveau ' + NOM_NIVEAU[etat.niveau]);
+  $('texteDef').replaceChildren(m.def, Object.assign(document.createElement('small'),
+    { textContent: message || `${m.reponse.length} lettres, ${m.sens === 'H' ? 'vers la droite' : 'vers le bas'}` }));
+}
+
+// ---------- Jeu ----------
+function choisirMot(n, position) {
+  iMot = n; message = '';
+  const vide = mot().cases.findIndex(i => !partie.saisie[i]);
+  iCase = position ?? Math.max(0, vide);
+  rafraichir();
+}
+
+function toucher(i) {
+  const possibles = partie.grille.mots.map((m, n) => n).filter(n => partie.grille.mots[n].cases.includes(i));
+  // Toucher de nouveau la même case passe à l'autre mot qui la traverse.
+  let n = possibles.includes(iMot) ? iMot : possibles[0];
+  if (i === caseIci() && possibles.length > 1) n = possibles.find(x => x !== iMot);
+  choisirMot(n, partie.grille.mots[n].cases.indexOf(i));
+}
+
+function ecrire(i, lettre) {
+  partie.saisie[i] = lettre;
+  faux.delete(i);
+  partie.indices = partie.indices.filter(x => x !== i);
+}
+
+function taper(l) {
+  message = '';
+  ecrire(caseIci(), l);
+  if (iCase < mot().cases.length - 1) iCase++;
+  sauver(); rafraichir(); finDePartie();
+}
+
+function effacer() {
+  message = '';
+  if (!partie.saisie[caseIci()] && iCase > 0) iCase--;
+  ecrire(caseIci(), '');
+  sauver(); rafraichir();
+}
+
+const casesLettres = () => partie.grille.lettres.map((l, i) => l ? i : -1).filter(i => i >= 0);
+const estFausse = i => partie.saisie[i] !== partie.grille.lettres[i];
+
+function verifier() {
+  const cases = casesLettres();
+  faux = new Set(cases.filter(i => partie.saisie[i] && estFausse(i)));
+  const reste = cases.filter(i => !partie.saisie[i]).length;
+  const s = n => n > 1 ? 's' : '';
+  message = faux.size ? `${faux.size} lettre${s(faux.size)} fausse${s(faux.size)}, en rouge`
+    : reste ? `Tout est juste, encore ${reste} case${s(reste)}` : '';
+  rafraichir(); finDePartie();
+}
+
+function indice() {
+  const m = mot();
+  let k = estFausse(caseIci()) ? iCase : m.cases.findIndex(estFausse);
+  if (k < 0) { message = 'Ce mot est déjà juste'; rafraichir(); return; }
+  const i = m.cases[k];
+  ecrire(i, partie.grille.lettres[i]);
+  partie.indices.push(i);
+  partie.nbIndices++;
+  iCase = Math.min(k + 1, m.cases.length - 1);
+  message = 'Indice : 15 secondes ajoutées';
+  avancerChrono(); sauver(); rafraichir(); finDePartie();
+}
+
+function finDePartie() {
+  const cases = casesLettres();
+  if (cases.some(i => !partie.saisie[i])) return;
+  if (cases.some(estFausse)) {
+    if (!faux.size) { message = 'Il reste des erreurs : touchez « Vérifier »'; rafraichir(); }
+    return;
+  }
+  if (!partie.finie) {
+    avancerChrono();
+    partie.total = Math.round(total(partie));
+    partie.finie = true;
+    const ancien = etat.records[cle()];
+    // Une grille commencée en version 1 n'a pas été chronométrée depuis le début : pas de record.
+    partie.nouveauRecord = !partie.sansRecord && (ancien === undefined || partie.total < ancien);
+    if (partie.nouveauRecord) etat.records[cle()] = partie.total;
+  }
+  sauver();
+  const record = etat.records[cle()];
+  $('bilanRecord').textContent = partie.sansRecord ? 'Cette grille avait été commencée avant l\'ajout du chronomètre : le temps est partiel.'
+    : partie.nouveauRecord ? 'C\'est votre meilleur temps pour ce niveau !' : `Votre meilleur temps pour ce niveau : ${tempsLong(record)}.`;
+  const n = partie.nbIndices;
+  $('bilan').textContent = `Temps : ${tempsLong(total(partie))}. ${partie.grille.mots.length} mots trouvés, ` + (n ? `avec ${n} indice${n > 1 ? 's' : ''} (malus de ${tempsLong(n * MALUS)}).` : 'sans aucun indice.');
+  $('bravo').hidden = false;
+  preparerEnvoi();
+}
+
+// ---------- Hall of Fame (Supabase, projet bac à sable) ----------
+// La clé publique est faite pour être dans la page : elle ne donne accès qu'à 2 fonctions (voir supabase_classement.sql).
+const SUPABASE_URL = 'https://hepwtaxbnxnpmancrrxe.supabase.co';
+const SUPABASE_CLE = 'sb_publishable_0WjSlf9O9NTAmjeN9B-SEA_0o2Q5mD3';
+const TEMPS_MINI = 30000;
+
+async function rpc(fonction, params = {}) {
+  let rep;
+  const arret = new AbortController(), minuteur = setTimeout(() => arret.abort(), 10000);
+  try {
+    rep = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fonction}`, {
+      method: 'POST', signal: arret.signal,
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_CLE },
+      body: JSON.stringify(params)
+    });
+    const texte = await rep.text();
+    if (rep.ok) return texte ? JSON.parse(texte) : null;
+    let detail = {}; try { detail = JSON.parse(texte); } catch {}
+    // P0001 = message écrit dans notre script, donc compréhensible par le joueur.
+    throw new Error(detail.code === 'P0001' ? detail.message : 'indisponible');
+  } catch (e) {
+    throw new Error(rep && !rep.ok ? e.message : 'indisponible');
+  } finally { clearTimeout(minuteur); }
+}
+const messageErreur = e => e.message === 'indisponible' ? 'Hall of Fame indisponible pour le moment.' : e.message + '.';
+
+// Seulement ce que la base accepte : lettres, chiffres, espace, apostrophe, point et tirets.
+const nettoyerNom = t => t.normalize('NFC').replace(/’/g, "'").replace(/[^\p{L}\p{N} '._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 12).trim();
+
+function preparerEnvoi() {
+  const possible = !partie.sansRecord && !partie.envoye && total(partie) >= TEMPS_MINI;
+  $('formNom').hidden = !possible;
+  $('envoyer').disabled = false;
+  $('nom').value = etat.nom || '';
+  $('etatScore').textContent = partie.envoye
+    || (!partie.sansRecord && total(partie) < TEMPS_MINI ? 'Moins de 30 secondes : trop court pour le Hall of Fame.' : '');
+}
+
+// Dit toujours pourquoi un temps n'est pas inscrit.
+function texteResultat(r, nom) {
+  if (r.rang) return `Bravo ${nom}, ${r.rang === 1 ? '1re' : r.rang + 'e'} place\u00a0!`;
+  return r.raison === 'nom'
+    ? `Pas inscrit : ${nom} a déjà 3 meilleurs temps dans ce tableau. Il fallait moins de ${tempsLong(r.limite)}.`
+    : `Pas inscrit : les 10 places sont prises. Il fallait moins de ${tempsLong(r.limite)}.`;
+}
+
+// Scores gardés sur l'appareil parce que Supabase ne répondait pas (ou que son script n'était pas à jour).
+let envoiEnCours = null;
+const envoyerAttente = () => envoiEnCours ||= (async () => {
+  while (etat.attente.length) {
+    try { await rpc('gafab_mots_proposer', etat.attente[0]); }
+    catch (e) { if (e.message === 'indisponible' || e.message.startsWith('Trop')) break; }
+    etat.attente.shift(); sauver();
+  }
+})().finally(() => { envoiEnCours = null; });
+
+$('formNom').onsubmit = async e => {
+  e.preventDefault();
+  const nom = nettoyerNom($('nom').value), p = partie;
+  $('nom').value = nom;
+  if (!nom) { $('etatScore').textContent = 'Écrivez votre nom.'; $('nom').focus(); return; }
+  // Le nom reste sur l'appareil et sera proposé la prochaine fois.
+  etat.nom = nom; sauver();
+  $('envoyer').disabled = true;
+  $('etatScore').textContent = 'Envoi…';
+  const score = { p_sens: etat.sens, p_niveau: etat.niveau, p_nom: nom, p_temps_ms: total(p), p_indices: p.nbIndices };
+  let texte;
+  try {
+    p.envoye = texte = texteResultat(await rpc('gafab_mots_proposer', score), nom);
+  } catch (err) {
+    if (err.message === 'indisponible') {
+      etat.attente = [...etat.attente, score].slice(-20);
+      p.envoye = texte = 'Le Hall of Fame ne répond pas. Votre score est gardé sur cet appareil et sera envoyé tout seul plus tard.';
+    } else texte = messageErreur(err);
+  }
+  sauver();
+  if (p !== partie) return;
+  $('envoyer').disabled = false;
+  $('formNom').hidden = !!p.envoye;
+  $('etatScore').textContent = texte;
+};
+
+const vueFame = { sens: 'en-fr', niveau: 'debut', scores: null, erreur: '' };
+let retourFame = 'menu';
+
+function dessinerFame() {
+  for (const [zone, val] of [['fameSens', vueFame.sens], ['fameNiveau', vueFame.niveau]])
+    for (const b of $(zone).children) b.setAttribute('aria-pressed', b.dataset.v === val);
+  const lignes = (vueFame.scores || []).filter(x => x.sens === vueFame.sens && x.niveau === vueFame.niveau);
+  if (!lignes.length) {
+    $('tableau').textContent = vueFame.erreur || (vueFame.scores ? 'Personne pour l\'instant : la première place est à prendre.' : 'Chargement…');
+    return;
+  }
+  $('tableau').replaceChildren(...lignes.map(x => {
+    const li = document.createElement('li'), temps = document.createElement('time');
+    li.classList.toggle('moi', !!etat.nom && x.nom.toLowerCase() === etat.nom.toLowerCase());
+    temps.append(tempsCourt(x.temps_ms));
+    if (x.indices) temps.append(Object.assign(document.createElement('small'), { textContent: `dont ${x.indices} indice${x.indices > 1 ? 's' : ''}` }));
+    li.append(...[x.rang, x.nom].map(t => Object.assign(document.createElement('span'), { textContent: t })), temps);
+    return li;
+  }));
+}
+
+async function ouvrirFame(depuis) {
+  retourFame = depuis;
+  Object.assign(vueFame, { sens: etat.sens, niveau: etat.niveau, scores: null, erreur: '' });
+  $(depuis).hidden = true; $('fame').hidden = false;
+  dessinerFame();
+  await envoyerAttente();
+  try { vueFame.scores = await rpc('gafab_mots_classement'); } catch (e) { vueFame.erreur = messageErreur(e); }
+  dessinerFame();
+}
+$('fameSens').onclick = $('fameNiveau').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  vueFame[b.parentNode.id === 'fameSens' ? 'sens' : 'niveau'] = b.dataset.v;
+  dessinerFame();
+};
+let retourRegles = 'menu';
+const ouvrirRegles = depuis => { retourRegles = depuis; $(depuis).hidden = true; $('regles').hidden = false; $('regles').firstElementChild.scrollTop = 0; };
+$('menuRegles').onclick = () => ouvrirRegles('menu');
+$('fameRegles').onclick = () => ouvrirRegles('fame');
+$('fermerRegles').onclick = () => { $('regles').hidden = true; $(retourRegles).hidden = false; };
+$('voirFame').onclick = () => ouvrirFame('menu');
+$('bravoFame').onclick = () => ouvrirFame('bravo');
+$('fermerFame').onclick = () => { $('fame').hidden = true; $(retourFame).hidden = false; };
+
+function ouvrirPartie() {
+  partie = etat.parties[cle()];
+  if (partie.temps === undefined) { partie.temps = 0; partie.sansRecord = true; }
+  faux = new Set(); message = '';
+  $('menu').hidden = $('bravo').hidden = true;
+  const n = partie.grille.mots.findIndex(m => m.cases.some(i => !partie.saisie[i]));
+  iMot = Math.max(0, n);
+  iCase = Math.max(0, mot().cases.findIndex(i => !partie.saisie[i]));
+  dessinerGrille();
+  dernierTop = 0; avancerChrono();
+}
+
+async function nouvelleGrille() {
+  $('menu').hidden = $('bravo').hidden = true;
+  $('attente').hidden = false;
+  await new Promise(r => setTimeout(r, 30));
+  const recents = etat.recents[cle()] || [];
+  const grille = await genererGrille(preparerMots(MOTS, etat.sens, etat.niveau), new Set(recents));
+  // Lecture dans l'ordre : de haut en bas, puis de gauche à droite.
+  const ordre = grille.mots.map((m, n) => n).sort((a, b) => grille.mots[a].cases[0] - grille.mots[b].cases[0]);
+  grille.defs = grille.defs.map(d => d && Object.fromEntries(Object.entries(d).map(([k, n]) => [k, ordre.indexOf(n)])));
+  grille.mots = ordre.map(n => grille.mots[n]);
+  // Les 100 derniers mots de ce réglage sont évités dans les grilles suivantes.
+  etat.recents[cle()] = [...recents, ...grille.mots.map(m => m.reponse)].slice(-100);
+  etat.parties[cle()] = { grille, saisie: Array(TAILLE * TAILLE).fill(''), indices: [], nbIndices: 0, finie: false, temps: 0 };
+  sauver();
+  $('attente').hidden = true;
+  ouvrirPartie();
+}
+
+// ---------- Menu, boutons, clavier ----------
+function afficherMenu() {
+  for (const [zone, val] of [['choixSens', etat.sens], ['choixNiveau', etat.niveau]])
+    for (const b of $(zone).children) b.setAttribute('aria-pressed', b.dataset.v === val);
+  const p = etat.parties[cle()], enCours = p && !p.finie;
+  $('reprendre').hidden = !enCours;
+  $('nouvelle').classList.toggle('p', !enCours);
+  const record = etat.records[cle()];
+  $('record').hidden = record === undefined;
+  if (record !== undefined) $('record').textContent = 'Votre meilleur temps : ' + tempsLong(record);
+  $('bravo').hidden = true; $('menu').hidden = false;
+}
+$('choixSens').onclick = $('choixNiveau').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  etat[b.parentNode.id === 'choixSens' ? 'sens' : 'niveau'] = b.dataset.v;
+  sauver(); afficherMenu();
+};
+$('ouvrirMenu').onclick = $('autreMenu').onclick = afficherMenu;
+$('reprendre').onclick = ouvrirPartie;
+$('nouvelle').onclick = $('encore').onclick = nouvelleGrille;
+$('regarder').onclick = () => { $('bravo').hidden = true; };
+$('verifier').onclick = verifier;
+$('indice').onclick = indice;
+const decaler = d => { const n = partie.grille.mots.length; choisirMot((iMot + d + n) % n); };
+$('precedent').onclick = () => decaler(-1);
+$('suivant').onclick = () => decaler(1);
+
+for (const rang of ['AZERTYUIOP', 'QSDFGHJKLM', 'WXCVBN⌫']) {
+  const r = document.createElement('div'); r.className = 'rang';
+  for (const l of rang) {
+    const b = document.createElement('button');
+    b.textContent = l;
+    if (l === '⌫') { b.className = 'efface'; b.setAttribute('aria-label', 'Effacer'); }
+    b.onclick = () => l === '⌫' ? effacer() : taper(l);
+    r.append(b);
+  }
+  $('clavier').append(r);
+}
+addEventListener('keydown', e => {
+  if (!partie || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.voile:not([hidden])')) return;
+  if (/^[a-z]$/i.test(e.key)) taper(e.key.toUpperCase());
+  else if (e.key === 'Backspace') { e.preventDefault(); effacer(); }
+  else if (e.key === 'Tab') { e.preventDefault(); decaler(e.shiftKey ? -1 : 1); }
+});
+addEventListener('resize', () => { if (partie) dessinerGrille(); });
+
+afficherMenu();
+envoyerAttente();
+</script>
+</body>
+</html>

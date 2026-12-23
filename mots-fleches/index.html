@@ -50,6 +50,20 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
 .action.p{background:var(--bleu);color:#fff}
 .version{text-align:center;color:#5a6e74;font-size:13px;margin:14px 0 0}
 [hidden]{display:none!important}
+#formNom label{display:block;font-weight:600;margin-bottom:6px}
+#formNom div{display:flex;gap:7px}
+#nom{flex:1;min-width:0;height:50px;border:2px solid #8ba0a6;border-radius:9px;padding:0 12px;font:inherit;font-size:18px;background:#fff;color:inherit}
+#formNom button{height:50px;padding:0 16px;font-weight:700;background:var(--mot);border:2px solid #d79a00}
+#formNom button:disabled{opacity:.5}
+#etatScore{min-height:1.3em;margin:8px 0 12px;font-weight:600}
+#tableau{list-style:none;margin:0 0 6px;padding:0;min-height:200px}
+#tableau li{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:baseline;padding:7px 8px;border-bottom:1px solid #dbe3e5;font-size:17px}
+#tableau li.moi{background:var(--mot);border-radius:7px}
+#tableau span:first-child{font-weight:700;color:var(--bleu)}
+#tableau span:nth-child(2){overflow-wrap:anywhere}
+#tableau time{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+#tableau small{display:block;font-weight:400;font-size:12px;color:#4c6067}
+#fame .choix{margin-bottom:8px}#fame .choix button{min-height:42px;font-size:15px}
 #chrono{align-self:center;font-size:13px;color:#4c6067;font-variant-numeric:tabular-nums;min-width:34px;text-align:center}
 @media (max-width:379px){header button{padding:0 9px;font-size:14px}}
 /* Ordinateur : le vrai clavier suffit, la grille prend la place libérée. */
@@ -85,15 +99,27 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     <p id="record"></p>
     <button class="action p" id="reprendre">Continuer la grille en cours</button>
     <button class="action" id="nouvelle">Nouvelle grille</button>
-    <p class="version">Version 2 · réponses en majuscules, sans accents</p>
+    <button class="action" id="voirFame">🏆 Hall of Fame</button>
+    <p class="version">Version 3 · réponses en majuscules, sans accents</p>
   </div>
 </div>
 <div id="attente" class="voile" hidden><div class="carte"><h2 style="margin:0;text-align:center">Préparation de la grille…</h2></div></div>
 <div id="bravo" class="voile" role="dialog" aria-modal="true" aria-labelledby="titreBravo" hidden>
   <div class="carte"><h2 id="titreBravo">Bravo, grille terminée !</h2><p id="bilan"></p><p id="bilanRecord"></p>
+    <form id="formNom"><label for="nom">Votre nom pour le Hall of Fame</label>
+      <div><input id="nom" maxlength="12" autocomplete="nickname" autocapitalize="words" spellcheck="false"><button id="envoyer">Envoyer</button></div></form>
+    <p id="etatScore" role="status"></p>
     <button class="action p" id="encore">Nouvelle grille</button>
+    <button class="action" id="bravoFame">🏆 Hall of Fame</button>
     <button class="action" id="autreMenu">Changer de sens ou de niveau</button>
     <button class="action" id="regarder">Regarder la grille</button></div>
+</div>
+<div id="fame" class="voile" role="dialog" aria-modal="true" aria-labelledby="titreFame" hidden>
+  <div class="carte"><h2 id="titreFame">🏆 Hall of Fame</h2>
+    <div class="choix" id="fameSens"><button data-v="en-fr">Angl. → Fr.</button><button data-v="fr-en">Fr. → Angl.</button></div>
+    <div class="choix" id="fameNiveau"><button data-v="debut">Début</button><button data-v="moyen">Moyen</button><button data-v="bon">Bon</button></div>
+    <ol id="tableau" aria-live="polite"></ol>
+    <button class="action p" id="fermerFame">Fermer</button></div>
 </div>
 
 <script src="mots.js"></script>
@@ -117,6 +143,9 @@ const caseIci = () => mot().cases[iCase];
 // ---------- Chronomètre ----------
 // Il n'avance que si la grille est vraiment à l'écran : page cachée, téléphone verrouillé ou menu ouvert = pause.
 let dernierTop = 0;
+// Chaque indice coûte 30 secondes.
+const MALUS = 30000;
+const total = p => p.finie ? p.total ?? p.temps : p.temps + p.nbIndices * MALUS;
 const enJeu = () => partie && !partie.finie && !document.hidden && !document.querySelector('.voile:not([hidden])');
 const deux = n => String(n).padStart(2, '0');
 
@@ -126,7 +155,7 @@ function tempsCourt(ms) {
 }
 function tempsLong(ms) {
   const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
-  return (h ? h + ' h ' : '') + (h || m ? m + ' min ' : '') + s % 60 + ' s';
+  return ((h ? h + ' h ' : '') + (m ? m + ' min ' : '') + (s % 60 || s < 60 ? s % 60 + ' s' : '')).trim();
 }
 
 function avancerChrono() {
@@ -134,7 +163,7 @@ function avancerChrono() {
   // Un grand trou entre deux passages veut dire que l'appareil dormait : on ne le compte pas.
   if (dernierTop && enJeu() && top - dernierTop < 3000) partie.temps += top - dernierTop;
   dernierTop = enJeu() ? top : 0;
-  if (partie) $('chrono').textContent = tempsCourt(partie.temps);
+  if (partie) $('chrono').textContent = tempsCourt(total(partie));
 }
 setInterval(avancerChrono, 500);
 setInterval(() => { if (enJeu()) sauver(); }, 5000);
@@ -273,8 +302,8 @@ function indice() {
   partie.indices.push(i);
   partie.nbIndices++;
   iCase = Math.min(k + 1, m.cases.length - 1);
-  message = '';
-  sauver(); rafraichir(); finDePartie();
+  message = 'Indice : 30 secondes ajoutées';
+  avancerChrono(); sauver(); rafraichir(); finDePartie();
 }
 
 function finDePartie() {
@@ -286,20 +315,120 @@ function finDePartie() {
   }
   if (!partie.finie) {
     avancerChrono();
+    partie.total = Math.round(total(partie));
     partie.finie = true;
     const ancien = etat.records[cle()];
     // Une grille commencée en version 1 n'a pas été chronométrée depuis le début : pas de record.
-    partie.nouveauRecord = !partie.sansRecord && (ancien === undefined || partie.temps < ancien);
-    if (partie.nouveauRecord) etat.records[cle()] = partie.temps;
+    partie.nouveauRecord = !partie.sansRecord && (ancien === undefined || partie.total < ancien);
+    if (partie.nouveauRecord) etat.records[cle()] = partie.total;
   }
   sauver();
   const record = etat.records[cle()];
   $('bilanRecord').textContent = partie.sansRecord ? 'Cette grille avait été commencée avant l\'ajout du chronomètre : le temps est partiel.'
     : partie.nouveauRecord ? 'C\'est le meilleur temps pour ce niveau !' : `Meilleur temps pour ce niveau : ${tempsLong(record)}.`;
   const n = partie.nbIndices;
-  $('bilan').textContent = `Temps : ${tempsLong(partie.temps)}. ${partie.grille.mots.length} mots trouvés, ` + (n ? `avec ${n} indice${n > 1 ? 's' : ''}.` : 'sans aucun indice.');
+  $('bilan').textContent = `Temps : ${tempsLong(total(partie))}. ${partie.grille.mots.length} mots trouvés, ` + (n ? `avec ${n} indice${n > 1 ? 's' : ''} (malus de ${tempsLong(n * MALUS)}).` : 'sans aucun indice.');
   $('bravo').hidden = false;
+  preparerEnvoi();
 }
+
+// ---------- Hall of Fame (Supabase, projet bac à sable) ----------
+// La clé publique est faite pour être dans la page : elle ne donne accès qu'à 2 fonctions (voir supabase_classement.sql).
+const SUPABASE_URL = 'https://hepwtaxbnxnpmancrrxe.supabase.co';
+const SUPABASE_CLE = 'sb_publishable_0WjSlf9O9NTAmjeN9B-SEA_0o2Q5mD3';
+const TEMPS_MINI = 30000;
+
+async function rpc(fonction, params = {}) {
+  let rep;
+  const arret = new AbortController(), minuteur = setTimeout(() => arret.abort(), 10000);
+  try {
+    rep = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fonction}`, {
+      method: 'POST', signal: arret.signal,
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_CLE },
+      body: JSON.stringify(params)
+    });
+    const texte = await rep.text();
+    if (rep.ok) return texte ? JSON.parse(texte) : null;
+    let detail = {}; try { detail = JSON.parse(texte); } catch {}
+    // P0001 = message écrit dans notre script, donc compréhensible par le joueur.
+    throw new Error(detail.code === 'P0001' ? detail.message : 'indisponible');
+  } catch (e) {
+    throw new Error(rep && !rep.ok ? e.message : 'indisponible');
+  } finally { clearTimeout(minuteur); }
+}
+const messageErreur = e => e.message === 'indisponible' ? 'Hall of Fame indisponible pour le moment.' : e.message + '.';
+
+// Seulement ce que la base accepte : lettres, chiffres, espace, apostrophe, point et tirets.
+const nettoyerNom = t => t.normalize('NFC').replace(/’/g, "'").replace(/[^\p{L}\p{N} '._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 12).trim();
+
+function preparerEnvoi() {
+  const possible = !partie.sansRecord && !partie.envoye && total(partie) >= TEMPS_MINI;
+  $('formNom').hidden = !possible;
+  $('envoyer').disabled = false;
+  $('nom').value = etat.nom || '';
+  $('etatScore').textContent = partie.envoye || '';
+}
+
+$('formNom').onsubmit = async e => {
+  e.preventDefault();
+  const nom = nettoyerNom($('nom').value), p = partie;
+  $('nom').value = nom;
+  if (!nom) { $('etatScore').textContent = 'Écrivez votre nom.'; $('nom').focus(); return; }
+  // Le nom reste sur l'appareil et sera proposé la prochaine fois.
+  etat.nom = nom; sauver();
+  $('envoyer').disabled = true;
+  $('etatScore').textContent = 'Envoi…';
+  let texte;
+  try {
+    const rang = await rpc('gafab_mots_ajouter', {
+      p_sens: etat.sens, p_niveau: etat.niveau, p_nom: nom, p_temps_ms: total(p), p_indices: p.nbIndices });
+    p.envoye = texte = rang ? `Bravo ${nom}, ${rang === 1 ? '1re' : rang + 'e'} place !`.replace(' !', '\u00a0!')
+      : 'Pas de nouvelle place cette fois : ce temps ne bat pas ceux du tableau.';
+    sauver();
+  } catch (err) { texte = messageErreur(err) + ' Vous pouvez réessayer.'; }
+  if (p !== partie) return;
+  $('envoyer').disabled = false;
+  $('formNom').hidden = !!p.envoye;
+  $('etatScore').textContent = texte;
+};
+
+const vueFame = { sens: 'en-fr', niveau: 'debut', scores: null, erreur: '' };
+let retourFame = 'menu';
+
+function dessinerFame() {
+  for (const [zone, val] of [['fameSens', vueFame.sens], ['fameNiveau', vueFame.niveau]])
+    for (const b of $(zone).children) b.setAttribute('aria-pressed', b.dataset.v === val);
+  const lignes = (vueFame.scores || []).filter(x => x.sens === vueFame.sens && x.niveau === vueFame.niveau);
+  if (!lignes.length) {
+    $('tableau').textContent = vueFame.erreur || (vueFame.scores ? 'Personne pour l\'instant : la première place est à prendre.' : 'Chargement…');
+    return;
+  }
+  $('tableau').replaceChildren(...lignes.map(x => {
+    const li = document.createElement('li'), temps = document.createElement('time');
+    li.classList.toggle('moi', !!etat.nom && x.nom.toLowerCase() === etat.nom.toLowerCase());
+    temps.append(tempsCourt(x.temps_ms));
+    if (x.indices) temps.append(Object.assign(document.createElement('small'), { textContent: `dont ${x.indices} indice${x.indices > 1 ? 's' : ''}` }));
+    li.append(...[x.rang, x.nom].map(t => Object.assign(document.createElement('span'), { textContent: t })), temps);
+    return li;
+  }));
+}
+
+async function ouvrirFame(depuis) {
+  retourFame = depuis;
+  Object.assign(vueFame, { sens: etat.sens, niveau: etat.niveau, scores: null, erreur: '' });
+  $(depuis).hidden = true; $('fame').hidden = false;
+  dessinerFame();
+  try { vueFame.scores = await rpc('gafab_mots_classement'); } catch (e) { vueFame.erreur = messageErreur(e); }
+  dessinerFame();
+}
+$('fameSens').onclick = $('fameNiveau').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  vueFame[b.parentNode.id === 'fameSens' ? 'sens' : 'niveau'] = b.dataset.v;
+  dessinerFame();
+};
+$('voirFame').onclick = () => ouvrirFame('menu');
+$('bravoFame').onclick = () => ouvrirFame('bravo');
+$('fermerFame').onclick = () => { $('fame').hidden = true; $(retourFame).hidden = false; };
 
 function ouvrirPartie() {
   partie = etat.parties[cle()];

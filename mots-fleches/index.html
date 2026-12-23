@@ -18,6 +18,14 @@ header{display:flex;gap:6px;padding-top:6px!important;padding-bottom:6px!importa
 header button{height:38px;padding:0 11px;font-weight:600;font-size:15px;background:#fff;border:1px solid #b9c8cb;white-space:nowrap}
 #ouvrirMenu{flex:1;min-width:0;background:var(--bleu);color:#fff;border-color:var(--bleu);overflow:hidden;text-overflow:ellipsis;text-align:left}
 #grille{display:grid;grid-template-columns:repeat(var(--n),var(--t));grid-auto-rows:var(--t);border:1px solid #5f757c;background:#5f757c;user-select:none;-webkit-user-select:none}
+/* Menu enfant : la liste des réponses tient à droite de la grille, même sur téléphone. */
+#jeu{display:flex;gap:7px}
+.enfant{--t:min((100vw - 104px)/7,(100dvh - 242px)/7,60px)}
+#liste{list-style:none;margin:0;padding:0;width:85px;display:flex;flex-direction:column;justify-content:space-evenly;font-size:16px;font-weight:700;line-height:1.2}
+#liste li.fait{text-decoration:line-through 2px;color:#6b7d82;font-weight:500}
+.enfant #chrono{display:none}
+.def .dessin{font-size:calc(var(--t)*.36);line-height:1.1}
+#bulle .dessin{font-size:30px;line-height:1.2;display:block}
 .c{position:relative;box-shadow:inset 0 0 0 .5px #8ba0a6;overflow:hidden}
 .vide{background:#9fb1b5}
 .lettre{background:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:calc(var(--t)*.56);cursor:pointer;padding:0}
@@ -89,7 +97,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
   <span id="chrono" role="timer" aria-label="Temps de jeu" aria-live="off"></span>
   <button id="indice">Indice</button>
 </header>
-<main id="grille" aria-label="Grille de mots fléchés"></main>
+<div id="jeu"><main id="grille" aria-label="Grille de mots fléchés"></main><ul id="liste" aria-label="Mots à trouver" hidden></ul></div>
 <div id="bandeau" class="large">
   <button id="precedent" aria-label="Mot précédent">◀</button>
   <div id="texteDef" aria-live="polite"></div>
@@ -104,9 +112,10 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     <fieldset><legend>Langue</legend><div class="choix langues" id="choixLangue"></div></fieldset>
     <fieldset><legend>Sens (mot affiché → réponse)</legend><div class="choix" id="choixSens"></div></fieldset>
     <fieldset><legend>Niveau</legend><div class="choix" id="choixNiveau">
-      <button data-v="debut">Début</button><button data-v="moyen">Moyen</button><button data-v="bon">Bon</button>
+      <button data-v="enfant">Enfant</button><button data-v="debut">Début</button><button data-v="moyen">Moyen</button><button data-v="bon">Bon</button>
     </div></fieldset>
-    <fieldset><legend>Taille de la grille</legend><div class="choix" id="choixTaille">
+    <p id="noteEnfant" hidden>Petite grille de 7 × 7, avec les réponses à retrouver dans une liste.</p>
+    <fieldset id="zoneTaille"><legend>Taille de la grille</legend><div class="choix" id="choixTaille">
       <button data-v="10">10 × 10</button><button data-v="12">12 × 12</button><button data-v="15">15 × 15</button>
     </div></fieldset>
     <p id="record"></p>
@@ -114,7 +123,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     <div class="lancer"><button class="action p" id="reprendre">Continuer</button>
     <button class="action" id="nouvelle">Nouvelle grille</button></div>
     <div class="deux"><button class="action" id="voirFame">🏆 Hall of Fame</button><button class="action court" id="menuRegles">Règles</button></div>
-    <p class="version">Version 7.1 · réponses en majuscules, sans accents</p>
+    <p class="version">Version 8 · réponses en majuscules, sans accents</p>
   </div>
 </div>
 <div id="attente" class="voile" hidden><div class="carte"><h2 style="margin:0;text-align:center">Préparation de la grille…</h2></div></div>
@@ -145,6 +154,12 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
       <li>On écrit sans accents : É devient E, Ñ devient N, Ö devient O. Le ß allemand s'écrit SS. Pour les verbes anglais, on n'écrit pas « to ».</li>
       <li>Toucher deux fois une case où deux mots se croisent fait passer de l'un à l'autre.</li>
     </ul>
+    <h3>Le menu « Enfant »</h3>
+    <ul>
+      <li>La grille fait 7 × 7, avec des mots simples et des dessins.</li>
+      <li>Les réponses sont dans la liste à droite. Chaque mot juste est <b>rayé</b>.</li>
+      <li>Les définitions sont toujours en français. Il n'y a ni chronomètre ni Hall of Fame.</li>
+    </ul>
     <h3>Le temps</h3>
     <ul>
       <li>Lire la définition d'un mot est <b>gratuit</b> : toucher le mot dans la grille, elle s'affiche juste à côté, dans la langue de ce mot. Elle disparaît dès qu'on écrit ou qu'on touche ailleurs.</li>
@@ -167,7 +182,8 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
 
 <script src="mots.js?v=6"></script>
 <script src="definitions.js?v=6"></script>
-<script src="generateur.js?v=6"></script>
+<script src="generateur.js?v=8"></script>
+<script src="enfant.js?v=8"></script>
 <script>
 const $ = id => document.getElementById(id);
 const CLE = 'mots-fleches-v1';
@@ -178,7 +194,7 @@ const LANGUES = {};
 const nomSens = (sens, noms) => sens.split('-').map(l => noms[l]).join(' → ');
 const langueDe = sens => sens.replace(/^fr-|-fr$/, '');
 const avecLangue = (sens, l) => sens.endsWith('-fr') ? l + '-fr' : 'fr-' + l;
-const NOM_NIVEAU = { debut: 'Début', moyen: 'Moyen', bon: 'Bon' };
+const NOM_NIVEAU = { enfant: 'Enfant', debut: 'Début', moyen: 'Moyen', bon: 'Bon' };
 
 // Une partie est gardée pour chaque réglage (sens, niveau, taille) : changer de réglage ne fait rien perdre.
 let etat = { sens: 'en-fr', niveau: 'debut', taille: 10, parties: {}, recents: {}, records: {}, attente: [] };
@@ -186,7 +202,18 @@ try { etat = { ...etat, ...JSON.parse(localStorage.getItem(CLE)) }; } catch {}
 const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch {} };
 const cleMots = () => etat.sens + '/' + etat.niveau;
 // Le 10 × 10 garde la clé des versions précédentes, pour retrouver les parties et les records.
-const cle = () => cleMots() + (etat.taille === 10 ? '' : '/' + etat.taille);
+const enfant = () => etat.niveau === 'enfant';
+const tailleGrille = () => enfant() ? 7 : etat.taille;
+const cle = () => cleMots() + (tailleGrille() === 10 ? '' : '/' + tailleGrille());
+
+// Le niveau enfant pioche ses mots dans les autres listes ; il ajoute un dessin et une définition toujours en français.
+const enfants = new Map(ENFANT.trim().split('\n').map(x => { const [fr, dessin, phrase] = x.split('|'); return [fr, { dessin, phrase }]; }));
+MOTS.enfant = Object.values(MOTS).join(',').split(/[,\n]/).map(x => x.trim()).filter(x => enfants.has(x.split('=')[0])).join(',');
+function aideEnfant(m) {
+  const fr = listes[langueDe(etat.sens)].mots.enfant.split(',').map(x => x.split('='))
+    .find(([fr, mot]) => etat.sens.startsWith('fr-') ? fr === m.def && enReponse(mot) === m.reponse : mot === m.def && enReponse(fr) === m.reponse);
+  return enfants.get(fr && fr[0]);
+}
 
 let partie = null, iMot = 0, iCase = 0, message = '', sensOuvert = false;
 const mot = () => partie.grille.mots[iMot];
@@ -246,6 +273,7 @@ function chargerLangue(l) {
 }
 
 function definitionDe(m) {
+  if (enfant()) return aideEnfant(m)?.phrase;
   if (!definitions) {
     const phrases = new Map(DEFINITIONS.trim().split('\n').map(l => { const [fr, ...p] = l.split('|'); return [fr, p]; }));
     definitions = { phrases, faites: new Set(), textes: new Map() };
@@ -272,7 +300,7 @@ const FLECHES = {
 const regle = document.createElement('canvas').getContext('2d');
 
 // Coupe la définition en lignes et choisit la plus grande taille qui tient dans la case.
-function texteCase(def, t, moitie) {
+function texteCase(def, t, moitie, dessin) {
   const lignes = sansPrecision(def).split(' ').flatMap(m => {
     if (m.length < 8) return [m];
     const k = Math.ceil(m.length / 2);
@@ -280,7 +308,7 @@ function texteCase(def, t, moitie) {
   });
   regle.font = '600 100px ' + getComputedStyle(document.body).fontFamily;
   const largeur = Math.max(...lignes.map(x => regle.measureText(x).width)) / 100;
-  const haut = (moitie ? t / 2 : t) - 2;
+  const haut = (moitie ? t / 2 : dessin ? t * .6 : t) - 2;
   const taille = Math.min((t - 4) / largeur, haut / (lignes.length * 1.04), t * .34);
   return { lignes, taille };
 }
@@ -289,6 +317,8 @@ function dessinerGrille() {
   const g = partie.grille, zone = $('grille');
   const cote = g.taille || 10;
   document.documentElement.style.setProperty('--n', cote);
+  document.documentElement.classList.toggle('enfant', enfant());
+  $('liste').hidden = !enfant();
   zone.replaceChildren();
   const t = parseFloat(getComputedStyle(zone).gridTemplateColumns);
   for (let i = 0; i < cote * cote; i++) {
@@ -308,9 +338,12 @@ function dessinerGrille() {
       const cotes = ['droite', 'bas'].filter(k => g.defs[i][k] !== undefined);
       for (const k of cotes) {
         const n = g.defs[i][k], d = document.createElement('div');
-        const { lignes, taille } = texteCase(g.mots[n].def, t, cotes.length > 1);
+        // Le dessin n'est dans la case que s'il y a la place : sinon il est seulement dans la bulle.
+        const dessin = cotes.length === 1 && enfant() && aideEnfant(g.mots[n])?.dessin;
+        const { lignes, taille } = texteCase(g.mots[n].def, t, cotes.length > 1, dessin);
         d.style.fontSize = taille + 'px';
         d.dataset.mot = n;
+        if (dessin) d.append(Object.assign(document.createElement('span'), { className: 'dessin', textContent: dessin }));
         for (const l of lignes) d.append(Object.assign(document.createElement('span'), { textContent: l }));
         // Toucher le mot affiché montre tout de suite sa définition, juste à côté.
         d.onclick = () => { sensOuvert = true; choisirMot(n, undefined, true); };
@@ -344,13 +377,17 @@ function rafraichir() {
     texte ? balise('button', { className: 'mot', textContent: m.def, lang: langue, onclick: ouvrir }) : m.def,
     balise('small', { textContent: infos }));
   $('bulle').hidden = !(sensOuvert && texte);
-  if (sensOuvert && texte) placerBulle(texte, langue);
+  if (sensOuvert && texte) placerBulle(texte, enfant() ? 'fr' : langue);
+  if (enfant()) $('liste').replaceChildren(...[...g.mots].sort((a, b) => a.reponse < b.reponse ? -1 : 1)
+    .map(x => balise('li', { textContent: x.reponse, className: motJuste(x) ? 'fait' : '' })));
 }
 
 // Pose la définition contre le mot touché, du côté qui cache le moins les cases de la réponse.
 function placerBulle(texte, langue) {
   const b = $('bulle'), ecart = 9, marge = 6, larg = document.documentElement.clientWidth, haut = innerHeight;
   b.textContent = texte; b.lang = langue;
+  const dessin = enfant() && aideEnfant(mot())?.dessin;
+  if (dessin) b.prepend(Object.assign(document.createElement('span'), { className: 'dessin', textContent: dessin }));
   const d = document.querySelector(`.def div[data-mot="${iMot}"]`).getBoundingClientRect();
   const reponse = mot().cases.map(i => $('grille').children[i].getBoundingClientRect());
   const borner = (v, max) => Math.max(marge, Math.min(v, max - marge));
@@ -434,7 +471,7 @@ function indice() {
   partie.indices.push(i);
   partie.nbIndices++;
   iCase = Math.min(k + 1, m.cases.length - 1);
-  message = 'Indice : 15 secondes ajoutées';
+  message = enfant() ? 'Voilà une lettre' : 'Indice : 15 secondes ajoutées';
   avancerChrono(); sauver(); rafraichir(); finDePartie();
 }
 
@@ -451,7 +488,7 @@ function finDePartie() {
     partie.finie = true;
     const ancien = etat.records[cle()];
     // Une grille commencée en version 1 n'a pas été chronométrée depuis le début : pas de record.
-    partie.nouveauRecord = !partie.sansRecord && (ancien === undefined || partie.total < ancien);
+    partie.nouveauRecord = !enfant() && !partie.sansRecord && (ancien === undefined || partie.total < ancien);
     if (partie.nouveauRecord) etat.records[cle()] = partie.total;
   }
   sauver();
@@ -460,6 +497,9 @@ function finDePartie() {
     : partie.nouveauRecord ? 'C\'est votre meilleur temps pour ce niveau !' : `Votre meilleur temps pour ce niveau : ${tempsLong(record)}.`;
   const n = partie.nbIndices;
   $('bilan').textContent = `Temps : ${tempsLong(total(partie))}. ${partie.grille.mots.length} mots trouvés, ` + (n ? `avec ${n} indice${n > 1 ? 's' : ''} (malus de ${tempsLong(n * MALUS)}).` : 'sans aucun indice.');
+  // Pas de temps ni de classement pour les enfants.
+  if (enfant()) $('bilan').textContent = `Tu as trouvé les ${partie.grille.mots.length} mots !`;
+  $('bilanRecord').hidden = $('etatScore').hidden = $('bravoFame').hidden = enfant();
   $('bravo').hidden = false;
   preparerEnvoi();
 }
@@ -495,7 +535,7 @@ const messageErreur = e => e.message === 'indisponible' ? 'Hall of Fame indispon
 const nettoyerNom = t => t.normalize('NFC').replace(/’/g, "'").replace(/[^\p{L}\p{N} '._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 12).trim();
 
 function preparerEnvoi() {
-  const possible = !partie.sansRecord && !partie.envoye && total(partie) >= TEMPS_MINI;
+  const possible = !enfant() && !partie.sansRecord && !partie.envoye && total(partie) >= TEMPS_MINI;
   $('formNom').hidden = !possible;
   $('envoyer').disabled = false;
   $('nom').value = etat.nom || '';
@@ -572,7 +612,7 @@ function dessinerFame() {
 
 async function ouvrirFame(depuis) {
   retourFame = depuis;
-  Object.assign(vueFame, { sens: etat.sens, niveau: etat.niveau, taille: etat.taille, scores: null, ancien: false, erreur: '' });
+  Object.assign(vueFame, { sens: etat.sens, niveau: enfant() ? 'debut' : etat.niveau, taille: etat.taille, scores: null, ancien: false, erreur: '' });
   $(depuis).hidden = true; $('fame').hidden = false;
   dessinerFame();
   await envoyerAttente();
@@ -633,13 +673,13 @@ async function nouvelleGrille() {
   $('attente').hidden = false;
   await new Promise(r => setTimeout(r, 30));
   const recents = etat.recents[cleMots()] || [];
-  const grille = await genererGrille(preparerMots(listes[langueDe(etat.sens)].mots, etat.sens, etat.niveau, etat.taille), new Set(recents), etat.taille, etat.taille > 10 ? 2500 : 1500);
+  const grille = await genererGrille(preparerMots(listes[langueDe(etat.sens)].mots, etat.sens, etat.niveau, tailleGrille()), new Set(recents), tailleGrille(), tailleGrille() > 10 ? 2500 : enfant() ? 800 : 1500);
   // Lecture dans l'ordre : de haut en bas, puis de gauche à droite.
   const ordre = grille.mots.map((m, n) => n).sort((a, b) => grille.mots[a].cases[0] - grille.mots[b].cases[0]);
   grille.defs = grille.defs.map(d => d && Object.fromEntries(Object.entries(d).map(([k, n]) => [k, ordre.indexOf(n)])));
   grille.mots = ordre.map(n => grille.mots[n]);
-  // Les 100 derniers mots de ce réglage sont évités dans les grilles suivantes.
-  etat.recents[cleMots()] = [...recents, ...grille.mots.map(m => m.reponse)].slice(-100);
+  // Les 100 derniers mots de ce réglage sont évités dans les grilles suivantes (40 pour les enfants, qui ont moins de mots).
+  etat.recents[cleMots()] = [...recents, ...grille.mots.map(m => m.reponse)].slice(enfant() ? -40 : -100);
   etat.parties[cle()] = { grille, saisie: Array(grille.lettres.length).fill(''), indices: [], nbIndices: 0, finie: false, temps: 0 };
   sauver();
   $('attente').hidden = true;
@@ -671,6 +711,7 @@ function afficherMenu() {
   const p = etat.parties[cle()], enCours = p && !p.finie;
   $('reprendre').hidden = !enCours;
   $('nouvelle').classList.toggle('p', !enCours);
+  $('zoneTaille').hidden = enfant(); $('noteEnfant').hidden = !enfant();
   const record = etat.records[cle()];
   $('record').hidden = record === undefined;
   if (record !== undefined) $('record').textContent = 'Votre meilleur temps : ' + tempsLong(record);

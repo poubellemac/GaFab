@@ -4,7 +4,7 @@ Jeu : https://poubellemac.github.io/GaFab/mots-fleches/
 
 Grille de 10 × 10, 12 × 12 ou 15 × 15 fabriquée à chaque partie, jouable sur téléphone, sans compte. La définition est un mot dans une langue, la réponse est sa traduction dans l'autre.
 
-- Menu : langue (toujours face au français), sens, niveau (début, moyen, bon). Une grille en cours est gardée pour chaque combinaison, dans le navigateur.
+- Menu : langue (toujours face au français), sens, niveau (enfant, début, moyen, bon). Une grille en cours est gardée pour chaque combinaison, dans le navigateur.
 - Chaque mot est vérifié dès qu'il est rempli : ses mauvaises lettres passent en rouge. « Indice » donne une lettre.
 - Les 100 derniers mots d'un réglage sont évités dans les grilles suivantes.
 
@@ -14,6 +14,7 @@ Grille de 10 × 10, 12 × 12 ou 15 × 15 fabriquée à chaque partie, jouable su
 
 ## Versions
 
+- v8 (23/12/2026) : menu « Enfant » (7 × 7, liste des réponses à rayer, dessins, définitions en français, sans classement). La v7.1 est gardée dans `v7/`.
 - v7.1 (23/12/2026) : seules les mauvaises lettres passent en rouge, pas le mot entier.
 - v7 (23/12/2026) : vérification automatique, bouton « Vérifier » supprimé. La v6.5 est gardée dans `v6/`.
 - v6.5 (23/12/2026) : allemand.
@@ -33,6 +34,7 @@ Grille de 10 × 10, 12 × 12 ou 15 × 15 fabriquée à chaque partie, jouable su
 - `mots.js` : les listes de mots par niveau. C'est ici qu'on ajoute ou corrige un mot (`français=anglais`).
 - `definitions.js` : une petite définition par mot, en français et en anglais.
 - `langues/` : un fichier par langue autre que l'anglais, avec les mots et leurs définitions.
+- `enfant.js` : les mots du menu « Enfant », avec leur dessin et leur définition en français.
 - `generateur.js` : fabrication des grilles.
 - `index.html` : écran de jeu.
 - `supabase_classement.sql` : script du Hall of Fame, à coller dans le SQL Editor du projet bac à sable.

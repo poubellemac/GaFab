@@ -7,7 +7,7 @@
 <title>Mots fléchés</title>
 <style>
 :root{--encre:#1b2a30;--bleu:#1f4e5f;--def:#d5e6ea;--fond:#eef1ee;--mot:#fff1b8;--case:#ffc83d;--faux:#c62828;
-  --n:10;--t:clamp(290px/var(--n),min((100vw - 12px)/var(--n),(100dvh - 262px)/var(--n)),52px)}
+  --n:10;--t:clamp(290px/var(--n),min((100vw - 12px)/var(--n),(100dvh - 242px)/var(--n)),52px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--fond);color:var(--encre);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body{min-height:100dvh;display:flex;flex-direction:column;align-items:center;touch-action:manipulation}
@@ -33,9 +33,11 @@ header button{height:38px;padding:0 11px;font-weight:600;font-size:15px;backgrou
 #bandeau button{width:42px;height:42px;font-size:20px;background:#fff;border:1px solid #b9c8cb;flex:none}
 #texteDef{flex:1;text-align:center;font-size:21px;font-weight:700;line-height:1.1;min-width:0}
 #texteDef .mot{padding:0;background:none;border-radius:0;font-weight:700;text-decoration:underline dotted 2px;text-underline-offset:4px}
-#texteDef .sens{display:block;width:fit-content;margin:3px auto 0;padding:2px 9px;border-radius:7px;background:var(--mot);font-size:15px;font-weight:500;line-height:1.2}
-/* Hauteur réservée : le clavier ne bouge pas quand la définition apparaît ou disparaît. */
-#texteDef{min-height:82px}
+/* La bulle laisse passer le doigt : toucher une case cachée dessous marche quand même. */
+#bulle{position:absolute;left:0;top:0;z-index:4;width:max-content;padding:8px 11px;border-radius:10px;background:var(--encre);color:#fff;font-size:16px;font-weight:500;line-height:1.25;box-shadow:0 3px 12px rgba(0,0,0,.4);pointer-events:none}
+#bulle::after{content:'';position:absolute;left:var(--px);top:var(--py);width:12px;height:12px;margin:-6px;background:inherit;transform:rotate(45deg);z-index:-1}
+/* Hauteur réservée : le clavier ne bouge pas quand le texte change de longueur. */
+#texteDef{min-height:62px}
 #bandeau #texteDef button{width:auto;height:auto;border:0}#bandeau #texteDef .mot{font-size:21px}
 #texteDef small{display:block;font-size:13px;font-weight:500;color:#4c6067;margin-top:2px}
 #clavier{display:grid;gap:5px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
@@ -95,6 +97,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
   <button id="suivant" aria-label="Mot suivant">▶</button>
 </div>
 <div id="clavier" class="large"></div>
+<div id="bulle" role="status" hidden></div>
 
 <div id="menu" class="voile" role="dialog" aria-modal="true" aria-labelledby="titreMenu">
   <div class="carte">
@@ -112,7 +115,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     <div class="lancer"><button class="action p" id="reprendre">Continuer</button>
     <button class="action" id="nouvelle">Nouvelle grille</button></div>
     <div class="deux"><button class="action" id="voirFame">🏆 Hall of Fame</button><button class="action court" id="menuRegles">Règles</button></div>
-    <p class="version">Version 6.3 · réponses en majuscules, sans accents</p>
+    <p class="version">Version 6.4 · réponses en majuscules, sans accents</p>
   </div>
 </div>
 <div id="attente" class="voile" hidden><div class="carte"><h2 style="margin:0;text-align:center">Préparation de la grille…</h2></div></div>
@@ -145,7 +148,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     </ul>
     <h3>Le temps</h3>
     <ul>
-      <li>Lire la définition d'un mot est <b>gratuit</b> : toucher le mot dans la grille, elle s'affiche dessous, dans la langue de ce mot. Elle disparaît dès qu'on écrit ou qu'on touche ailleurs.</li>
+      <li>Lire la définition d'un mot est <b>gratuit</b> : toucher le mot dans la grille, elle s'affiche juste à côté, dans la langue de ce mot. Elle disparaît dès qu'on écrit ou qu'on touche ailleurs.</li>
       <li>Chaque indice ajoute <b>15 secondes</b>.</li>
       <li>« Vérifier » ne coûte rien.</li>
       <li>Le chronomètre s'arrête quand on ouvre le menu, qu'on quitte la page ou que le téléphone se verrouille.</li>
@@ -310,7 +313,7 @@ function dessinerGrille() {
         d.style.fontSize = taille + 'px';
         d.dataset.mot = n;
         for (const l of lignes) d.append(Object.assign(document.createElement('span'), { textContent: l }));
-        // Toucher le mot affiché montre tout de suite sa définition, sous la grille.
+        // Toucher le mot affiché montre tout de suite sa définition, juste à côté.
         d.onclick = () => { sensOuvert = true; choisirMot(n, undefined, true); };
         el.append(d);
       }
@@ -340,7 +343,41 @@ function rafraichir() {
   const ouvrir = () => { sensOuvert = true; rafraichir(); };
   $('texteDef').replaceChildren(
     texte ? balise('button', { className: 'mot', textContent: m.def, lang: langue, onclick: ouvrir }) : m.def,
-    sensOuvert && texte ? balise('span', { className: 'sens', textContent: texte, lang: langue }) : balise('small', { textContent: infos }));
+    balise('small', { textContent: infos }));
+  $('bulle').hidden = !(sensOuvert && texte);
+  if (sensOuvert && texte) placerBulle(texte, langue);
+}
+
+// Pose la définition contre le mot touché, du côté qui cache le moins les cases de la réponse.
+function placerBulle(texte, langue) {
+  const b = $('bulle'), ecart = 9, marge = 6, larg = document.documentElement.clientWidth, haut = innerHeight;
+  b.textContent = texte; b.lang = langue;
+  const d = document.querySelector(`.def div[data-mot="${iMot}"]`).getBoundingClientRect();
+  const reponse = mot().cases.map(i => $('grille').children[i].getBoundingClientRect());
+  const borner = (v, max) => Math.max(marge, Math.min(v, max - marge));
+  const cx = d.left + d.width / 2, cy = d.top + d.height / 2;
+  let choix = null;
+  for (const cote of ['haut', 'gauche', 'droite', 'bas']) {
+    const vertical = cote === 'haut' || cote === 'bas';
+    const place = vertical ? larg - 2 * marge : (cote === 'gauche' ? d.left : larg - d.right) - ecart - marge;
+    if (place < 110) continue;
+    b.style.maxWidth = Math.min(240, place) + 'px';
+    const w = b.offsetWidth, h = b.offsetHeight;
+    // Le long du mot, la bulle peut glisser d'un côté ou de l'autre.
+    for (const part of [.5, .12, .88]) {
+      const x = vertical ? borner(cx - w * part, larg - w) : cote === 'gauche' ? d.left - ecart - w : d.right + ecart;
+      const y = vertical ? (cote === 'haut' ? d.top - ecart - h : d.bottom + ecart) : borner(cy - h * part, haut - h);
+      if (y < marge || y + h > haut - marge) continue;
+      const cache = reponse.reduce((t, c) => t + Math.max(0, Math.min(x + w, c.right) - Math.max(x, c.left)) * Math.max(0, Math.min(y + h, c.bottom) - Math.max(y, c.top)), 0);
+      if (!choix || cache < choix.cache - 1) choix = { cache, x, y, w, h, vertical, cote, max: b.style.maxWidth };
+    }
+  }
+  if (!choix) choix = { x: marge, y: marge, w: b.offsetWidth, h: b.offsetHeight, vertical: true, cote: 'bas', max: '240px' };
+  const { x, y, w, h, vertical, cote } = choix, pointe = (v, max) => Math.max(14, Math.min(v, max - 14)) + 'px';
+  b.style.maxWidth = choix.max;
+  b.style.transform = `translate(${x + scrollX}px,${y + scrollY}px)`;
+  b.style.setProperty('--px', vertical ? pointe(cx - x, w) : cote === 'gauche' ? '100%' : '0');
+  b.style.setProperty('--py', vertical ? (cote === 'haut' ? '100%' : '0') : pointe(cy - y, h));
 }
 
 // ---------- Jeu ----------
@@ -675,6 +712,7 @@ for (const rang of ['AZERTYUIOP', 'QSDFGHJKLM', 'WXCVBN⌫']) {
 }
 // La définition disparaît dès qu'on touche autre chose que le mot, ou dès qu'on écrit.
 const fermerSens = () => { if (sensOuvert) { sensOuvert = false; rafraichir(); } };
+addEventListener('resize', () => fermerSens());
 addEventListener('click', e => { if (!e.target.closest('.def div, #texteDef .mot')) fermerSens(); }, true);
 addEventListener('keydown', e => {
   if (!partie || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.voile:not([hidden])')) return;

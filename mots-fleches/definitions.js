@@ -1,5 +1,6 @@
 // Petites définitions, une ligne par mot : mot français (comme dans mots.js)|définition en français|définition en anglais.
 // Le jeu montre celle qui est dans la langue du mot affiché. Un mot sans ligne ici n'a simplement pas de lien.
+// Les derniers mots s'écrivent pareil en anglais : ils ne servent qu'aux autres langues (dossier langues/).
 const DEFINITIONS = `
 un|Le premier nombre quand on compte.|The first number when you count.
 deux|Le nombre de mains que l'on a.|The number of hands you have.
@@ -1159,5 +1160,25 @@ tricoter|Faire un pull avec de la laine.|To make a pullover with wool and needle
 vider|Enlever tout ce qu'il y a dedans.|To take everything out of something.
 viser|Regarder la cible avant de tirer.|To point at the target before you shoot.
 voguer|Avancer sur l'eau.|To travel on water with the wind.
+six|Le nombre de faces d'un dé.|
+long|Le contraire de court.|
+âge|Le nombre d'années que l'on a vécues.|
+air|On le respire.|
+désert|Un endroit très sec, comme le Sahara.|
+lion|Le roi des animaux.|
+note|Le professeur la donne à un devoir.|
+question|Elle attend une réponse.|
+rare|On n'en voit pas souvent.|
+rat|Comme une grosse souris, il vit dans les égouts.|
+village|Plus petit qu'une ville.|
+clown|Il a un nez rouge au cirque.|
+crime|Un acte très grave puni par la loi.|
+dune|Une colline de sable.|
+élite|Le groupe des meilleurs.|
+mule|La fille d'un âne et d'une jument.|
+ode|Un poème solennel.|
+olive|Un petit fruit vert ou noir de Provence.|
+poison|Il tue celui qui l'avale.|
+vice|Une mauvaise habitude, le contraire de la vertu.|
 `;
 if (typeof module !== 'undefined') module.exports = DEFINITIONS;

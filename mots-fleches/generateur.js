@@ -1,10 +1,11 @@
 // Fabrique une grille de mots fléchés carrée (10, 12 ou 15 cases de côté).
 // Chaque case est vide, une lettre, ou une définition (2 au maximum, une vers la droite, une vers le bas).
 const sansPrecision = t => t.replace(/\s*\(.*?\)/g, '').trim();
-const enReponse = t => sansPrecision(t).replace(/^to /, '').replace(/œ/g, 'oe')
+const enReponse = t => sansPrecision(t).replace(/^to /, '').replace(/œ/g, 'oe').replace(/ß/g, 'ss')
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
 
-// Prépare les mots d'un niveau. sens : 'en-fr' (définition en anglais, réponse en français) ou 'fr-en'.
+// Prépare les mots d'un niveau. MOTS : { debut, moyen, bon }, des listes "français=mot étranger".
+// sens : 'en-fr' (définition en anglais, réponse en français), 'fr-en', 'es-fr'...
 // poids : les mots du niveau choisi passent avant ceux des niveaux plus faciles, qui servent à boucher les trous.
 function preparerMots(MOTS, sens, niveau, taille = 10) {
   const niveaux = ['debut', 'moyen', 'bon'];
@@ -15,7 +16,7 @@ function preparerMots(MOTS, sens, niveau, taille = 10) {
       if (!entree.trim()) continue;
       const [fr, en] = entree.trim().split('=');
       if (enReponse(fr) === enReponse(en)) continue;      // "table = table" n'a aucun intérêt
-      const [def, rep] = sens === 'en-fr' ? [en, fr] : [fr, en];
+      const [def, rep] = sens.endsWith('-fr') ? [en, fr] : [fr, en];
       const reponse = enReponse(rep);
       // Il faut garder une case pour la définition.
       if (!/^[A-Z]{2,}$/.test(reponse) || reponse.length >= taille) continue;

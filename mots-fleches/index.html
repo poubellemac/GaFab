@@ -7,7 +7,7 @@
 <title>Mots fléchés</title>
 <style>
 :root{--encre:#1b2a30;--bleu:#1f4e5f;--def:#d5e6ea;--fond:#eef1ee;--mot:#fff1b8;--case:#ffc83d;--faux:#c62828;
-  --n:10;--t:clamp(290px/var(--n),min((100vw - 12px)/var(--n),(100dvh - 250px)/var(--n)),52px)}
+  --n:10;--t:clamp(290px/var(--n),min((100vw - 12px)/var(--n),(100dvh - 262px)/var(--n)),52px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--fond);color:var(--encre);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body{min-height:100dvh;display:flex;flex-direction:column;align-items:center;touch-action:manipulation}
@@ -33,10 +33,10 @@ header button{height:38px;padding:0 11px;font-weight:600;font-size:15px;backgrou
 #bandeau button{width:42px;height:42px;font-size:20px;background:#fff;border:1px solid #b9c8cb;flex:none}
 #texteDef{flex:1;text-align:center;font-size:21px;font-weight:700;line-height:1.1;min-width:0}
 #texteDef .mot{padding:0;background:none;border-radius:0;font-weight:700;text-decoration:underline dotted 2px;text-underline-offset:4px}
-#texteDef .lien{background:none;border-radius:0;padding:0 2px;color:#0b5c8a;text-decoration:underline;font-size:14px;font-weight:600}
-#texteDef .sens{display:block;width:fit-content;margin:3px auto 0;padding:2px 9px;border-radius:7px;background:var(--mot);font-size:15px;font-weight:500;line-height:1.25}
-@media (min-height:700px){#texteDef{min-height:86px}}
-#bandeau #texteDef button{width:auto;height:auto;border:0}#bandeau #texteDef .mot{font-size:21px}#bandeau #texteDef .lien{font-size:14px;min-height:24px}
+#texteDef .sens{display:block;width:fit-content;margin:3px auto 0;padding:2px 9px;border-radius:7px;background:var(--mot);font-size:15px;font-weight:500;line-height:1.2}
+/* Hauteur réservée : le clavier ne bouge pas quand la définition apparaît ou disparaît. */
+#texteDef{min-height:82px}
+#bandeau #texteDef button{width:auto;height:auto;border:0}#bandeau #texteDef .mot{font-size:21px}
 #texteDef small{display:block;font-size:13px;font-weight:500;color:#4c6067;margin-top:2px}
 #clavier{display:grid;gap:5px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
 #clavier .rang{display:flex;gap:4px;justify-content:center}
@@ -112,7 +112,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     <div class="lancer"><button class="action p" id="reprendre">Continuer</button>
     <button class="action" id="nouvelle">Nouvelle grille</button></div>
     <div class="deux"><button class="action" id="voirFame">🏆 Hall of Fame</button><button class="action court" id="menuRegles">Règles</button></div>
-    <p class="version">Version 6 · réponses en majuscules, sans accents</p>
+    <p class="version">Version 6.1 · réponses en majuscules, sans accents</p>
   </div>
 </div>
 <div id="attente" class="voile" hidden><div class="carte"><h2 style="margin:0;text-align:center">Préparation de la grille…</h2></div></div>
@@ -145,7 +145,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     </ul>
     <h3>Le temps</h3>
     <ul>
-      <li>Lire la définition d'un mot est <b>gratuit</b> : toucher le mot dans la grille, elle s'affiche dessous, dans la langue de ce mot.</li>
+      <li>Lire la définition d'un mot est <b>gratuit</b> : toucher le mot dans la grille, elle s'affiche dessous, dans la langue de ce mot. Elle disparaît dès qu'on écrit ou qu'on touche ailleurs.</li>
       <li>Chaque indice ajoute <b>15 secondes</b>.</li>
       <li>« Vérifier » ne coûte rien.</li>
       <li>Le chronomètre s'arrête quand on ouvre le menu, qu'on quitte la page ou que le téléphone se verrouille.</li>
@@ -337,13 +337,10 @@ function rafraichir() {
   const balise = (nom, props) => Object.assign(document.createElement(nom), props);
   const texte = definitionDe(m), langue = etat.sens.slice(0, 2);
   const infos = message || `${m.reponse.length} lettres, ${m.sens === 'H' ? 'vers la droite' : 'vers le bas'}`;
-  const basculer = () => { sensOuvert = !sensOuvert; rafraichir(); };
+  const ouvrir = () => { sensOuvert = true; rafraichir(); };
   $('texteDef').replaceChildren(
-    texte ? balise('button', { className: 'mot', textContent: m.def, lang: langue, onclick: basculer }) : m.def,
-    balise('small', { textContent: infos }));
-  if (texte) $('texteDef').append(sensOuvert
-    ? balise('span', { className: 'sens', textContent: texte, lang: langue, onclick: basculer })
-    : balise('button', { className: 'lien', textContent: 'Voir la définition', onclick: basculer }));
+    texte ? balise('button', { className: 'mot', textContent: m.def, lang: langue, onclick: ouvrir }) : m.def,
+    sensOuvert && texte ? balise('span', { className: 'sens', textContent: texte, lang: langue }) : balise('small', { textContent: infos }));
 }
 
 // ---------- Jeu ----------
@@ -676,8 +673,12 @@ for (const rang of ['AZERTYUIOP', 'QSDFGHJKLM', 'WXCVBN⌫']) {
   }
   $('clavier').append(r);
 }
+// La définition disparaît dès qu'on touche autre chose que le mot, ou dès qu'on écrit.
+const fermerSens = () => { if (sensOuvert) { sensOuvert = false; rafraichir(); } };
+addEventListener('click', e => { if (!e.target.closest('.def div, #texteDef .mot')) fermerSens(); }, true);
 addEventListener('keydown', e => {
   if (!partie || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.voile:not([hidden])')) return;
+  if (/^[a-z]$/i.test(e.key) || e.key === 'Backspace') fermerSens();
   if (/^[a-z]$/i.test(e.key)) taper(e.key.toUpperCase());
   else if (e.key === 'Backspace') { e.preventDefault(); effacer(); }
   else if (e.key === 'Tab') { e.preventDefault(); decaler(e.shiftKey ? -1 : 1); }

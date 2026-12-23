@@ -63,6 +63,8 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
 #tableau span:nth-child(2){overflow-wrap:anywhere}
 #tableau time{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
 #tableau small{display:block;font-weight:400;font-size:12px;color:#4c6067}
+.deux{display:flex;gap:7px}.deux .action{flex:1}.deux .court{flex:0 0 auto;width:auto;padding:0 16px}
+#regles h3{font-size:17px;margin:14px 0 4px}#regles ul{margin:0;padding-left:20px}#regles li{margin:5px 0;line-height:1.35}
 #fame .choix{margin-bottom:8px}#fame .choix button{min-height:42px;font-size:15px}
 #chrono{align-self:center;font-size:13px;color:#4c6067;font-variant-numeric:tabular-nums;min-width:34px;text-align:center}
 @media (max-width:379px){header button{padding:0 9px;font-size:14px}}
@@ -99,8 +101,8 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     <p id="record"></p>
     <button class="action p" id="reprendre">Continuer la grille en cours</button>
     <button class="action" id="nouvelle">Nouvelle grille</button>
-    <button class="action" id="voirFame">🏆 Hall of Fame</button>
-    <p class="version">Version 3 · réponses en majuscules, sans accents</p>
+    <div class="deux"><button class="action" id="voirFame">🏆 Hall of Fame</button><button class="action court" id="menuRegles">Règles</button></div>
+    <p class="version">Version 4 · réponses en majuscules, sans accents</p>
   </div>
 </div>
 <div id="attente" class="voile" hidden><div class="carte"><h2 style="margin:0;text-align:center">Préparation de la grille…</h2></div></div>
@@ -119,7 +121,33 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     <div class="choix" id="fameSens"><button data-v="en-fr">Angl. → Fr.</button><button data-v="fr-en">Fr. → Angl.</button></div>
     <div class="choix" id="fameNiveau"><button data-v="debut">Début</button><button data-v="moyen">Moyen</button><button data-v="bon">Bon</button></div>
     <ol id="tableau" aria-live="polite"></ol>
-    <button class="action p" id="fermerFame">Fermer</button></div>
+    <div class="deux"><button class="action p" id="fermerFame">Fermer</button><button class="action court" id="fameRegles">Règles</button></div></div>
+</div>
+<div id="regles" class="voile" role="dialog" aria-modal="true" aria-labelledby="titreRegles" hidden>
+  <div class="carte"><h2 id="titreRegles">Les règles</h2>
+    <h3>La grille</h3>
+    <ul>
+      <li>La définition est un mot dans une langue, il faut écrire sa traduction dans l'autre.</li>
+      <li>On écrit sans accents. Pour les verbes anglais, on n'écrit pas « to ».</li>
+      <li>Toucher deux fois une case où deux mots se croisent fait passer de l'un à l'autre.</li>
+    </ul>
+    <h3>Le temps</h3>
+    <ul>
+      <li>Chaque indice ajoute <b>15 secondes</b>.</li>
+      <li>« Vérifier » ne coûte rien.</li>
+      <li>Le chronomètre s'arrête quand on ouvre le menu, qu'on quitte la page ou que le téléphone se verrouille.</li>
+    </ul>
+    <h3>Le Hall of Fame</h3>
+    <ul>
+      <li>6 tableaux : un pour chaque sens et chaque niveau.</li>
+      <li>Les <b>10 meilleurs temps</b> de chaque tableau sont gardés.</li>
+      <li>Le même nom peut y être <b>3 fois au maximum</b>, avec ses 3 meilleurs temps. « Papa » et « PAPA » comptent comme le même nom.</li>
+      <li>À temps égal, le premier inscrit reste devant.</li>
+      <li>Le nom a 12 caractères au maximum.</li>
+      <li>Un temps de moins de 30 secondes n'est pas accepté.</li>
+      <li>Sans connexion, le score est gardé sur l'appareil et envoyé plus tard.</li>
+    </ul>
+    <button class="action p" id="fermerRegles" style="margin-top:16px">Fermer</button></div>
 </div>
 
 <script src="mots.js"></script>
@@ -131,7 +159,7 @@ const NOM_SENS = { 'en-fr': 'Anglais → Français', 'fr-en': 'Français → Ang
 const NOM_NIVEAU = { debut: 'Début', moyen: 'Moyen', bon: 'Bon' };
 
 // Une partie est gardée pour chaque couple sens + niveau : changer de réglage ne fait rien perdre.
-let etat = { sens: 'en-fr', niveau: 'debut', parties: {}, recents: {}, records: {} };
+let etat = { sens: 'en-fr', niveau: 'debut', parties: {}, recents: {}, records: {}, attente: [] };
 try { etat = { ...etat, ...JSON.parse(localStorage.getItem(CLE)) }; } catch {}
 const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch {} };
 const cle = () => etat.sens + '/' + etat.niveau;
@@ -143,8 +171,8 @@ const caseIci = () => mot().cases[iCase];
 // ---------- Chronomètre ----------
 // Il n'avance que si la grille est vraiment à l'écran : page cachée, téléphone verrouillé ou menu ouvert = pause.
 let dernierTop = 0;
-// Chaque indice coûte 30 secondes.
-const MALUS = 30000;
+// Chaque indice coûte 15 secondes.
+const MALUS = 15000;
 const total = p => p.finie ? p.total ?? p.temps : p.temps + p.nbIndices * MALUS;
 const enJeu = () => partie && !partie.finie && !document.hidden && !document.querySelector('.voile:not([hidden])');
 const deux = n => String(n).padStart(2, '0');
@@ -302,7 +330,7 @@ function indice() {
   partie.indices.push(i);
   partie.nbIndices++;
   iCase = Math.min(k + 1, m.cases.length - 1);
-  message = 'Indice : 30 secondes ajoutées';
+  message = 'Indice : 15 secondes ajoutées';
   avancerChrono(); sauver(); rafraichir(); finDePartie();
 }
 
@@ -325,7 +353,7 @@ function finDePartie() {
   sauver();
   const record = etat.records[cle()];
   $('bilanRecord').textContent = partie.sansRecord ? 'Cette grille avait été commencée avant l\'ajout du chronomètre : le temps est partiel.'
-    : partie.nouveauRecord ? 'C\'est le meilleur temps pour ce niveau !' : `Meilleur temps pour ce niveau : ${tempsLong(record)}.`;
+    : partie.nouveauRecord ? 'C\'est votre meilleur temps pour ce niveau !' : `Votre meilleur temps pour ce niveau : ${tempsLong(record)}.`;
   const n = partie.nbIndices;
   $('bilan').textContent = `Temps : ${tempsLong(total(partie))}. ${partie.grille.mots.length} mots trouvés, ` + (n ? `avec ${n} indice${n > 1 ? 's' : ''} (malus de ${tempsLong(n * MALUS)}).` : 'sans aucun indice.');
   $('bravo').hidden = false;
@@ -366,8 +394,27 @@ function preparerEnvoi() {
   $('formNom').hidden = !possible;
   $('envoyer').disabled = false;
   $('nom').value = etat.nom || '';
-  $('etatScore').textContent = partie.envoye || '';
+  $('etatScore').textContent = partie.envoye
+    || (!partie.sansRecord && total(partie) < TEMPS_MINI ? 'Moins de 30 secondes : trop court pour le Hall of Fame.' : '');
 }
+
+// Dit toujours pourquoi un temps n'est pas inscrit.
+function texteResultat(r, nom) {
+  if (r.rang) return `Bravo ${nom}, ${r.rang === 1 ? '1re' : r.rang + 'e'} place\u00a0!`;
+  return r.raison === 'nom'
+    ? `Pas inscrit : ${nom} a déjà 3 meilleurs temps dans ce tableau. Il fallait moins de ${tempsLong(r.limite)}.`
+    : `Pas inscrit : les 10 places sont prises. Il fallait moins de ${tempsLong(r.limite)}.`;
+}
+
+// Scores gardés sur l'appareil parce que Supabase ne répondait pas (ou que son script n'était pas à jour).
+let envoiEnCours = null;
+const envoyerAttente = () => envoiEnCours ||= (async () => {
+  while (etat.attente.length) {
+    try { await rpc('gafab_mots_proposer', etat.attente[0]); }
+    catch (e) { if (e.message === 'indisponible' || e.message.startsWith('Trop')) break; }
+    etat.attente.shift(); sauver();
+  }
+})().finally(() => { envoiEnCours = null; });
 
 $('formNom').onsubmit = async e => {
   e.preventDefault();
@@ -378,14 +425,17 @@ $('formNom').onsubmit = async e => {
   etat.nom = nom; sauver();
   $('envoyer').disabled = true;
   $('etatScore').textContent = 'Envoi…';
+  const score = { p_sens: etat.sens, p_niveau: etat.niveau, p_nom: nom, p_temps_ms: total(p), p_indices: p.nbIndices };
   let texte;
   try {
-    const rang = await rpc('gafab_mots_ajouter', {
-      p_sens: etat.sens, p_niveau: etat.niveau, p_nom: nom, p_temps_ms: total(p), p_indices: p.nbIndices });
-    p.envoye = texte = rang ? `Bravo ${nom}, ${rang === 1 ? '1re' : rang + 'e'} place !`.replace(' !', '\u00a0!')
-      : 'Pas de nouvelle place cette fois : ce temps ne bat pas ceux du tableau.';
-    sauver();
-  } catch (err) { texte = messageErreur(err) + ' Vous pouvez réessayer.'; }
+    p.envoye = texte = texteResultat(await rpc('gafab_mots_proposer', score), nom);
+  } catch (err) {
+    if (err.message === 'indisponible') {
+      etat.attente = [...etat.attente, score].slice(-20);
+      p.envoye = texte = 'Le Hall of Fame ne répond pas. Votre score est gardé sur cet appareil et sera envoyé tout seul plus tard.';
+    } else texte = messageErreur(err);
+  }
+  sauver();
   if (p !== partie) return;
   $('envoyer').disabled = false;
   $('formNom').hidden = !!p.envoye;
@@ -418,6 +468,7 @@ async function ouvrirFame(depuis) {
   Object.assign(vueFame, { sens: etat.sens, niveau: etat.niveau, scores: null, erreur: '' });
   $(depuis).hidden = true; $('fame').hidden = false;
   dessinerFame();
+  await envoyerAttente();
   try { vueFame.scores = await rpc('gafab_mots_classement'); } catch (e) { vueFame.erreur = messageErreur(e); }
   dessinerFame();
 }
@@ -426,6 +477,11 @@ $('fameSens').onclick = $('fameNiveau').onclick = e => {
   vueFame[b.parentNode.id === 'fameSens' ? 'sens' : 'niveau'] = b.dataset.v;
   dessinerFame();
 };
+let retourRegles = 'menu';
+const ouvrirRegles = depuis => { retourRegles = depuis; $(depuis).hidden = true; $('regles').hidden = false; $('regles').firstElementChild.scrollTop = 0; };
+$('menuRegles').onclick = () => ouvrirRegles('menu');
+$('fameRegles').onclick = () => ouvrirRegles('fame');
+$('fermerRegles').onclick = () => { $('regles').hidden = true; $(retourRegles).hidden = false; };
 $('voirFame').onclick = () => ouvrirFame('menu');
 $('bravoFame').onclick = () => ouvrirFame('bravo');
 $('fermerFame').onclick = () => { $('fame').hidden = true; $(retourFame).hidden = false; };
@@ -469,7 +525,7 @@ function afficherMenu() {
   $('nouvelle').classList.toggle('p', !enCours);
   const record = etat.records[cle()];
   $('record').hidden = record === undefined;
-  if (record !== undefined) $('record').textContent = 'Meilleur temps : ' + tempsLong(record);
+  if (record !== undefined) $('record').textContent = 'Votre meilleur temps : ' + tempsLong(record);
   $('bravo').hidden = true; $('menu').hidden = false;
 }
 $('choixSens').onclick = $('choixNiveau').onclick = e => {
@@ -507,6 +563,7 @@ addEventListener('keydown', e => {
 addEventListener('resize', () => { if (partie) dessinerGrille(); });
 
 afficherMenu();
+envoyerAttente();
 </script>
 </body>
 </html>

@@ -5,7 +5,7 @@ Jeu : https://poubellemac.github.io/GaFab/mots-fleches/
 Grille de 10 × 10, 12 × 12 ou 15 × 15 fabriquée à chaque partie, jouable sur téléphone, sans compte. La définition est un mot dans une langue, la réponse est sa traduction dans l'autre.
 
 - Menu : langue (toujours face au français), sens, niveau (début, moyen, bon). Une grille en cours est gardée pour chaque combinaison, dans le navigateur.
-- « Vérifier » met les lettres fausses en rouge, « Indice » donne une lettre.
+- Chaque mot est vérifié dès qu'il est rempli : un mot faux passe en rouge. « Indice » donne une lettre.
 - Les 100 derniers mots d'un réglage sont évités dans les grilles suivantes.
 
 - Chronomètre en haut, en pause quand la page est cachée ou le menu ouvert. Le meilleur temps est gardé pour chaque sens et niveau. Chaque indice ajoute 15 secondes.
@@ -14,6 +14,7 @@ Grille de 10 × 10, 12 × 12 ou 15 × 15 fabriquée à chaque partie, jouable su
 
 ## Versions
 
+- v7 (23/12/2026) : vérification automatique, bouton « Vérifier » supprimé. La v6.5 est gardée dans `v6/`.
 - v6.5 (23/12/2026) : allemand.
 - v6.4 (23/12/2026) : la définition apparaît dans une bulle, juste à côté du mot touché.
 - v6.3 (23/12/2026) : portugais (du Portugal).

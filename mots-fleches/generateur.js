@@ -1,14 +1,12 @@
-// Fabrique une grille de mots fléchés de TAILLE x TAILLE cases.
+// Fabrique une grille de mots fléchés carrée (10, 12 ou 15 cases de côté).
 // Chaque case est vide, une lettre, ou une définition (2 au maximum, une vers la droite, une vers le bas).
-const TAILLE = 10;
-
 const sansPrecision = t => t.replace(/\s*\(.*?\)/g, '').trim();
 const enReponse = t => sansPrecision(t).replace(/^to /, '').replace(/œ/g, 'oe')
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
 
 // Prépare les mots d'un niveau. sens : 'en-fr' (définition en anglais, réponse en français) ou 'fr-en'.
 // poids : les mots du niveau choisi passent avant ceux des niveaux plus faciles, qui servent à boucher les trous.
-function preparerMots(MOTS, sens, niveau) {
+function preparerMots(MOTS, sens, niveau, taille = 10) {
   const niveaux = ['debut', 'moyen', 'bon'];
   const rang = niveaux.indexOf(niveau);
   const parReponse = new Map();
@@ -19,7 +17,8 @@ function preparerMots(MOTS, sens, niveau) {
       if (enReponse(fr) === enReponse(en)) continue;      // "table = table" n'a aucun intérêt
       const [def, rep] = sens === 'en-fr' ? [en, fr] : [fr, en];
       const reponse = enReponse(rep);
-      if (!/^[A-Z]{2,9}$/.test(reponse)) continue;
+      // Il faut garder une case pour la définition.
+      if (!/^[A-Z]{2,}$/.test(reponse) || reponse.length >= taille) continue;
       if (parReponse.has(reponse)) continue;
       parReponse.set(reponse, { reponse, def, poids: n === rang ? 3 : 0 });
     }
@@ -32,8 +31,8 @@ function preparerMots(MOTS, sens, niveau) {
 }
 
 // Un essai complet : pose les mots un par un en les croisant, jusqu'à ne plus pouvoir.
-function essayerGrille(mots, recents, alea = Math.random) {
-  const N = TAILLE;
+function essayerGrille(mots, recents, taille = 10, alea = Math.random) {
+  const N = taille;
   const lettres = Array(N * N).fill(null);
   const defs = Array(N * N).fill(null);              // { droite: mot, bas: mot }
   const occupe = { H: Array(N * N).fill(false), V: Array(N * N).fill(false) };
@@ -135,20 +134,20 @@ function essayerGrille(mots, recents, alea = Math.random) {
   const nbLettres = lettres.filter(Boolean).length, nbDefs = defs.filter(Boolean).length;
   const croisees = lettres.filter((x, i) => x && occupe.H[i] && occupe.V[i]).length;
   const repetes = poses.filter(p => recents.has(p.reponse)).length;
-  return { lettres, defs, mots: poses, vides: N * N - nbLettres - nbDefs,
+  return { taille: N, lettres, defs, mots: poses, vides: N * N - nbLettres - nbDefs,
     note: nbLettres + nbDefs * .4 + croisees * .5 - repetes * 3 };
 }
 
 // Garde la meilleure grille trouvée en un temps limité, sans bloquer l'écran.
-async function genererGrille(mots, recents, dureeMs = 1500) {
+async function genererGrille(mots, recents, taille = 10, dureeMs = 1500) {
   const fin = Date.now() + dureeMs;
   let mieux = null;
   do {
-    const g = essayerGrille(mots, recents);
+    const g = essayerGrille(mots, recents, taille);
     if (g && (!mieux || g.note > mieux.note)) mieux = g;
     await new Promise(r => setTimeout(r));
   } while (Date.now() < fin || !mieux);
   return mieux;
 }
 
-if (typeof module !== 'undefined') module.exports = { TAILLE, enReponse, sansPrecision, preparerMots, essayerGrille, genererGrille };
+if (typeof module !== 'undefined') module.exports = { enReponse, sansPrecision, preparerMots, essayerGrille, genererGrille };

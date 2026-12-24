@@ -29,3 +29,4 @@ Rien d'autre à toucher.
 - **Référence unique pour Godot** : `gron-gron/GRON_GRON_REFERENCE.md` (+ Google Doc dans gafab). À mettre à jour à chaque version.
 - chapitre2.md : chapitre 2 d'hiver (conception en cours).
 - chapitre3.md : chapitre 3, le néolithique (`chapitre3.js`, codé en v13.2).
+- chapitre4.md : chapitre 4, l'âge du bronze (`chapitre4.js`, codé en v13.3).

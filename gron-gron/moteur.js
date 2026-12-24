@@ -1,5 +1,5 @@
 const cv=document.getElementById('c'),X=cv.getContext('2d');X.imageSmoothingEnabled=false;
-const W=384,H=288,VER='v13.2';
+const W=384,H=288,VER='v13.3';
 const FL={x0:32,x1:352,y0:66,y1:256};// zone où l'on marche
 const DOOR={x0:168,x1:216};
 // ---------- palettes ----------
@@ -186,8 +186,10 @@ function farFrom(x,y){const h=S&&S.hero;return !h||Math.hypot(x-h.x,y-h.y)>=SPAW
 function calmDraw(o){if(o.e&&o.e.calm>0){X.save();X.globalAlpha=(T*8|0)%2?.35:.75;o.d();X.restore()}else o.d()}
 function BP(id,k,d){try{if(window.GGB&&GGB.p){const v=GGB.p(id,k);if(v!==undefined&&v!==null&&v!==''&&!isNaN(v))return +v}}catch(e){}return d}
 // ---------- cœurs ----------
-// 1 cœur au départ, +1 par achat dans l'arbre (100 pièces), +1 au stage secret du chapitre 1 ; 3 au maximum
-const maxHearts=()=>Math.min(3,1+['coeur1','coeur2','coeurS'].filter(b=>bought.has(b)).length);
+// 1 cœur au départ, +1 par achat dans l'arbre (100 pièces), +1 au stage secret du chapitre 1 ; 3 au maximum.
+// Le cœur du char (chapitre 4) s'ajoute par-dessus : 4 au maximum.
+const coeursBase=()=>Math.min(3,1+['coeur1','coeur2','coeurS'].filter(b=>bought.has(b)).length);
+const maxHearts=()=>coeursBase()+(bought.has('coeurChar')?1:0);
 // début de stage : on note les pièces et les cœurs ; à la mort, on revient à ces valeurs
 function enterStage(){stageIn={coins,hearts,armure,sc:stats.coins};if(S)S.inv=0;saveGame()}
 function hurtHero(d=1){const h=S.hero;if(state!=='play'||!h||S.inv>0)return;if(h.roll>0&&can('rimm'))return;if(armure>0){const a=Math.min(armure,d);armure-=a;d-=a;if(d<=0){S.inv=1.2;shake=.15;beep(320,.2,'square',.06,140);puff(h.x,h.y-8,'c',8);say(armure?'L\'armure tient encore : '+armure+' cœur bleu.':'L\'armure a cassé, mais elle a pris le coup !',2);return}}hearts-=d;if(hearts<=0){hearts=0;die();return}S.inv=1.2;shake=.2;beep(220,.25,'square',.06,90);puff(h.x,h.y-8,'B',6);say('Aïe ! Il reste '+hearts+' cœur'+(hearts>1?'s':'')+'.',1.2)}

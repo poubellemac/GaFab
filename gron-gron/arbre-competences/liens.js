@@ -4,26 +4,23 @@
 const CENTRE="Caillou";
 const PARENTS={
 // les 4 grandes branches partent du caillou ; celle du bâton se coupe en tranchant / contondant après la massue
-"Lance":"Caillou","Bâton":"Caillou","Biface":"Massue","Gourdin en os":"Massue à dents","Torche":"Caillou",
+"Lance":"Caillou","Bâton":"Caillou","Torche":"Caillou",
 // tirer et lancer
-"Arquebuse":"Arbalète","Arbalète à répétition":"Arbalète","Arbalète de poing":"Arbalète","Orgue à canons":"Arbalète à répétition","Gatling":"Orgue à canons","Mitraillette":"Gatling","Canon à plasma":"Mitrailleuse lourde","Fusil à vapeur":"Fusil à culasse","Fusil d’assaut":"Fusil à répétition",
-"Bâton de jet":"2 cailloux",
-"Fusil à air comprimé":"Mousquet","Pistolet à silencieux":"Pistolet auto",
+"Arquebuse":"Arbalète","Arbalète à répétition":"Arbalète","Arbalète de poing":"Arbalète","Orgue à canons":"Arbalète à répétition","Gatling":"Orgue à canons","Fusil d’assaut":"Fusil à répétition",
 // frapper
-"Hache de cuivre":"Hache polie","Masse d’armes":"Massue à dents","Marteau à énergie":"Marteau de guerre","Tronçonneuse":"Hache de guerre",
-"Épée longue en fer":"Épée de bronze","Xiphos":"Épée de bronze","Sabre courbe, dao":"Khépesh","Épée bâtarde":"Épée de chevalier","Rapière":"Épée bâtarde","Baïonnette":"Rapière","Lame laser":"Katana",
-"Fouet":"Massue à dents","Fléau d’armes":"Masse d’armes","Nunchaku":"Fléau d’armes","Fouet électrique":"Fouet",
+"Marteau à énergie":"Marteau de guerre","Tronçonneuse":"Hache de guerre",
+"Fouet électrique":"Fouet",
 // exploser
-"Fusée chinoise":"Flèche enflammée","Bombarde":"Fusée chinoise","Fusée Congreve":"Fusée chinoise","Torpille":"Fusée Congreve","Roquette":"Fusée Congreve","Fusée V2":"Roquette","Missile":"Fusée V2","Frappe orbitale":"Missile guidé",
-"Grenade à main":"Grenade à mèche","Cocktail Molotov":"Pot à feu","Feu grégeois":"Flèche enflammée","Lance-flammes":"Feu grégeois","Jet de plasma":"Lance-flammes",
+"Fusée chinoise":"Flèche enflammée","Fusée Congreve":"Fusée chinoise","Roquette":"Fusée Congreve","Fusée V2":"Roquette","Missile":"Fusée V2",
 "C4":"Dynamite",
 // aider
-"Gaz":"Grenade à mèche","Grenade aveuglante":"Grenade à main","Cyberattaque":"Taser",
+"Cyberattaque":"Taser",
 "Bolas":"Fronde",
 // recollées ailleurs après le tri du 24/12
-"Pot à feu":"Flèche enflammée","Dynamite":"Grenade à mèche",
 // v7 : tri et décisions de Gaël du 24/12 (tronc des cailloux jusqu'à l'arbalète, lances et jet en ligne droite, bras alien à part)
-"Sarbacane":"Fronde 3","Arc":"Sarbacane","Arc composite":"Arc","Arc long, yumi":"Arc composite","Arbalète":"Arc long, yumi","Tromblon":"Arbalète","Hache de jet":"Boomerang","Tomahawk":"Hache de jet","Shuriken":"Tomahawk","Disque laser":"Shuriken","Sagaie en os":"Propulseur","Lance de bronze":"Sagaie en os","Javelot de fer":"Lance de bronze","Pilum":"Javelot de fer","Trident":"Pilum","Lance franque, viking":"Trident","Lance de chevalier":"Lance franque, viking","Lance à feu":"Lance de chevalier","Hallebarde":"Lance à feu","Arbalète lourde":"Hallebarde","Poignard en os":"Biface","Poignard de bronze":"Poignard en os","Épée viking":"Épée longue en fer","Épée de chevalier":"Épée viking","Marteau de guerre":"Hache polie","Hache de guerre":"Hache de cuivre","Taser":"Épée de chevalier","Bras alien soudé":"Caillou"
+"Sarbacane":"Fronde 3","Arc":"Sarbacane","Arc composite":"Arc","Arc long, yumi":"Arc composite","Arbalète":"Arc long, yumi","Tromblon":"Arbalète","Hache de jet":"Boomerang","Tomahawk":"Hache de jet","Shuriken":"Tomahawk","Disque laser":"Shuriken","Sagaie en os":"Propulseur","Lance de bronze":"Sagaie en os","Javelot de fer":"Lance de bronze","Hallebarde":"Lance à feu","Arbalète lourde":"Hallebarde","Poignard de bronze":"Poignard en os","Marteau de guerre":"Hache polie","Taser":"Épée de chevalier","Bras alien soudé":"Caillou",
+// v8 : suite du tri de Gaël, 24/12 au soir
+"Dynamite":"Flèche enflammée","Grenade à main":"Dynamite","Bombe atomique":"Missile guidé","Frappe orbitale":"Bombe atomique","Mitraillette":"Gatling","Mitrailleuse lourde":"Mitraillette","Cocktail Molotov":"Mitrailleuse lourde","Lance-flammes":"Cocktail Molotov","Jet de plasma":"Lance-flammes","Poignard en os":"Massue","Katana":"Épée de bronze","Épée viking":"Katana","Épée de chevalier":"Épée viking","Lame laser":"Arme sonique","Os et dents de dinos":"Massue à dents","Masse d’armes":"Os et dents de dinos","Fléau d’armes":"Masse d’armes","Fouet":"Fléau d’armes","Hache de guerre":"Hache polie","Boomerang":"Sarbacane","Trident":"Javelot de fer","Lance à feu":"Trident","Fusil à plasma":"Fusil d’assaut"
 };
 // Sorties de l'arbre (toujours dans la page en lignes). Pour en remettre une : effacer son nom ici.
 const ENLEVEES={
@@ -33,15 +30,18 @@ ennemis:["Catapulte","Onagre","Trébuchet","Baliste, scorpion","Baliste à rép�
  "Canon de bronze","Canon de campagne","Canon Parrott","Canon antiaérien","Canon à rouages","Hwacha"], // machines de siège, canons et locomotion : pas pour Gron Gron, plutôt des ennemis plus tard
 gael:["Filet","Lasso","Liane à nœud",
  "Hameçon en os","Grappin","Miroir ardent","Piège à fosse","Chausse-trape","Mine à poudre","Mine marine","Mine moderne","Mine à gravité","Fil barbelé","Bouclier en peau","Ceste","Griffes de tigre","Katar","Coup-de-poing américain","Bouclier, casque","Bouclier cerclé","Formation en tortue","Pavois","Bouclier antiémeute",
- "Chakram","Francisque","Couteau de silex","Poignard de silex","Poignard de cuivre","Épée franque","Épée dadao","Sabre d’abordage","Sabre de cavalerie","Gros marteau","Hache de bronze","Hache danoise","Macuahuitl","Kusarigama","Gants électriques","Dory grecque","Sarisse","Naginata","Lance de uhlan","Harpon barbelé","Rocher roulé","Pierre en cloche","Fusil hypodermique","Faux de guerre","Pique révolutionnaire","Lance à énergie","Poignée de cailloux","Fronde à grenaille","Pluie de flèches"], // « Reste pas » de Gaël, 24/12 (les 6 dernières : proposées par Claude) : utilisables par des ennemis
+ "Chakram","Francisque","Couteau de silex","Poignard de silex","Poignard de cuivre","Épée franque","Épée dadao","Sabre d’abordage","Sabre de cavalerie","Gros marteau","Hache de bronze","Hache danoise","Macuahuitl","Kusarigama","Gants électriques","Dory grecque","Sarisse","Naginata","Lance de uhlan","Harpon barbelé","Rocher roulé","Pierre en cloche","Fusil hypodermique","Faux de guerre","Pique révolutionnaire","Lance à énergie","Poignée de cailloux","Fronde à grenaille","Pluie de flèches",
+ "Biface","Xiphos","Glaive","Épée longue en fer","Épée bâtarde","Espadon","Rapière","Baïonnette","Nunchaku","Bâton de jet","Fusil à air comprimé","Fusil à vapeur","Laser anti-drone","Pistolet à silencieux","Pilum","Lance franque, viking","Lance de chevalier","Bombarde","Torpille","Mortier","Gaz","Grenade à mèche","Grenade aveuglante","Napalm","Feu grégeois","Pot à feu","Khépesh","Sabre courbe, dao","Canon à plasma","Hache de cuivre"], // « Reste pas » de Gaël, 24/12 (proposées par Claude : faux, pique révolutionnaire, lance à énergie, poignée de cailloux, fronde à grenaille, pluie de flèches, khépesh, sabre courbe, canon à plasma, hache de cuivre) : utilisables par des ennemis
 bonus:["Cotte de mailles","Armure de plaques","Gilet pare-balles","Exosquelette"], // idée de Gaël : bonus à trouver dans le jeu, 1 ou 2 cœurs temporaires en plus
 compagnon:["Animal dressé","Chien de guerre","Faucon","Pigeon voyageur","Avion télécommandé","Drone armé","Drone kamikaze","Nanorobots"], // à remettre dans l'arbre du compagnon (petit rond à côté de Gron Gron)
-fusion:["Fléchettes empoisonnées"] // réunie avec la sarbacane
+fusion:["Fléchettes empoisonnées","Gourdin en os"] // réunies avec la sarbacane et avec les os de dinos
 };
 // Armes rangées ici dans une autre ligne que sur la page en lignes
 const AUTRE_LIGNE={"Lance à feu":"piques","Sagaie en os":"lance"};
 // Les grandes branches (logique de Gaël : la façon de jouer) : [1re arme, nom, couleur du trait, 1 = fourche de la branche au-dessus]
-const BRANCHES=[["2 cailloux","Cailloux : lancer, tirer","#6fb4e8"],["Lance","Lances : une par une","#f0b45a"],["Bâton","Corps à corps","#b79cf0"],["Biface","Tranchant","#f2f2e6",1],["Massue à dents","Contondant","#e58fc0",1],["Torche","Feu et explosifs","#ff7f5c"],["Bras alien soudé","Bras alien : très cher, fin du jeu","#5fe0b0"]];
+const BRANCHES=[["2 cailloux","Cailloux : lancer, tirer","#6fb4e8"],["Lance","Lances : une par une","#f0b45a"],["Bâton","Corps à corps","#b79cf0"],["Poignard en os","Tranchant","#f2f2e6",1],["Massue à dents","Contondant","#e58fc0",1],["Torche","Feu et explosifs","#ff7f5c"],["Bras alien soudé","Bras alien : très cher, fin du jeu","#5fe0b0"]];
+// Noms affichés ici à la place de ceux du catalogue
+const RENOMME={"Os et dents de dinos":"Gourdin en os de dino"};
 // Direction de chaque branche au départ du caillou, en degrés (0 = droite, 90 = bas, 180 = gauche, -90 = haut)
 const CAP={"2 cailloux":0,"Lance":30,"Bâton":135,"Torche":-135,"Bras alien soudé":-60};
 // Objets à trouver : simple note d'idée, sans effet sur l'arbre. [objet, où le trouver, 1 = déjà dans le jeu]
@@ -53,15 +53,15 @@ const OBJETS={
 "Fronde":["Une lanière de cuir","Âge de pierre, sur un animal chassé."],
 "Arc":["Une corde en boyau","Âge de pierre, sur un loup."],
 "Sarbacane":["Du poison de plante","Pour ses fléchettes empoisonnées. Jungle, chapitre Aztèques et Incas."],
-"Hache de cuivre":["Du minerai de cuivre","Chapitre Âge du cuivre, dans la montagne d’Ötzi."],
+// (sortie) "Hache de cuivre":["Du minerai de cuivre","Chapitre Âge du cuivre, dans la montagne d’Ötzi."],
 "Poignard de bronze":["De l’étain","Âge du bronze, sur un marchand : cuivre + étain = bronze."],
-"Khépesh":["L’épée du pharaon","Chapitre Égypte, dans un tombeau."],
-"Épée longue en fer":["Une forge","Chapitre César et la Gaule, dans un village gaulois."],
+// (sortie) "Khépesh":["L’épée du pharaon","Chapitre Égypte, dans un tombeau."],
+// (sortie) "Épée longue en fer":["Une forge","Chapitre César et la Gaule, dans un village gaulois."],
 "Trident":["Le trident d’un gardien","Chapitre Atlantide."],
 "Arbalète":["Une détente en bronze","Chapitre Chine impériale."],
-"Feu grégeois":["Du naphte (pétrole)","Chapitre Croisades, étape à Constantinople."],
+// (sortie) "Feu grégeois":["Du naphte (pétrole)","Chapitre Croisades, étape à Constantinople."],
 "Lance à feu":["La poudre noire","Chapitre Chine impériale. Sans elle, pas d’arme à feu."],
-"Bombarde":["Une cloche à fondre","Chapitre guerre de Cent Ans, dans une église en ruine (avec la poudre de Chine)."],
+// (sortie) "Bombarde":["Une cloche à fondre","Chapitre guerre de Cent Ans, dans une église en ruine (avec la poudre de Chine)."],
 "Arbalète lourde":["Un cranequin (manivelle pour tendre la corde)","Chapitre guerre de Cent Ans."],
 // (sortie) "Hache danoise":["La hache d’un jarl","Chapitre Vikings, sur le drakkar."],
 // (sortie) "Faucon":["Un œuf de faucon","Chapitre Empire mongol."],
@@ -78,7 +78,7 @@ const OBJETS={
 "Taser":["Une bobine électrique","Chapitre Steampunk, chez le savant fou."],
 "Fusil à lunette":["Une lentille de télescope","Temps modernes, dans l’atelier de Galilée."],
 "Bombe atomique":["De l’uranium","Ère atomique, dans la base secrète."],
-"Laser anti-drone":["Un rubis","Ère atomique, dans un labo : le premier laser (1960) utilisait un rubis."],
+// (sortie) "Laser anti-drone":["Un rubis","Ère atomique, dans un labo : le premier laser (1960) utilisait un rubis."],
 "Missile guidé":["Une puce GPS","Ère numérique, dans un satellite tombé."],
 // (sortie) "Drone armé":["Une puce électronique","Ère numérique, sur un robot de sécurité."],
 "Railgun":["Des aimants géants","Futur, sur un vaisseau."],

@@ -50,7 +50,7 @@ label{display:block;font-size:13px;color:var(--mut)}
 input,select{width:100%;min-height:44px;font-size:16px;padding:4px 10px;background:var(--bg);border:2px solid var(--line)}
 @media(max-width:800px){body{grid-template:auto minmax(0,1fr) minmax(0,46%)/minmax(0,1fr)}aside{border-left:0;border-top:3px solid var(--acc);padding:10px 14px}#fiche{min-height:0}header{padding:8px 12px;gap:2px 12px}#etat{margin-left:0}}
 </style></head><body>
-<header><h1>Arbre des compétences <small>v7.1 · 24/12/2026</small></h1><span id="bilan"></span><span id="etat" role="status">Chargement de ton tri…</span></header>
+<header><h1>Arbre des compétences <small>v8 · 24/12/2026</small></h1><span id="bilan"></span><span id="etat" role="status">Chargement de ton tri…</span></header>
 <div id="carte"><svg id="a" role="group" aria-label="Arbre des armes autour du caillou"><defs id="d"></defs><g id="m"><g id="lien"></g><g id="noeud"></g></g></svg>
 <div class="zoom"><button id="z-plus" aria-label="Zoomer">+</button><button id="z-moins" aria-label="Dézoomer">−</button><button id="z-tout">Tout voir</button></div></div>
 <aside>
@@ -72,11 +72,11 @@ const $=i=>document.getElementById(i),NS="http://www.w3.org/2000/svg";
 // ---------- 1) les nœuds ----------
 const slug=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/œ/g,"oe").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const L=[],PAR={},HORS=new Set(Object.values(ENLEVEES).flat());
-LIGNES.forEach(l=>l.armes.forEach((a,j)=>{if(HORS.has(a[0]))return;const n={nom:a[0],ep:a[1],ic:a[2],ref:a[3],o:a[4]||{},ligne:LIGNES.find(x=>x.id==AUTRE_LIGNE[a[0]])||l,id:slug(a[0]),i:L.length,enf:[]};n.pn=PARENTS[a[0]]??(j?l.armes[j-1][0]:null);L.push(n);PAR[a[0]]=n}));
+LIGNES.forEach(l=>l.armes.forEach((a,j)=>{if(HORS.has(a[0]))return;const n={cle:a[0],nom:RENOMME[a[0]]||a[0],ep:a[1],ic:a[2],ref:a[3],o:a[4]||{},ligne:LIGNES.find(x=>x.id==AUTRE_LIGNE[a[0]])||l,id:slug(a[0]),i:L.length,enf:[]};n.pn=PARENTS[a[0]]??(j?l.armes[j-1][0]:null);L.push(n);PAR[a[0]]=n}));
 const C=PAR[CENTRE];
 L.forEach(n=>{if(n!==C){n.p=PAR[n.pn]||C;n.p.enf.push(n)}});
 // n.brs = toutes les branches qui contiennent l'arme, de la plus proche à la plus large
-L.forEach(n=>{n.brs=[];for(let q=n;q;q=q.p){const b=BRANCHES.find(b=>b[0]==q.nom);if(b)n.brs.push(b)}n.br=n.brs[0]||null});
+L.forEach(n=>{n.brs=[];for(let q=n;q;q=q.p){const b=BRANCHES.find(b=>b[0]==q.cle);if(b)n.brs.push(b)}n.br=n.brs[0]||null});
 const feuilles=n=>n.f=n.enf.length?n.enf.reduce((s,e)=>s+feuilles(e),0):1;feuilles(C);
 // ---------- 2) la disposition : des tiges droites qui s'éloignent du caillou, les rameaux partent sur les côtés ----------
 const PAS=46,prof=n=>n.h=1+Math.max(0,...n.enf.map(prof));prof(C);
@@ -98,7 +98,7 @@ const pose1=(p,t,cap,pts)=>{t.forEach((n,i)=>{[n.x,n.y]=pts[i];n.cap=cap;POSE.pu
 let reste;const ajoute=t=>t.forEach(n=>n.enf.forEach(e=>{if(!t.includes(e))reste.push(e)}));
 // un dessin complet ; g change un peu les préférences, pour en comparer plusieurs et garder le plus dégagé
 const dessine=g=>{const alea=()=>(g=(g*16807)%2147483647)/2147483647,force=g>1?3:0;POSE=[C];TRAITS=[];reste=[];total=0;C.x=C.y=C.cap=0;
- for(const e of C.enf){const t=tige(e),cap=(CAP[e.nom]??-45)*Math.PI/180;pose1(C,t,cap,t.map((_,i)=>[Math.cos(cap)*PAS*(1.5+i),Math.sin(cap)*PAS*(1.5+i)]));ajoute(t)}
+ for(const e of C.enf){const t=tige(e),cap=(CAP[e.cle]??-45)*Math.PI/180;pose1(C,t,cap,t.map((_,i)=>[Math.cos(cap)*PAS*(1.5+i),Math.sin(cap)*PAS*(1.5+i)]));ajoute(t)}
  // les rameaux, du plus long au plus court
  while(reste.length){reste.sort((a,b)=>b.h-a.h||b.f-a.f);const e=reste.shift(),p=e.p,t=tige(e);let m=[1/0,null,0,0];
   for(const lg of[1,1.5,2,2.5,3,4,5,6])for(const o of[45,-45,90,-90,30,-30,60,-60,135,-135]){const cap=p.cap+o*Math.PI/180,r=essai(p,t,cap,lg);if(!r[1])continue;const v=r[0]+(Math.abs(o)>90?3:o%45?2.5:0);if(v+alea()*force<m[0])m=[v+alea()*force,r[1],cap,v]}
@@ -112,7 +112,7 @@ L.forEach(n=>{let k=0;for(let q=n;q.p;q=q.p)k++;n.haut=Math.abs(Math.sin(n.cap))
 const pix=k=>I[k].split(" ").map((r,y)=>[...r].map((c,x)=>c=="#"?`M${x} ${y}h1v1h-1z`:"").join("")).join("");
 $("d").innerHTML=Object.keys(I).map(k=>`<symbol id="i-${k}" viewBox="0 0 8 8"><path d="${pix(k)}" shape-rendering="crispEdges"/></symbol>`).join("");
 $("lien").innerHTML=L.map(n=>n.p?`<path id="l-${n.i}" style="--b:${n.br?n.br[2]:"#4d8fc4"}" d="M${n.p.x.toFixed(1)} ${n.p.y.toFixed(1)}L${n.x.toFixed(1)} ${n.y.toFixed(1)}"/>`:"").join("");
-$("noeud").innerHTML=L.map(n=>{const s=n===C?21:13;return`<g class="n" id="n-${n.i}" data-i="${n.i}" tabindex="${n===C?0:-1}" role="button" aria-label="${n.nom}" transform="translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})" style="--c:${EP[n.ep][1]}"><rect x="${-s}" y="${-s}" width="${2*s}" height="${2*s}"/><use href="#i-${n.ic}" x="${-s*.68}" y="${-s*.68}" width="${s*1.36}" height="${s*1.36}"/>${OBJETS[n.nom]?`<path class="obj" d="M${s} ${-s-6}l6 6l-6 6l-6 -6z"/>`:""}<path class="mq ok" d="M${-s-3} ${s-3}l4 4l7 -8"/><path class="mq ko" d="M${-s} ${-s}L${s} ${s}M${s} ${-s}L${-s} ${s}"/><text y="${n.haut?-s-3:s+7}">${n.nom}</text></g>`}).join("");
+$("noeud").innerHTML=L.map(n=>{const s=n===C?21:13;return`<g class="n" id="n-${n.i}" data-i="${n.i}" tabindex="${n===C?0:-1}" role="button" aria-label="${n.nom}" transform="translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})" style="--c:${EP[n.ep][1]}"><rect x="${-s}" y="${-s}" width="${2*s}" height="${2*s}"/><use href="#i-${n.ic}" x="${-s*.68}" y="${-s*.68}" width="${s*1.36}" height="${s*1.36}"/>${OBJETS[n.cle]?`<path class="obj" d="M${s} ${-s-6}l6 6l-6 6l-6 -6z"/>`:""}<path class="mq ok" d="M${-s-3} ${s-3}l4 4l7 -8"/><path class="mq ko" d="M${-s} ${-s}L${s} ${s}M${s} ${-s}L${-s} ${s}"/><text y="${n.haut?-s-3:s+7}">${n.nom}</text></g>`}).join("");
 const G=L.map(n=>$("n-"+n.i));
 // ---------- 4) zoom et déplacement ----------
 const svg=$("a"),V={x:0,y:0,k:1};let auto=true;
@@ -135,7 +135,7 @@ const ro=new ResizeObserver(()=>{if(auto)cadre()});ro.observe(svg);
 let sel=C;const chemin=n=>{const r=[];for(let q=n;q;q=q.p)r.unshift(q);return r};
 function montre(n){document.querySelectorAll("#a .on").forEach(e=>e.classList.remove("on"));const ch=chemin(n);
  ch.forEach(q=>{G[q.i].classList.add("on");if(q.p)$("l-"+q.i).classList.add("on")});
- const o=OBJETS[n.nom],ou=[...new Set(n.ref.split(" ").map(r=>CH[r.replace(/\d+$/,"")]).filter(Boolean))];
+ const o=OBJETS[n.cle],ou=[...new Set(n.ref.split(" ").map(r=>CH[r.replace(/\d+$/,"")]).filter(Boolean))];
  $("fiche").innerHTML=`<h2>${n.nom}</h2><p class="mut">${EP[n.ep][0]} · ${n.ligne.nom}${n.br?` · branche « ${n.br[1]} »`:""}</p>`
  +`<p>${n.o.jeu?`Déjà dans le jeu : <em>${n.o.jeu}</em>`:n.o.web||(n.o.neuf?"Inventée pour compléter la ligne.":"Dans la frise, pas encore dans le jeu.")}</p>`
  +(o?`<p class="o"><b>À trouver : ${o[0]}</b>${o[2]?" (déjà dans le jeu)":" (idée)"}<br>${o[1]}</p>`:"")
@@ -172,7 +172,7 @@ let charge=false;
 // ---------- 7) recherche et filtre ----------
 $("noms").innerHTML=L.map(n=>`<option value="${n.nom}">`).join("");
 $("montre").innerHTML='<option value="">Tout l’arbre</option><option value="jeu">Déjà dans le jeu</option><option value="obj">Avec un objet à trouver</option><option value="avoir">À voir (pas encore trié)</option><option value="oui">Ce qui reste</option><option value="non">Ce qui part</option><optgroup label="Une époque">'+Object.keys(EP).map(k=>`<option value="e-${k}">${EP[k][0]}</option>`).join("")+'</optgroup><optgroup label="Une grande branche">'+BRANCHES.map((b,i)=>`<option value="b-${i}">${b[1]}</option>`).join("")+'</optgroup><optgroup label="Un type d’arme">'+LIGNES.filter(l=>L.some(n=>n.ligne===l)).map(l=>`<option value="l-${l.id}">${l.nom}</option>`).join("")+"</optgroup>";
-function filtre(){const f=$("montre").value;document.querySelectorAll("#brs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===f)));const q=slug($("cherche").value);const ok=n=>(!q||n.id.includes(q))&&(!f||(f=="jeu"?n.o.jeu:f=="obj"?OBJETS[n.nom]:f=="avoir"?!TRI[n.id]:f=="oui"||f=="non"?TRI[n.id]==f:f[0]=="b"?n.brs.includes(BRANCHES[f.slice(2)]):f[0]=="e"?n.ep==f.slice(2):n.ligne.id==f.slice(2)));
+function filtre(){const f=$("montre").value;document.querySelectorAll("#brs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===f)));const q=slug($("cherche").value);const ok=n=>(!q||n.id.includes(q))&&(!f||(f=="jeu"?n.o.jeu:f=="obj"?OBJETS[n.cle]:f=="avoir"?!TRI[n.id]:f=="oui"||f=="non"?TRI[n.id]==f:f[0]=="b"?n.brs.includes(BRANCHES[f.slice(2)]):f[0]=="e"?n.ep==f.slice(2):n.ligne.id==f.slice(2)));
  svg.classList.toggle("voile",!!(f||q));L.forEach(n=>G[n.i].classList.toggle("vu",!!ok(n)))}
 $("montre").addEventListener("change",filtre);
 $("brs").innerHTML=BRANCHES.map((b,i)=>`<button id="b-${i}" data-v="b-${i}" aria-pressed="false" style="--b:${b[2]}${b[3]?";margin-left:22px":""}">${b[1]}<span>${L.filter(n=>n.brs.includes(b)).length}</span></button>`).join("");
@@ -181,7 +181,7 @@ $("cherche").addEventListener("input",()=>{filtre();const q=slug($("cherche").va
 // une nouvelle version de la page garde la recherche, le filtre et l'arme choisie
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({q:$("cherche").value,f:$("montre").value,s:sel.id}));
 hot?.ready?.(d=>{if(!d)return;$("cherche").value=d.q||"";$("montre").value=d.f||"";const n=L.find(x=>x.id==d.s);if(n)fixe(n);filtre()});
-$("sorties").innerHTML=`<b>Sorties de l’arbre</b><br>Pour le décor du jeu : ${ENLEVEES.decor.join(", ")}.<br>Ennemis possibles plus tard : ${ENLEVEES.ennemis.join(", ")}.<br>Autres armes, à donner à des ennemis : ${ENLEVEES.gael.join(", ")}.<br>Bonus à trouver (1 ou 2 cœurs temporaires) : ${ENLEVEES.bonus.join(", ")}.<br>Compagnon, dans son propre arbre : ${ENLEVEES.compagnon.join(", ")}.<br>Réunie avec la sarbacane : fléchettes empoisonnées.`;
+$("sorties").innerHTML=`<b>Sorties de l’arbre</b><br>Pour le décor du jeu : ${ENLEVEES.decor.join(", ")}.<br>Ennemis possibles plus tard : ${ENLEVEES.ennemis.join(", ")}.<br>Autres armes, à donner à des ennemis : ${ENLEVEES.gael.join(", ")}.<br>Bonus à trouver (1 ou 2 cœurs temporaires) : ${ENLEVEES.bonus.join(", ")}.<br>Compagnon, dans son propre arbre : ${ENLEVEES.compagnon.join(", ")}.<br>Réunies avec une autre : fléchettes empoisonnées (sarbacane), gourdin en os (os de dino).`;
 cadre();peint();fixe(C);
 }
 </script></body></html>

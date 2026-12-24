@@ -396,8 +396,14 @@ const TORCH=[[60,70],[324,70],[60,246],[324,246]];
 let darkC=null;
 function darkDraw(h){if(!darkC)darkC=canvasOf(W,H);const g=darkC.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);g.fillStyle='rgba(0,0,0,.93)';g.fillRect(0,0,W,H);g.globalCompositeOperation='destination-out';
  const hole=(x,y,r)=>{const gr=g.createRadialGradient(x,y,r*.3,x,y,r);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
- // tout petit halo gratuit ; le grand halo vient avec la torche (arbre des compétences, rayon réglable dans l'armurerie)
- const torche=can('torche');hole(h.x,h.y-8,(torche?WP('torche','halo',2.7)*24:28)+Math.sin(T*9)*(torche?2:1));for(const[x,y]of TORCH)hole(x,y,36+Math.sin(T*11+x)*3);X.drawImage(darkC,0,0);
+ // tout petit halo gratuit ; le grand halo vient avec la torche puis les lampes (arbre des compétences, rayon réglable dans l'armurerie)
+ // la meilleure lumière achetée remplace les autres ; la flamme de la lampe à huile vacille, l'électrique est stable
+ const elec=can('lampe_elec'),huile=can('lampe_huile'),torche=can('torche');
+ hole(h.x,h.y-8,elec?WP('lampe_elec','halo',4.5)*24:huile?WP('lampe_huile','halo',3.3)*24+Math.sin(T*13)*3+Math.sin(T*31)*2:torche?WP('torche','halo',2.7)*24+Math.sin(T*9)*2:28+Math.sin(T*9));
+ if(can('lampe_arme')){// faisceau vers la souris
+  const a=Math.atan2(mouse.y-(h.y-10),mouse.x-h.x),R=WP('lampe_arme','faisceau',9)*24,gr=g.createRadialGradient(h.x,h.y-10,0,h.x,h.y-10,R);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.6,'rgba(0,0,0,.85)');gr.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=gr;g.beginPath();g.moveTo(h.x,h.y-10);g.arc(h.x,h.y-10,R,a-.3,a+.3);g.fill()}
+ for(const[x,y]of TORCH)hole(x,y,36+Math.sin(T*11+x)*3);X.drawImage(darkC,0,0);
  for(const[x,y]of TORCH){X.fillStyle=P.n;X.fillRect(x-1,y,3,8);X.fillStyle=(T*10|0)%2?P.f:P.Y;X.fillRect(x-2,y-5,5,5);X.fillStyle=P.Y;X.fillRect(x-1,y-3,3,2)}}
 function enemyDraw(e){const im=art(e.type),hit=e.flash>0&&(T*30|0)%2;
  if(e.type==='tortue'){shadow(e.x,e.y+6,40,.3);if(e.hs!=='in'){const p=tortHead(e),L=e.r+2+(e.hl||0);X.strokeStyle=P.o;X.lineWidth=5;X.beginPath();X.moveTo(e.x,e.y-4);X.lineTo(p.x,p.y);X.stroke();X.strokeStyle=P.y;X.lineWidth=3;X.stroke();

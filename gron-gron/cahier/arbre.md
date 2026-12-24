@@ -122,3 +122,9 @@ Toutes les notes « Prochaine version » ci-dessus sont codées. Choix de Claude
 - Infobulle : nom, effet, dégâts (onglet Armes), plus de ligne Prix.
 - Fronde 1/2/3 : nœuds fronde, f2, f3 (60, 70, 80 : prix_plus 10 dans l'onglet Armes), arc 90.
 - Compagnon : prix des achats = BP('bebe_tigre','prix'), pièces rapportées = pieces..pieces_max, vitesse = vitesse × vitesse_achat avec « Plus rapide », présent seulement jusqu'au chapitre dernier_chapitre (3) (`petOn`).
+
+## v12.4 (codé le 24/12)
+- Les armes ne sont plus dans `arbre.js` (TREE_W retiré) : `ouvrirArbre()` affiche `arbre-competences/index.html#dans-jeu` dans un cadre par-dessus le jeu. Fermeture : message `gg-jeu`, puis le jeu relit `gg_save` et `ggb_reglages`. Dans l'autre sens, l'arbre peut ouvrir le jeu (« Tester le jeu », `#dans-arbre`, message `gg-arbre`).
+- `arbre-competences/fiches.js` : armes jouables (JOUABLE), améliorations (AMELIORE), règle des prix, champs de l'armurerie, valeurs proposées. Les armes jouables prennent leurs valeurs dans `bestiaire/donnees.js`.
+- Étourdissement par arme : `etourdi`, `etourdi_force`, `etourdi_duree`, `etourdi_rayon` (moteur : `coupArme`, `etourdir`). Jamais sur les boss.
+- Monnaie : `monnaie`, `prixTxt`, `drawCoins` (moteur).

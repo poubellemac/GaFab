@@ -180,7 +180,7 @@ function buildRoom(){const id=C1.cur,rs=C1.rs[id],a=heroAt(C1.entry);
 // ---------- dégâts ----------
 function c1Targets(){const L=[];for(const e of S.en){if(e.emerge>0||e.ai==='enter')continue;if(e.type==='tortue'){if(e.hs!=='in'){const p=tortHead(e);L.push({x:p.x,y:p.y+6,r:7,cy:6,ref:e})}continue}L.push(e)}return L}
 function c1Hit(t,d,fx,fy,bounce){const e=t.ref||t;if(e.hp<=0)return;e.hp-=d;e.flash=.15;stun(e,e.id);if(!e.big){e.x+=fx*4;e.y+=fy*4}beep(e.hp>0?300:160,.08,'square',.05,60);puff(t.x,t.y-(t.cy||6),e.type==='chauve'?'b':'y',e.hp>0?4:12);
- if(bounce){S.coinsOnFloor.push({x:e.x+8,y:e.y,t:0,vz:80,z:0});say('Touché par rebond : pièce d\'or bonus !',1.5)}
+ if(bounce){S.coinsOnFloor.push({x:e.x+8,y:e.y,t:0,vz:80,z:0});say('Touché par rebond : pièce bonus !',1.5)}
  if(e.hp<=0)c1Die(e)}
 function c1Die(e){kill(e.id);e.gone=1;S.en.splice(S.en.indexOf(e),1);S.killed++;const n=BP(e.id,'pieces',e.big?3:1)*(C1.ch+1);for(let i=0;i<n;i++)S.coinsOnFloor.push({x:e.x+(Math.random()*16-8)*(n>1),y:e.y+(Math.random()*10-5)*(n>1),t:0,vz:60+Math.random()*40,z:0});
  const rs=C1.rs[C1.cur];if(e.big&&C1.cur!=='GG3')rs.corpses.push({type:e.type,x:e.x,y:e.y,face:e.face});
@@ -396,7 +396,8 @@ const TORCH=[[60,70],[324,70],[60,246],[324,246]];
 let darkC=null;
 function darkDraw(h){if(!darkC)darkC=canvasOf(W,H);const g=darkC.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);g.fillStyle='rgba(0,0,0,.93)';g.fillRect(0,0,W,H);g.globalCompositeOperation='destination-out';
  const hole=(x,y,r)=>{const gr=g.createRadialGradient(x,y,r*.3,x,y,r);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
- hole(h.x,h.y-8,64+Math.sin(T*9)*2);for(const[x,y]of TORCH)hole(x,y,36+Math.sin(T*11+x)*3);X.drawImage(darkC,0,0);
+ // tout petit halo gratuit ; le grand halo vient avec la torche (arbre des compétences, rayon réglable dans l'armurerie)
+ const torche=can('torche');hole(h.x,h.y-8,(torche?WP('torche','halo',2.7)*24:28)+Math.sin(T*9)*(torche?2:1));for(const[x,y]of TORCH)hole(x,y,36+Math.sin(T*11+x)*3);X.drawImage(darkC,0,0);
  for(const[x,y]of TORCH){X.fillStyle=P.n;X.fillRect(x-1,y,3,8);X.fillStyle=(T*10|0)%2?P.f:P.Y;X.fillRect(x-2,y-5,5,5);X.fillStyle=P.Y;X.fillRect(x-1,y-3,3,2)}}
 function enemyDraw(e){const im=art(e.type),hit=e.flash>0&&(T*30|0)%2;
  if(e.type==='tortue'){shadow(e.x,e.y+6,40,.3);if(e.hs!=='in'){const p=tortHead(e),L=e.r+2+(e.hl||0);X.strokeStyle=P.o;X.lineWidth=5;X.beginPath();X.moveTo(e.x,e.y-4);X.lineTo(p.x,p.y);X.stroke();X.strokeStyle=P.y;X.lineWidth=3;X.stroke();

@@ -1,0 +1,77 @@
+// ===================== FICHES DES ARMES (ARMURERIE) =====================
+// Une fiche par arme. Pour les armes déjà jouables, les valeurs viennent de ../bestiaire/donnees.js (celles que lit le jeu).
+// Pour les autres, ce sont des valeurs de départ proposées, calculées ici : elles attendent que l'arme soit codée dans le jeu.
+// Les changements de Gaël vont dans ggb_reglages (navigateur), comme ceux du bestiaire : {arme_xxx:{champ:valeur}}.
+
+// Armes jouables : "Nom dans l'arbre" : [achat dans la sauvegarde du jeu (null = donné), fiche, objet à trouver avant]
+const JOUABLE={
+"Caillou":[null,"arme_caillou"],"2 cailloux":["c2","arme_caillou"],"3 cailloux":["c3","arme_caillou"],"4 cailloux":["c4","arme_caillou"],
+"Couteaux":["couteaux","arme_couteaux"],"2 couteaux":["k2","arme_couteaux"],"3 couteaux":["k3","arme_couteaux"],"4 couteaux":["k4","arme_couteaux"],
+"Fronde":["fronde","arme_fronde"],"Fronde 2":["f2","arme_fronde"],"Fronde 3":["f3","arme_fronde"],"Arc":["arc","arme_arc"],
+"Lance":["lance","arme_lance"],"Propulseur":["propulseur","arme_propulseur","os"],
+"Bâton":[null,"arme_baton"],"Massue":["massue","arme_massue"],"Massue à dents":["dents","arme_massue_dents"],"Hache polie":["hache","arme_hache"],"Gros marteau":["marteau","arme_marteau"],
+"Torche":["torche","arme_torche"]};
+// Améliorations d'une même arme : elles partagent sa fiche et coûtent le prix d'amélioration
+const AMELIORE={"2 cailloux":"Caillou","3 cailloux":"Caillou","4 cailloux":"Caillou","2 couteaux":"Couteaux","3 couteaux":"Couteaux","4 couteaux":"Couteaux","Fronde 2":"Fronde","Fronde 3":"Fronde",
+"Carquois : 3 flèches":"Carquois : 2 flèches","Carquois : 4 flèches":"Carquois : 2 flèches","Carquois : 5 flèches":"Carquois : 2 flèches"};
+const NOM_FICHE={"Caillou":"Cailloux","Carquois : 2 flèches":"Carquois"};
+// Règle des prix (Gaël, 24/12) : même arme = 5 ; nouvelle arme = 40, puis x1,5 à chaque nouvelle arme de la branche
+const PRIX_1=40,PRIX_X=1.5,PRIX_PLUS=5;
+const arrondi=p=>p<100?Math.round(p):Math.round(p/5)*5;
+// Bras alien : donné par l'histoire, puis 3 améliorations très chères (prix proposés)
+const PRIX_FIXE={"Caillou":5,"Bâton":0,"Bras alien soudé":0,"Armes de cristal":10000,"Armes aliens":15000,"Bras alien amélioré":22500};
+
+// Les champs : [clé, nom, explication au survol]
+const CHAMPS={
+prix:["Prix","Prix de l’arme, en pièces de bronze. 10 bronze = 1 argent, 100 bronze = 1 or."],
+prix_plus:["Prix par amélioration","Prix de chaque amélioration de la même arme (2, 3 puis 4 couteaux…), en pièces de bronze."],
+prix_2:["Prix 2 flèches","Pour avoir 2 flèches, en pièces de bronze."],prix_3:["Prix 3 flèches","Pour avoir 3 flèches, en pièces de bronze."],prix_4:["Prix 4 flèches","Pour avoir 4 flèches, en pièces de bronze."],prix_5:["Prix 5 flèches","Pour avoir 5 flèches, en pièces de bronze."],
+degats:["Dégâts","Points de vie retirés à l’ennemi touché."],
+portee:["Portée (GG)","Distance maximale. 1 GG = la taille de Gron Gron. La salle fait 16 GG de large."],
+vitesse:["Vitesse du tir","Vitesse du projectile. 1 = la vitesse de marche de Gron Gron."],
+cadence:["Temps entre 2 coups (s)","Temps minimal entre deux tirs ou deux coups, en secondes. Plus c’est petit, plus ça va vite."],
+nombre:["Nombre en l’air","Projectiles en l’air en même temps, sans amélioration."],
+nombre_max:["Nombre maximum","Projectiles en l’air en même temps, quand toutes les améliorations sont achetées."],
+zone:["Rayon d’explosion (GG)","Tous les ennemis dans ce rayon sont touchés. 0 = pas d’explosion."],
+halo:["Rayon de lumière (GG)","Taille du halo autour de Gron Gron quand il fait noir."],
+etourdi:["Étourdit","Oui = l’ennemi touché est étourdi. Non = seulement le petit ralenti habituel. Jamais sur les boss."],
+etourdi_force:["Force (%)","100 = l’ennemi ne bouge plus du tout. 50 = il va deux fois moins vite."],
+etourdi_duree:["Durée (s)","Combien de temps l’ennemi reste étourdi, en secondes."],
+etourdi_rayon:["Rayon (GG)","Étourdit aussi les ennemis autour de Gron Gron, jusqu’à cette distance. 0 = seulement l’ennemi touché."]};
+
+// Valeurs proposées qui sortent du calcul général
+const PROPOSE={
+"Sarbacane":{degats:4,portee:9},"Bolas":{degats:4,etourdi:1,etourdi_duree:1.5},"Boomerang":{degats:5,portee:7},
+"Arbalète à répétition":{degats:6,cadence:.25,nombre:6},"Orgue à canons":{degats:9,cadence:1.2,nombre:8},"Gatling":{degats:8,cadence:.12,nombre:8},"Mitraillette":{degats:9,cadence:.1,nombre:8},"Mitrailleuse lourde":{degats:13,cadence:.12,nombre:8},
+"Cocktail Molotov":{degats:25,portee:7,cadence:1.2,zone:2},"Lance-flammes":{degats:4,portee:4,cadence:.05,nombre:12},"Jet de plasma":{degats:8,portee:5,cadence:.05,nombre:12},
+"Tromblon":{degats:14,portee:5,cadence:.9},"Fusil de chasse":{degats:20,portee:7,cadence:.8},"Fusil à pompe":{degats:28,portee:6,cadence:.7},"Éclateur à énergie":{degats:45,portee:7,cadence:.6},
+"Flèche enflammée":{degats:6,zone:0},"Dynamite":{degats:20,portee:6,zone:2.5},"C4":{degats:35,portee:4,zone:3},"Bombe atomique":{degats:300,portee:16,cadence:10,zone:16},"Frappe orbitale":{degats:400,portee:16,cadence:8,zone:5},
+"Marteau de guerre":{etourdi:1,etourdi_rayon:2},"Marteau à énergie":{etourdi:1,etourdi_duree:1.5,etourdi_rayon:3},"Taser":{etourdi:1,etourdi_duree:2},"Cyberattaque":{contact:0,etourdi:1,etourdi_duree:3},"Canon à micro-ondes":{contact:0},"Arme sonique":{contact:0,etourdi:1,etourdi_duree:2},"Lame laser":{contact:1},
+"Bras alien soudé":{degats:15},"Armes de cristal":{degats:60},"Armes aliens":{degats:90},"Bras alien amélioré":{degats:130},
+"Lampe frontale":{halo:4},"Lampe sur l’arme":{halo:2.7}};
+
+// Calcule les fiches à partir des nœuds de l'arbre (cle, nom, p = parent, brs = branches). Rend {id:fiche} et pose n.fiche, n.achat, n.jouable sur chaque nœud.
+function faireFiches(L,slug){
+ const F={},jeu={};(window.GGB_DATA?GGB_DATA.armes:[]).forEach(a=>jeu[a.id]=a);
+ const vu=new Set(),suivre=n=>{if(vu.has(n))return;if(n.p)suivre(n.p);vu.add(n);
+  const j=JOUABLE[n.cle];n.jouable=!!j;n.achat=j?j[0]:"x-"+n.id;n.objet=j&&j[2];n.donne=!!(j&&!j[0]);
+  const base=AMELIORE[n.cle];n.plus=!!base;
+  n.rang=!n.p?0:base||PRIX_FIXE[n.cle]===0?n.p.rang:n.p.rang+1;
+  if(base){n.fiche=n.p.fiche;n.fiche.nn.push(n);return}
+  const id=j?j[1]:"arme_"+slug(NOM_FICHE[n.cle]||n.cle).replace(/-/g,"_"),pf=n.p&&n.p.fiche&&n.p.fiche.v;
+  const pr=PROPOSE[n.cle]||{},lum=n.ligne.id=="lumiere"||n.cle=="Torche",car=n.ligne.id=="carquois",br=n.brs.map(b=>b[0]);
+  const f=n.fiche=F[id]={id,nom:NOM_FICHE[n.cle]||n.nom,n,nn:[n],jouable:!!j,v:{},ks:[]};
+  const prix=PRIX_FIXE[n.cle]??arrondi(PRIX_1*PRIX_X**(n.rang-1));
+  if(car){Object.assign(f.v,{prix_2:20,prix_3:25,prix_4:30,prix_5:35});f.ks=Object.keys(f.v);f.v.degats=pf.degats;f.v.portee=pf.portee;return}
+  if(lum){f.v={prix,halo:pr.halo??2.7};f.ks=["prix","halo"];}
+  else{const contact=pr.contact??(br.includes("Bâton")?1:0),boum=br.includes("Torche"),d=pf&&pf.degats||3;f.contact=contact;
+   f.v={prix,prix_plus:PRIX_PLUS,degats:Math.max(d+1,Math.round(d*1.18)),portee:contact?1.6:Math.min(16,Math.round((8+n.rang*.7)*10)/10),vitesse:contact?0:4,cadence:contact?.4:boum?1:.5,nombre:1,nombre_max:1,zone:boum?2:0,etourdi:0,etourdi_force:100,etourdi_duree:1,etourdi_rayon:0,...pr};
+   if(f.v.nombre>f.v.nombre_max)f.v.nombre_max=f.v.nombre;
+   f.ks=["prix","degats","portee",...(contact?[]:["vitesse"]),"cadence",...(contact||["Lance","Propulseur"].includes(n.cle)?[]:["nombre"]),...(boum||pr.zone?["zone"]:[]),"etourdi","etourdi_force","etourdi_duree",...(contact?["etourdi_rayon"]:[])]}
+  // armes jouables : les vraies valeurs du jeu
+  const a=jeu[id];if(a){for(const k in f.v){const x=a[k]??(a.extra&&a.extra[k]);if(x!==undefined)f.v[k]=x}if(a.prix_plus>0)f.ks.splice(1,0,"prix_plus");if(f.v.nombre_max>1&&!f.contact)f.ks.splice(f.ks.indexOf("nombre")+1,0,"nombre_max")}
+  if(n.donne)f.ks=f.ks.filter(k=>k!="prix")};
+ L.forEach(suivre);return F}
+const prixDe=(n,val)=>n.donne?0:n.ligne.id=="carquois"?val(n.fiche,"prix_"+n.cle.match(/\d/)[0]):val(n.fiche,n.plus?"prix_plus":"prix");
+// Monnaie : tout est compté en bronze
+const monnaie=b=>{b=Math.max(0,Math.round(b));const r=[[Math.floor(b/100),"or"],[Math.floor(b/10)%10,"argent"],[b%10,"bronze"]].filter(p=>p[0]);return r.length?r:[[0,"bronze"]]};

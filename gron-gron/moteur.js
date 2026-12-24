@@ -1,5 +1,5 @@
 const cv=document.getElementById('c'),X=cv.getContext('2d');X.imageSmoothingEnabled=false;
-const W=384,H=288,VER='v12.3';
+const W=384,H=288,VER='v12.4';
 const FL={x0:32,x1:352,y0:66,y1:256};// zone où l'on marche
 const DOOR={x0:168,x1:216};
 // ---------- palettes ----------
@@ -49,7 +49,9 @@ function build(){Object.assign(P,PAL[palName],GREYS);for(const k in roomCache)de
  const dOpen=dinoBase.map((r,i)=>i===3?"........oyyyyo..":i===4?"........oyyo....":i===5?"...oo...oyyoooo.":r);
  SPR.dino=[spr(dinoBase.concat(dinoLegsA)),spr(dinoBase.concat(dinoLegsB)),spr(dOpen.concat(dinoLegsA))];
  SPR.rock=[0,1].map(v=>{const g=grid(30,24);ell(g,15,13,13.5-v*2,10-v,['u','r','R']);for(let i=0;i<5;i++)dot(g,9+i+v*3,8+i*.6,'u');dot(g,19,15,'u');dot(g,20,16,'u');dot(g,11,6,'R');dot(g,12,6,'R');return spr(outline(g))});
- SPR.coin=[6,4,2,4].map(w=>{const g=grid(8);ell(g,4,4,w/2+.01,3.2,['O','Y','Y']);if(w>3){dot(g,3,3,'w')}return spr(outline(g))});
+ // pièces : bronze (celles qu'on ramasse), argent = 10 bronze, or = 10 argent
+ const piece=R=>[6,4,2,4].map(w=>{const g=grid(8);ell(g,4,4,w/2+.01,3.2,R);if(w>3){dot(g,3,3,'w')}return spr(outline(g))});
+ SPR.coin=piece(['s','t','f']);SPR.coinArg=piece(['b','c','d']);SPR.coinOr=piece(['O','Y','Y']);
  SPR.stick=spr(outline((()=>{const g=grid(14);for(let i=0;i<11;i++){dot(g,1+i,12-i,'t');dot(g,2+i,12-i,'T')}dot(g,6,8,'T');dot(g,9,4,'t');return g})()));
  SPR.spit=spr(outline((()=>{const g=grid(8);ell(g,4,4,2.6,2.6,['y','z','Z']);return g})()));
  SPR.bush=spr(outline((()=>{const g=grid(34,26);ell(g,10,15,9,8,['1','v','V']);ell(g,24,15,9,8,['1','v','V']);ell(g,17,10,10,8,['1','v','V']);for(const[x,y]of[[8,12],[13,8],[20,11],[26,14],[16,17],[22,7],[10,18],[28,10]]){dot(g,x,y,'B');dot(g,x+1,y,'B');dot(g,x,y+1,'B')}return g})(),'0'));
@@ -129,7 +131,7 @@ function restartStage(){if(stageIn){coins=stageIn.coins;hearts=stageIn.hearts;st
 document.getElementById('skip').onclick=()=>startChapter(0);
 document.getElementById('ch1').onclick=()=>startChapter(1);
 document.getElementById('ch2').onclick=()=>startChapter(2);
-document.getElementById('tree').onclick=()=>{state='tree';T=0;caption=''};
+document.getElementById('tree').onclick=()=>{state='tree';T=0;caption='';ouvrirArbre()};
 document.getElementById('reset').onclick=()=>{if(confirm('Remettre les pièces, l\'arbre et les records à zéro ?')){coins=0;bought.clear();equip=['pierre','lance'];saveGame();try{localStorage.removeItem('gg_best')}catch(e){}}};
 document.getElementById('prog').onclick=()=>{state='prog';T=0;caption=''};
 const rollBtn=document.getElementById('roll'),timerBtn=document.getElementById('timer');
@@ -167,6 +169,11 @@ function saveGame(){try{localStorage.setItem('gg_save',JSON.stringify({coins,bou
 function startChapter(id){CH=CHAPTERS[id];stats={coins:0,kills:0,deaths:0,secret:false,comp:false,t0:performance.now(),time:0};hearts=maxHearts();caption='';applySkin();CH.begin()}
 function goNext(from){(CH.next[from]||CH.next.default)()}
 function chapterDone(){stats.time=(performance.now()-stats.t0)/1000;hearts=maxHearts();saveBest();saveGame();state='stats';T=0;caption=''}
+// ---------- monnaie : tout est compté en bronze ; 10 bronze = 1 argent, 10 argent = 1 or ----------
+function monnaie(n){n=Math.max(0,Math.round(n));const L=[[n/100|0,'coinOr','or'],[(n/10|0)%10,'coinArg','argent'],[n%10,'coin','bronze']].filter(p=>p[0]);return L.length?L:[[0,'coin','bronze']]}
+const prixTxt=n=>monnaie(n).map(p=>p[0]+' '+p[2]).join(', ');
+// dessine une somme avec ses pièces ; align 'left' ou 'center'. Rend la largeur.
+function drawCoins(n,x,y,c='w',align='left'){const L=monnaie(n),w=L.reduce((s,p)=>s+10+String(p[0]).length*8+3,-3);if(align==='center')x-=w/2;for(const[q,k]of L){X.drawImage(SPR[k][0],x|0,y-1);txt(String(q),(x|0)+10,y,c,8,'left');x+=13+String(q).length*8}return w}
 function gainCoin(){coins++;stats.coins++}
 function kill(id){stats.kills++;if(id)try{window.GGB&&GGB.tue(id)}catch(e){}}
 function seen(id){try{window.GGB&&GGB.vu(id)}catch(e){}}
@@ -201,7 +208,7 @@ const prologueReplay=()=>!!(loadBest()[0]||{}).done;
 function can(a){if(a==='roulade'&&rollOpt)return true;return CH&&CH.id===0?PROLOGUE_CAN.includes(a)||(prologueReplay()&&bought.has(a)):bought.has(a)}
 // cailloux en l'air en même temps : 1 au départ, +1 par achat (2, 3, 4 cailloux)
 const nb=L=>L.filter(b=>can(b)).length;
-const maxStones=()=>can('couteaux')?1+nb(['k2','k3','k4']):1+nb(['c2','c3','c4']),stoneOk=()=>S.stones.length<maxStones();
+const maxStones=()=>Math.min(WP(rangedId(),'nombre_max',4),WP(rangedId(),'nombre',1)+nb(can('couteaux')?['k2','k3','k4']:['c2','c3','c4'])),stoneOk=()=>S.stones.length<maxStones();
 // ---------- réglages des armes : lus dans l'onglet Armes du bestiaire (BP('arme_…')), valeurs par défaut sinon ----------
 // [dégâts, portée (en GG = 24 px), vitesse (× 70 px/s), cadence (s)]
 const RW={caillou:[1,5.3,2.3,.35],couteaux:[3,7.2,2.3,.35],fronde:[4,8.5,3,.4],arc:[5,10,4,.45]};
@@ -216,7 +223,11 @@ const lanceId=()=>can('propulseur')?'propulseur':'lance';
 const spd=()=>70*(1+.01*nb(['v1','v2','v3','v4','v5'])),stoneRange=()=>wv(RW,rangedId(),1)*24,stoneDmg=()=>wv(RW,rangedId(),0),stoneCd=()=>wv(RW,rangedId(),3),stoneSpd=()=>wv(RW,rangedId(),2)*70,coinR=()=>can('aimant')?40:12;
 const lanceDmg=()=>wv(LW,lanceId(),0),lanceRange=()=>wv(LW,lanceId(),1)*24,lanceSpd=()=>wv(LW,lanceId(),2)*70;
 // ---------- stun dégâts : un ennemi touché est ralenti (réglage par ennemi dans le bestiaire ; 0 pour les boss) ----------
-function stun(e,id){const k=BP(id,'stun',e.boss?0:50);if(k>0){e.slowK=Math.min(1,k/100);e.slowT=Math.max(e.slowT||0,BP(id,'stun_duree',.3))}}
+// coupArme = l'arme qui frappe (lance ou arme de contact) ; vide = l'arme de jet. Elle peut étourdir (armurerie : etourdi, force, durée)
+let coupArme=null;
+function ralentir(e,k,t){e.slowK=e.slowT>0?Math.max(e.slowK||0,k):k;e.slowT=Math.max(e.slowT||0,t)}
+function etourdir(e,w){const d=WP(w,'etourdi_duree',1);ralentir(e,Math.min(1,WP(w,'etourdi_force',100)/100),d);e.dazed=d}
+function stun(e,id){const k=BP(id,'stun',e.boss?0:50);if(k>0){ralentir(e,Math.min(1,k/100),BP(id,'stun_duree',.3));const w=coupArme||rangedId();if(WP(w,'etourdi',w==='marteau'?1:0)>0)etourdir(e,w)}}
 // à appeler après le déplacement d'un ennemi : réduit le chemin parcouru pendant le ralenti
 function slowFix(e,x0,y0,dt){if(e.slowT>0){e.slowT-=dt;const f=1-e.slowK;e.x=x0+(e.x-x0)*f;e.y=y0+(e.y-y0)*f}}
 // tir : la pierre part et le bras fait un petit geste
@@ -235,16 +246,16 @@ const MASSUE_R=36;
 function chFire(h,targets,hit){if(h.cd>0||(h.roll>0&&!can('rtir'))||S.noShoot)return;if(S.spearInHand===undefined)S.spearInHand=true;
  for(let i=0;i<2;i++){if(!(i?btnR:btnL))continue;const w=slotW(i);if(!w||(w==='lance'&&!S.spearInHand))continue;const[fx,fy]=aimDir(h),ang=Math.atan2(fy,fx);h.thr0=performance.now();h.tang=ang;
   if(w==='pierre'){if(!stoneOk())continue;const v=stoneSpd();const k=rangedId(),nv=k==='fronde'?1+(can('f2')?1:0)+(can('f3')?1:0):1;for(let j=0;j<nv;j++){const a=ang+(j-(nv-1)/2)*.2;S.stones.push({x:h.x+fx*8,y:h.y-4+fy*6,z:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v,dist:0,b:0,k})}/* fronde 2 et 3 : 2 ou 3 pierres d'un coup, en éventail */h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
-  else if(w==='lance'){S.spearInHand=false;const v=lanceSpd();S.spearObj={x:h.x,y:h.y-8,vx:fx*v,vy:fy*v,dist:0,fly:true,ang};h.cd=.5;if(!h.air)h.stop=can('marche')?0:.3;beep(300,.2,'sawtooth',.05,900)}
+  else if(w==='lance'){S.spearInHand=false;const v=lanceSpd();S.spearObj={x:h.x,y:h.y-8,vx:fx*v,vy:fy*v,dist:0,fly:true,ang};h.cd=wv(LW,lanceId(),3);if(!h.air)h.stop=can('marche')?0:.3;beep(300,.2,'sawtooth',.05,900)}
   else{const m=meleeId(),R=wv(MW,m,1)*24;h.swing={t:m==='hache'?.15:.2,d:m==='hache'?.15:.2,ang,kind:m,R};h.cd=wv(MW,m,3);if(!h.air)h.stop=can('marche')?0:.2;beep(200,.12,'triangle',.06,80);
-   const hitL=[];for(const e of targets()){const dx=e.x-h.x,dy=e.y-6-(h.y-8),d=Math.hypot(dx,dy);if(d<R+e.r&&dx*fx+dy*fy>=-2){hitL.push(e);hit(e,wv(MW,m,0),fx,fy)}}
-   // gros marteau : étourdit les ennemis autour du point d'impact
-   if(m==='marteau'&&hitL.length){const rr=WP('marteau','etourdi_rayon',2)*24,du=WP('marteau','etourdi_duree',1);shake=.25;for(const e of targets()){const b=e.ref||e;if(Math.hypot(e.x-h.x,e.y-h.y)<rr+e.r&&BP(b.id,'stun',b.boss?0:50)>0){b.slowK=1;b.slowT=Math.max(b.slowT||0,du);b.dazed=du}}}}
+   const hitL=[];coupArme=m;for(const e of targets()){const dx=e.x-h.x,dy=e.y-6-(h.y-8),d=Math.hypot(dx,dy);if(d<R+e.r&&dx*fx+dy*fy>=-2){hitL.push(e);hit(e,wv(MW,m,0),fx,fy)}}
+   // arme qui étourdit en zone (gros marteau) : les ennemis autour aussi
+   coupArme=null;const rr=WP(m,'etourdi_rayon',m==='marteau'?2:0)*24;if(hitL.length&&rr>0&&WP(m,'etourdi',m==='marteau'?1:0)>0){shake=.25;for(const e of targets()){const b=e.ref||e;if(Math.hypot(e.x-h.x,e.y-h.y)<rr+e.r&&BP(b.id,'stun',b.boss?0:50)>0)etourdir(b,m)}}}
   return}}
 // lance-javelot : portée 1/2 salle, se plante, se ramasse en passant dessus
 function spearStep(dt,h,targets,hit){const sp=S.spearObj;if(!sp)return;
  if(sp.fly){sp.x+=sp.vx*dt;sp.y+=sp.vy*dt;sp.dist+=Math.hypot(sp.vx,sp.vy)*dt;let stop=sp.dist>=lanceRange()||sp.x<FL.x0-4||sp.x>FL.x1+4||sp.y<FL.y0-6||sp.y>FL.y1+4;
-  for(const e of targets())if(Math.hypot(e.x-sp.x,e.y-(e.cy||6)-sp.y)<e.r+4){const v=Math.hypot(sp.vx,sp.vy)||1;hit(e,lanceDmg(),sp.vx/v,sp.vy/v);stop=true;const b=e.ref||e;if(b.big&&b.hp>0){sp.fly=false;sp.stuck=b;sp.ox=sp.x-b.x;sp.oy=sp.y-b.y;beep(140,.1,'square',.05);return}break}
+  for(const e of targets())if(Math.hypot(e.x-sp.x,e.y-(e.cy||6)-sp.y)<e.r+4){const v=Math.hypot(sp.vx,sp.vy)||1;coupArme=lanceId();hit(e,lanceDmg(),sp.vx/v,sp.vy/v);coupArme=null;stop=true;const b=e.ref||e;if(b.big&&b.hp>0){sp.fly=false;sp.stuck=b;sp.ox=sp.x-b.x;sp.oy=sp.y-b.y;beep(140,.1,'square',.05);return}break}
   if(stop){sp.fly=false;sp.x=clamp(sp.x,FL.x0,FL.x1);sp.y=clamp(sp.y,FL.y0,FL.y1);puff(sp.x,sp.y,'j',5);beep(140,.1,'square',.05)}}
  else if(sp.stuck){const b=sp.stuck;if(b.hp>0&&!b.gone){sp.x=b.x+sp.ox;sp.y=b.y+sp.oy}else{sp.stuck=null;sp.x=clamp(b.x,FL.x0,FL.x1);sp.y=clamp(b.y+4,FL.y0,FL.y1);say('La lance est tombée : va la ramasser.',1.5)}}
  else if(Math.hypot(sp.x-h.x,sp.y-h.y)<14){S.spearObj=null;S.spearInHand=true;beep(600,.08,'square',.05)}}
@@ -252,8 +263,8 @@ function spearDraw(){const sp=S.spearObj;if(!sp)return;X.save();X.translate(sp.x
  if(sp.fly)weapon(-20,20,true);else{X.globalAlpha=.3;X.fillStyle='#000';X.fillRect(-16,2,24,2);X.globalAlpha=1;X.rotate(-.9*Math.sign(Math.cos(sp.ang)||1));weapon(-22,18,true)}X.restore();
  if(!sp.fly&&(T*3|0)%2){X.fillStyle=P.w;X.fillRect(sp.x+3|0,sp.y-14|0,1,1)}}
 // prologue : coup de bâton (1 dégât) puis de massue (3 dégâts), clic droit, arc de 180°
-function meleeHit(h,targets,hit,dmg,kind){const[fx,fy]=aimDir(h),ang=Math.atan2(fy,fx);h.swing={t:.2,d:.2,ang,kind};h.cd=wv(MW,kind==='baton'?'baton':'massue',3);h.thr0=performance.now();h.tang=ang;if(!h.air)h.stop=.2;beep(200,.12,'triangle',.06,80);
- for(const e of targets()){const dx=e.x-h.x,dy=e.y-(e.cy||6)-(h.y-8),d=Math.hypot(dx,dy);if(d<MASSUE_R+e.r&&dx*fx+dy*fy>=-2)hit(e,dmg,fx,fy)}}
+function meleeHit(h,targets,hit,dmg,kind){const[fx,fy]=aimDir(h),ang=Math.atan2(fy,fx);const w=kind==='baton'?'baton':'massue',R=wv(MW,w,1)*24;h.swing={t:.2,d:.2,ang,kind,R};h.cd=wv(MW,w,3);h.thr0=performance.now();h.tang=ang;if(!h.air)h.stop=.2;beep(200,.12,'triangle',.06,80);
+ coupArme=w;for(const e of targets()){const dx=e.x-h.x,dy=e.y-(e.cy||6)-(h.y-8),d=Math.hypot(dx,dy);if(d<R+e.r&&dx*fx+dy*fy>=-2)hit(e,dmg,fx,fy)}coupArme=null}
 const prDmg=()=>wv(MW,prMelee==='massue'?'massue':'baton',0);
 // massue : coup en arc de 180° devant Gron Gron
 function swingDraw(h,dt){const s=h.swing;if(!s)return;s.t-=1/60;if(s.t<=0){h.swing=null;return}const k=1-s.t/(s.d||.25),a=s.ang-1.57+k*3.14,f=(c,x,y,w,hh)=>{X.fillStyle=P[c];X.fillRect(x,y,w,hh)};
@@ -270,7 +281,7 @@ function stoneDraw(s,yo){const k=s.k||rangedId(),f=(c,x,y,w,h)=>{X.fillStyle=P[c
   else{f('t',-9,-1,15,1);f('o',6,-2,4,4);f('u',6,-1,3,2);f('w',9,-1,1,1);f('B',-10,-3,3,2);f('B',-10,1,3,2)}X.restore();return}
  if(k==='fronde'){f('o',s.x-3|0,s.y-yo-3|0,6,6);f('u',s.x-2|0,s.y-yo-2|0,4,4);f('w',s.x-2|0,s.y-yo-2|0,1,1);return}
  X.fillStyle=P.o;X.fillRect(s.x-2|0,s.y-yo-2|0,4,4);X.fillStyle=P.r;X.fillRect(s.x-1|0,s.y-yo-1|0,2,2)}
-function chHud(t){txt(t,4,2,'3',8,'left');if(S.noShoot){txt('Pas de tir ici !',W/2,2,'w',8);X.drawImage(SPR.coin[0],246,1);txt('x'+coins,256,2,'w',8,'left');drawHearts(W-34);return}const s=n=>WNAME[slotW(n)]()+(slotW(n)==='lance'&&S.spearInHand===false?'(sol)':'');txt('G:'+s(0)+' D:'+s(1),56,2,'w',8,'left');X.drawImage(SPR.coin[0],246,1);txt('x'+coins,256,2,'w',8,'left');drawHearts(W-34)}
+function chHud(t){txt(t,4,2,'3',8,'left');if(S.noShoot){txt('Pas de tir ici !',W/2,2,'w',8);drawCoins(coins,246,2);drawHearts(W-34);return}const s=n=>WNAME[slotW(n)]()+(slotW(n)==='lance'&&S.spearInHand===false?'(sol)':'');txt('G:'+s(0)+' D:'+s(1),56,2,'w',8,'left');drawCoins(coins,246,2);drawHearts(W-34)}
 function weaponHud(){return CH&&CH.id?WNAME[slotW(0)]()+' / '+WNAME[slotW(1)]()+(slotW(0)==='lance'||slotW(1)==='lance'?(S.spearInHand===false?' (au sol)':''):''):null}
 // couleurs des créatures selon le chapitre (même dessin, autres couleurs)
 const SPR0={},SKC={};
@@ -327,12 +338,12 @@ function draw(){X.save();if(shake>0)X.translate((Math.random()*4-2)|0,(Math.rand
   if((T*2|0)%2)txt('Cliquer ou Espace pour jouer',W/2,236,'3');X.restore();drawCaption();return}
  if(state==='story'){story.draw();X.restore();drawCaption();return}
  if(state==='end'){X.fillStyle=P['0'];X.fillRect(0,0,W,H);X.drawImage(SPR.hero[(T*3|0)%2],168,50,48,48);
-  txt(S.stageN===3?'STAGE SECRET RÉUSSI':'FIN DU STAGE 2',W/2,120,'3',16);txt('Pièces ramassées : '+coins,W/2,148,'w');txt(hasSpear?'Gron Gron a retrouvé sa lance !':'Gron Gron est en haut de la falaise.',W/2,170,'2');txt('Le vaisseau fume au loin... La suite bientôt.',W/2,184,'2');if(T>1&&(T*2|0)%2)txt('Cliquer pour revenir au titre',W/2,236,'2');X.restore();return}
+  txt(S.stageN===3?'STAGE SECRET RÉUSSI':'FIN DU STAGE 2',W/2,120,'3',16);txt('En poche : '+prixTxt(coins),W/2,148,'w');txt(hasSpear?'Gron Gron a retrouvé sa lance !':'Gron Gron est en haut de la falaise.',W/2,170,'2');txt('Le vaisseau fume au loin... La suite bientôt.',W/2,184,'2');if(T>1&&(T*2|0)%2)txt('Cliquer pour revenir au titre',W/2,236,'2');X.restore();return}
  if(S.map){C1.draw();X.restore();C1.hud();drawCaption();drawTimer();return}
  if(S.stageN===2){st2.draw();X.restore();st2.hud();drawCaption();drawTimer();return}
  if(S.stageN===3){st3.draw();X.restore();st3.hud();drawCaption();return}
  if(state==='cut'){drawCut4();X.restore();drawCaption();return}
- if(state==='ready'){X.fillStyle=P['0'];X.fillRect(0,0,W,H);X.drawImage(SPR.heroAlien[(T*3|0)%2],168,40,48,48);txt('GRON GRON',W/2,104,'3',16);txt('est immortel.',W/2,126,'w');txt('Sa famille est emportée à travers les âges...',W/2,150,'2');txt('Pièces : '+coins,W/2,170,'w');if((T*2|0)%2)txt('READY TO PLAY',W/2,204,'3',16);if(T>1.5)txt('Cliquer pour continuer',W/2,244,'w');X.restore();return}
+ if(state==='ready'){X.fillStyle=P['0'];X.fillRect(0,0,W,H);X.drawImage(SPR.heroAlien[(T*3|0)%2],168,40,48,48);txt('GRON GRON',W/2,104,'3',16);txt('est immortel.',W/2,126,'w');txt('Sa famille est emportée à travers les âges...',W/2,150,'2');txt('En poche : '+prixTxt(coins),W/2,170,'w');if((T*2|0)%2)txt('READY TO PLAY',W/2,204,'3',16);if(T>1.5)txt('Cliquer pour continuer',W/2,244,'w');X.restore();return}
  if(S.stageN===4){st4.draw();X.restore();st4.hud();drawCaption();return}
  jungle.draw();drawTimer()}
 function drawTimer(){if(!timerOpt||!S||!(S.tSt>210)||state!=='play')return;const r=Math.max(0,330-S.tSt|0);X.fillStyle=P['0'];X.fillRect(W/2-58,13,116,12);txt('Faim : '+(r/60|0)+':'+String(r%60).padStart(2,'0'),W/2,15,(T*2|0)%2?'B':'w',8)}

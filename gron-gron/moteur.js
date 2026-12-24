@@ -1,5 +1,5 @@
 const cv=document.getElementById('c'),X=cv.getContext('2d');X.imageSmoothingEnabled=false;
-const W=384,H=288,VER='v12.6';
+const W=384,H=288,VER='v12.7';
 const FL={x0:32,x1:352,y0:66,y1:256};// zone où l'on marche
 const DOOR={x0:168,x1:216};
 // ---------- palettes ----------
@@ -132,7 +132,7 @@ document.getElementById('skip').onclick=()=>startChapter(0);
 document.getElementById('ch1').onclick=()=>startChapter(1);
 document.getElementById('ch2').onclick=()=>startChapter(2);
 document.getElementById('tree').onclick=()=>{state='tree';T=0;caption='';ouvrirArbre()};
-document.getElementById('reset').onclick=()=>{if(confirm('Remettre les pièces, l\'arbre et les records à zéro ?')){coins=0;bought.clear();equip=['pierre','lance'];saveGame();try{localStorage.removeItem('gg_best')}catch(e){}}};
+document.getElementById('reset').onclick=()=>{if(confirm('Remettre les pièces, l\'arbre et les records à zéro ?')){coins=0;bought.clear();equip=['pierre','lance'];mel=null;saveGame();try{localStorage.removeItem('gg_best')}catch(e){}}};
 document.getElementById('prog').onclick=()=>{state='prog';T=0;caption=''};
 const rollBtn=document.getElementById('roll'),timerBtn=document.getElementById('timer');
 rollBtn.onclick=()=>{rollOpt=!rollOpt;localStorage.setItem('gg_roll',rollOpt?1:0);rollBtn.textContent='Roulade (test) : '+(rollOpt?'oui':'non')};
@@ -163,9 +163,9 @@ function pushOut(o,r){for(const k of S.rocks){const dx=o.x-k.x,dy=o.y-k.y,d=Math
 // ---------- chapitres, capacités, statistiques, sauvegarde ----------
 const CHAPTERS={},SCREENS={};let CH=null;
 let stats={coins:0,kills:0,deaths:0,secret:false,comp:false,t0:0,time:0};
-let bought=new Set(),equip=['pierre','lance'];
-function loadGame(){try{const s=JSON.parse(localStorage.getItem('gg_save')||'{}');coins=s.coins||0;bought=new Set(s.bought||[]);if(Array.isArray(s.equip))equip=s.equip}catch(e){}}
-function saveGame(){try{localStorage.setItem('gg_save',JSON.stringify({coins,bought:[...bought],equip}))}catch(e){}}
+let bought=new Set(),equip=['pierre','lance'],mel=null;
+function loadGame(){try{const s=JSON.parse(localStorage.getItem('gg_save')||'{}');coins=s.coins||0;bought=new Set(s.bought||[]);if(Array.isArray(s.equip))equip=s.equip;mel=s.mel||null}catch(e){}}
+function saveGame(){try{localStorage.setItem('gg_save',JSON.stringify({coins,bought:[...bought],equip,mel}))}catch(e){}}
 function startChapter(id){CH=CHAPTERS[id];stats={coins:0,kills:0,deaths:0,secret:false,comp:false,t0:performance.now(),time:0};hearts=maxHearts();caption='';applySkin();CH.begin()}
 function goNext(from){(CH.next[from]||CH.next.default)()}
 function chapterDone(){stats.time=(performance.now()-stats.t0)/1000;hearts=maxHearts();saveBest();saveGame();state='stats';T=0;caption=''}
@@ -212,7 +212,14 @@ const maxStones=()=>ARCS.includes(jetId())?quiver():Math.min(WP(jetId(),'nombre_
 // ---------- réglages des armes : lus dans l'onglet Armes du bestiaire (BP('arme_…')), valeurs par défaut sinon ----------
 // [dégâts, portée (en GG = 24 px), vitesse (× 70 px/s), cadence (s)]
 const RW={caillou:[1,5.3,2.3,.35],couteaux:[3,7.2,2.3,.35],fronde:[4,8.5,3,.4],sarbacane:[4,9,4,.4],arc:[8,10,4,.45],arc_composite:[10,11.5,4.5,.4],arc_long_yumi:[13,15,5,.6],arbalete:[20,16,6,1]};
-const MW={baton:[1,1.5,0,.36],massue:[3,1.5,0,.4],massue_dents:[5,1.5,0,.4],hache:[6,1.6,0,.3],marteau:[8,1.7,0,.45]};
+const MW={baton:[1,1.5,0,.36],massue:[3,1.5,0,.4],massue_dents:[5,1.5,0,.4],hache:[6,1.6,0,.3],marteau:[12,1.7,0,.45],
+ poignard_en_os:[5,1.3,0,.22],poignard_de_bronze:[6,1.3,0,.2],epee_de_bronze:[12,1.8,0,.35],katana:[15,1.9,0,.28],
+ epee_viking:[20,1.9,0,.4],epee_de_chevalier:[30,2.2,0,.5],taser:[32,1.5,0,.6],cyberattaque:[35,5,0,1.2],
+ canon_a_micro_ondes:[42,7,0,.8],arme_sonique:[50,6,0,.9],lame_laser:[75,2.4,0,.3],os_et_dents_de_dinos:[7,1.7,0,.4],
+ masse_d_armes:[12,1.6,0,.42],fleau_d_armes:[15,2.2,0,.55],fouet:[13,3.5,0,.45],fouet_electrique:[22,4,0,.45],
+ hache_de_guerre:[13,1.8,0,.4],tronconneuse:[4,1.5,0,.12],marteau_de_guerre:[17,1.8,0,.6],marteau_a_energie:[26,2,0,.65]};
+// armes de contact : largeur du coup en degrés (180 sinon ; 360 = tout autour) ; étourdissement d'origine [durée, rayon en GG]
+const MA={poignard_en_os:120,poignard_de_bronze:120,epee_de_chevalier:200,taser:60,cyberattaque:360,canon_a_micro_ondes:30,arme_sonique:90,lame_laser:200,fleau_d_armes:360,fouet:50,fouet_electrique:50,tronconneuse:90},ME={marteau:[1,2],taser:[2,0],cyberattaque:[3,0],arme_sonique:[2,0],fouet_electrique:[1,0],marteau_de_guerre:[1,2],marteau_a_energie:[1.5,3]};
 const LW={lance:[6,8,3.3,.5],propulseur:[12,16,4.5,.5]};
 const WP=(id,k,d)=>BP('arme_'+id,k,d);
 const WK=['degats','portee','vitesse','cadence'];
@@ -226,7 +233,9 @@ const rangedId=()=>arcId()||lanceurId();
 const jetId=()=>CH&&CH.id?lanceurId():rangedId();
 const quiver=()=>1+nb(['q2','q3','q4','q5']);
 const arrowsLeft=()=>quiver()-(S.arrows||[]).length-(S.pet&&S.pet.fl||0);
-const meleeId=()=>can('marteau')?'marteau':can('hache')?'hache':can('dents')?'massue_dents':'massue';
+// arme de contact portée : celle choisie dans l'arbre (« Prendre en main »), sinon la dernière achetée. Achat et fiche ont le même nom, sauf la massue à dents.
+const meleeAchat=a=>a==='dents'?'massue_dents':a!=='baton'&&MW[a]?a:null;
+const meleeId=()=>{if(mel&&can(mel)&&meleeAchat(mel))return meleeAchat(mel);let r='massue';for(const a of bought)if(meleeAchat(a)&&can(a))r=meleeAchat(a);return r};
 const lanceId=()=>can('propulseur')?'propulseur':'lance';
 const spd=()=>70*(1+.01*nb(['v1','v2','v3','v4','v5'])),stoneRange=()=>wv(RW,jetId(),1)*24,stoneDmg=()=>wv(RW,jetId(),0),stoneCd=()=>wv(RW,jetId(),3),stoneSpd=()=>wv(RW,jetId(),2)*70,coinR=()=>can('aimant')?40:12;
 const lanceDmg=()=>wv(LW,lanceId(),0),lanceRange=()=>wv(LW,lanceId(),1)*24,lanceSpd=()=>wv(LW,lanceId(),2)*70;
@@ -234,8 +243,8 @@ const lanceDmg=()=>wv(LW,lanceId(),0),lanceRange=()=>wv(LW,lanceId(),1)*24,lance
 // coupArme = l'arme qui frappe (lance ou arme de contact) ; vide = l'arme de jet. Elle peut étourdir (armurerie : etourdi, force, durée)
 let coupArme=null;
 function ralentir(e,k,t){e.slowK=e.slowT>0?Math.max(e.slowK||0,k):k;e.slowT=Math.max(e.slowT||0,t)}
-function etourdir(e,w){const d=WP(w,'etourdi_duree',1);ralentir(e,Math.min(1,WP(w,'etourdi_force',100)/100),d);e.dazed=d}
-function stun(e,id){if(coupArme==='poison')return;if((coupArme||jetId())==='sarbacane'){e.psn=WP('sarbacane','poison_duree',3);e.psnC=1}const k=BP(id,'stun',e.boss?0:50);if(k>0){ralentir(e,Math.min(1,k/100),BP(id,'stun_duree',.3));const w=coupArme||jetId();if(WP(w,'etourdi',w==='marteau'?1:0)>0)etourdir(e,w)}}
+function etourdir(e,w){const d=WP(w,'etourdi_duree',ME[w]?ME[w][0]:1);ralentir(e,Math.min(1,WP(w,'etourdi_force',100)/100),d);e.dazed=d}
+function stun(e,id){if(coupArme==='poison')return;if((coupArme||jetId())==='sarbacane'){e.psn=WP('sarbacane','poison_duree',3);e.psnC=1}const k=BP(id,'stun',e.boss?0:50);if(k>0){ralentir(e,Math.min(1,k/100),BP(id,'stun_duree',.3));const w=coupArme||jetId();if(WP(w,'etourdi',ME[w]?1:0)>0)etourdir(e,w)}}
 // à appeler après le déplacement d'un ennemi : réduit le chemin parcouru pendant le ralenti
 function slowFix(e,x0,y0,dt){if(e.slowT>0){e.slowT-=dt;const f=1-e.slowK;e.x=x0+(e.x-x0)*f;e.y=y0+(e.y-y0)*f}}
 // tir : la pierre part et le bras fait un petit geste
@@ -244,23 +253,33 @@ function drawArm(h,ox,oy,flip){if(!h.thr0)return;const k=(performance.now()-h.th
  const back=Math.cos(a)<0?-1:1,sw=(k<.35?-1.3*(k/.35):-1.3+1.7*((k-.35)/.65))*back;
  X.save();X.translate(ox,oy);X.rotate(a+sw);X.fillStyle=P.o;X.fillRect(0,-2,12,4);X.fillStyle=P.k;X.fillRect(1,-1,9,2);X.fillStyle=P.K;X.fillRect(9,-1,2,2);X.restore()}
 // ---------- ARMES DES CHAPITRES : 2 armes portées (clic gauche / clic droit), choisies dans l'arbre ----------
-const RNAME={caillou:'Cailloux',couteaux:'Couteaux',fronde:'Fronde',sarbacane:'Sarbacane',arc:'Arc',arc_composite:'Arc comp.',arc_long_yumi:'Arc long',arbalete:'Arbalète'},MNAME={massue:'Massue',massue_dents:'Massue dents',hache:'Hache polie',marteau:'Marteau'};
+const RNAME={caillou:'Cailloux',couteaux:'Couteaux',fronde:'Fronde',sarbacane:'Sarbacane',arc:'Arc',arc_composite:'Arc comp.',arc_long_yumi:'Arc long',arbalete:'Arbalète'},MNAME={massue:'Massue',massue_dents:'Massue dents',hache:'Hache polie',marteau:'Marteau',
+ poignard_en_os:'Poign. os',poignard_de_bronze:'Poign. brz',epee_de_bronze:'Épée brz.',katana:'Katana',epee_viking:'Ép. viking',
+ epee_de_chevalier:'Épée chev.',taser:'Taser',cyberattaque:'Cyberatt.',canon_a_micro_ondes:'Micro-onde',arme_sonique:'Sonique',
+ lame_laser:'Lame laser',os_et_dents_de_dinos:'Gourdin os',masse_d_armes:'Masse',fleau_d_armes:'Fléau',fouet:'Fouet',
+ fouet_electrique:'Fouet él.',hache_de_guerre:'H. guerre',tronconneuse:'Tronçonn.',marteau_de_guerre:'Mart. gu.',marteau_a_energie:'Mart. én.'};
 const WNAME={pierre:()=>RNAME[rangedId()],lance:()=>can('propulseur')?'Lance+prop.':'Lance',massue:()=>MNAME[meleeId()],null:()=>'-'};
 const owns=w=>w==='pierre'||bought.has(w);
 function slotW(i){const w=equip[i];if(owns(w))return w;if(!i)return 'pierre';return owns('lance')&&equip[0]!=='lance'?'lance':owns('massue')&&equip[0]!=='massue'?'massue':null}
 // visée : vers la souris (360°) si l'évolution est achetée, sinon 4 directions
 function aimDir(h){let dx=mouse.x-h.x,dy=mouse.y-(h.y-10),dl=Math.hypot(dx,dy);if(dl<4){[dx,dy]=DIRS[h.face];dl=1}let fx=dx/dl,fy=dy/dl;if(!can('tir360'))[fx,fy]=DIRS[dir4(fx,fy)];h.face=dir4(fx,fy);return[fx,fy]}
 const MASSUE_R=36;
+// l'ennemi est-il dans la largeur du coup ? (A en degrés ; collé à Gron Gron, il est toujours touché s'il est devant)
+function dansCoup(dx,dy,d,fx,fy,A,r){const s=dx*fx+dy*fy;if(A>=360)return true;if(A===180||d<r+12)return s>=-2;return s>=Math.cos(A*Math.PI/360)*d-r*.7}
+// ondes : pas de lame, un effet qui part de Gron Gron
+const ONDES={cyberattaque:'3',canon_a_micro_ondes:'#ff8a3c',arme_sonique:'#8fd8ff'};
+function meleeSon(m){if(m==='tronconneuse')beep(95+Math.random()*25,.11,'sawtooth',.035,80);else if(m==='lame_laser')beep(320,.16,'sawtooth',.03,140);else if(ONDES[m])beep(m==='arme_sonique'?90:700,.3,'sine',.07,m==='arme_sonique'?400:200);
+ else if(m==='taser'||m==='fouet_electrique')beep(1400,.09,'square',.03,500);else if(m==='fouet')beep(1100,.07,'square',.04,150);else beep(/marteau|masse|fleau/.test(m)?140:/poignard|katana|epee/.test(m)?420:200,.12,'triangle',.06,80)}
 function chFire(h,targets,hit){if(h.cd>0||(h.roll>0&&!can('rtir'))||S.noShoot)return;if(S.spearInHand===undefined)S.spearInHand=true;
  for(let i=0;i<2;i++){if(!(i?btnR:btnL))continue;const w=slotW(i);if(!w||(w==='lance'&&!S.spearInHand))continue;const[fx,fy]=aimDir(h),ang=Math.atan2(fy,fx);h.thr0=performance.now();h.tang=ang;
   const arc=w==='pierre'&&arcId();
   if(arc&&arrowsLeft()>0){const v=wv(RW,arc,2)*70;(S.arrows=S.arrows||[]).push({x:h.x+fx*8,y:h.y-6+fy*6,vx:fx*v,vy:fy*v,dist:0,fly:true,ang,k:arc});h.cd=wv(RW,arc,3);if(!h.air)h.stop=can('marche')?0:.2;beep(arc==='arbalete'?220:500,.08,'triangle',.06,arc==='arbalete'?90:900)}
   else if(w==='pierre'){if(!stoneOk())continue;const v=stoneSpd();const k=jetId(),nv=k==='fronde'?1+(can('f2')?1:0)+(can('f3')?1:0):1;for(let j=0;j<nv;j++){const a=ang+(j-(nv-1)/2)*.2;S.stones.push({x:h.x+fx*8,y:h.y-4+fy*6,z:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v,dist:0,b:0,k})}/* fronde 2 et 3 : 2 ou 3 pierres d'un coup, en éventail */h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
   else if(w==='lance'){S.spearInHand=false;const v=lanceSpd();S.spearObj={x:h.x,y:h.y-8,vx:fx*v,vy:fy*v,dist:0,fly:true,ang};h.cd=wv(LW,lanceId(),3);if(!h.air)h.stop=can('marche')?0:.3;beep(300,.2,'sawtooth',.05,900)}
-  else{const m=meleeId(),R=wv(MW,m,1)*24;h.swing={t:m==='hache'?.15:.2,d:m==='hache'?.15:.2,ang,kind:m,R};h.cd=wv(MW,m,3);if(!h.air)h.stop=can('marche')?0:.2;beep(200,.12,'triangle',.06,80);
-   const hitL=[];coupArme=m;for(const e of targets()){const dx=e.x-h.x,dy=e.y-6-(h.y-8),d=Math.hypot(dx,dy);if(d<R+e.r&&dx*fx+dy*fy>=-2){hitL.push(e);hit(e,wv(MW,m,0),fx,fy)}}
+  else{const m=meleeId(),R=wv(MW,m,1)*24;A=WP(m,'angle',MA[m]||180),cd=wv(MW,m,3),d=m==='tronconneuse'?cd+.05:ONDES[m]?.35:clamp(cd*.5,.12,.25);h.swing={t:d,d,ang,kind:m,R,A};h.cd=cd;if(!h.air&&m!=='tronconneuse')h.stop=can('marche')?0:Math.min(.2,cd);meleeSon(m);
+   const hitL=[];coupArme=m;for(const e of targets()){const dx=e.x-h.x,dy=e.y-6-(h.y-8),d=Math.hypot(dx,dy);if(d<R+e.r&&dansCoup(dx,dy,d,fx,fy,A,e.r)){hitL.push(e);hit(e,wv(MW,m,0),fx,fy);const b=e.ref||e;if(m==='arme_sonique'&&!b.big&&!b.boss){b.x=clamp(b.x+fx*24,FL.x0,FL.x1);b.y=clamp(b.y+fy*24,FL.y0,FL.y1)}}}
    // arme qui étourdit en zone (gros marteau) : les ennemis autour aussi
-   coupArme=null;const rr=WP(m,'etourdi_rayon',m==='marteau'?2:0)*24;if(hitL.length&&rr>0&&WP(m,'etourdi',m==='marteau'?1:0)>0){shake=.25;for(const e of targets()){const b=e.ref||e;if(Math.hypot(e.x-h.x,e.y-h.y)<rr+e.r&&BP(b.id,'stun',b.boss?0:50)>0)etourdir(b,m)}}}
+   coupArme=null;const rr=WP(m,'etourdi_rayon',ME[m]?ME[m][1]:0)*24;if(hitL.length&&rr>0&&WP(m,'etourdi',ME[m]?1:0)>0){shake=.25;for(const e of targets()){const b=e.ref||e;if(Math.hypot(e.x-h.x,e.y-h.y)<rr+e.r&&BP(b.id,'stun',b.boss?0:50)>0)etourdir(b,m)}}}
   return}}
 // lance-javelot : portée 1/2 salle, se plante, se ramasse en passant dessus
 function spearStep(dt,h,targets,hit){arrowStep(dt,h,targets,hit);poisonStep(dt,hit);const sp=S.spearObj;if(!sp)return;
@@ -290,8 +309,30 @@ function spearDraw(){arrowsDraw();const sp=S.spearObj;if(!sp)return;X.save();X.t
 function meleeHit(h,targets,hit,dmg,kind){const[fx,fy]=aimDir(h),ang=Math.atan2(fy,fx);const w=kind==='baton'?'baton':'massue',R=wv(MW,w,1)*24;h.swing={t:.2,d:.2,ang,kind,R};h.cd=wv(MW,w,3);h.thr0=performance.now();h.tang=ang;if(!h.air)h.stop=.2;beep(200,.12,'triangle',.06,80);
  coupArme=w;for(const e of targets()){const dx=e.x-h.x,dy=e.y-(e.cy||6)-(h.y-8),d=Math.hypot(dx,dy);if(d<R+e.r&&dx*fx+dy*fy>=-2)hit(e,dmg,fx,fy)}coupArme=null}
 const prDmg=()=>wv(MW,prMelee==='massue'?'massue':'baton',0);
+// dessin des autres armes de contact, tournées vers la droite puis pivotées ; L = bout de l'arme
+const FORME0=['baton','massue','massue_dents','hache','marteau'];
+const LAMES={poignard_en_os:['#efe6cf','#c9b98f',4],poignard_de_bronze:['#e0a04a','#9c6322',4],epee_de_bronze:['#e0a04a','#9c6322',4],katana:['#f2f6fa','#8fa3b5',3],epee_viking:['#cfd8df','#7f8f9c',5],epee_de_chevalier:['#e9eff4','#8797a5',5],lame_laser:['#ffffff','#ff3b5c',5]};
+function contactDraw(h,s,k,a,A,f){const m=s.kind,R=s.R,L=Math.max(18,R-2);X.save();X.translate(h.x|0,h.y-10|0);
+ if(ONDES[m]){const c=P[ONDES[m]]||ONDES[m];X.strokeStyle=c;for(let i=0;i<4;i++){const r=R*Math.min(1,k*1.15)-i*9;if(r<6)continue;X.globalAlpha=(1-k*.75)*(1-i*.2);X.lineWidth=3;X.beginPath();X.arc(0,0,r,A>=6.28?0:s.ang-A/2,A>=6.28?6.3:s.ang+A/2);X.stroke()}X.restore();return}
+ if(m==='fouet'||m==='fouet_electrique'){const l=R*Math.sin(Math.min(1,k*1.25+.15)*Math.PI*.62+.35),el=m==='fouet_electrique';X.rotate(s.ang);f('o',4,-2,8,4);f('t',5,-1,6,2);
+  for(const[w,c]of[[4,P.o],[2,el?'#7fe3ff':'#a8693a']]){X.strokeStyle=c;X.lineWidth=w;X.beginPath();X.moveTo(11,0);for(let i=1;i<=12;i++){const u=i/12;X.lineTo(11+(l-11)*u,Math.sin(u*6-k*9)*9*(1-k)*u+(el?(i%2?3:-3):0))}X.stroke()}X.restore();return}
+ if(m!=='tronconneuse'&&m!=='taser'){X.globalAlpha=.35*(1-k);X.strokeStyle=m==='lame_laser'?'#ff3b5c':P.w;X.lineWidth=3;X.beginPath();X.arc(0,0,R-6,s.ang-A/2,a);X.stroke();X.globalAlpha=1}
+ X.rotate(m==='taser'?s.ang:a);
+ if(LAMES[m]){const[c1,c2,e]=LAMES[m],g=m==='katana'?10:9;f('o',2,-2,g,4);f(m==='katana'?'#b3263a':'#7a4a24',3,-1,g-2,2);if(m!=='poignard_en_os'){f('o',g+1,-5,4,10);f(m==='lame_laser'?'#5b6770':'#d8a63a',g+2,-4,2,8)}
+  if(m==='lame_laser'){X.globalAlpha=.4;f(c2,g+4,-5,L-g-2,10);X.globalAlpha=1;f(c2,g+4,-3,L-g-3,6);f(c1,g+4,-1,L-g-4,2)}
+  else{const y=-(e+2)/2|0;f('o',g+4,y,L-g-7,e+2);f('o',L-3,y+1,2,e);f('o',L-1,-1,2,2);f(c1,g+4,y+1,L-g-7,e);f(c1,L-3,-1,2,2);f(c2,g+4,y+e-1,L-g-7,1);if(e>4)f(c2,g+6,y+(e>>1)+1,L-g-12,1)}X.restore();return}
+ if(m==='taser'){f('o',4,-4,12,8);f('#f2c230',5,-3,10,6);f('o',7,1,3,5);X.strokeStyle='#9fe8ff';X.lineWidth=2;for(let j=0;j<2;j++){X.beginPath();X.moveTo(16,0);for(let x=20;x<=L;x+=4)X.lineTo(x,(Math.random()-.5)*12);X.stroke()}X.restore();return}
+ if(m==='tronconneuse'){const v=Math.random()*2-1;X.translate(v,v);f('o',4,-6,13,12);f('#e2542b',5,-5,11,10);f('#ffd34d',7,-3,4,3);f('o',16,-4,L-15,8);f('#c7d0d6',17,-2,L-18,4);for(let x=17+(performance.now()/30%4|0);x<L;x+=4){f('w',x,-4,2,1);f('w',x,3,2,1)}X.restore();return}
+ if(m==='fleau_d_armes'){f('o',4,-2,14,4);f('t',5,-1,12,2);for(let x=19;x<L-9;x+=4)f('#aab4bb',x,-1,2,2);const x=L-9;f('o',x,-6,12,12);f('#7d8a94',x+1,-5,10,10);f('#c9d3da',x+3,-3,3,3);for(const[u,v]of[[-2,-1],[12,-1],[5,-8],[5,6]])f('#c9d3da',x+u,v,2,2);X.restore();return}
+ f('o',4,-2,L-8,4);f(m==='marteau_a_energie'?'#5b6770':'t',5,-1,L-10,2);const x=L-12;
+ if(m==='os_et_dents_de_dinos'){f('o',10,-3,L-14,6);f('#efe6cf',11,-2,L-16,4);for(const y of[-6,1]){f('o',L-8,y-1,8,7);f('#efe6cf',L-7,y,6,5)}for(const u of[15,21,27])if(u<L-10){f('w',u,-6,2,4);f('w',u,2,2,4)}}
+ else if(m==='masse_d_armes'){f('o',x,-6,12,12);f('#7d8a94',x+1,-5,10,10);f('#c9d3da',x+3,-3,3,3);for(const[u,v]of[[12,-1],[5,-8],[5,6],[0,-7],[10,-7],[0,5],[10,5]])f('#c9d3da',x+u,v,2,2)}
+ else if(m==='hache_de_guerre'){f('o',x-1,2,9,5);f('o',x-4,6,15,6);f('#9aa8b3',x,2,7,5);f('#9aa8b3',x-3,7,13,3);f('w',x-3,10,13,1);f('o',x+1,-6,5,4);f('#9aa8b3',x+2,-5,3,3);f('o',x+7,-2,3,4)}
+ else{const en=m==='marteau_a_energie',c=en?'#4a5560':'#8c99a4';f('o',x-1,-10,13,20);f(c,x,-9,11,18);f(en?'#5ff0e0':'#c9d3da',x,-9,11,3);f(en?'#5ff0e0':'#c9d3da',x,6,11,3);if(en)f('#5ff0e0',x+4,-3,3,6);if(k>.7&&en){X.globalAlpha=.5*(1-k);X.strokeStyle='#5ff0e0';X.lineWidth=3;X.beginPath();X.arc(x+5,0,20,0,7);X.stroke()}}
+ X.restore()}
 // massue : coup en arc de 180° devant Gron Gron
-function swingDraw(h,dt){const s=h.swing;if(!s)return;s.t-=1/60;if(s.t<=0){h.swing=null;return}const k=1-s.t/(s.d||.25),a=s.ang-1.57+k*3.14,f=(c,x,y,w,hh)=>{X.fillStyle=P[c];X.fillRect(x,y,w,hh)};
+function swingDraw(h,dt){const s=h.swing;if(!s)return;s.t-=1/60;if(s.t<=0){h.swing=null;return}const k=1-s.t/(s.d||.25),A=(s.A||180)*Math.PI/180,a=s.kind==='tronconneuse'?s.ang:s.ang-A/2+k*A,f=(c,x,y,w,hh)=>{X.fillStyle=P[c]||c;X.fillRect(x,y,w,hh)};
+ if(MW[s.kind]&&!FORME0.includes(s.kind)){contactDraw(h,s,k,a,A,f);return}
  X.save();X.translate(h.x|0,h.y-10|0);X.globalAlpha=.35*(1-k);X.strokeStyle=P.w;X.lineWidth=3;X.beginPath();X.arc(0,0,(s.R||MASSUE_R)-6,s.ang-1.57,a);X.stroke();X.globalAlpha=1;
  X.rotate(a);f('o',4,-2,20,4);f('t',5,-1,18,2);const kd=s.kind;
  if(kd==='baton'){X.restore();return}

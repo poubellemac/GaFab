@@ -1,5 +1,5 @@
 const cv=document.getElementById('c'),X=cv.getContext('2d');X.imageSmoothingEnabled=false;
-const W=384,H=288,VER='v12.7';
+const W=384,H=288,VER='v13.2';
 const FL={x0:32,x1:352,y0:66,y1:256};// zone où l'on marche
 const DOOR={x0:168,x1:216};
 // ---------- palettes ----------
@@ -99,7 +99,7 @@ function room(kind){// open : passage ouvert en haut ; ufo : OVNI écrasé au lo
  return roomCache[key]=o}
 // ---------- état ----------
 const keys={},lastTap={};let mouse={x:192,y:160,in:false},btnL=false,btnR=false;
-let hearts=1,stageIn=null,prMelee=null,rollOpt=localStorage.getItem('gg_roll')==='1',timerOpt=localStorage.getItem('gg_timer')==='1';
+let hearts=1,stageIn=null,prMelee=null,armure=0,rollOpt=localStorage.getItem('gg_roll')==='1',timerOpt=localStorage.getItem('gg_timer')==='1';
 let S={},state='title',T=0,shake=0,caption='',capT=0,coins=0,hasSpear=false;
 const DIRS={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 const KEYDIR={z:'up',w:'up',arrowup:'up',s:'down',arrowdown:'down',q:'left',a:'left',arrowleft:'left',d:'right',arrowright:'right'};
@@ -127,12 +127,12 @@ function click(){if(SCREENS[state]&&SCREENS[state].click){SCREENS[state].click()
  else if(state==='dead'&&T>.8){restartStage()}
  else if(state==='ready'&&T>1.5){chapterDone()}
  else if(state==='end'&&T>1){state='title';T=0}}
-function restartStage(){if(stageIn){coins=stageIn.coins;hearts=stageIn.hearts;stats.coins=stageIn.sc}if(S.map){C1.restart();return}const n=S.stageN||1;if(n===2)st2.start();else if(n===3)st3.start();else if(n===4)st4.start();else startStage(S.kind)}
+function restartStage(){if(stageIn){coins=stageIn.coins;hearts=stageIn.hearts;armure=0;stats.coins=stageIn.sc}if(S.map){C1.restart();return}const n=S.stageN||1;if(n===2)st2.start();else if(n===3)st3.start();else if(n===4)st4.start();else startStage(S.kind)}
 document.getElementById('skip').onclick=()=>startChapter(0);
 document.getElementById('ch1').onclick=()=>startChapter(1);
 document.getElementById('ch2').onclick=()=>startChapter(2);
 document.getElementById('tree').onclick=()=>{state='tree';T=0;caption='';ouvrirArbre()};
-document.getElementById('reset').onclick=()=>{if(confirm('Remettre les pièces, l\'arbre et les records à zéro ?')){coins=0;bought.clear();equip=['pierre','lance'];mel=null;saveGame();try{localStorage.removeItem('gg_best')}catch(e){}}};
+document.getElementById('reset').onclick=()=>{if(confirm('Remettre les pièces, l\'arbre et les records à zéro ?')){coins=0;bought.clear();equip=['pierre','lance'];mel=loin=lan=feu=brs=null;saveGame();try{localStorage.removeItem('gg_best')}catch(e){}}};
 document.getElementById('prog').onclick=()=>{state='prog';T=0;caption=''};
 const rollBtn=document.getElementById('roll'),timerBtn=document.getElementById('timer');
 rollBtn.onclick=()=>{rollOpt=!rollOpt;localStorage.setItem('gg_roll',rollOpt?1:0);rollBtn.textContent='Roulade (test) : '+(rollOpt?'oui':'non')};
@@ -163,18 +163,18 @@ function pushOut(o,r){for(const k of S.rocks){const dx=o.x-k.x,dy=o.y-k.y,d=Math
 // ---------- chapitres, capacités, statistiques, sauvegarde ----------
 const CHAPTERS={},SCREENS={};let CH=null;
 let stats={coins:0,kills:0,deaths:0,secret:false,comp:false,t0:0,time:0};
-let bought=new Set(),equip=['pierre','lance'],mel=null;
-function loadGame(){try{const s=JSON.parse(localStorage.getItem('gg_save')||'{}');coins=s.coins||0;bought=new Set(s.bought||[]);if(Array.isArray(s.equip))equip=s.equip;mel=s.mel||null}catch(e){}}
-function saveGame(){try{localStorage.setItem('gg_save',JSON.stringify({coins,bought:[...bought],equip,mel}))}catch(e){}}
-function startChapter(id){CH=CHAPTERS[id];stats={coins:0,kills:0,deaths:0,secret:false,comp:false,t0:performance.now(),time:0};hearts=maxHearts();caption='';applySkin();CH.begin()}
+let bought=new Set(),equip=['pierre','lance'],mel=null,loin=null,lan=null,feu=null,brs=null;
+function loadGame(){try{const s=JSON.parse(localStorage.getItem('gg_save')||'{}');coins=s.coins||0;bought=new Set(s.bought||[]);if(Array.isArray(s.equip))equip=s.equip;mel=s.mel||null;loin=s.loin||null;lan=s.lan||null;feu=s.feu||null;brs=s.brs||null}catch(e){}}
+function saveGame(){if(typeof AR!=='undefined'&&AR.on)return;try{localStorage.setItem('gg_save',JSON.stringify({coins,bought:[...bought],equip,mel,loin,lan,feu,brs}))}catch(e){}}
+function startChapter(id){CH=CHAPTERS[id];stats={coins:0,kills:0,deaths:0,secret:false,comp:false,t0:performance.now(),time:0};hearts=maxHearts();armure=0;caption='';applySkin();CH.begin()}
 function goNext(from){(CH.next[from]||CH.next.default)()}
-function chapterDone(){stats.time=(performance.now()-stats.t0)/1000;hearts=maxHearts();saveBest();saveGame();state='stats';T=0;caption=''}
+function chapterDone(){stats.time=(performance.now()-stats.t0)/1000;hearts=maxHearts();armure=0;saveBest();saveGame();state='stats';T=0;caption=''}
 // ---------- monnaie : tout est compté en bronze ; 10 bronze = 1 argent, 10 argent = 1 or ----------
 function monnaie(n){n=Math.max(0,Math.round(n));const L=[[n/100|0,'coinOr','or'],[(n/10|0)%10,'coinArg','argent'],[n%10,'coin','bronze']].filter(p=>p[0]);return L.length?L:[[0,'coin','bronze']]}
 const prixTxt=n=>monnaie(n).map(p=>p[0]+' '+p[2]).join(', ');
 // dessine une somme avec ses pièces ; align 'left' ou 'center'. Rend la largeur.
 function drawCoins(n,x,y,c='w',align='left'){const L=monnaie(n),w=L.reduce((s,p)=>s+10+String(p[0]).length*8+3,-3);if(align==='center')x-=w/2;for(const[q,k]of L){X.drawImage(SPR[k][0],x|0,y-1);txt(String(q),(x|0)+10,y,c,8,'left');x+=13+String(q).length*8}return w}
-function gainCoin(){coins++;stats.coins++}
+function gainCoin(v=1){coins+=v;stats.coins+=v}// v : bronze 1, argent 10, or 100
 function kill(id){stats.kills++;if(id)try{window.GGB&&GGB.tue(id)}catch(e){}}
 function seen(id){try{window.GGB&&GGB.vu(id)}catch(e){}}
 // réglage d'un ennemi lu dans le bestiaire (bestiaire/donnees.js), avec une valeur par défaut si le fichier manque
@@ -189,11 +189,11 @@ function BP(id,k,d){try{if(window.GGB&&GGB.p){const v=GGB.p(id,k);if(v!==undefin
 // 1 cœur au départ, +1 par achat dans l'arbre (100 pièces), +1 au stage secret du chapitre 1 ; 3 au maximum
 const maxHearts=()=>Math.min(3,1+['coeur1','coeur2','coeurS'].filter(b=>bought.has(b)).length);
 // début de stage : on note les pièces et les cœurs ; à la mort, on revient à ces valeurs
-function enterStage(){stageIn={coins,hearts,sc:stats.coins};if(S)S.inv=0;saveGame()}
-function hurtHero(d=1){const h=S.hero;if(state!=='play'||!h||S.inv>0)return;if(h.roll>0&&can('rimm'))return;hearts-=d;if(hearts<=0){hearts=0;die();return}S.inv=1.2;shake=.2;beep(220,.25,'square',.06,90);puff(h.x,h.y-8,'B',6);say('Aïe ! Il reste '+hearts+' cœur'+(hearts>1?'s':'')+'.',1.2)}
+function enterStage(){stageIn={coins,hearts,armure,sc:stats.coins};if(S)S.inv=0;saveGame()}
+function hurtHero(d=1){const h=S.hero;if(state!=='play'||!h||S.inv>0)return;if(h.roll>0&&can('rimm'))return;if(armure>0){const a=Math.min(armure,d);armure-=a;d-=a;if(d<=0){S.inv=1.2;shake=.15;beep(320,.2,'square',.06,140);puff(h.x,h.y-8,'c',8);say(armure?'L\'armure tient encore : '+armure+' cœur bleu.':'L\'armure a cassé, mais elle a pris le coup !',2);return}}hearts-=d;if(hearts<=0){hearts=0;die();return}S.inv=1.2;shake=.2;beep(220,.25,'square',.06,90);puff(h.x,h.y-8,'B',6);say('Aïe ! Il reste '+hearts+' cœur'+(hearts>1?'s':'')+'.',1.2)}
 function heartAt(x,y,full){const c=full?P.B:P.u;X.fillStyle=P.o;X.fillRect(x,y+1,7,3);X.fillRect(x+1,y,2,6);X.fillRect(x+4,y,2,6);X.fillRect(x+2,y+5,3,2);
  X.fillStyle=c;X.fillRect(x+1,y+1,2,3);X.fillRect(x+4,y+1,2,3);X.fillRect(x+2,y+3,3,2);X.fillRect(x+3,y+5,1,1);if(full){X.fillStyle=P.w;X.fillRect(x+1,y+1,1,1)}}
-function drawHearts(xr){const n=maxHearts();for(let i=0;i<n;i++)heartAt(xr-(n-i)*9,2,i<hearts)}
+function drawHearts(xr){const n=maxHearts();for(let i=0;i<n;i++)heartAt(xr-(n-i)*9,2,i<hearts);for(let i=0;i<armure;i++)armureCoeur(xr-(n+i+1)*9,2)}
 // ---------- records par chapitre (gardés dans le navigateur) ----------
 const OBJ={0:[['time','Finir en moins de 5 min',s=>s.time<=300],['coins','Ramasser 25 pièces',s=>s.coins>=25],['secret','Trouver le passage secret',s=>s.secret],['anach','Anachronie : arme d\'une autre époque',s=>false]],
  1:[['time','Finir en moins de 12 min',s=>s.time<=720],['coins','Ramasser 60 pièces',s=>s.coins>=60],['secret','Trouver le stage secret',s=>s.secret],['comp','Trouver le compagnon',s=>s.comp],['anach','Anachronie : arme d\'une autre époque',s=>false]]};
@@ -211,7 +211,15 @@ const nb=L=>L.filter(b=>can(b)).length;
 const maxStones=()=>ARCS.includes(jetId())?quiver():Math.min(WP(jetId(),'nombre_max',4),WP(jetId(),'nombre',1)+nb(can('couteaux')?['k2','k3','k4']:['c2','c3','c4'])),stoneOk=()=>S.stones.length<maxStones();
 // ---------- réglages des armes : lus dans l'onglet Armes du bestiaire (BP('arme_…')), valeurs par défaut sinon ----------
 // [dégâts, portée (en GG = 24 px), vitesse (× 70 px/s), cadence (s)]
-const RW={caillou:[1,5.3,2.3,.35],couteaux:[3,7.2,2.3,.35],fronde:[4,8.5,3,.4],sarbacane:[4,9,4,.4],arc:[8,10,4,.45],arc_composite:[10,11.5,4.5,.4],arc_long_yumi:[13,15,5,.6],arbalete:[20,16,6,1]};
+const RW={caillou:[1,5.3,2.3,.35],couteaux:[3,7.2,2.3,.35],fronde:[4,8.5,3,.4],sarbacane:[4,9,4,.4],arc:[8,10,4,.45],arc_composite:[10,11.5,4.5,.4],arc_long_yumi:[13,15,5,.6],arbalete:[20,16,6,1],
+ boomerang:[8,7,3.4,.4],hache_de_jet:[10,6.5,3.6,.5],tomahawk:[13,9,4.2,.5],shuriken:[7,10,5,.4],disque_laser:[20,30,5.5,.5]};
+// armes de jet (S.jets) : nombre en l'air ; elles ont leur propre vol (jetStep)
+const JN={boomerang:1,hache_de_jet:2,tomahawk:2,shuriken:6,disque_laser:2};
+// armes de loin qu'on peut « prendre en main » dans l'arbre : achat -> fiche
+const LOIN={couteaux:'couteaux',fronde:'fronde',sarbacane:'sarbacane',arc:'arc',arc_comp:'arc_composite',arc_long:'arc_long_yumi',arbalete:'arbalete',boomerang:'boomerang',hache_de_jet:'hache_de_jet',tomahawk:'tomahawk',shuriken:'shuriken',disque_laser:'disque_laser'};
+const loinId=()=>loin&&can(loin)?LOIN[loin]||null:null;
+// arme de jet en main (chapitres seulement ; au prologue, Gron Gron garde ses cailloux, couteaux…)
+const jetMain=()=>{const l=loinId();return JN[l]&&CH&&CH.id?l:null};
 const MW={baton:[1,1.5,0,.36],massue:[3,1.5,0,.4],massue_dents:[5,1.5,0,.4],hache:[6,1.6,0,.3],marteau:[12,1.7,0,.45],
  poignard_en_os:[5,1.3,0,.22],poignard_de_bronze:[6,1.3,0,.2],epee_de_bronze:[12,1.8,0,.35],katana:[15,1.9,0,.28],
  epee_viking:[20,1.9,0,.4],epee_de_chevalier:[30,2.2,0,.5],taser:[32,1.5,0,.6],cyberattaque:[35,5,0,1.2],
@@ -226,8 +234,9 @@ const WK=['degats','portee','vitesse','cadence'];
 const wv=(T,id,i)=>WP(id,WK[i],T[id][i]);
 // arcs et arbalète : ils tirent les flèches du carquois (1 avec l'arc, puis q2 à q5). Carquois vide : Gron Gron reprend son arme de jet d'avant.
 const ARCS=['arc','arc_composite','arc_long_yumi','arbalete'];
-const arcId=()=>can('arbalete')?'arbalete':can('arc_long')?'arc_long_yumi':can('arc_comp')?'arc_composite':can('arc')?'arc':null;
-const lanceurId=()=>can('sarbacane')?'sarbacane':can('fronde')?'fronde':can('couteaux')?'couteaux':'caillou';
+const arcId=()=>loinId()?(ARCS.includes(loinId())?loinId():null):can('arbalete')?'arbalete':can('arc_long')?'arc_long_yumi':can('arc_comp')?'arc_composite':can('arc')?'arc':null;
+const speciale=l=>!!(JN[l]||TIRS[l]);// arme de loin qui a son propre vol
+const lanceurId=()=>loinId()&&!speciale(loinId())&&!ARCS.includes(loinId())?loinId():can('sarbacane')?'sarbacane':can('fronde')?'fronde':can('couteaux')?'couteaux':'caillou';
 const rangedId=()=>arcId()||lanceurId();
 // arme des projectiles simples (S.stones) : dans les chapitres, les flèches sont à part (S.arrows) ; au prologue, elles reviennent toutes seules
 const jetId=()=>CH&&CH.id?lanceurId():rangedId();
@@ -236,7 +245,7 @@ const arrowsLeft=()=>quiver()-(S.arrows||[]).length-(S.pet&&S.pet.fl||0);
 // arme de contact portée : celle choisie dans l'arbre (« Prendre en main »), sinon la dernière achetée. Achat et fiche ont le même nom, sauf la massue à dents.
 const meleeAchat=a=>a==='dents'?'massue_dents':a!=='baton'&&MW[a]?a:null;
 const meleeId=()=>{if(mel&&can(mel)&&meleeAchat(mel))return meleeAchat(mel);let r='massue';for(const a of bought)if(meleeAchat(a)&&can(a))r=meleeAchat(a);return r};
-const lanceId=()=>can('propulseur')?'propulseur':'lance';
+const lanceId=()=>lan&&can(lan)&&LW[lan]?lan:lan&&can(lan)&&TIRS[lan]&&CH&&CH.id?lan:can('propulseur')?'propulseur':'lance';
 const spd=()=>70*(1+.01*nb(['v1','v2','v3','v4','v5'])),stoneRange=()=>wv(RW,jetId(),1)*24,stoneDmg=()=>wv(RW,jetId(),0),stoneCd=()=>wv(RW,jetId(),3),stoneSpd=()=>wv(RW,jetId(),2)*70,coinR=()=>can('aimant')?40:12;
 const lanceDmg=()=>wv(LW,lanceId(),0),lanceRange=()=>wv(LW,lanceId(),1)*24,lanceSpd=()=>wv(LW,lanceId(),2)*70;
 // ---------- stun dégâts : un ennemi touché est ralenti (réglage par ennemi dans le bestiaire ; 0 pour les boss) ----------
@@ -253,13 +262,13 @@ function drawArm(h,ox,oy,flip){if(!h.thr0)return;const k=(performance.now()-h.th
  const back=Math.cos(a)<0?-1:1,sw=(k<.35?-1.3*(k/.35):-1.3+1.7*((k-.35)/.65))*back;
  X.save();X.translate(ox,oy);X.rotate(a+sw);X.fillStyle=P.o;X.fillRect(0,-2,12,4);X.fillStyle=P.k;X.fillRect(1,-1,9,2);X.fillStyle=P.K;X.fillRect(9,-1,2,2);X.restore()}
 // ---------- ARMES DES CHAPITRES : 2 armes portées (clic gauche / clic droit), choisies dans l'arbre ----------
-const RNAME={caillou:'Cailloux',couteaux:'Couteaux',fronde:'Fronde',sarbacane:'Sarbacane',arc:'Arc',arc_composite:'Arc comp.',arc_long_yumi:'Arc long',arbalete:'Arbalète'},MNAME={massue:'Massue',massue_dents:'Massue dents',hache:'Hache polie',marteau:'Marteau',
+const RNAME={caillou:'Cailloux',couteaux:'Couteaux',fronde:'Fronde',sarbacane:'Sarbacane',arc:'Arc',arc_composite:'Arc comp.',arc_long_yumi:'Arc long',arbalete:'Arbalète',boomerang:'Boomerang',hache_de_jet:'Hache jet',tomahawk:'Tomahawk',shuriken:'Shuriken',disque_laser:'Disque'},MNAME={massue:'Massue',massue_dents:'Massue dents',hache:'Hache polie',marteau:'Marteau',
  poignard_en_os:'Poign. os',poignard_de_bronze:'Poign. brz',epee_de_bronze:'Épée brz.',katana:'Katana',epee_viking:'Ép. viking',
  epee_de_chevalier:'Épée chev.',taser:'Taser',cyberattaque:'Cyberatt.',canon_a_micro_ondes:'Micro-onde',arme_sonique:'Sonique',
  lame_laser:'Lame laser',os_et_dents_de_dinos:'Gourdin os',masse_d_armes:'Masse',fleau_d_armes:'Fléau',fouet:'Fouet',
  fouet_electrique:'Fouet él.',hache_de_guerre:'H. guerre',tronconneuse:'Tronçonn.',marteau_de_guerre:'Mart. gu.',marteau_a_energie:'Mart. én.'};
-const WNAME={pierre:()=>RNAME[rangedId()],lance:()=>can('propulseur')?'Lance+prop.':'Lance',massue:()=>MNAME[meleeId()],null:()=>'-'};
-const owns=w=>w==='pierre'||bought.has(w);
+const WNAME={pierre:()=>RNAME[speciale(loinId())?loinId():rangedId()],lance:()=>{const l=lanceId();return TIRS[l]?TIRS[l].n:JAVELOTS[l]?JAVELOTS[l][4]:l==='propulseur'?'Lance+prop.':'Lance'},feu:()=>feuId()?TIRS[feuId()].n:'Explosif',bras:()=>TIRS[brasId()].n,massue:()=>MNAME[meleeId()],null:()=>'-'};
+const owns=w=>w==='pierre'||(w==='feu'?!!feuId():w==='bras'?prologueReplay():bought.has(w));
 function slotW(i){const w=equip[i];if(owns(w))return w;if(!i)return 'pierre';return owns('lance')&&equip[0]!=='lance'?'lance':owns('massue')&&equip[0]!=='massue'?'massue':null}
 // visée : vers la souris (360°) si l'évolution est achetée, sinon 4 directions
 function aimDir(h){let dx=mouse.x-h.x,dy=mouse.y-(h.y-10),dl=Math.hypot(dx,dy);if(dl<4){[dx,dy]=DIRS[h.face];dl=1}let fx=dx/dl,fy=dy/dl;if(!can('tir360'))[fx,fy]=DIRS[dir4(fx,fy)];h.face=dir4(fx,fy);return[fx,fy]}
@@ -271,8 +280,12 @@ const ONDES={cyberattaque:'3',canon_a_micro_ondes:'#ff8a3c',arme_sonique:'#8fd8f
 function meleeSon(m){if(m==='tronconneuse')beep(95+Math.random()*25,.11,'sawtooth',.035,80);else if(m==='lame_laser')beep(320,.16,'sawtooth',.03,140);else if(ONDES[m])beep(m==='arme_sonique'?90:700,.3,'sine',.07,m==='arme_sonique'?400:200);
  else if(m==='taser'||m==='fouet_electrique')beep(1400,.09,'square',.03,500);else if(m==='fouet')beep(1100,.07,'square',.04,150);else beep(/marteau|masse|fleau/.test(m)?140:/poignard|katana|epee/.test(m)?420:200,.12,'triangle',.06,80)}
 function chFire(h,targets,hit){if(h.cd>0||(h.roll>0&&!can('rtir'))||S.noShoot)return;if(S.spearInHand===undefined)S.spearInHand=true;
- for(let i=0;i<2;i++){if(!(i?btnR:btnL))continue;const w=slotW(i);if(!w||(w==='lance'&&!S.spearInHand))continue;const[fx,fy]=aimDir(h),ang=Math.atan2(fy,fx);h.thr0=performance.now();h.tang=ang;
-  const arc=w==='pierre'&&arcId();
+ for(let i=0;i<2;i++){if(!(i?btnR:btnL))continue;const w=slotW(i);if(!w)continue;const tr=tirId(w);if(w==='lance'&&!tr&&!S.spearInHand)continue;const[fx,fy]=aimDir(h),ang=Math.atan2(fy,fx);h.thr0=performance.now();h.tang=ang;
+  const arc=w==='pierre'&&arcId(),jm=w==='pierre'&&jetMain();
+  if(tr){if(tirer(h,tr,fx,fy,ang))return;continue}
+  if(jm){S.jets=S.jets||[];if(S.jets.length>=WP(jm,'nombre',JN[jm]))continue;const v=wv(RW,jm,2)*70,nv=jm==='shuriken'?3:1;
+   for(let j=0;j<nv;j++){const a=ang+(j-(nv-1)/2)*.22;S.jets.push({x:h.x+fx*8,y:h.y-6+fy*6,vx:Math.cos(a)*v,vy:Math.sin(a)*v,dist:0,b:0,rot:a,k:jm,hits:new Set()})}
+   h.cd=wv(RW,jm,3);if(!h.air)h.stop=can('marche')?0:.2;if(jm==='disque_laser')beep(900,.15,'sawtooth',.03,300);else beep(jm==='shuriken'?1200:450,.1,'triangle',.05,jm==='shuriken'?700:250);return}
   if(arc&&arrowsLeft()>0){const v=wv(RW,arc,2)*70;(S.arrows=S.arrows||[]).push({x:h.x+fx*8,y:h.y-6+fy*6,vx:fx*v,vy:fy*v,dist:0,fly:true,ang,k:arc});h.cd=wv(RW,arc,3);if(!h.air)h.stop=can('marche')?0:.2;beep(arc==='arbalete'?220:500,.08,'triangle',.06,arc==='arbalete'?90:900)}
   else if(w==='pierre'){if(!stoneOk())continue;const v=stoneSpd();const k=jetId(),nv=k==='fronde'?1+(can('f2')?1:0)+(can('f3')?1:0):1;for(let j=0;j<nv;j++){const a=ang+(j-(nv-1)/2)*.2;S.stones.push({x:h.x+fx*8,y:h.y-4+fy*6,z:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v,dist:0,b:0,k})}/* fronde 2 et 3 : 2 ou 3 pierres d'un coup, en éventail */h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
   else if(w==='lance'){S.spearInHand=false;const v=lanceSpd();S.spearObj={x:h.x,y:h.y-8,vx:fx*v,vy:fy*v,dist:0,fly:true,ang};h.cd=wv(LW,lanceId(),3);if(!h.air)h.stop=can('marche')?0:.3;beep(300,.2,'sawtooth',.05,900)}
@@ -282,9 +295,9 @@ function chFire(h,targets,hit){if(h.cd>0||(h.roll>0&&!can('rtir'))||S.noShoot)re
    coupArme=null;const rr=WP(m,'etourdi_rayon',ME[m]?ME[m][1]:0)*24;if(hitL.length&&rr>0&&WP(m,'etourdi',ME[m]?1:0)>0){shake=.25;for(const e of targets()){const b=e.ref||e;if(Math.hypot(e.x-h.x,e.y-h.y)<rr+e.r&&BP(b.id,'stun',b.boss?0:50)>0)etourdir(b,m)}}}
   return}}
 // lance-javelot : portée 1/2 salle, se plante, se ramasse en passant dessus
-function spearStep(dt,h,targets,hit){arrowStep(dt,h,targets,hit);poisonStep(dt,hit);const sp=S.spearObj;if(!sp)return;
+function spearStep(dt,h,targets,hit){arrowStep(dt,h,targets,hit);jetStep(dt,h,targets,hit);tirsStep(dt,h,targets,hit);poisonStep(dt,hit);const sp=S.spearObj;if(!sp)return;
  if(sp.fly){sp.x+=sp.vx*dt;sp.y+=sp.vy*dt;sp.dist+=Math.hypot(sp.vx,sp.vy)*dt;let stop=sp.dist>=lanceRange()||sp.x<FL.x0-4||sp.x>FL.x1+4||sp.y<FL.y0-6||sp.y>FL.y1+4;
-  for(const e of targets())if(Math.hypot(e.x-sp.x,e.y-(e.cy||6)-sp.y)<e.r+4){const v=Math.hypot(sp.vx,sp.vy)||1;coupArme=lanceId();hit(e,lanceDmg(),sp.vx/v,sp.vy/v);coupArme=null;stop=true;const b=e.ref||e;if(b.big&&b.hp>0){sp.fly=false;sp.stuck=b;sp.ox=sp.x-b.x;sp.oy=sp.y-b.y;beep(140,.1,'square',.05);return}break}
+  for(const e of targets())if(Math.hypot(e.x-sp.x,e.y-(e.cy||6)-sp.y)<e.r+4){const v=Math.hypot(sp.vx,sp.vy)||1;coupArme=lanceId();if(lanceId()==='lance_a_feu')feuDe(e,'lance_a_feu');hit(e,lanceDmg(),sp.vx/v,sp.vy/v);coupArme=null;stop=true;const b=e.ref||e;if(b.big&&b.hp>0){sp.fly=false;sp.stuck=b;sp.ox=sp.x-b.x;sp.oy=sp.y-b.y;beep(140,.1,'square',.05);return}break}
   if(stop){sp.fly=false;sp.x=clamp(sp.x,FL.x0,FL.x1);sp.y=clamp(sp.y,FL.y0,FL.y1);puff(sp.x,sp.y,'j',5);beep(140,.1,'square',.05)}}
  else if(sp.stuck){const b=sp.stuck;if(b.hp>0&&!b.gone){sp.x=b.x+sp.ox;sp.y=b.y+sp.oy}else{sp.stuck=null;sp.x=clamp(b.x,FL.x0,FL.x1);sp.y=clamp(b.y+4,FL.y0,FL.y1);say('La lance est tombée : va la ramasser.',1.5)}}
  else{pushOut(sp,8);if(Math.hypot(sp.x-h.x,sp.y-h.y)<14){S.spearObj=null;S.spearInHand=true;beep(600,.08,'square',.05)}}}
@@ -297,13 +310,37 @@ function arrowStep(dt,h,targets,hit){if(!S.arrows)return;const sol=(a,x,y)=>{a.f
   else if(a.stuck){const b=a.stuck;if(b.hp>0&&(b===S.boss||S.en.includes(b))){a.x=b.x+a.ox;a.y=b.y+a.oy}else sol(a,b.x+Math.random()*16-8,b.y+4)}
   else{pushOut(a,8);if(Math.hypot(a.x-h.x,a.y-h.y)<14){a.got=1;beep(700,.06,'square',.04)}}}
  S.arrows=S.arrows.filter(a=>!a.got)}
+// armes de jet : le boomerang revient, la hache repousse, le tomahawk traverse, le disque rebondit et traverse
+const TRAVERSE=['boomerang','tomahawk','disque_laser'],REBONDS=4;
+function jetStep(dt,h,targets,hit){if(!S.jets)return;const x0=FL.x0-6,x1=FL.x1+6,y0=FL.y0-8,y1=FL.y1+6;
+ for(const j of S.jets){const sp=wv(RW,j.k,2)*70,boom=j.k==='boomerang',disque=j.k==='disque_laser';j.rot+=dt*(disque||j.k==='shuriken'?22:15)*(j.vx<0?-1:1);
+  if(j.ret){const dx=h.x-j.x,dy=h.y-6-j.y,d=Math.hypot(dx,dy)||1;if(d<12){j.dead=1;beep(700,.05,'square',.03);continue}j.vx=dx/d*sp;j.vy=dy/d*sp}
+  j.x+=j.vx*dt;j.y+=j.vy*dt;j.dist+=sp*dt;
+  if(!j.ret){let mur=false;const retour=()=>{j.ret=true;j.hits.clear()};
+   if(j.x<x0||j.x>x1){j.vx=-j.vx;j.x=clamp(j.x,x0,x1);mur=true}if(j.y<y0||j.y>y1){j.vy=-j.vy;j.y=clamp(j.y,y0,y1);mur=true}
+   for(const k of S.rocks||[]){const dx=j.x-k.x,dy=j.y-k.y,d=Math.hypot(dx,dy)||1;if(d<k.r+3){const nx=dx/d,ny=dy/d,dp=j.vx*nx+j.vy*ny;if(dp<0){j.vx-=2*dp*nx;j.vy-=2*dp*ny}j.x=k.x+nx*(k.r+3);j.y=k.y+ny*(k.r+3);mur=true}}
+   if(mur){beep(900,.03,'square',.02);if(boom)retour();else if(disque&&j.b<REBONDS){j.b++;j.hits.clear()}else{j.dead=1;puff(j.x,j.y,'r',4);continue}}
+   if(j.dist>=wv(RW,j.k,1)*24){if(boom&&!j.ret)retour();else if(!boom){j.dead=1;puff(j.x,j.y,'j',3);continue}}}
+  for(const e of targets()){const b=e.ref||e;if(b.hp<=0||j.hits.has(b)||Math.hypot(e.x-j.x,e.y-(e.cy||6)-j.y)>=e.r+5)continue;j.hits.add(b);const fx=j.vx/sp,fy=j.vy/sp;coupArme=j.k;hit(e,wv(RW,j.k,0),fx,fy);coupArme=null;
+   if(j.k==='hache_de_jet'&&!b.big&&!b.boss){b.x=clamp(b.x+fx*16,FL.x0,FL.x1);b.y=clamp(b.y+fy*16,FL.y0,FL.y1)}
+   if(!TRAVERSE.includes(j.k)){j.dead=1;break}}}
+ S.jets=S.jets.filter(j=>!j.dead)}
+function jetsDraw(){for(const j of S.jets||[]){const f=(c,x,y,w,h)=>{X.fillStyle=P[c]||c;X.fillRect(x,y,w,h)},poly=(c,pts)=>{X.beginPath();pts.forEach(q=>X.lineTo(q[0],q[1]));X.closePath();X.lineJoin='round';X.lineWidth=2;X.strokeStyle=P.o;X.stroke();X.fillStyle=c;X.fill()};shadow(j.x,j.y+9,10,.25);
+  if(j.k==='disque_laser'){const v=Math.hypot(j.vx,j.vy)||1;X.globalAlpha=.3;X.strokeStyle='#4ff0ff';X.lineWidth=4;X.beginPath();X.moveTo(j.x,j.y);X.lineTo(j.x-j.vx/v*16,j.y-j.vy/v*16);X.stroke();X.globalAlpha=1}
+  X.save();X.translate(j.x|0,j.y|0);X.rotate(j.rot);
+  if(j.k==='boomerang'){f('o',-3,-3,13,6);f('o',-3,-3,6,13);f('#d98b3a',-2,-2,11,4);f('#d98b3a',-2,-2,4,11);f('#fff1c9',6,-2,2,4);f('#fff1c9',-2,6,4,2)}
+  else if(j.k==='hache_de_jet'){f('o',-10,-2,18,4);f('#9a6233',-9,-1,16,2);poly('#9aa8b3',[[2,-2],[7,-2],[10,8],[-1,8]]);f('w',1,6,7,1)}
+  else if(j.k==='tomahawk'){f('o',-11,-2,20,4);f('#9a6233',-10,-1,18,2);f('#d8402f',-11,-1,2,4);f('#ffd34d',-9,2,2,3);poly('#cfd8df',[[3,-2],[7,-2],[11,9],[2,8]]);poly('#cfd8df',[[4,-2],[7,-2],[5,-7]]);f('w',4,6,5,1)}
+  else if(j.k==='shuriken'){poly('#c9d3da',[[9,0],[3,3],[0,9],[-3,3],[-9,0],[-3,-3],[0,-9],[3,-3]]);f('o',-1,-1,3,3)}
+  else{X.fillStyle=P.o;X.beginPath();X.arc(0,0,8,0,7);X.fill();X.fillStyle='#4ff0ff';X.beginPath();X.arc(0,0,7,0,7);X.fill();X.fillStyle='#143a46';X.beginPath();X.arc(0,0,4,0,7);X.fill();f('w',-1,-7,2,3);f('w',-1,4,2,3)}
+  X.restore()}}
 // poison de la sarbacane : des dégâts chaque seconde pendant quelques secondes
 function poisonStep(dt,hit){for(const e of [...S.en,...(S.boss?[S.boss]:[])])if(e.psn>0&&e.hp>0){e.psn-=dt;e.psnC-=dt;if(e.psnC<=0||e.psn<=0){e.psnC=1;puff(e.x,e.y-(e.cy||6)-4,'3',5);coupArme='poison';hit(e,WP('sarbacane','poison',1),0,0);coupArme=null}}}
 function arrowShape(k){const f=(c,x,y,w,h)=>{X.fillStyle=P[c];X.fillRect(x,y,w,h)},L=k==='arbalete'||k==='hud'?9:13;f(k==='hud'?'w':'t',4-L,-1,L,1);f('o',4,-2,4,4);f('u',4,-1,3,2);f('w',7,-1,1,1);f('B',3-L,-3,3,2);f('B',3-L,1,3,2)}
 function arrowsDraw(){for(const a of S.arrows||[]){const sol=!a.fly&&!a.stuck;X.save();X.translate(a.x|0,a.y|0);if(sol){X.globalAlpha=.3;X.fillStyle='#000';X.fillRect(-6,1,12,2);X.globalAlpha=1;X.translate(0,-5);X.rotate(1.2)}else X.rotate(a.ang);arrowShape(a.k);X.restore();
  if(sol&&(T*3|0)%2){X.fillStyle=P.w;X.fillRect(a.x+3|0,a.y-14|0,1,1)}}}
-function spearDraw(){arrowsDraw();const sp=S.spearObj;if(!sp)return;X.save();X.translate(sp.x|0,sp.y|0);X.rotate(sp.ang);
- if(sp.fly)weapon(-20,20,true);else{X.globalAlpha=.3;X.fillStyle='#000';X.fillRect(-16,2,24,2);X.globalAlpha=1;X.rotate(-.9*Math.sign(Math.cos(sp.ang)||1));weapon(-22,18,true)}X.restore();
+function spearDraw(){arrowsDraw();jetsDraw();tirsDraw();ptirsDraw();const sp=S.spearObj;if(!sp)return;X.save();X.translate(sp.x|0,sp.y|0);X.rotate(sp.ang);
+ if(sp.fly)javelotDraw(-20,20);else{X.globalAlpha=.3;X.fillStyle='#000';X.fillRect(-16,2,24,2);X.globalAlpha=1;X.rotate(-.9*Math.sign(Math.cos(sp.ang)||1));javelotDraw(-22,18)}X.restore();
  if(!sp.fly&&(T*3|0)%2){X.fillStyle=P.w;X.fillRect(sp.x+3|0,sp.y-14|0,1,1)}}
 // prologue : coup de bâton (1 dégât) puis de massue (3 dégâts), clic droit, arc de 180°
 function meleeHit(h,targets,hit,dmg,kind){const[fx,fy]=aimDir(h),ang=Math.atan2(fy,fx);const w=kind==='baton'?'baton':'massue',R=wv(MW,w,1)*24;h.swing={t:.2,d:.2,ang,kind,R};h.cd=wv(MW,w,3);h.thr0=performance.now();h.tang=ang;if(!h.air)h.stop=.2;beep(200,.12,'triangle',.06,80);
@@ -347,9 +384,9 @@ function stoneDraw(s,yo){const k=s.k||rangedId(),f=(c,x,y,w,h)=>{X.fillStyle=P[c
   else{f('t',-9,-1,15,1);f('o',6,-2,4,4);f('u',6,-1,3,2);f('w',9,-1,1,1);f('B',-10,-3,3,2);f('B',-10,1,3,2)}X.restore();return}
  if(k==='fronde'){f('o',s.x-3|0,s.y-yo-3|0,6,6);f('u',s.x-2|0,s.y-yo-2|0,4,4);f('w',s.x-2|0,s.y-yo-2|0,1,1);return}
  X.fillStyle=P.o;X.fillRect(s.x-2|0,s.y-yo-2|0,4,4);X.fillStyle=P.r;X.fillRect(s.x-1|0,s.y-yo-1|0,2,2)}
-function chHud(t){txt(t,4,2,'3',8,'left');if(S.noShoot){txt('Pas de tir ici !',W/2,2,'w',8);drawCoins(coins,246,2);drawHearts(W-34);return}const s=n=>WNAME[slotW(n)]()+(slotW(n)==='lance'&&S.spearInHand===false?'(sol)':'');txt('G:'+s(0)+' D:'+s(1),56,2,'w',8,'left');drawCoins(coins,246,2);drawHearts(W-34);quiverHud()}
+function chHud(t){txt(t,4,2,'3',8,'left');if(S.noShoot){txt('Pas de tir ici !',W/2,2,'w',8);drawCoins(coins,246,2);drawHearts(W-34);return}const s=n=>WNAME[slotW(n)]()+(slotW(n)==='lance'&&!tirId('lance')&&S.spearInHand===false?'(sol)':'');txt('G:'+s(0)+' D:'+s(1),56,2,'w',8,'left');drawCoins(coins,246,2);drawHearts(W-34);quiverHud();rechargeHud()}
 // carquois : une petite flèche par place, grise si elle est dehors
-function quiverHud(){if(!arcId()||![slotW(0),slotW(1)].includes('pierre'))return;const n=quiver(),l=arrowsLeft();X.fillStyle=P['0'];X.fillRect(0,11,n*18+7,13);for(let i=0;i<n;i++){X.save();X.translate(16+i*18,18);X.globalAlpha=i<l?1:.25;arrowShape('hud');X.restore()}}
+function quiverHud(){if(!arcId()||speciale(loinId())||![slotW(0),slotW(1)].includes('pierre'))return;const n=quiver(),l=arrowsLeft();X.fillStyle=P['0'];X.fillRect(0,11,n*18+7,13);for(let i=0;i<n;i++){X.save();X.translate(16+i*18,18);X.globalAlpha=i<l?1:.25;arrowShape('hud');X.restore()}}
 function weaponHud(){return CH&&CH.id?WNAME[slotW(0)]()+' / '+WNAME[slotW(1)]()+(slotW(0)==='lance'||slotW(1)==='lance'?(S.spearInHand===false?' (au sol)':''):''):null}
 // couleurs des créatures selon le chapitre (même dessin, autres couleurs)
 const SPR0={},SKC={};

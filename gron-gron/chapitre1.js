@@ -29,12 +29,16 @@ const ROOMS2={
  M3:{n:'Le mammouth blanc',k:'BOSS2',ex:{L:'G3',R:'D3',D:'M2',U:'END'}},
  D3:{n:'Le rhinocéros',k:'RHINO',ex:{D:'D2',L:'M3'}},
  GG3:{n:'La grotte secrète',k:'SEC2',ex:{U:'M3'}}};
-const RM=id=>(C1.ch===2?ROOMS2:ROOMS)[id],K=id=>{const r=RM(id);return r&&r.k||id};
+const CARTE3={};// chapitre 3 : rempli par chapitre3.js (ROOMS3 = l'arène, dans ennemis.js)
+const CARTES={1:ROOMS,2:ROOMS2,3:CARTE3};
+// prises pour les autres chapitres : ennemis de départ d'une salle, dessin particulier d'un ennemi
+const SALLE_INIT={},DESSIN_ENNEMI={};
+const RM=id=>(C1.ch==='A'?ROOMS3:CARTES[C1.ch])[id],K=id=>{const r=RM(id);return r&&r.k||id};
 // type : [id bestiaire, rayon, hauteur du centre, PV, vitesse (GG), dégâts, gros ?]
 const ET={raptor:['raptor',6,6,3,.7,1],mammouth:['mammouth',20,16,20,.75,3,1],insecte:['insecte_geant',6,6,3,.5,1],tigre:['tigre_sabre',10,8,10,1.1,2],
  ours:['ours',13,12,10,1,2,1],trex:['trex',20,18,30,1,3,1],tortue:['tortue_geante',18,10,10,.5,3,1],chauve:['chauve_souris',4,10,1,.5,1],
  loup:['loup',7,6,3,.5,1],rhino:['rhinoceros',11,9,15,1,3,1],mblanc:['mammouth_blanc',26,20,40,.75,5,1]};
-function mk(type,x,y,o={}){const B=ET[type],id=B[0];const e={type,id,x,y,tx:x,ty:y,r:B[1],cy:B[2],hp:BP(id,'pv',B[3]),sp:Math.min(1,BP(id,'vitesse',B[4]))*GGS,dmg:BP(id,'degats',B[5]),big:!!B[6],flash:0,face:1,ai:'walk',aiT:1+Math.random(),emerge:0,ph:Math.random()*6,...o};e.max=e.hp;seen(id);return e}
+function mk(type,x,y,o={}){if(typeof EA!=='undefined'&&EA[type])return mkArme(type,x,y,o);const B=ET[type],id=B[0];const e={type,id,x,y,tx:x,ty:y,r:B[1],cy:B[2],hp:BP(id,'pv',B[3]),sp:Math.min(1,BP(id,'vitesse',B[4]))*GGS,dmg:BP(id,'degats',B[5]),big:!!B[6],flash:0,face:1,ai:'walk',aiT:1+Math.random(),emerge:0,ph:Math.random()*6,...o};e.max=e.hp;seen(id);return e}
 // ---------- dessins ----------
 function frames(n,f){return Array.from({length:n},(_,i)=>f(i))}
 function raptorFrames(){
@@ -79,7 +83,7 @@ function art(k){if(ART[k])return ART[k];const A={
   for(let i=1;i<6;i++){const y=f?2+i*.3:5-i*.5;dot(g,7-1-i,y,'a');dot(g,7+1+i,y,'a');if(i<5){dot(g,7-1-i,y+1,'b');dot(g,7+1+i,y+1,'b')}}return spr(outline(g))})
  };return ART[k]=A[k]()}
 // corps couché (assombri, sur le dos) et squelette
-function corpseDraw(c){const im=art(c.type)[c.type==='trex'?2:0];X.save();X.translate(c.x|0,c.y|0);X.scale(c.face<0?-1:1,-1);X.filter='brightness(.5) saturate(.5)';X.drawImage(im,-im.width/2|0,-im.height+6);X.filter='none';X.restore()}
+function corpseDraw(c){if(c.couche){const im=art(c.type)[0];X.save();X.translate(c.x|0,c.y|0);X.rotate(c.face<0?-Math.PI/2:Math.PI/2);X.filter='brightness(.6) saturate(.6)';X.drawImage(im,-13,-14);X.filter='none';X.restore();return}const im=art(c.type)[c.type==='trex'?2:0];X.save();X.translate(c.x|0,c.y|0);X.scale(c.face<0?-1:1,-1);X.filter='brightness(.5) saturate(.5)';X.drawImage(im,-im.width/2|0,-im.height+6);X.filter='none';X.restore()}
 function skelDraw(c){const w=art(c.type)[0].width*.8,x=c.x-w/2,y=c.y-6;X.fillStyle=P.o;X.fillRect(x-1|0,y-1|0,w+2|0,4);X.fillStyle=P.R;X.fillRect(x|0,y|0,w|0,2);
  for(let i=4;i<w*.7;i+=4){X.fillStyle=P.o;X.fillRect(x+i-1|0,y-6|0,3,14);X.fillStyle=P.w;X.fillRect(x+i|0,y-5|0,1,12)}
  const hx=c.face<0?x-6:x+w;X.fillStyle=P.o;X.fillRect(hx-1|0,y-5|0,10,10);X.fillStyle=P.w;X.fillRect(hx|0,y-4|0,8,8);X.fillStyle=P.o;X.fillRect(hx+2|0,y-2|0,2,2);X.fillRect(hx+5|0,y-2|0,2,2)}
@@ -114,7 +118,7 @@ function cliffTop(g){const r=rng(41);const f=(c,x,y,w=1,h=1)=>{g.fillStyle=P[c];
  f('o',0,56,W,2);for(let y=0;y<44;y++){const w=18-Math.max(0,y-30)*0;const ww=Math.sqrt(Math.max(0,1-((y-44)/40)**2))*20;f('0',192-ww,14+y,ww*2,1)}for(let x=0;x<W;x+=3)f(r()<.5?'v':'Q',x,57,2,2)}
 // voies 20 % plus étroites (19 px), bandes sûres plus larges (11 px)
 const LANES=[100,130,160,190,220],LANE_H=19;
-function bgFor(id){const ck=C1.ch+id;if(C1BG[ck])return C1BG[ck];if(C1.ch===2&&K(id)==='SEC2')return C1BG[ck]=caveRoom();if(C1.ch===2)return C1BG[ck]=winterize(bgFor1(id));return C1BG[ck]=bgFor1(id)}
+function bgFor(id){const ck=C1.ch+id;if(C1BG[ck])return C1BG[ck];if(C1.ch===3)return C1BG[ck]=fond3(id);if(C1.ch===2&&K(id)==='SEC2')return C1BG[ck]=caveRoom();if(C1.ch===2)return C1BG[ck]=winterize(bgFor1(id));return C1BG[ck]=bgFor1(id)}
 function bgFor1(id){if(K(id)==='GG3')return bellyRoom();if(K(id)==='D3')return caveRoom();
  const o=canvasOf(W,H),g=o.getContext('2d');g.drawImage(room('plain'),0,0);
  if(K(id)==='G2')g.drawImage(groundLayer('marais'),0,0);
@@ -147,12 +151,15 @@ function makeRocks(id){if(K(id)==='M2'||K(id)==='SEC2')return[];const R=CORNER.m
 function enterRoom(id,dir){C1.cur=id;C1.entry=dir;let rs=C1.rs[id];
  if(!rs)rs=C1.rs[id]={done:false,rocks:makeRocks(id),corpses:[],tree:0,paint:false,frog:null};else for(const c of rs.corpses)c.skel=true;
  buildRoom();enterStage();if(state!=='intro'){state='play';T=0}say(RM(id).n,2)}
-function heroAt(dir){const b={x:192,y:228,face:'up'};if(dir==='U')return{x:192,y:FL.y1-2,face:'up'};if(dir==='D')return{x:192,y:FL.y0+10,face:'down'};if(dir==='L')return{x:FL.x1-4,y:160,face:'left'};if(dir==='R')return{x:FL.x0+4,y:160,face:'right'};return b}
+function heroAt(dir){const b={x:192,y:228,face:'up'};if(dir==='P')return{...TROU3[C1.cur],face:'down'};if(dir==='U')return{x:192,y:FL.y1-2,face:'up'};if(dir==='D')return{x:192,y:FL.y0+10,face:'down'};if(dir==='L')return{x:FL.x1-4,y:160,face:'left'};if(dir==='R')return{x:FL.x0+4,y:160,face:'right'};return b}
 function buildRoom(){const id=C1.cur,rs=C1.rs[id],a=heroAt(C1.entry);
  S={map:1,room:id,hero:{x:a.x,y:a.y,z:0,vz:0,face:a.face,walk:0,cd:0,stop:0,roll:0,rcd:0,air:false,dbl:false,jvx:0,jvy:0},stones:[],shots:[],en:[],coinsOnFloor:[],parts:[],items:[],deco:[],
   rocks:rs.rocks.map(k=>({...k})),waves:[],wave:0,spawnT:1,killed:0,open:rs.done,spearInHand:true,spearObj:null,four:false,noJump:false,noShoot:false,mouth:null,anim:0};
  if(petOn())S.pet={x:a.x-18,y:a.y+4,carry:0,mode:'follow',face:1,t:null};
  const W3=(type,list)=>{S.waves=list;S.wtype=type};
+ if(SALLE_INIT[K(id)]&&!rs.done)SALLE_INIT[K(id)](rs);
+ if(C1.ch===3)passage3();
+ if(K(id)==='AR'&&!rs.done)salleArene();
  if(K(id)==='M1'&&!rs.done)W3('raptor',[2,3,4]);
  if(K(id)==='G2'&&!rs.done)W3('insecte',[2,4,4]);
  if(K(id)==='D3'&&!rs.done)W3('chauve',[3,5,5]);
@@ -176,30 +183,41 @@ function buildRoom(){const id=C1.cur,rs=C1.rs[id],a=heroAt(C1.entry);
   for(const c of rs.frog)S.coinsOnFloor.push({x:c.x,y:c.y,t:0,z:0,vz:0,perm:1,src:c})}
  if(K(id)==='G3'&&!petOn()&&C1.ch===1&&!rs.petGone)S.items.push({kind:'pet',x:PETSPOT.x,y:PETSPOT.y});
  for(const e of S.en)if(e.ai!=='enter'&&!e.emerge)e.calm=APP(e);// règle absolue : 1 s immobile et inoffensif à l'entrée
+ if(rs.arm)poseArmure();
  if(rs.done)S.open=true}
 // ---------- dégâts ----------
 function c1Targets(){const L=[];for(const e of S.en){if(e.emerge>0||e.ai==='enter')continue;if(e.type==='tortue'){if(e.hs!=='in'){const p=tortHead(e);L.push({x:p.x,y:p.y+6,r:7,cy:6,ref:e})}continue}L.push(e)}return L}
-function c1Hit(t,d,fx,fy,bounce){const e=t.ref||t;if(e.hp<=0)return;e.hp-=d;e.flash=.15;stun(e,e.id);if(!e.big){e.x+=fx*4;e.y+=fy*4}beep(e.hp>0?300:160,.08,'square',.05,60);puff(t.x,t.y-(t.cy||6),e.type==='chauve'?'b':'y',e.hp>0?4:12);
+function c1Hit(t,d,fx,fy,bounce){const e=t.ref||t;if(e.hp<=0||pare(e,fx,fy))return;if(e.encaisse){d=e.encaisse(e);if(!d)return}e.hp-=d;e.flash=.15;stun(e,e.id);if(!e.big){e.x+=fx*4;e.y+=fy*4}beep(e.hp>0?300:160,.08,'square',.05,60);puff(t.x,t.y-(t.cy||6),e.type==='chauve'?'b':'y',e.hp>0?4:12);
  if(bounce){S.coinsOnFloor.push({x:e.x+8,y:e.y,t:0,vz:80,z:0});say('Touché par rebond : pièce bonus !',1.5)}
  if(e.hp<=0)c1Die(e)}
-function c1Die(e){kill(e.id);e.gone=1;S.en.splice(S.en.indexOf(e),1);S.killed++;const n=BP(e.id,'pieces',e.big?3:1)*(C1.ch+1);for(let i=0;i<n;i++)S.coinsOnFloor.push({x:e.x+(Math.random()*16-8)*(n>1),y:e.y+(Math.random()*10-5)*(n>1),t:0,vz:60+Math.random()*40,z:0});
- const rs=C1.rs[C1.cur];if(e.big&&C1.cur!=='GG3')rs.corpses.push({type:e.type,x:e.x,y:e.y,face:e.face});
+function c1Die(e){if(!AR.on)kill(e.id);e.gone=1;S.en.splice(S.en.indexOf(e),1);S.killed++;
+ // ennemi armé : ses pièces sont réglées pour lui, en argent et en or quand il est avancé ; pas de corps au sol
+ if(e.type==='arme'){lacher(e.x,e.y,BP(e.id,'pieces',1));if(e.big){shake=.3;puff(e.x,e.y-(e.alt||0)-10,'f',20)}return}
+ const n=BP(e.id,'pieces',e.big?3:1)*(C1.ch+1);if(C1.ch>=3)lacher(e.x,e.y,n);/* dès le chapitre 3 : argent et bronze */else for(let i=0;i<n;i++)S.coinsOnFloor.push({x:e.x+(Math.random()*16-8)*(n>1),y:e.y+(Math.random()*10-5)*(n>1),t:0,vz:60+Math.random()*40,z:0});
+ const rs=C1.rs[C1.cur];if(e.big&&!e.encaisse&&C1.cur!=='GG3')rs.corpses.push({type:e.type,x:e.x,y:e.y,face:e.face});
  if(e.type==='mblanc'){S.hole={x:e.x,y:e.y};shake=.5;beep(70,1,'sawtooth',.06,30)}
  if(e.type==='trex'){S.mouth={x:e.x+e.face*22,y:e.y-2,t:10};shake=.5;beep(70,1,'sawtooth',.06,30)}
  if(e.type==='tortue'){if(!bought.has('coeurS'))S.items.push({kind:'coeur',x:e.x,y:e.y});else for(let i=0;i<4;i++)S.coinsOnFloor.push({x:e.x+i*6-9,y:e.y,t:0,vz:90,z:0})}}
-function roomCleared(){const rs=C1.rs[C1.cur];if(rs.done)return;rs.done=true;S.open=true;beep(600,.1,'square',.05);setTimeout(()=>beep(900,.15,'square',.05),100);
- say(K(C1.cur)==='BOSS2'?'Le mammouth blanc est vaincu ! L\'escalier du haut mène à la fin du chapitre.':K(C1.cur)==='M3'?'Le T-rex est vaincu ! L\'escalier du haut mène à la fin du chapitre.':'Salle vidée ! Les passages sont ouverts.',3)}
+function roomCleared(){const rs=C1.rs[C1.cur];if(rs.done)return;rs.done=true;S.open=true;
+ if(AR.on){S.gagne=1.5;beep(600,.1,'square',.05);setTimeout(()=>beep(900,.15,'square',.05),100);say('Gagné !',3);return}
+ if(petOn()&&petForme()==='p_nano'&&hearts<maxHearts())hearts++;
+ // armure bonus du chapitre : elle apparaît dans la salle tirée au sort
+ if(C1.cur===C1.armSalle&&!C1.armPrise){rs.arm=true;poseArmure()}
+ beep(600,.1,'square',.05);setTimeout(()=>beep(900,.15,'square',.05),100);
+ say(K(C1.cur)==='BOSS3'?'Les trois guerriers sont vaincus ! L\'escalier du haut mène à la fin du chapitre.':K(C1.cur)==='BOSS2'?'Le mammouth blanc est vaincu ! L\'escalier du haut mène à la fin du chapitre.':K(C1.cur)==='M3'?'Le T-rex est vaincu ! L\'escalier du haut mène à la fin du chapitre.':'Salle vidée ! Les passages sont ouverts.',3)}
 // ---------- tortue : tête qui sort ----------
 function tortHead(e){const L=e.r+2+(e.hl||0);return{x:e.x+Math.cos(e.ang)*L,y:e.y-4+Math.sin(e.ang)*L*.8}}
 // ---------- mise à jour ----------
-function c1Leave(dir){const rs=C1.rs[C1.cur];rs.rocks=S.rocks.map(({x,y,r,v})=>({x,y,r,v}));if(S.pet&&S.pet.carry){for(let i=0;i<S.pet.carry;i++)gainCoin()}
+function garderRochers(){C1.rs[C1.cur].rocks=S.rocks.filter(k=>!k.grave).map(({x,y,r,v})=>({x,y,r,v}))}
+function c1Leave(dir){const rs=C1.rs[C1.cur];garderRochers();if(S.pet&&S.pet.carry)gainCoin(S.pet.val)
  if(K(C1.cur)==='SEC2')rs.gold=S.coinsOnFloor.filter(c=>c.src&&!c.got).map(c=>({x:c.x,y:c.y}));
  if(K(C1.cur)==='M2')rs.frog=S.coinsOnFloor.filter(c=>c.src&&!c.got).map(c=>({x:c.x,y:c.y}));
  const to=RM(C1.cur).ex[dir];beep(500,.3,'triangle',.05,900);if(to==='END'){chapterDone();return}enterRoom(to,dir)}
 function spawnEdge(type){let x,y,tx,ty,n=0;do{const s=Math.random()*3|0;if(s===0){x=14;y=90+Math.random()*150;tx=44;ty=y}else if(s===1){x=370;y=90+Math.random()*150;tx=340;ty=y}else{x=50+Math.random()*284;y=50;tx=x;ty=82}}while(!farFrom(tx,ty)&&++n<15);
- const e=mk(type,x,y,{tx,ty,emerge:.8,n:S.killed+S.en.length});S.en.push(e);puff(x,y,type==='chauve'?'b':'v',8)}
+ const e=mk(typeof type==='function'?type():type,x,y,{tx,ty,emerge:.8,n:S.killed+S.en.length});if(e.A&&e.A.o.mv==='bord'){e.x=e.tx=S.hero.x>192?80:304;e.y=40;e.ty=FL.y0+12}S.en.push(e);puff(x,y,type==='chauve'?'b':'v',8)}
 C1.update=function(dt){for(const p of S.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.t-=dt}S.parts=S.parts.filter(p=>p.t>0);if(state!=='play')return;
  const h=S.hero,id=C1.cur,rs=C1.rs[id],ex=RM(id).ex;
+ if(S.gagne>0){S.gagne-=dt;if(S.gagne<=0){state='arene';T=0;return}}
  if(S.anim>0){S.anim-=dt;if(S.anim<=0&&S.onAnim){S.onAnim();S.onAnim=null}return}
  h.cd-=dt;h.stop-=dt;h.rcd-=dt;let vx=0,vy=0;
  if(h.air){vx=h.jvx;vy=h.jvy}else if(h.roll>0){h.roll-=dt;vx=h.rvx;vy=h.rvy}else if(h.stop<=0){const m=moveVec();if(m){h.face=dir4(m[0],m[1]);vx=m[0]*spd();vy=m[1]*spd()}}
@@ -239,23 +257,25 @@ C1.update=function(dt){for(const p of S.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.
   if(!e.big&&e.type!=='chauve')pushOut(e,e.r);
   for(const q of S.en)if(q!==e&&q.type===e.type&&!e.big){const ox=e.x-q.x,oy=e.y-q.y,od=Math.hypot(ox,oy)||1;if(od<e.r*2+2){e.x+=ox/od*20*dt;e.y+=oy/od*20*dt}}
   // contact avec Gron Gron
-  if(h.z<6&&d<e.r+7){if(e.big||e.type==='tigre'){const k=(e.r+7)/d;h.x=e.x+dx*k;h.y=e.y+dy*k}const cd=e.cdmg!==undefined?e.cdmg:e.dmg;if(cd>0)hurtHero(cd)}}
+  if(h.z<6&&d<e.r+7&&!e.alt){if(e.big||e.type==='tigre'){const k=(e.r+7)/d;h.x=e.x+dx*k;h.y=e.y+dy*k}const cd=e.cdmg!==undefined?e.cdmg:e.dmg;if(cd>0)hurtHero(cd)}}
  // rochers lancés par le mammouth
  for(const p of S.shots){p.k+=dt/p.dur;const x=lerp(p.x0,p.x1,p.k),y=lerp(p.y0,p.y1,p.k);p.x=x;p.y=y;p.z=Math.sin(Math.min(1,p.k)*Math.PI)*50+(1-p.k)*24;
   if(p.k>=.85&&!p.hit&&Math.hypot(h.x-x,h.y-y)<14&&h.z<10){p.hit=1;hurtHero(BP('mammouth','rocher',2))}
   if(p.k>=1){p.dead=1;shake=.15;beep(90,.2,'square',.05,40);puff(x,y,'r',8);const k={x:clamp(x,FL.x0+12,FL.x1-12),y:clamp(y,FL.y0+12,FL.y1-10),r:12,v:0};for(const q of S.rocks){const ox=k.x-q.x,oy=k.y-q.y,od=Math.hypot(ox,oy)||1;if(od<26){k.x=q.x+ox/od*26;k.y=q.y+oy/od*26}}S.rocks.push(k)}}
  S.shots=S.shots.filter(p=>!p.dead);
+ ennemisStep(dt,h);if(state!=='play')return;
  // salle vidée ?
  if(!rs.done&&S.wave>=S.waves.length&&S.en.length===0&&S.shots.length===0&&(S.waves.length||S.killed>0))roomCleared();
  // pièces
  for(const c of S.coinsOnFloor){if(!c.perm)c.t+=dt;if(c.vz||c.z>0){c.z+=c.vz*dt;c.vz-=300*dt;if(c.z<0){c.z=0;c.vz=c.vz<-30?-c.vz*.4:0}}
-  if(Math.hypot(c.x-h.x,c.y-h.y)<coinR()&&h.z<10){c.got=1;gainCoin();beep(988,.06,'square',.04);setTimeout(()=>beep(1318,.1,'square',.04),60)}}
+  if(Math.hypot(c.x-h.x,c.y-h.y)<coinR()&&h.z<10){c.got=1;gainCoin(c.val);beep(988,.06,'square',.04);setTimeout(()=>beep(1318,.1,'square',.04),60)}}
  S.coinsOnFloor=S.coinsOnFloor.filter(c=>!c.got&&c.t<10);
  ROOM_UP[K(id)]&&ROOM_UP[K(id)](h,dt,rs);
  petStep(dt,h);
  // objets
  for(const it of S.items){if(Math.hypot(it.x-h.x,it.y-h.y)>12)continue;it.got=1;
   if(it.kind==='coeur'){bought.add('coeurS');hearts=Math.min(maxHearts(),hearts+1);saveGame();beep(600,.1,'square',.05);setTimeout(()=>beep(1200,.3,'square',.05),120);say('Un cœur de plus ! Gron Gron a maintenant '+maxHearts()+' cœur'+(maxHearts()>1?'s':'')+'.',3)}
+  if(it.kind==='armure'){const[n,c]=armureDuChapitre();armure=c;rs.arm=false;C1.armPrise=true;beep(500,.1,'square',.05);setTimeout(()=>beep(900,.25,'square',.05),110);say(n+' ! '+c+' cœur'+(c>1?'s bleus':' bleu')+' en plus, jusqu\'au prochain coup dur.',3)}
   if(it.kind==='pet'){rs.petGone=true;S.anim=2;S.petAnim={x:it.x,y:it.y};beep(700,.2,'triangle',.05,1200);seen('bebe_tigre');say('Un bébé tigre à dents de sabre ! Il veut suivre Gron Gron.',3);
    S.onAnim=()=>{bought.add('compagnon');stats.comp=true;saveGame();S.pet={x:it.x,y:it.y,carry:0,mode:'follow',face:-1,t:null};S.petAnim=null;say('Le compagnon te suit : il rapporte les pièces !',3)}}}
  S.items=S.items.filter(i=>!i.got);
@@ -268,7 +288,7 @@ C1.update=function(dt){for(const p of S.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.
 const AVOID={raptor:1,insecte:1,loup:1,tigre:1,ours:1,tortue:1};
 function avoidRocks(e,tx,ty,dt){for(const k of S.rocks){const ox=e.x-k.x,oy=e.y-k.y,od=Math.hypot(ox,oy)||1,R=k.r+e.r+1;if(od<R){const nx=ox/od,ny=oy/od;e.x=k.x+nx*R;e.y=k.y+ny*R;
   let tx2=-ny,ty2=nx;if((tx-e.x)*tx2+(ty-e.y)*ty2<0){tx2=-tx2;ty2=-ty2}e.x+=tx2*e.sp*dt;e.y+=ty2*e.sp*dt}}}
-const los=(a,b)=>{for(const k of S.rocks){const vx=b.x-a.x,vy=b.y-a.y,L=vx*vx+vy*vy||1,t=clamp(((k.x-a.x)*vx+(k.y-a.y)*vy)/L,0,1),px=a.x+vx*t,py=a.y+vy*t;if(Math.hypot(k.x-px,k.y-py)<k.r)return false}return true};
+const los=(a,b,m=0)=>{for(const k of S.rocks){const vx=b.x-a.x,vy=b.y-a.y,L=vx*vx+vy*vy||1,t=clamp(((k.x-a.x)*vx+(k.y-a.y)*vy)/L,0,1),px=a.x+vx*t,py=a.y+vy*t;if(Math.hypot(k.x-px,k.y-py)<k.r+m)return false}return true};
 const AI={
  raptor(e,h,dt,dx,dy,d){e.face=dx<0?-1:1;e.x+=dx/d*e.sp*dt;e.y+=dy/d*e.sp*dt},
  insecte(e,h,dt,dx,dy,d){e.face=dx<0?-1:1;if(e.back>0){e.back-=dt;e.x-=dx/d*e.sp*dt;e.y-=dy/d*e.sp*dt;return}
@@ -341,7 +361,7 @@ const ROOM_UP={
    if(Math.abs(h.x-a.x)<r+5&&Math.abs(h.y-L.y)<LANE_H/2+1){hurtHero(L.mam?BP('mammouth','pietine',3):2);if(state==='play'){h.y=FL.y1-2;h.x=192;say('Retour au départ !',1.2)}}}},
  D3(h,dt,rs){if(!rs.paint&&h.y<FL.y0+14&&Math.abs(h.x-118)<34){rs.paint=true;for(let i=0;i<5;i++)S.coinsOnFloor.push({x:100+i*9,y:FL.y0+10,t:0,z:0,vz:110+i*10});beep(900,.3,'triangle',.05,1400);say('Une peinture rupestre ! 5 pièces.',2.5)}}};
 // ---------- compagnon ----------
-function petStep(dt,h){const p=S.pet;if(!p)return;const sp=spd()*BP('bebe_tigre','vitesse',1)*(bought.has('cv')?BP('bebe_tigre','vitesse_achat',1.3):1),go=(x,y)=>{const ux=x-p.x,uy=y-p.y,ud=Math.hypot(ux,uy)||1;if(ud>1){p.x+=ux/ud*Math.min(ud,sp*dt);p.y+=uy/ud*Math.min(ud,sp*dt);p.face=ux<0?-1:1;p.walk=(p.walk||0)+dt}return ud},cap=petCap();
+function petStep(dt,h){const p=S.pet;if(!p||p.cible||p.ko>0)return;const sp=spd()*BP('bebe_tigre','vitesse',1)*(bought.has('cv')?BP('bebe_tigre','vitesse_achat',1.3):1),go=(x,y)=>{const ux=x-p.x,uy=y-p.y,ud=Math.hypot(ux,uy)||1;if(ud>1){p.x+=ux/ud*Math.min(ud,sp*dt);p.y+=uy/ud*Math.min(ud,sp*dt);p.face=ux<0?-1:1;p.walk=(p.walk||0)+dt}return ud},cap=petCap();
  const landed=()=>(S.arrows||[]).filter(a=>!a.fly&&!a.stuck);
  const free=()=>S.coinsOnFloor.filter(c=>!c.got&&c.z<4&&!c.pet);
  if(p.mode==='follow'){const fx=h.x-18*(h.face==='left'?-1:1),d=go(fx,h.y+4);if(d<3)p.walk=0;
@@ -349,9 +369,9 @@ function petStep(dt,h){const p=S.pet;if(!p)return;const sp=spd()*BP('bebe_tigre'
   const it=bought.has('cl')&&S.items.find(i=>i.kind==='coeur'&&!i.pet);if(it){it.pet=1;p.item=it;p.mode='item';return}
   if(bought.has('cl')&&landed().length){p.mode='arrow';return}
   const L=free();if(L.length){p.t=L.reduce((a,b)=>Math.hypot(b.x-p.x,b.y-p.y)<Math.hypot(a.x-p.x,a.y-p.y)?b:a);p.t.pet=1;p.mode='fetch'}}
- else if(p.mode==='fetch'){const c=p.t;if(!c||c.got||!S.coinsOnFloor.includes(c)){p.mode=p.carry?'back':'follow';return}if(go(c.x,c.y)<6){c.got=1;p.carry++;beep(1200,.05,'square',.03);
+ else if(p.mode==='fetch'){const c=p.t;if(!c||c.got||!S.coinsOnFloor.includes(c)){p.mode=p.carry?'back':'follow';return}if(go(c.x,c.y)<6){c.got=1;p.carry++;p.val=(p.val||0)+(c.val||1);beep(1200,.05,'square',.03);
    const L=free();if(p.carry<cap&&L.length){p.t=L.reduce((a,b)=>Math.hypot(b.x-p.x,b.y-p.y)<Math.hypot(a.x-p.x,a.y-p.y)?b:a);p.t.pet=1}else p.mode='back'}}
- else if(p.mode==='back'){if(go(h.x,h.y)<14){for(let i=0;i<p.carry;i++)gainCoin();if(p.carry)beep(988,.08,'square',.04);p.carry=0;p.mode='follow'}}
+ else if(p.mode==='back'){if(go(h.x,h.y)<14){if(p.carry){gainCoin(p.val);beep(988,.08,'square',.04)}p.carry=p.val=0;p.mode='follow'}}
  else if(p.mode==='item'){const it=p.item;if(!it||it.got||!S.items.includes(it)){p.item=null;p.mode='follow';return}if(go(it.x,it.y)<8){it.x=p.x;it.y=p.y;p.mode='backI'}}
  else if(p.mode==='backI'){const it=p.item;if(!it||it.got){p.item=null;p.mode='follow';return}go(h.x,h.y);it.x=p.x;it.y=p.y-6}
  else if(p.mode==='spear'){const s=S.spearObj;if(!s||s.fly||s.stuck){p.mode='follow';return}if(go(s.x,s.y)<8){S.spearObj=null;p.spear=1;p.mode='backS'}}
@@ -359,7 +379,7 @@ function petStep(dt,h){const p=S.pet;if(!p)return;const sp=spd()*BP('bebe_tigre'
  else if(p.mode==='arrow'){const L=landed();if(!L.length||p.fl>=cap){p.mode=p.fl?'backA':'follow';return}const a=L.reduce((a,b)=>Math.hypot(b.x-p.x,b.y-p.y)<Math.hypot(a.x-p.x,a.y-p.y)?b:a);if(go(a.x,a.y)<8){S.arrows.splice(S.arrows.indexOf(a),1);p.fl=(p.fl||0)+1;beep(900,.05,'square',.03)}}
  else if(p.mode==='backA'){if(go(h.x,h.y)<14){p.fl=0;beep(700,.06,'square',.04);p.mode='follow'}}
  else if(p.mode==='backS'){if(go(h.x,h.y)<14){p.spear=0;S.spearInHand=true;beep(600,.08,'square',.05);p.mode='follow'}}}
-function petDraw(p){shadow(p.x,p.y+2,12,.25);X.save();X.translate(p.x|0,p.y|0);if(p.face<0)X.scale(-1,1);X.drawImage(petSpr()[p.walk&&(p.walk*8|0)%2?1:0],-8,-10);X.restore();
+function petDraw(p){shadow(p.x,p.y+2,12,.25);X.save();X.translate(p.x|0,p.y|0);if(p.face<0)X.scale(-1,1);const pf=petForme(),pv=pf&&COMPAGNONS[pf].vol;X.globalAlpha=p.ko>0?.25:1;X.drawImage(petSpr()[pv?(T*8|0)%2:p.walk&&(p.walk*8|0)%2?1:0],pf?-10:-8,pv?-24+Math.sin(T*5)*2|0:pf?-12:-10);X.globalAlpha=1;X.restore();
  for(let i=0;i<p.carry;i++)X.drawImage(SPR.coin[0],p.x-4+i*5-(p.carry-1)*2.5|0,p.y-18);if(p.spear){X.save();X.translate(p.x|0,p.y-8|0);weapon(-10,12,true);X.restore()}for(let i=0;i<(p.fl||0);i++){X.save();X.translate(p.x|0,p.y-10-i*3|0);arrowShape('arc');X.restore()}}
 // ---------- dessin ----------
 function exitsDraw(){const id=C1.cur,ex=RM(id).ex,o=S.open,rs=C1.rs[id];const f=(c,x,y,w,h)=>{X.fillStyle=P[c]||c;X.fillRect(x,y,w,h)};
@@ -373,24 +393,26 @@ function exitsDraw(){const id=C1.cur,ex=RM(id).ex,o=S.open,rs=C1.rs[id];const f=
 function exitArrows(){const id=C1.cur,ex=RM(id).ex;const arrow=(x,y,dx,dy)=>{X.fillStyle=P['0'];for(let i=0;i<6;i++){const w=6-i;if(dx)X.fillRect(x+dx*i-(dx<0?0:0),y-w,1+1,w*2+1);else X.fillRect(x-w,y+dy*i,w*2+1,2)}X.fillStyle=P.Y;for(let i=0;i<5;i++){const w=5-i;if(dx)X.fillRect(x+dx*i,y-w+1,1,w*2-1);else X.fillRect(x-w+1,y+dy*i,w*2-1,1)}};
   if(ex.L)arrow(10,160,-1,0);if(ex.R)arrow(W-10,160,1,0);if(ex.D)arrow(192,H-20,0,1);if(ex.U&&ex.U!=='END'&&K(id)!=='D2')arrow(192,40,0,-1)}
 
-C1.draw=function(){const id=C1.cur,rs=C1.rs[id],h=S.hero;X.drawImage(bgFor(id),0,0);exitsDraw();if(K(id)==='G3')X.drawImage(grassLayer(),0,0);
+C1.draw=function(){const id=C1.cur,rs=C1.rs[id],h=S.hero;X.drawImage(bgFor(id),0,0);exitsDraw();const herbe=K(id)==='G3'?grassLayer():K(id)==='VIPER'?herbe3():null;if(herbe)X.drawImage(herbe,0,0);if(C1.sous)C1.sous();
  for(const c of rs.corpses)if(c.skel)skelDraw(c);else corpseDraw(c);
  if(S.mouth&&S.mouth.t>0&&K(id)==='M3'){}
  if(S.hole){X.fillStyle=P['0'];X.beginPath();X.ellipse(S.hole.x,S.hole.y,16,7,0,0,7);X.fill();X.fillStyle='#2b3440';X.beginPath();X.ellipse(S.hole.x,S.hole.y-1,13,5,0,0,7);X.fill();X.fillStyle=P['0'];X.beginPath();X.ellipse(S.hole.x,S.hole.y+1,10,4,0,0,7);X.fill()}
- for(const it of S.items){if(it.kind==='coeur'){shadow(it.x,it.y+6,14);heartBig(it.x,it.y-Math.abs(Math.sin(T*4))*3)}}
- for(const c of S.coinsOnFloor){if(c.t>7&&(c.t*(c.t>9?16:8)|0)%2)continue;shadow(c.x,c.y+3,8,.25);X.drawImage(SPR.coin[(T*8+c.x|0)%4],c.x-4|0,c.y-6-c.z|0)}
- const L=[];for(const k of S.rocks)L.push({y:k.y+6,rock:1,d:()=>{shadow(k.x,k.y+8,28,.3);X.drawImage(SPR.rock[k.v],k.x-15|0,k.y-14|0)}});
+ ennemisSol();
+ for(const it of S.items){if(it.kind==='armure'){shadow(it.x,it.y+8,20);armureDraw(it.x,it.y-3-Math.abs(Math.sin(T*3))*3)}if(it.kind==='coeur'){shadow(it.x,it.y+6,14);heartBig(it.x,it.y-Math.abs(Math.sin(T*4))*3)}}
+ for(const c of S.coinsOnFloor){if(c.t>7&&(c.t*(c.t>9?16:8)|0)%2)continue;shadow(c.x,c.y+3,8,.25);X.drawImage(SPR[c.k||'coin'][(T*8+c.x|0)%4],c.x-4|0,c.y-6-c.z|0)}
+ const L=[];for(const k of S.rocks)L.push({y:k.y+6,rock:1,d:()=>{if(k.grave){graveDraw(k);return}shadow(k.x,k.y+8,28,.3);X.drawImage(SPR.rock[k.v],k.x-15|0,k.y-14|0)}});
  for(const dd of S.deco)L.push({y:dd.y,d:()=>{const im=art('tigre')[2];shadow(dd.x,dd.y+2,26,.3);X.drawImage(im,dd.x-15|0,dd.y-16|0);if((T|0)%3===0){txt('z',dd.x+14,dd.y-22-(T%1)*6,'w',8)}}});
  for(const e of S.en)L.push({y:e.y,e,fx:e.type==='chauve'?undefined:e.x,d:()=>enemyDraw(e)});
  if(K(id)==='M2')for(const Ln of S.lane)for(const a of Ln.an)L.push({y:Ln.y,d:()=>{const im=art(Ln.mam?'mammouth':'rhino')[(T*(a.red?7:4)|0)%2];shadow(a.x,Ln.y+2,Ln.mam?40:28,.3);X.save();X.translate(a.x|0,Ln.y|0);if(Ln.dir<0)X.scale(-1,1);if(a.red)X.filter='sepia(1) saturate(6) hue-rotate(-30deg) brightness(.9)';X.drawImage(im,-im.width/2|0,-im.height+4);X.filter='none';X.restore()}});
  L.push({y:h.y+.5,fx:h.x,d:()=>{if(state==='dead'){if(T<.6)drawHero(h,(T*20|0)%2)}else drawHero(h,false)}});
  if(S.pet)L.push({y:S.pet.y,fx:S.pet.x,d:()=>petDraw(S.pet)});
- if(K(id)==='G3'){// herbe déjà posée sous les corps et les rochers (v12.2) ; une touffe cache seulement les pieds des personnages
-  L.sort((a,b)=>a.y-b.y).forEach(o=>{calmDraw(o);if(o.fx!==undefined){X.save();X.beginPath();X.rect(o.fx-15,o.y-4,30,12);X.clip();X.drawImage(grassLayer(),0,0);X.restore()}})}
+ if(herbe){// herbe déjà posée sous les corps et les rochers (v12.2) ; une touffe cache seulement les pieds des personnages
+  L.sort((a,b)=>a.y-b.y).forEach(o=>{calmDraw(o);if(o.fx!==undefined){X.save();X.beginPath();X.rect(o.fx-15,o.y-4,30,12);X.clip();X.drawImage(herbe,0,0);X.restore()}})}
  else L.sort((a,b)=>a.y-b.y).forEach(calmDraw);
  if(K(id)==='D1'){const k=Math.hypot(h.x-192,h.y-160)<40;X.globalAlpha=k?.55:1;X.drawImage(C1.ch===2?snowCanopy():canopy(),112,70);X.globalAlpha=1}
  for(const p of S.shots){shadow(p.x,p.y+6,20,.3);X.drawImage(SPR.rock[1],p.x-15|0,p.y-14-p.z|0)}
- spearDraw();swingDraw(h);for(const s of S.stones){shadow(s.x,s.y+5,8,.25);stoneDraw(s,0)}
+ if(C1.sur)C1.sur();
+ ennemisAir();spearDraw();swingDraw(h);for(const s of S.stones){shadow(s.x,s.y+5,8,.25);stoneDraw(s,0)}
  for(const p of S.parts){X.fillStyle=P[p.c];X.fillRect(p.x|0,p.y|0,2,2)}
  if(S.boneAnim){const b=S.boneAnim,k=1-b.t/1.4,y=b.y-k*16|0;X.globalAlpha=Math.min(1,b.t*2);X.fillStyle=P.o;X.fillRect(b.x-6|0,y-2,13,5);X.fillStyle=P.w;X.fillRect(b.x-5|0,y-1,11,3);X.fillRect(b.x-7|0,y-3,3,3);X.fillRect(b.x-7|0,y+1,3,3);X.fillRect(b.x+4|0,y-3,3,3);X.fillRect(b.x+4|0,y+1,3,3);X.globalAlpha=1}
  for(const e of S.en)if(e.dazed>0){e.dazed-=1/60;for(let i=0;i<3;i++){const a=T*6+i*2.1;txt('*',e.x+Math.cos(a)*10,e.y-(e.cy||6)*2-12+Math.sin(a)*3,'Y',8)}}
@@ -410,7 +432,7 @@ function darkDraw(h){if(!darkC)darkC=canvasOf(W,H);const g=darkC.getContext('2d'
   g.fillStyle=gr;g.beginPath();g.moveTo(h.x,h.y-10);g.arc(h.x,h.y-10,R,a-.3,a+.3);g.fill()}
  for(const[x,y]of TORCH)hole(x,y,36+Math.sin(T*11+x)*3);X.drawImage(darkC,0,0);
  for(const[x,y]of TORCH){X.fillStyle=P.n;X.fillRect(x-1,y,3,8);X.fillStyle=(T*10|0)%2?P.f:P.Y;X.fillRect(x-2,y-5,5,5);X.fillStyle=P.Y;X.fillRect(x-1,y-3,3,2)}}
-function enemyDraw(e){const im=art(e.type),hit=e.flash>0&&(T*30|0)%2;
+function enemyDraw(e){if(e.type==='arme'){armeDraw(e);return}const hit=e.flash>0&&(T*30|0)%2;if(DESSIN_ENNEMI[e.type]){DESSIN_ENNEMI[e.type](e,hit);return}const im=art(e.type);
  if(e.type==='tortue'){shadow(e.x,e.y+6,40,.3);if(e.hs!=='in'){const p=tortHead(e),L=e.r+2+(e.hl||0);X.strokeStyle=P.o;X.lineWidth=5;X.beginPath();X.moveTo(e.x,e.y-4);X.lineTo(p.x,p.y);X.stroke();X.strokeStyle=P.y;X.lineWidth=3;X.stroke();
    if(!hit){X.fillStyle=P.o;X.beginPath();X.arc(p.x,p.y,6,0,7);X.fill();X.fillStyle=P.z;X.beginPath();X.arc(p.x,p.y,5,0,7);X.fill();X.fillStyle=P.o;X.fillRect(p.x+Math.cos(e.ang)*2-1|0,p.y+Math.sin(e.ang)*2-2|0,2,2)}}
   if(e.hs==='in'&&(T*10|0)%2){X.fillStyle=P.Y;X.fillRect(e.x-1,e.y-26,2,5)}X.drawImage(im[(T*2|0)%2],e.x-22|0,e.y-21|0);return}
@@ -426,12 +448,14 @@ function enemyDraw(e){const im=art(e.type),hit=e.flash>0&&(T*30|0)%2;
   if(e.ai==='stun')for(let i=0;i<3;i++){const a=T*5+i*2.1;txt('*',e.x+Math.cos(a)*16,e.y-48+Math.sin(a)*4,'Y',8)}
   if(e.bite){X.globalAlpha=.6;X.fillStyle=P.w;X.beginPath();X.arc(e.bite.x,e.bite.y,12,0,7);X.fill();X.globalAlpha=1}}
  if(big&&e.hp>0){const bw=Math.min(60,w);X.fillStyle=P['0'];X.fillRect(e.x-bw/2|0,e.y-img.height-4|0,bw,4);X.fillStyle=P.B;X.fillRect(e.x-bw/2+1|0,e.y-img.height-3|0,(bw-2)*e.hp/e.max|0,2)}}
-C1.hud=function(){X.fillStyle=P['0'];X.fillRect(0,0,W,11);chHud(C1.cur==='GG3'?'SECRET':'CH'+C1.ch+' '+C1.cur);txt(VER,W-4,2,'w',8,'right');
- if(state==='intro'){X.globalAlpha=.88;X.fillStyle=P['0'];X.fillRect(0,86,W,110);X.globalAlpha=1;txt('CHAPITRE '+C1.ch,W/2,96,'3',16);txt(C1.ch===2?'L\'hiver':'L\'âge de pierre',W/2,118,'w');
-  txt('Explore la carte : 9 salles et un secret.',W/2,138,'2');txt(C1.ch===1?'Un compagnon se cache quelque part...':'Le compagnon t\'accompagne.',W/2,150,'2');if((T*2|0)%2)txt('Cliquer pour commencer',W/2,176,'3')}
+C1.hud=function(){X.fillStyle=P['0'];X.fillRect(0,0,W,11);chHud(AR.on?'Arène':C1.cur==='GG3'?'SECRET':'CH'+C1.ch+' '+C1.cur);txt(VER,W-4,2,'w',8,'right');
+ if(state==='intro'){X.globalAlpha=.88;X.fillStyle=P['0'];X.fillRect(0,86,W,110);X.globalAlpha=1;txt('CHAPITRE '+C1.ch,W/2,96,'3',16);txt(C1.ch===3?'Le néolithique':C1.ch===2?'L\'hiver':'L\'âge de pierre',W/2,118,'w');
+  txt(C1.ch===3?'Explore la carte : 7 salles et un passage secret.':'Explore la carte : 9 salles et un secret.',W/2,138,'2');txt(C1.ch===3?'Trois guerriers t\'attendent au bout.':C1.ch===1?'Un compagnon se cache quelque part...':'Le compagnon t\'accompagne.',W/2,150,'2');if((T*2|0)%2)txt('Cliquer pour commencer',W/2,176,'3')}
  if(state==='dead'&&T>.6){X.globalAlpha=.9;X.fillStyle=P['0'];X.fillRect(0,110,W,56);X.globalAlpha=1;txt('Gron Gron est tombé !',W/2,122,'w');if(T>.8)txt('Cliquer pour recommencer la salle (pièces perdues)',W/2,144,'3')}};
 C1.restart=function(){buildRoom();enterStage();state='play';T=0};
-function c1Begin(ch){C1.ch=ch;C1.rs={};C1.seed=Math.random()*1e6|0;C1.cur='M1';C1.entry='S';hasSpear=true;state='intro';T=0;enterRoom('M1','S');state='intro'}
+const poseArmure=()=>S.items.push({kind:'armure',x:192,y:150});
+const ARM_SALLES={1:['G1','G2','G3','D3'],2:['D1','D2','G3','D3']};
+function c1Begin(ch){C1.ch=ch;C1.rs={};C1.armPrise=false;C1.armSalle=ARM_SALLES[ch][Math.random()*4|0];C1.seed=Math.random()*1e6|0;C1.pas=null;const dep=ch===3?'D1':'M1';C1.cur=dep;C1.entry='S';hasSpear=true;state='intro';T=0;enterRoom(dep,'S');state='intro'}
 CHAPTERS[1]={id:1,name:'Chapitre 1',begin(){c1Begin(1)},next:{}};
 // ===================== CHAPITRE 2 : copie du chapitre 1, avec le compagnon (pas de bébé tigre à trouver) =====================
 CHAPTERS[2]={id:2,name:'Chapitre 2',begin(){c1Begin(2)},next:{}};

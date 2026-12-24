@@ -1,6 +1,6 @@
 # Gron Gron : cahier des charges complet (document de référence)
 
-Version du document : 7 (24/12/2026), état du jeu : **v12.7**.
+Version du document : 10 (24/12/2026), état du jeu : **v13.2**.
 Ce fichier est **la référence unique** pour refaire le jeu, par exemple sous Godot. Il se met à jour au fil de l'eau : on ne le duplique pas. Une ancienne version se renomme en `old_…`.
 Copies : Google Doc « Gron Gron — cahier des charges complet (référence) » (Drive, dossier gafab) et dépôt GitHub `poubellemac/GaFab`, fichier `gron-gron/GRON_GRON_REFERENCE.md`.
 Le détail technique de la version HTML est dans `gron-gron/cahier/*.md`. Les valeurs chiffrées des ennemis et des armes sont dans `gron-gron/bestiaire/donnees.js`, réglables dans la page développeur du bestiaire.
@@ -30,7 +30,7 @@ Légende : **[FAIT]** = codé. **[À FAIRE]** = décidé par Gaël, prévu pour 
 4. **Pièces à la mort** [FAIT] : les pièces gagnées dans un stage ne comptent qu'à la fin du stage. Si Gron Gron meurt, il repart avec les pièces et les cœurs qu'il avait en entrant dans le stage.
 5. **Cœurs** [FAIT] : 1 cœur au départ, 3 maximum. Touché avec des cœurs restants : clignote, invincible 1,2 s. À 0 : mort, le stage recommence. Tous les cœurs sont rendus à la fin de chaque chapitre.
 6. **Dégâts reçus** [FAIT] : prologue, tout ennemi = 1 cœur. À partir du chapitre 1 : ennemi plus petit que GG = 1 cœur, plus grand = 2 cœurs (sauf valeurs spéciales du bestiaire, ex. T-rex 5).
-7. **Pièces par chapitre** [FAIT] : valeur du bestiaire × multiplicateur du chapitre (prologue ×1, chapitre 1 ×2, chapitre 2 ×3). Les PV, eux, ne changent pas d'un chapitre à l'autre : une seule valeur par ennemi (décision du 21/12).
+7. **Pièces par chapitre** [FAIT] : valeur du bestiaire × multiplicateur du chapitre (prologue ×1, chapitre 1 ×2, chapitre 2 ×3, chapitre 3 ×4). Les PV, eux, ne changent pas d'un chapitre à l'autre : une seule valeur par ennemi (décision du 21/12).
 8. **Pièces au sol** [FAIT] : vivent 10 s, clignotent à partir de 7 s. Une pierre qui touche après un rebond sur un mur donne 1 pièce bonus.
 9. **Salles déjà faites** [FAIT] : une salle vidée reste vide quand on y revient (sortie ouverte). Refaire le chapitre remet tout à zéro.
 10. **Corps** [FAIT] : un ennemi plus grand que GG laisse son corps au sol ; en revenant dans la salle, c'est un squelette. Exception : l'oiseau du nid (on n'y retourne pas).
@@ -103,12 +103,17 @@ Salle secrète : **ventre du T-rex** (on entre par sa gueule ouverte, dans les 1
 ## 7. Chapitre 2 (hiver) [FAIT v12.3]
 Même forme que le chapitre 1 (carte 3 × 3), dans la neige : loups, ours, rhinocéros, combat à trois au milieu, boss mammouth blanc et grotte secrète. Pièces ×3. Pas de compagnon à trouver. Les chapitres 1 et 2 se rejouent avec le compagnon. Détail dans l'annexe « chapitre 2 : hiver ».
 
+## 7 bis. Chapitre 3 (néolithique) [FAIT v13.2]
+Carte en H de 7 salles, départ en bas à droite, boss en haut à gauche, passage secret entre D3 et G1. Chiens errants, sangliers, aurochs, tribu pillarde, vipères, loups et ours. Boss : guerrier, lanceur et sorcier empilés. Pièces ×4. Détail dans l'annexe « chapitre 3 ».
+
 ## 8. Compagnon
 - Chapitre 1 : bébé tigre à dents de sabre. Il suit Gron Gron partout, à la vitesse de GG. Immortel pour l'instant.
 - Réglages dans l'onglet Compagnon du bestiaire : vitesse (1), vitesse après achat (1,3), pièces rapportées (1 au départ, 3 max), prix des achats (100), dernier chapitre valide (3). [FAIT]
 - Quand GG tue un ennemi, il va chercher la pièce et la ramène ; dès qu'il l'a prise, elle ne disparaît plus.
 - Son arbre (rond à côté de GG dans l'arbre du personnage, visible une fois trouvé) : ramène 2 pièces (100), 3 pièces (100), plus rapide (100), **ramène les objets** (100 : lance plantée, cœur du secret, objets au sol).
 - [IDÉE, 21/12] Durée de vie : le compagnon ne vaut que pour quelques chapitres. Arrivé au chapitre 3 ou 4, il disparaît et on peut en trouver un nouveau. On récupère l'ancien en refaisant sa mission (ex. G3 du chapitre 1). À tester : faut-il le garder ou non ? Nom à lui donner. Évolue avec les époques (tigre/loup → chien → drone).
+
+- **Compagnons de combat** [FAIT v13.0] : une branche de plus dans son arbre. Le compagnon change de forme et attaque, sans perdre ses autres talents : chien de guerre (150), faucon (225), pigeon voyageur (340, porte 2 fois plus), avion télécommandé (505, petites bombes), drone armé (760, tire), drone kamikaze (1 140, explose puis revient), nanorobots (1 710, tirent et rendent 1 cœur par salle vidée). Prix et dégâts proposés par Claude.
 
 ## 9. Arbre d'évolution
 Règles d'affichage :
@@ -120,19 +125,28 @@ Règles d'affichage :
 - Prix réglables dans l'armurerie (bouton de l'arbre des compétences).
 
 ### Arbre des armes [FAIT v12.4]
-- Le grand arbre des compétences (`arbre-competences/`, 5 branches, 103 armes + carquois + lampes) s'ouvre par-dessus le jeu : bouton « Arbre des compétences » sous le jeu, ou « ARBRE DES ARMES > » dans l'écran de l'arbre. On y achète ses armes ; le choix clic gauche / clic droit reste dans l'écran de l'arbre.
+- Le grand arbre des compétences (`arbre-competences/`, 5 branches, 103 armes, toutes jouables, + carquois + lampes) s'ouvre par-dessus le jeu : bouton « Arbre des compétences » sous le jeu, ou « ARBRE DES ARMES > » dans l'écran de l'arbre. On y achète ses armes ; le choix clic gauche / clic droit reste dans l'écran de l'arbre.
 - **Armurerie** : bouton dans l'arbre (liste de toutes les armes), ou clic sur une arme. On y change prix, dégâts, portée, vitesse, cadence, nombre, étourdissement (oui/non, force, durée, rayon), explosion, lumière. Le jeu en tient compte tout de suite.
 - **Prix (règle de Gaël)** : améliorer la même arme = 5 ; première nouvelle arme d'une branche = 40, puis ×1,5 à chaque nouvelle arme (arrondi à 5 au-dessus de 100). Bras alien : 3 améliorations très chères (100, 150 et 225 or, prix proposés).
-- Jouables aujourd'hui : cailloux 1-4, couteaux 1-4 (40), fronde 1-3 (60), sarbacane (90), arc (135), arc composite (205), arc long (305), arbalète (455) ; massue (40), massue à dents (60), hache polie (90), gros marteau (135) et les 20 autres armes de contact (valeurs en section 10) ; lance (40), propulseur (60, il faut l'os) ; torche (40), lampes (60, 90, 135). Lance trouvée au nid et massue fabriquée au prologue = gratuites.
-- Les autres armes portent « Bientôt » et ne s'achètent pas. Une arme « bientôt » ne bloque pas la suivante. [À FAIRE] les rendre jouables par famille : armes à feu, armes de jet, lances, explosifs, bras alien.
+- Jouables aujourd'hui : cailloux 1-4, couteaux 1-4 (40), fronde 1-3 (60), sarbacane (90), arc (135), arc composite (205), arc long (305), arbalète (455) ; boomerang (135), hache de jet (205), tomahawk (305), shuriken (455), disque laser (685) ; massue (40), massue à dents (60), hache polie (90), gros marteau (135) et les 20 autres armes de contact (valeurs en section 10) ; lance (40), propulseur (60, il faut l'os) ; torche (40), lampes (60, 90, 135). Lance trouvée au nid et massue fabriquée au prologue = gratuites.
+- **Toutes les armes de l'arbre sont jouables** [FAIT v13.0] : 54 de plus (lances, armes à feu, explosifs, bras alien), valeurs en section 10. Valeurs proposées par Claude, à confirmer par Gaël.
+- **5 sortes d'armes portées** [FAIT v13.0] : de loin, lance, de contact, explosif, bras alien. On en porte 2 à la fois, une par clic ; « Prendre en main » dans l'arbre choisit laquelle de chaque sorte.
+- **Lances** [FAIT v13.0] : les 6 premières (sagaie à hallebarde) se lancent et se ramassent. À partir de l'arbalète lourde, on tire sans ramasser.
+- **Explosifs** [FAIT v13.0] : ils rechargent à part, l'autre arme reste utilisable. Ils ne blessent pas Gron Gron. C4 : 1er clic pour poser, 2e clic pour faire sauter. Missile guidé : suit l'ennemi. Bombe atomique et frappe orbitale : touchent très large, boss compris.
+- **Bras alien** [FAIT v13.0] : le bras soudé est donné à la fin du prologue (4 dégâts, un tir toutes les 3 s), puis 3 améliorations très chères.
 - **Armes de contact** [FAIT v12.7] : Gron Gron en utilise une à la fois, celle choisie avec « Prendre en main » dans l'arbre, sinon la dernière achetée. Chaque arme a une largeur de coup (180° = tout ce qui est devant, 360° = tout autour). Exception à la règle 14 : le fouet, moins fort car il touche de loin.
+- **Armes de jet** [FAIT v12.8] : elles ne se ramassent pas. Le boomerang traverse les ennemis et revient dans la main, il touche donc à l'aller et au retour. La hache de jet repousse l'ennemi. Le tomahawk traverse tous les ennemis. Le shuriken part par 3 en éventail (6 en l'air au plus). Le disque laser rebondit 4 fois et traverse les ennemis.
+- **Arme de loin portée** [FAIT v12.8] : « Prendre en main » choisit aussi l'arme de loin. Sinon, c'est la meilleure du tronc cailloux → arbalète. Acheter une arme de loin la met en main. Au prologue rejoué, les armes de jet ne servent pas : Gron Gron garde son arme du tronc.
 - **Sarbacane** : 4 dégâts, puis poison (1 dégât par seconde pendant 3 s ; ne se cumule pas). [FAIT v12.6]
 - **Carquois** [FAIT v12.6] : 1 flèche donnée avec l'arc, puis 2, 3, 4 et 5 flèches (20, 25, 30, 35). Il sert à tous les arcs et à l'arbalète. Une flèche reste dans l'ennemi touché jusqu'à sa mort, puis tombe près du corps ; ratée, elle se plante au sol. On la reprend en passant dessus. Le compagnon les ramène s'il a « Ramène les objets », autant que de pièces à la fois. Changer de salle remplit le carquois. Carquois vide : Gron Gron tire avec son arme de jet d'avant. En haut à gauche, une petite flèche par place, grise si elle est dehors.
 - Dégâts : arc 8, arc composite 10, arc long 13, arbalète 20 (1 s pour recharger). Comme la lance, ces armes sont plus fortes car il faut ramasser le projectile.
 - Au prologue rejoué, les flèches reviennent toutes seules et la sarbacane n'empoisonne pas.
 
+### Armures bonus [FAIT v13.0]
+Une armure par chapitre, au sol dans une salle tirée au hasard, une fois la salle vidée : cotte de mailles (1), armure de plaques (2), gilet pare-balles (1), exosquelette (2). Elle ajoute des **cœurs bleus temporaires**, qui partent en premier. Ils sont perdus à la mort et en fin de chapitre.
+
 ### Monnaie [FAIT v12.4]
-10 bronze = 1 argent, 10 argent = 1 or (100 bronze). Tout est compté en bronze, le change est automatique. Aujourd'hui les ennemis lâchent du bronze. [À FAIRE] argent puis or dans les chapitres suivants.
+10 bronze = 1 argent, 10 argent = 1 or (100 bronze). Tout est compté en bronze, le change est automatique. Dans les chapitres 1 et 2, les ennemis lâchent du bronze. [FAIT v13.1] Il existe aussi des pièces d'argent (10) et d'or (100) à ramasser : un ennemi avancé lâche le moins de pièces possible (13 = 1 argent + 3 bronze). Pièces par niveau d'ennemi armé : 1, 2, 5, 10, 20, 50, 100, 200 ; machine × 3, boss × 5 (proposition de Claude). Le compagnon les rapporte à leur vraie valeur.
 
 ### Arbre du personnage
 | Branche | Achats |
@@ -144,7 +158,7 @@ Règles d'affichage :
 | Cœurs | +1 cœur : 1 000 (3 cœurs max) |
 | Compagnon | voir section 8 |
 
-- Frise des âges [FAIT, frise v10] : section « Arbre des armes du jeu » avec l'ancien arbre de la v12.2, pas encore mise à jour (cailloux → couteaux → fronde 1-2-3 → arc ; massue → massue à dents → hache polie → marteau ; lance → propulseur).
+- Frise des âges [FAIT, frise v11] : l'arbre actuel (110 cases, 5 branches) et la liste des 108 armes des ennemis. L'ancienne frise est gardée dans frise-des-ages/v10/.
 
 ## 10. Armes : valeurs actuelles (bestiaire)
 Portée en GG (24 px), vitesse du projectile en GG (70 px/s), cadence = secondes entre 2 coups.
@@ -160,6 +174,11 @@ Portée en GG (24 px), vitesse du projectile en GG (70 px/s), cadence = secondes
 | Arc composite (carquois) | 10 | 11,5 | oui | 4,5 | 1/1 | 0,4 | 205 | 0 |
 | Arc long (carquois) | 13 | 15 | oui | 5 | 1/1 | 0,6 | 305 | 0 |
 | Arbalète (carquois) | 20 | 16 | oui | 6 | 1/1 | 1 | 455 | 0 |
+| Boomerang (aller et retour) | 8 | 7 | oui | 3,4 | 1/1 | 0,4 | 135 | 0 |
+| Hache de jet | 10 | 6,5 | oui | 3,6 | 2/2 | 0,5 | 205 | 0 |
+| Tomahawk | 13 | 9 | oui | 4,2 | 2/2 | 0,5 | 305 | 0 |
+| Shuriken (3 d'un coup) | 7 | 10 | oui | 5 | 6/6 | 0,4 | 455 | 0 |
+| Disque laser (4 rebonds) | 20 | 30 au total | oui | 5,5 | 2/2 | 0,5 | 685 | 0 |
 | Massue | 3 | 1,5 | non | – | 1/1 | 0,4 | 40 | 0 |
 | Massue à dents | 5 | 1,5 | non | – | 1/1 | 0,4 | 60 | 0 |
 | Hache en pierre polie | 6 | 1,6 | non | – | 1/1 | 0,3 | 90 | 0 |
@@ -186,6 +205,60 @@ Portée en GG (24 px), vitesse du projectile en GG (70 px/s), cadence = secondes
 | Marteau à énergie (étourdit 1,5 s, rayon 3) | 26 | 2 | non | – | 1/1 | 0,65 | 305 | 0 |
 | Lance | 6 | 8 | oui | 3,3 | 1/1 | 0,5 | 40 | 0 |
 | Propulseur (lance) | 12 | 16 | oui | 4,5 | 1/1 | 0,5 | 60 | 0 |
+| Arquebuse | 20 | 13,6 | oui | 9 | 1/1 | 1,1 | 685 | 0 |
+| Mousquet | 21 | 14,3 | oui | 10 | 1/1 | 0,9 | 1025 | 0 |
+| Fusil à culasse | 23 | 15 | oui | 12 | 1/1 | 0,7 | 1540 | 0 |
+| Fusil à répétition | 28 | 15,7 | oui | 13 | 1/1 | 0,45 | 2305 | 0 |
+| Fusil d’assaut | 14 | 16 | oui | 13 | 1/1 | 0,13 | 3460 | 0 |
+| Fusil à plasma | 50 | 16 | oui | 11 | 1/1 | 0,4 | 5190 | 0 |
+| Lance de bronze | 17 | 10,8 | oui | 4 | 1/1 | 0,5 | 135 | 0 |
+| Javelot de fer | 20 | 12,5 | oui | 4,8 | 1/1 | 0,45 | 205 | 0 |
+| Arbalète lourde | 39 | 15 | oui | 8 | 1/1 | 1,4 | 1025 | 0 |
+| Arquebuse à croc | 46 | 15 | oui | 11 | 1/1 | 1,4 | 1540 | 0 |
+| Fusil long rayé | 54 | 16 | oui | 14 | 1/1 | 1,3 | 2305 | 0 |
+| Fusil à lunette | 64 | 24 | oui | 18 | 1/1 | 1,2 | 3460 | 0 |
+| Railgun | 76 | 30 | oui | 34 | 1/1 | 1,2 | 5190 | 0 |
+| Arbalète de poing | 12 | 10 | oui | 7 | 1/1 | 0,5 | 685 | 0 |
+| Pistolet à silex | 18 | 9 | oui | 9 | 1/1 | 0,65 | 1025 | 0 |
+| Revolver | 20 | 11 | oui | 11 | 1/1 | 0,4 | 1540 | 0 |
+| Pistolet auto | 17 | 12 | oui | 12 | 1/1 | 0,22 | 2305 | 0 |
+| Pistolaser | 30 | 14 | oui | 14 | 1/1 | 0,25 | 3460 | 0 |
+| Arbalète à répétition | 7 | 12 | oui | 7 | 1/1 | 0,25 | 685 | 0 |
+| Orgue à canons (8 d'un coup) | 10 | 12 | oui | 9 | 1/1 | 1,4 | 1025 | 0 |
+| Gatling | 8 | 13 | oui | 11 | 1/1 | 0,12 | 1540 | 0 |
+| Mitrailleuse lourde | 16 | 16 | oui | 13 | 1/1 | 0,12 | 3460 | 0 |
+| Mitraillette | 10 | 13 | oui | 12 | 1/1 | 0,1 | 2305 | 0 |
+| Tromblon (6 d'un coup) | 5 | 5 | oui | 8 | 1/1 | 0,9 | 685 | 0 |
+| Fusil de chasse (7 d'un coup) | 6 | 7 | oui | 10 | 1/1 | 0,8 | 1025 | 0 |
+| Fusil à pompe (8 d'un coup) | 7 | 7 | oui | 11 | 1/1 | 0,7 | 1540 | 0 |
+| Éclateur à énergie (7 d'un coup) | 12 | 8 | oui | 11 | 1/1 | 0,6 | 2305 | 0 |
+| Trident | 24 | 12,2 | oui | 4,5 | 1/1 | 0,5 | 305 | 0 |
+| Hallebarde | 33 | 11 | oui | 4 | 1/1 | 0,7 | 685 | 0 |
+| Sagaie en os | 14 | 10 | oui | 4 | 1/1 | 0,45 | 90 | 0 |
+| Fusée chinoise (explosion 1,5 GG) | 7 | 10 | oui | 4 | 1/1 | 1,2 | 90 | 0 |
+| Fusée Congreve (explosion 1,8 GG) | 10 | 11 | oui | 5 | 1/1 | 1,2 | 135 | 0 |
+| Roquette (explosion 2 GG) | 14 | 12 | oui | 7 | 1/1 | 1,1 | 205 | 0 |
+| Fusée V2 (explosion 3 GG) | 24 | 16 | oui | 1 | 1/1 | 2,5 | 305 | 0 |
+| Bombe atomique (explosion 20 GG) | 300 | 16 | oui | 1 | 1/1 | 20 | 10000 | 0 |
+| Missile (explosion 2 GG) | 22 | 16 | oui | 8 | 1/1 | 1,2 | 455 | 0 |
+| Missile guidé (explosion 2 GG) | 26 | 24 | oui | 6 | 1/1 | 1,2 | 685 | 0 |
+| Missile hypersonique (explosion 2,5 GG) | 36 | 24 | oui | 20 | 1/1 | 1,4 | 1025 | 0 |
+| Frappe orbitale (explosion 3,5 GG) | 400 | 16 | oui | 1 | 1/1 | 15 | 15000 | 0 |
+| Grenade à main (explosion 2 GG) | 22 | 9 | oui | 3,8 | 1/1 | 1,2 | 135 | 0 |
+| Lance-grenades (explosion 2 GG) | 25 | 13 | oui | 7 | 1/1 | 0,9 | 205 | 0 |
+| Grenade à plasma (explosion 2,5 GG) | 34 | 10 | oui | 4,5 | 1/1 | 1,2 | 305 | 0 |
+| Flèche enflammée (feu 2/s, 3 s) | 6 | 9,5 | oui | 4,5 | 1/1 | 0,9 | 60 | 0 |
+| Lance à feu (feu 4/s, 3 s) | 28 | 12,9 | oui | 4,5 | 1/1 | 0,6 | 455 | 0 |
+| Lance-flammes | 5 | 4,5 | oui | 4 | 1/1 | 0,05 | 7785 | 0 |
+| Cocktail Molotov (explosion 2 GG, feu 10/s, 3 s) | 20 | 8 | oui | 3,5 | 1/1 | 1,2 | 5190 | 0 |
+| Jet de plasma | 9 | 5,5 | oui | 5 | 1/1 | 0,05 | 11675 | 0 |
+| Dynamite (explosion 2,5 GG) | 18 | 6,5 | oui | 3 | 1/1 | 1,3 | 90 | 0 |
+| C4 (explosion 3 GG) | 30 | 4 | oui | 3 | 1/1 | 1 | 135 | 0 |
+| Bolas (étourdit 1,5 s) | 4 | 8 | oui | 4 | 1/1 | 0,7 | 90 | 0 |
+| Bras alien soudé | 4 | 8 | oui | 6 | 1/1 | 3 | 0 | 0 |
+| Armes de cristal (3 d'un coup) | 60 | 12 | oui | 9 | 1/1 | 0,9 | 10000 | 0 |
+| Armes aliens (2 d'un coup) | 90 | 20 | oui | 6 | 1/1 | 0,9 | 15000 | 0 |
+| Bras alien amélioré | 130 | 30 | oui | 24 | 1/1 | 0,8 | 22500 | 0 |
 
 Coups de massue et de bâton : animation 20 % plus rapide. « + par achat » = prix de chaque amélioration. [FAIT]
 
@@ -212,6 +285,16 @@ Taille et vitesse en GG ; dégâts en cœurs ; attaque = secondes entre 2 attaqu
 
 Pièces réelles = pièces de base × multiplicateur du chapitre. Champ « apparition » = 1 s pour tous. [FAIT]
 
+### Ennemis armés [FAIT v13.1]
+Règle de Gaël : une arme sortie de l'arbre n'est pas supprimée, elle sert à un ennemi. Les 108 armes sorties ont chacune leur ennemi (moyens de transport et machines compris). Les 5 fortifications et engins de siège « décor » n'en font pas partie.
+- **Où** : dans l'arène (bouton « Arène des ennemis », rangée Paramétrage), car leurs chapitres n'existent pas encore. On choisit un ennemi ou « Tout le niveau ». Armes prêtées du bon niveau, ou les siennes. 3 cœurs bleus. Rien n'y est gagné ni perdu.
+- **8 niveaux** : Pierre, Bronze, Fer et Antiquité, Moyen Âge, Temps modernes, Révolutions, Guerres, Futur. PV : 8, 16, 26, 36, 60, 85, 110, 180 (machine × 2, boss × 4). Dégâts : 1 à 3.
+- **7 façons d'attaquer** : contact (arc rouge, puis coup), charge (trait rouge, puis fonce ; sonné 1,5 s sur un rocher), tir (trait rouge), en cloche (cercle rouge au sol), attraper (Gron Gron est bloqué 1,2 s, la roulade libère), piège au sol (actif après 1 s), bouclier (arrête les coups de face, sauf explosions ; baissé pendant l'attaque).
+- **Machines** : fixes (catapulte, canon), au bord de l'eau en haut (bateaux), volantes (avion, zeppelin : hors de portée des armes de contact), roulantes (char, cavalerie, éléphant).
+- Toute attaque est annoncée et la visée se fige 0,2 s avant. La règle d'apparition (1 s immobile, 60 px) s'applique.
+- Valeurs réglables dans la page développeur du bestiaire. Toutes sont des propositions de Claude, à confirmer.
+- **Code** : bestiaire/armes-ennemis.js (liste et valeurs), ennemis.js (comportements, dessins, arène). Dans une salle : mk('e_glaive', x, y).
+
 ## 12. Bestiaire (pages séparées)
 - **Page développeur** : tous les réglages des ennemis (onglet Ennemis) et des armes (onglet Armes), modifiables sans mise à jour du jeu ; bouton Exporter pour les rendre définitifs.
 - **Page joueur** : liste des ennemis avec icône, nom et nombre de fois tués ; ceux jamais croisés sont grisés et cachés.
@@ -219,7 +302,7 @@ Pièces réelles = pièces de base × multiplicateur du chapitre. Champ « appar
 ## 13. Boutons sous le jeu (version HTML)
 - **Jeu** : intro, stages du prologue, nid, vaisseau, chapitre 1, chapitre 2, progression, arbre, nouvelle partie.
 - **Arbre des compétences** (rangée Jeu) : ouvre le grand arbre.
-- **Paramétrage** : bestiaire joueur, bestiaire développeur, frise des âges.
+- **Paramétrage** : arène des ennemis, bestiaire joueur, bestiaire développeur, frise des âges.
 - **Réglages** : son, viseur (4 modèles), roulade (test), minuteur.
 
 ## 14. Idées gardées pour plus tard
@@ -247,6 +330,11 @@ Jeu en ligne : https://poubellemac.github.io/GaFab/gron-gron/ (compte GitHub : p
 - [FAIT v12.6] (24/12) Sarbacane, arc composite, arc long, arbalète, carquois avec flèches à ramasser.
 
 - [FAIT v12.7] (24/12) 20 armes de contact jouables, « Prendre en main », largeur du coup réglable, gros marteau à 12 dégâts (règle 14).
+
+- [FAIT v12.8] (24/12) Armes de jet jouables (boomerang, hache de jet, tomahawk, shuriken, disque laser), choix de l'arme de loin.
+- [FAIT v13.0] (24/12) Toutes les armes de l'arbre jouables (54 de plus), 5 sortes d'armes portées, armures bonus (cœurs bleus), 7 compagnons de combat.
+- [FAIT v13.1] (24/12) 108 ennemis armés et leur arène, pièces d'argent et d'or, frise v11.
+- [FAIT v13.2] (24/12) Chapitre 3, le néolithique : carte en H, passage secret, 5 nouveaux ennemis, boss de trois guerriers empilés. Prix décidés par Gaël : bombe atomique 100 or, frappe orbitale 150 or.
 
 ## Annexe : chapitre 2 : hiver (codé en v12.3, 23/12)
 
@@ -298,3 +386,53 @@ Jusqu'à la v12.2, le chapitre 2 était une copie exacte du chapitre 1. Gaël en
 - Décor : winterize() recolore la verdure en neige et ajoute la montagne ; snowCanopy() pour le grand sapin.
 - Ennemis : loup (règles de l'insecte), rhino, mblanc (IA dans AI) ; valeurs dans le bestiaire (loup, rhinoceros, mammouth_blanc).
 
+## Annexe : chapitre 3 : le néolithique (codé en v13.2, 24/12)
+
+Demandé et validé par Gaël le 24/12 (« OK pour tout »).
+
+### Carte en H : 7 salles
+```
+G3 BOSS            D3 secret
+G2  ———  M2  ———   D2
+G1                 D1 départ
+```
+Trajet normal : D1, D2, M2, G2, G3. D3 et G1 sont facultatives. Le passage secret relie D3 et G1 et évite M2.
+
+| Salle | Décor | Ennemis |
+|---|---|---|
+| D1 | Campement abandonné | Chiens errants, vagues de 3, 4 et 5 |
+| D2 | Champs de blé | 3 sangliers |
+| D3 | Pré clôturé | 1 aurochs, rocher gravé |
+| M2 | Village pillé, maisons en feu | Tribu pillarde, vagues de 2, 3 et 4 |
+| G2 | Lisière, souches | 1 ours et 4 loups |
+| G1 | Hautes herbes | Vipères, vagues de 3, 4 et 5, rocher gravé |
+| G3 | Cercle de menhirs | Boss |
+
+### Passage secret
+Un rocher gravé d'une spirale. Une fois la salle vidée, rester appuyé contre lui une demi-seconde : il glisse et découvre un trou. Le trou mène à l'autre salle, dans les deux sens. On peut l'ouvrir depuis D3 ou depuis G1.
+
+### Ennemis (valeurs réglables dans le bestiaire)
+| Ennemi | PV | Dégâts | Attaque |
+|---|---|---|---|
+| Chien errant | 3 | 1 | Tourne à 2,5 GG, puis bondit et recule |
+| Sanglier | 8 | 1 | Vise 0,7 s, charge jusqu'au mur ; un rocher l'assomme 1,2 s |
+| Aurochs | 25 | 3 | Deux charges de suite, puis souffle 1,4 s ; un rocher l'assomme 2 s |
+| Pillard | 6 | 1 | Un sur deux à la massue, l'autre à la fronde (contourne les rochers pour viser) |
+| Vipère | 2 | 1 | Lente, cachée dans l'herbe ; siffle 0,5 s, puis mord d'un bond |
+
+### Boss : les trois guerriers
+- Guerrier, lanceur et sorcier empilés, 5 PV chacun.
+- Celui du bas agit, puis grimpe tout en haut. Le suivant se retrouve en bas et agit à son tour.
+- On ne touche que celui du bas. Chaque touche retire 1 PV, quelle que soit l'arme.
+- Guerrier : coup d'épée devant lui, même dans le vide (2 dégâts). Lanceur : sagaie en ligne droite (2 dégâts). Sorcier : zone de 2 GG qui ralentit de 50 % pendant 6 s, ou soin de 1 PV au plus blessé, en alternance. Un saut passe au-dessus de la zone.
+- Un mort reste au sol, les autres continuent. Seul, le sorcier ne peut plus soigner.
+- Celui qui grimpe lâche la lance et les flèches plantées en lui.
+- Confirmé par Gaël le 24/12 : après une touche, 1 s de répit (il clignote). Sans lui, les couteaux tuaient la pile en 7 s, avant son premier tour. Avec, le combat dure environ 18 s au minimum.
+
+### Pièces
+Règle du jeu : valeur du bestiaire × (chapitre + 1), donc ×4 ici. Petit ennemi 4, gros 12, boss 40 (chapitre 2 : 3, 9 et 30). Elles tombent en argent et en bronze.
+
+### Code
+- `chapitre3.js` : tout le chapitre (carte `CARTE3`, IA, dessins, décors `fond3`, passage `TROU3`, zones, boss `trio`).
+- `chapitre1.js` : quelques prises ajoutées : `CARTES`, `SALLE_INIT` (ennemis d'une salle), `DESSIN_ENNEMI`, `C1.sous` et `C1.sur` (calques), `e.encaisse` (dégâts particuliers d'un ennemi).
+- Charger après `chapitre1.js` et `ennemis.js`.

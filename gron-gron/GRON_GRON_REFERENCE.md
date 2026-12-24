@@ -1,6 +1,6 @@
 # Gron Gron : cahier des charges complet (document de référence)
 
-Version du document : 5 (24/12/2026), état du jeu : **v12.5**.
+Version du document : 6 (24/12/2026), état du jeu : **v12.6**.
 Ce fichier est **la référence unique** pour refaire le jeu, par exemple sous Godot. Il se met à jour au fil de l'eau : on ne le duplique pas. Une ancienne version se renomme en `old_…`.
 Copies : Google Doc « Gron Gron — cahier des charges complet (référence) » (Drive, dossier gafab) et dépôt GitHub `poubellemac/GaFab`, fichier `gron-gron/GRON_GRON_REFERENCE.md`.
 Le détail technique de la version HTML est dans `gron-gron/cahier/*.md`. Les valeurs chiffrées des ennemis et des armes sont dans `gron-gron/bestiaire/donnees.js`, réglables dans la page développeur du bestiaire.
@@ -123,9 +123,12 @@ Règles d'affichage :
 - Le grand arbre des compétences (`arbre-competences/`, 5 branches, 103 armes + carquois + lampes) s'ouvre par-dessus le jeu : bouton « Arbre des compétences » sous le jeu, ou « ARBRE DES ARMES > » dans l'écran de l'arbre. On y achète ses armes ; le choix clic gauche / clic droit reste dans l'écran de l'arbre.
 - **Armurerie** : bouton dans l'arbre (liste de toutes les armes), ou clic sur une arme. On y change prix, dégâts, portée, vitesse, cadence, nombre, étourdissement (oui/non, force, durée, rayon), explosion, lumière. Le jeu en tient compte tout de suite.
 - **Prix (règle de Gaël)** : améliorer la même arme = 5 ; première nouvelle arme d'une branche = 40, puis ×1,5 à chaque nouvelle arme (arrondi à 5 au-dessus de 100). Bras alien : 3 améliorations très chères (100, 150 et 225 or, prix proposés).
-- Jouables aujourd'hui : cailloux 1-4, couteaux 1-4 (40), fronde 1-3 (60), arc (135) ; massue (40), massue à dents (60), hache polie (90), gros marteau (135) ; lance (40), propulseur (60, il faut l'os) ; torche (40), lampes (60, 90, 135). Lance trouvée au nid et massue fabriquée au prologue = gratuites.
-- Les autres armes portent « Bientôt » et ne s'achètent pas. Une arme « bientôt » ne bloque pas la suivante (ex. la sarbacane avant l'arc). [À FAIRE] les rendre jouables par famille : tirer, lancer, frapper, exploser.
-- [À FAIRE] Carquois : 1 à 5 flèches, payantes, récupérées sur les cadavres comme la lance ou ramenées par le compagnon.
+- Jouables aujourd'hui : cailloux 1-4, couteaux 1-4 (40), fronde 1-3 (60), sarbacane (90), arc (135), arc composite (205), arc long (305), arbalète (455) ; massue (40), massue à dents (60), hache polie (90), gros marteau (135) ; lance (40), propulseur (60, il faut l'os) ; torche (40), lampes (60, 90, 135). Lance trouvée au nid et massue fabriquée au prologue = gratuites.
+- Les autres armes portent « Bientôt » et ne s'achètent pas. Une arme « bientôt » ne bloque pas la suivante. [À FAIRE] les rendre jouables par famille : tirer, lancer, frapper, exploser.
+- **Sarbacane** : 4 dégâts, puis poison (1 dégât par seconde pendant 3 s ; ne se cumule pas). [FAIT v12.6]
+- **Carquois** [FAIT v12.6] : 1 flèche donnée avec l'arc, puis 2, 3, 4 et 5 flèches (20, 25, 30, 35). Il sert à tous les arcs et à l'arbalète. Une flèche reste dans l'ennemi touché jusqu'à sa mort, puis tombe près du corps ; ratée, elle se plante au sol. On la reprend en passant dessus. Le compagnon les ramène s'il a « Ramène les objets », autant que de pièces à la fois. Changer de salle remplit le carquois. Carquois vide : Gron Gron tire avec son arme de jet d'avant. En haut à gauche, une petite flèche par place, grise si elle est dehors.
+- Dégâts : arc 8, arc composite 10, arc long 13, arbalète 20 (1 s pour recharger). Comme la lance, ces armes sont plus fortes car il faut ramasser le projectile.
+- Au prologue rejoué, les flèches reviennent toutes seules et la sarbacane n'empoisonne pas.
 
 ### Monnaie [FAIT v12.4]
 10 bronze = 1 argent, 10 argent = 1 or (100 bronze). Tout est compté en bronze, le change est automatique. Aujourd'hui les ennemis lâchent du bronze. [À FAIRE] argent puis or dans les chapitres suivants.

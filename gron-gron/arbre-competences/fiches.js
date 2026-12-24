@@ -7,7 +7,8 @@
 const JOUABLE={
 "Caillou":[null,"arme_caillou"],"2 cailloux":["c2","arme_caillou"],"3 cailloux":["c3","arme_caillou"],"4 cailloux":["c4","arme_caillou"],
 "Couteaux":["couteaux","arme_couteaux"],"2 couteaux":["k2","arme_couteaux"],"3 couteaux":["k3","arme_couteaux"],"4 couteaux":["k4","arme_couteaux"],
-"Fronde":["fronde","arme_fronde"],"Fronde 2":["f2","arme_fronde"],"Fronde 3":["f3","arme_fronde"],"Arc":["arc","arme_arc"],
+"Fronde":["fronde","arme_fronde"],"Fronde 2":["f2","arme_fronde"],"Fronde 3":["f3","arme_fronde"],"Sarbacane":["sarbacane","arme_sarbacane"],"Arc":["arc","arme_arc"],"Arc composite":["arc_comp","arme_arc_composite"],"Arc long, yumi":["arc_long","arme_arc_long_yumi"],"Arbalète":["arbalete","arme_arbalete"],
+"Carquois : 2 flèches":["q2","arme_carquois"],"Carquois : 3 flèches":["q3","arme_carquois"],"Carquois : 4 flèches":["q4","arme_carquois"],"Carquois : 5 flèches":["q5","arme_carquois"],
 "Lance":["lance","arme_lance"],"Propulseur":["propulseur","arme_propulseur","os"],
 "Bâton":[null,"arme_baton"],"Massue":["massue","arme_massue"],"Massue à dents":["dents","arme_massue_dents"],"Hache polie":["hache","arme_hache"],"Gros marteau":["marteau","arme_marteau"],
 "Torche":["torche","arme_torche"],"Lampe frontale à huile":["lampe_huile","arme_lampe_huile"],"Lampe frontale électrique":["lampe_elec","arme_lampe_elec"],"Lampe sur l’arme":["lampe_arme","arme_lampe_arme"]};
@@ -32,6 +33,8 @@ vitesse:["Vitesse du tir","Vitesse du projectile. 1 = la vitesse de marche de Gr
 cadence:["Temps entre 2 coups (s)","Temps minimal entre deux tirs ou deux coups, en secondes. Plus c’est petit, plus ça va vite."],
 nombre:["Nombre en l’air","Projectiles en l’air en même temps, sans amélioration."],
 nombre_max:["Nombre maximum","Projectiles en l’air en même temps, quand toutes les améliorations sont achetées."],
+poison:["Poison (dégâts par s)","Points de vie perdus chaque seconde après la fléchette."],
+poison_duree:["Durée du poison (s)","Combien de temps le poison agit, en secondes."],
 zone:["Rayon d’explosion (GG)","Tous les ennemis dans ce rayon sont touchés. 0 = pas d’explosion."],
 halo:["Rayon de lumière (GG)","Taille du halo autour de Gron Gron quand il fait noir."],
 faisceau:["Portée du faisceau (GG)","Jusqu’où la lampe éclaire, dans la direction où l’on vise."],
@@ -42,7 +45,7 @@ etourdi_rayon:["Rayon (GG)","Étourdit aussi les ennemis autour de Gron Gron, ju
 
 // Valeurs proposées qui sortent du calcul général
 const PROPOSE={
-"Sarbacane":{degats:4,portee:9},"Bolas":{degats:4,etourdi:1,etourdi_duree:1.5},"Boomerang":{degats:5,portee:7},
+"Sarbacane":{degats:4,portee:9,poison:1,poison_duree:3},"Arbalète de poing":{degats:10},"Bolas":{degats:4,etourdi:1,etourdi_duree:1.5},"Boomerang":{degats:5,portee:7},
 "Arbalète à répétition":{degats:6,cadence:.25,nombre:6},"Orgue à canons":{degats:9,cadence:1.2,nombre:8},"Gatling":{degats:8,cadence:.12,nombre:8},"Mitraillette":{degats:9,cadence:.1,nombre:8},"Mitrailleuse lourde":{degats:13,cadence:.12,nombre:8},
 "Cocktail Molotov":{degats:25,portee:7,cadence:1.2,zone:2},"Lance-flammes":{degats:4,portee:4,cadence:.05,nombre:12},"Jet de plasma":{degats:8,portee:5,cadence:.05,nombre:12},
 "Tromblon":{degats:14,portee:5,cadence:.9},"Fusil de chasse":{degats:20,portee:7,cadence:.8},"Fusil à pompe":{degats:28,portee:6,cadence:.7},"Éclateur à énergie":{degats:45,portee:7,cadence:.6},
@@ -67,7 +70,7 @@ function faireFiches(L,slug){
   else{const contact=pr.contact??(br.includes("Bâton")?1:0),boum=br.includes("Torche"),d=pf&&pf.degats||3;f.contact=contact;
    f.v={prix,prix_plus:PRIX_PLUS,degats:Math.max(d+1,Math.round(d*1.18)),portee:contact?1.6:Math.min(16,Math.round((8+n.rang*.7)*10)/10),vitesse:contact?0:4,cadence:contact?.4:boum?1:.5,nombre:1,nombre_max:1,zone:boum?2:0,etourdi:0,etourdi_force:100,etourdi_duree:1,etourdi_rayon:0,...pr};
    if(f.v.nombre>f.v.nombre_max)f.v.nombre_max=f.v.nombre;
-   f.ks=["prix","degats","portee",...(contact?[]:["vitesse"]),"cadence",...(contact||["Lance","Propulseur"].includes(n.cle)?[]:["nombre"]),...(boum||pr.zone?["zone"]:[]),"etourdi","etourdi_force","etourdi_duree",...(contact?["etourdi_rayon"]:[])]}
+   f.ks=["prix","degats","portee",...(contact?[]:["vitesse"]),"cadence",...(contact||["Lance","Propulseur","Arc","Arc composite","Arc long, yumi","Arbalète"].includes(n.cle)?[]:["nombre"]),...(pr.poison?["poison","poison_duree"]:[]),...(boum||pr.zone?["zone"]:[]),"etourdi","etourdi_force","etourdi_duree",...(contact?["etourdi_rayon"]:[])]}
   // armes jouables : les vraies valeurs du jeu
   const a=jeu[id];if(a){for(const k in f.v){const x=a[k]??(a.extra&&a.extra[k]);if(x!==undefined)f.v[k]=x}if(a.prix_plus>0)f.ks.splice(1,0,"prix_plus");if(f.v.nombre_max>1&&!f.contact)f.ks.splice(f.ks.indexOf("nombre")+1,0,"nombre_max")}
   if(n.donne)f.ks=f.ks.filter(k=>k!="prix")};

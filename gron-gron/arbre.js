@@ -14,7 +14,7 @@ const PC=()=>BP('bebe_tigre','prix',100);
 const TREE_C=[
  {id:'cpie',name:'Pièces',done:'3 pièces',nodes:[['cp2','2 pièces',PC,'Ramène 2 pièces à la fois'],['cp3','3 pièces',PC,'Ramène 3 pièces à la fois']],x:122,y:112,gx:94,gy:112},
  {id:'cvite',name:'Vitesse',done:'Rapide',nodes:[['cv','Plus rapide',PC,'Le compagnon court plus vite que Gron Gron']],x:192,y:62,gx:216,gy:42,side:1},
- {id:'clan',name:'Objets',done:'Rapporteur',nodes:[['cl','Ramène les objets',PC,'Va chercher la lance plantée et les objets au sol']],x:286,y:112,gx:312,gy:112}];
+ {id:'clan',name:'Objets',done:'Rapporteur',nodes:[['cl','Ramène les objets',PC,'Va chercher la lance, les flèches et les objets']],x:286,y:112,gx:312,gy:112}];
 const price=n=>typeof n[2]==='function'?n[2]():n[2];
 const reqOk=n=>!n[4]||bought.has(n[4]);
 const branchDone=b=>b.nodes.every(n=>bought.has(n[0]));

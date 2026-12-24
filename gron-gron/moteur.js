@@ -1,5 +1,5 @@
 const cv=document.getElementById('c'),X=cv.getContext('2d');X.imageSmoothingEnabled=false;
-const W=384,H=288,VER='v12.5';
+const W=384,H=288,VER='v12.6';
 const FL={x0:32,x1:352,y0:66,y1:256};// zone où l'on marche
 const DOOR={x0:168,x1:216};
 // ---------- palettes ----------
@@ -208,26 +208,34 @@ const prologueReplay=()=>!!(loadBest()[0]||{}).done;
 function can(a){if(a==='roulade'&&rollOpt)return true;return CH&&CH.id===0?PROLOGUE_CAN.includes(a)||(prologueReplay()&&bought.has(a)):bought.has(a)}
 // cailloux en l'air en même temps : 1 au départ, +1 par achat (2, 3, 4 cailloux)
 const nb=L=>L.filter(b=>can(b)).length;
-const maxStones=()=>Math.min(WP(rangedId(),'nombre_max',4),WP(rangedId(),'nombre',1)+nb(can('couteaux')?['k2','k3','k4']:['c2','c3','c4'])),stoneOk=()=>S.stones.length<maxStones();
+const maxStones=()=>ARCS.includes(jetId())?quiver():Math.min(WP(jetId(),'nombre_max',4),WP(jetId(),'nombre',1)+nb(can('couteaux')?['k2','k3','k4']:['c2','c3','c4'])),stoneOk=()=>S.stones.length<maxStones();
 // ---------- réglages des armes : lus dans l'onglet Armes du bestiaire (BP('arme_…')), valeurs par défaut sinon ----------
 // [dégâts, portée (en GG = 24 px), vitesse (× 70 px/s), cadence (s)]
-const RW={caillou:[1,5.3,2.3,.35],couteaux:[3,7.2,2.3,.35],fronde:[4,8.5,3,.4],arc:[5,10,4,.45]};
+const RW={caillou:[1,5.3,2.3,.35],couteaux:[3,7.2,2.3,.35],fronde:[4,8.5,3,.4],sarbacane:[4,9,4,.4],arc:[8,10,4,.45],arc_composite:[10,11.5,4.5,.4],arc_long_yumi:[13,15,5,.6],arbalete:[20,16,6,1]};
 const MW={baton:[1,1.5,0,.36],massue:[3,1.5,0,.4],massue_dents:[5,1.5,0,.4],hache:[6,1.6,0,.3],marteau:[8,1.7,0,.45]};
 const LW={lance:[6,8,3.3,.5],propulseur:[12,16,4.5,.5]};
 const WP=(id,k,d)=>BP('arme_'+id,k,d);
 const WK=['degats','portee','vitesse','cadence'];
 const wv=(T,id,i)=>WP(id,WK[i],T[id][i]);
-const rangedId=()=>can('arc')?'arc':can('fronde')?'fronde':can('couteaux')?'couteaux':'caillou';
+// arcs et arbalète : ils tirent les flèches du carquois (1 avec l'arc, puis q2 à q5). Carquois vide : Gron Gron reprend son arme de jet d'avant.
+const ARCS=['arc','arc_composite','arc_long_yumi','arbalete'];
+const arcId=()=>can('arbalete')?'arbalete':can('arc_long')?'arc_long_yumi':can('arc_comp')?'arc_composite':can('arc')?'arc':null;
+const lanceurId=()=>can('sarbacane')?'sarbacane':can('fronde')?'fronde':can('couteaux')?'couteaux':'caillou';
+const rangedId=()=>arcId()||lanceurId();
+// arme des projectiles simples (S.stones) : dans les chapitres, les flèches sont à part (S.arrows) ; au prologue, elles reviennent toutes seules
+const jetId=()=>CH&&CH.id?lanceurId():rangedId();
+const quiver=()=>1+nb(['q2','q3','q4','q5']);
+const arrowsLeft=()=>quiver()-(S.arrows||[]).length-(S.pet&&S.pet.fl||0);
 const meleeId=()=>can('marteau')?'marteau':can('hache')?'hache':can('dents')?'massue_dents':'massue';
 const lanceId=()=>can('propulseur')?'propulseur':'lance';
-const spd=()=>70*(1+.01*nb(['v1','v2','v3','v4','v5'])),stoneRange=()=>wv(RW,rangedId(),1)*24,stoneDmg=()=>wv(RW,rangedId(),0),stoneCd=()=>wv(RW,rangedId(),3),stoneSpd=()=>wv(RW,rangedId(),2)*70,coinR=()=>can('aimant')?40:12;
+const spd=()=>70*(1+.01*nb(['v1','v2','v3','v4','v5'])),stoneRange=()=>wv(RW,jetId(),1)*24,stoneDmg=()=>wv(RW,jetId(),0),stoneCd=()=>wv(RW,jetId(),3),stoneSpd=()=>wv(RW,jetId(),2)*70,coinR=()=>can('aimant')?40:12;
 const lanceDmg=()=>wv(LW,lanceId(),0),lanceRange=()=>wv(LW,lanceId(),1)*24,lanceSpd=()=>wv(LW,lanceId(),2)*70;
 // ---------- stun dégâts : un ennemi touché est ralenti (réglage par ennemi dans le bestiaire ; 0 pour les boss) ----------
 // coupArme = l'arme qui frappe (lance ou arme de contact) ; vide = l'arme de jet. Elle peut étourdir (armurerie : etourdi, force, durée)
 let coupArme=null;
 function ralentir(e,k,t){e.slowK=e.slowT>0?Math.max(e.slowK||0,k):k;e.slowT=Math.max(e.slowT||0,t)}
 function etourdir(e,w){const d=WP(w,'etourdi_duree',1);ralentir(e,Math.min(1,WP(w,'etourdi_force',100)/100),d);e.dazed=d}
-function stun(e,id){const k=BP(id,'stun',e.boss?0:50);if(k>0){ralentir(e,Math.min(1,k/100),BP(id,'stun_duree',.3));const w=coupArme||rangedId();if(WP(w,'etourdi',w==='marteau'?1:0)>0)etourdir(e,w)}}
+function stun(e,id){if(coupArme==='poison')return;if((coupArme||jetId())==='sarbacane'){e.psn=WP('sarbacane','poison_duree',3);e.psnC=1}const k=BP(id,'stun',e.boss?0:50);if(k>0){ralentir(e,Math.min(1,k/100),BP(id,'stun_duree',.3));const w=coupArme||jetId();if(WP(w,'etourdi',w==='marteau'?1:0)>0)etourdir(e,w)}}
 // à appeler après le déplacement d'un ennemi : réduit le chemin parcouru pendant le ralenti
 function slowFix(e,x0,y0,dt){if(e.slowT>0){e.slowT-=dt;const f=1-e.slowK;e.x=x0+(e.x-x0)*f;e.y=y0+(e.y-y0)*f}}
 // tir : la pierre part et le bras fait un petit geste
@@ -236,7 +244,7 @@ function drawArm(h,ox,oy,flip){if(!h.thr0)return;const k=(performance.now()-h.th
  const back=Math.cos(a)<0?-1:1,sw=(k<.35?-1.3*(k/.35):-1.3+1.7*((k-.35)/.65))*back;
  X.save();X.translate(ox,oy);X.rotate(a+sw);X.fillStyle=P.o;X.fillRect(0,-2,12,4);X.fillStyle=P.k;X.fillRect(1,-1,9,2);X.fillStyle=P.K;X.fillRect(9,-1,2,2);X.restore()}
 // ---------- ARMES DES CHAPITRES : 2 armes portées (clic gauche / clic droit), choisies dans l'arbre ----------
-const RNAME={caillou:'Cailloux',couteaux:'Couteaux',fronde:'Fronde',arc:'Arc'},MNAME={massue:'Massue',massue_dents:'Massue dents',hache:'Hache polie',marteau:'Marteau'};
+const RNAME={caillou:'Cailloux',couteaux:'Couteaux',fronde:'Fronde',sarbacane:'Sarbacane',arc:'Arc',arc_composite:'Arc comp.',arc_long_yumi:'Arc long',arbalete:'Arbalète'},MNAME={massue:'Massue',massue_dents:'Massue dents',hache:'Hache polie',marteau:'Marteau'};
 const WNAME={pierre:()=>RNAME[rangedId()],lance:()=>can('propulseur')?'Lance+prop.':'Lance',massue:()=>MNAME[meleeId()],null:()=>'-'};
 const owns=w=>w==='pierre'||bought.has(w);
 function slotW(i){const w=equip[i];if(owns(w))return w;if(!i)return 'pierre';return owns('lance')&&equip[0]!=='lance'?'lance':owns('massue')&&equip[0]!=='massue'?'massue':null}
@@ -245,7 +253,9 @@ function aimDir(h){let dx=mouse.x-h.x,dy=mouse.y-(h.y-10),dl=Math.hypot(dx,dy);i
 const MASSUE_R=36;
 function chFire(h,targets,hit){if(h.cd>0||(h.roll>0&&!can('rtir'))||S.noShoot)return;if(S.spearInHand===undefined)S.spearInHand=true;
  for(let i=0;i<2;i++){if(!(i?btnR:btnL))continue;const w=slotW(i);if(!w||(w==='lance'&&!S.spearInHand))continue;const[fx,fy]=aimDir(h),ang=Math.atan2(fy,fx);h.thr0=performance.now();h.tang=ang;
-  if(w==='pierre'){if(!stoneOk())continue;const v=stoneSpd();const k=rangedId(),nv=k==='fronde'?1+(can('f2')?1:0)+(can('f3')?1:0):1;for(let j=0;j<nv;j++){const a=ang+(j-(nv-1)/2)*.2;S.stones.push({x:h.x+fx*8,y:h.y-4+fy*6,z:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v,dist:0,b:0,k})}/* fronde 2 et 3 : 2 ou 3 pierres d'un coup, en éventail */h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
+  const arc=w==='pierre'&&arcId();
+  if(arc&&arrowsLeft()>0){const v=wv(RW,arc,2)*70;(S.arrows=S.arrows||[]).push({x:h.x+fx*8,y:h.y-6+fy*6,vx:fx*v,vy:fy*v,dist:0,fly:true,ang,k:arc});h.cd=wv(RW,arc,3);if(!h.air)h.stop=can('marche')?0:.2;beep(arc==='arbalete'?220:500,.08,'triangle',.06,arc==='arbalete'?90:900)}
+  else if(w==='pierre'){if(!stoneOk())continue;const v=stoneSpd();const k=jetId(),nv=k==='fronde'?1+(can('f2')?1:0)+(can('f3')?1:0):1;for(let j=0;j<nv;j++){const a=ang+(j-(nv-1)/2)*.2;S.stones.push({x:h.x+fx*8,y:h.y-4+fy*6,z:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v,dist:0,b:0,k})}/* fronde 2 et 3 : 2 ou 3 pierres d'un coup, en éventail */h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
   else if(w==='lance'){S.spearInHand=false;const v=lanceSpd();S.spearObj={x:h.x,y:h.y-8,vx:fx*v,vy:fy*v,dist:0,fly:true,ang};h.cd=wv(LW,lanceId(),3);if(!h.air)h.stop=can('marche')?0:.3;beep(300,.2,'sawtooth',.05,900)}
   else{const m=meleeId(),R=wv(MW,m,1)*24;h.swing={t:m==='hache'?.15:.2,d:m==='hache'?.15:.2,ang,kind:m,R};h.cd=wv(MW,m,3);if(!h.air)h.stop=can('marche')?0:.2;beep(200,.12,'triangle',.06,80);
    const hitL=[];coupArme=m;for(const e of targets()){const dx=e.x-h.x,dy=e.y-6-(h.y-8),d=Math.hypot(dx,dy);if(d<R+e.r&&dx*fx+dy*fy>=-2){hitL.push(e);hit(e,wv(MW,m,0),fx,fy)}}
@@ -253,13 +263,27 @@ function chFire(h,targets,hit){if(h.cd>0||(h.roll>0&&!can('rtir'))||S.noShoot)re
    coupArme=null;const rr=WP(m,'etourdi_rayon',m==='marteau'?2:0)*24;if(hitL.length&&rr>0&&WP(m,'etourdi',m==='marteau'?1:0)>0){shake=.25;for(const e of targets()){const b=e.ref||e;if(Math.hypot(e.x-h.x,e.y-h.y)<rr+e.r&&BP(b.id,'stun',b.boss?0:50)>0)etourdir(b,m)}}}
   return}}
 // lance-javelot : portée 1/2 salle, se plante, se ramasse en passant dessus
-function spearStep(dt,h,targets,hit){const sp=S.spearObj;if(!sp)return;
+function spearStep(dt,h,targets,hit){arrowStep(dt,h,targets,hit);poisonStep(dt,hit);const sp=S.spearObj;if(!sp)return;
  if(sp.fly){sp.x+=sp.vx*dt;sp.y+=sp.vy*dt;sp.dist+=Math.hypot(sp.vx,sp.vy)*dt;let stop=sp.dist>=lanceRange()||sp.x<FL.x0-4||sp.x>FL.x1+4||sp.y<FL.y0-6||sp.y>FL.y1+4;
   for(const e of targets())if(Math.hypot(e.x-sp.x,e.y-(e.cy||6)-sp.y)<e.r+4){const v=Math.hypot(sp.vx,sp.vy)||1;coupArme=lanceId();hit(e,lanceDmg(),sp.vx/v,sp.vy/v);coupArme=null;stop=true;const b=e.ref||e;if(b.big&&b.hp>0){sp.fly=false;sp.stuck=b;sp.ox=sp.x-b.x;sp.oy=sp.y-b.y;beep(140,.1,'square',.05);return}break}
   if(stop){sp.fly=false;sp.x=clamp(sp.x,FL.x0,FL.x1);sp.y=clamp(sp.y,FL.y0,FL.y1);puff(sp.x,sp.y,'j',5);beep(140,.1,'square',.05)}}
  else if(sp.stuck){const b=sp.stuck;if(b.hp>0&&!b.gone){sp.x=b.x+sp.ox;sp.y=b.y+sp.oy}else{sp.stuck=null;sp.x=clamp(b.x,FL.x0,FL.x1);sp.y=clamp(b.y+4,FL.y0,FL.y1);say('La lance est tombée : va la ramasser.',1.5)}}
- else if(Math.hypot(sp.x-h.x,sp.y-h.y)<14){S.spearObj=null;S.spearInHand=true;beep(600,.08,'square',.05)}}
-function spearDraw(){const sp=S.spearObj;if(!sp)return;X.save();X.translate(sp.x|0,sp.y|0);X.rotate(sp.ang);
+ else{pushOut(sp,8);if(Math.hypot(sp.x-h.x,sp.y-h.y)<14){S.spearObj=null;S.spearInHand=true;beep(600,.08,'square',.05)}}}
+// flèches : elles restent dans l'ennemi touché jusqu'à sa mort, ou se plantent au sol ; on les ramasse en passant dessus
+function arrowStep(dt,h,targets,hit){if(!S.arrows)return;const sol=(a,x,y)=>{a.fly=false;a.stuck=null;a.x=clamp(x,FL.x0,FL.x1);a.y=clamp(y,FL.y0,FL.y1)};
+ for(const a of S.arrows){
+  if(a.fly){a.x+=a.vx*dt;a.y+=a.vy*dt;const v=Math.hypot(a.vx,a.vy)||1;a.dist+=v*dt;
+   for(const e of targets())if(Math.hypot(e.x-a.x,e.y-(e.cy||6)-a.y)<e.r+4){const b=e.ref||e;coupArme=a.k;hit(e,wv(RW,a.k,0),a.vx/v,a.vy/v);coupArme=null;a.fly=false;if(b.hp>0){a.stuck=b;a.ox=a.x-b.x;a.oy=a.y-b.y}else sol(a,b.x+Math.random()*16-8,b.y+4);break}
+   if(a.fly&&(a.dist>=wv(RW,a.k,1)*24||a.x<FL.x0-4||a.x>FL.x1+4||a.y<FL.y0-6||a.y>FL.y1+4)){sol(a,a.x,a.y);puff(a.x,a.y,'j',3)}}
+  else if(a.stuck){const b=a.stuck;if(b.hp>0&&(b===S.boss||S.en.includes(b))){a.x=b.x+a.ox;a.y=b.y+a.oy}else sol(a,b.x+Math.random()*16-8,b.y+4)}
+  else{pushOut(a,8);if(Math.hypot(a.x-h.x,a.y-h.y)<14){a.got=1;beep(700,.06,'square',.04)}}}
+ S.arrows=S.arrows.filter(a=>!a.got)}
+// poison de la sarbacane : des dégâts chaque seconde pendant quelques secondes
+function poisonStep(dt,hit){for(const e of [...S.en,...(S.boss?[S.boss]:[])])if(e.psn>0&&e.hp>0){e.psn-=dt;e.psnC-=dt;if(e.psnC<=0||e.psn<=0){e.psnC=1;puff(e.x,e.y-(e.cy||6)-4,'3',5);coupArme='poison';hit(e,WP('sarbacane','poison',1),0,0);coupArme=null}}}
+function arrowShape(k){const f=(c,x,y,w,h)=>{X.fillStyle=P[c];X.fillRect(x,y,w,h)},L=k==='arbalete'||k==='hud'?9:13;f(k==='hud'?'w':'t',4-L,-1,L,1);f('o',4,-2,4,4);f('u',4,-1,3,2);f('w',7,-1,1,1);f('B',3-L,-3,3,2);f('B',3-L,1,3,2)}
+function arrowsDraw(){for(const a of S.arrows||[]){const sol=!a.fly&&!a.stuck;X.save();X.translate(a.x|0,a.y|0);if(sol){X.globalAlpha=.3;X.fillStyle='#000';X.fillRect(-6,1,12,2);X.globalAlpha=1;X.translate(0,-5);X.rotate(1.2)}else X.rotate(a.ang);arrowShape(a.k);X.restore();
+ if(sol&&(T*3|0)%2){X.fillStyle=P.w;X.fillRect(a.x+3|0,a.y-14|0,1,1)}}}
+function spearDraw(){arrowsDraw();const sp=S.spearObj;if(!sp)return;X.save();X.translate(sp.x|0,sp.y|0);X.rotate(sp.ang);
  if(sp.fly)weapon(-20,20,true);else{X.globalAlpha=.3;X.fillStyle='#000';X.fillRect(-16,2,24,2);X.globalAlpha=1;X.rotate(-.9*Math.sign(Math.cos(sp.ang)||1));weapon(-22,18,true)}X.restore();
  if(!sp.fly&&(T*3|0)%2){X.fillStyle=P.w;X.fillRect(sp.x+3|0,sp.y-14|0,1,1)}}
 // prologue : coup de bâton (1 dégât) puis de massue (3 dégâts), clic droit, arc de 180°
@@ -276,12 +300,15 @@ function swingDraw(h,dt){const s=h.swing;if(!s)return;s.t-=1/60;if(s.t<=0){h.swi
  f('o',20,-4,10,8);f('T',21,-3,8,6);f('t',22,-3,3,2);if(kd==='massue_dents')for(const[x,y]of[[22,-6],[26,-6],[24,5],[28,5],[30,-1]])f('w',x,y,2,2);X.restore()}
 // pierre ou couteau en vol
 function stoneDraw(s,yo){const k=s.k||rangedId(),f=(c,x,y,w,h)=>{X.fillStyle=P[c];X.fillRect(x,y,w,h)};
- if(k==='couteaux'||k==='arc'){X.save();X.translate(s.x|0,s.y-yo|0);X.rotate(Math.atan2(s.vy,s.vx));
+ if(k==='sarbacane'){X.save();X.translate(s.x|0,s.y-yo|0);X.rotate(Math.atan2(s.vy,s.vx));f('o',-4,-1,9,2);f('3',4,-1,2,2);f('w',-6,-2,3,4);X.restore();return}
+ if(k==='couteaux'||ARCS.includes(k)){X.save();X.translate(s.x|0,s.y-yo|0);X.rotate(Math.atan2(s.vy,s.vx));
   if(k==='couteaux'){f('o',-6,-2,7,4);f('n',-5,-1,5,2);f('o',1,-3,2,6);f('o',3,-2,5,4);f('w',3,-1,5,1);f('u',3,0,4,1);f('o',8,-1,2,2);f('w',8,-1,1,1)}
   else{f('t',-9,-1,15,1);f('o',6,-2,4,4);f('u',6,-1,3,2);f('w',9,-1,1,1);f('B',-10,-3,3,2);f('B',-10,1,3,2)}X.restore();return}
  if(k==='fronde'){f('o',s.x-3|0,s.y-yo-3|0,6,6);f('u',s.x-2|0,s.y-yo-2|0,4,4);f('w',s.x-2|0,s.y-yo-2|0,1,1);return}
  X.fillStyle=P.o;X.fillRect(s.x-2|0,s.y-yo-2|0,4,4);X.fillStyle=P.r;X.fillRect(s.x-1|0,s.y-yo-1|0,2,2)}
-function chHud(t){txt(t,4,2,'3',8,'left');if(S.noShoot){txt('Pas de tir ici !',W/2,2,'w',8);drawCoins(coins,246,2);drawHearts(W-34);return}const s=n=>WNAME[slotW(n)]()+(slotW(n)==='lance'&&S.spearInHand===false?'(sol)':'');txt('G:'+s(0)+' D:'+s(1),56,2,'w',8,'left');drawCoins(coins,246,2);drawHearts(W-34)}
+function chHud(t){txt(t,4,2,'3',8,'left');if(S.noShoot){txt('Pas de tir ici !',W/2,2,'w',8);drawCoins(coins,246,2);drawHearts(W-34);return}const s=n=>WNAME[slotW(n)]()+(slotW(n)==='lance'&&S.spearInHand===false?'(sol)':'');txt('G:'+s(0)+' D:'+s(1),56,2,'w',8,'left');drawCoins(coins,246,2);drawHearts(W-34);quiverHud()}
+// carquois : une petite flèche par place, grise si elle est dehors
+function quiverHud(){if(!arcId()||![slotW(0),slotW(1)].includes('pierre'))return;const n=quiver(),l=arrowsLeft();X.fillStyle=P['0'];X.fillRect(0,11,n*18+7,13);for(let i=0;i<n;i++){X.save();X.translate(16+i*18,18);X.globalAlpha=i<l?1:.25;arrowShape('hud');X.restore()}}
 function weaponHud(){return CH&&CH.id?WNAME[slotW(0)]()+' / '+WNAME[slotW(1)]()+(slotW(0)==='lance'||slotW(1)==='lance'?(S.spearInHand===false?' (au sol)':''):''):null}
 // couleurs des créatures selon le chapitre (même dessin, autres couleurs)
 const SPR0={},SKC={};

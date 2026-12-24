@@ -4,7 +4,7 @@
 const CENTRE="Caillou";
 const PARENTS={
 // premières branches, reliées au caillou
-"Lance":"Caillou","Bâton":"Caillou","Biface":"Caillou","Gourdin en os":"Caillou","Rocher roulé":"Caillou","Torche":"Caillou","Piège à fosse":"Caillou","Liane à nœud":"Caillou","Animal dressé":"Caillou","Bouclier en peau":"Caillou","Pirogue de guerre":"Caillou","Bras alien soudé":"Caillou",
+"Lance":"Caillou","Bâton":"Caillou","Biface":"Caillou","Gourdin en os":"Caillou","Rocher roulé":"Caillou","Torche":"Caillou","Piège à fosse":"Caillou","Animal dressé":"Caillou","Bouclier en peau":"Caillou","Bras alien soudé":"Caillou",
 // tirer et lancer
 "Poignée de cailloux":"3 cailloux","Arbalète":"Arc","Arc long, yumi":"Arc composite","Arquebuse":"Arbalète","Pluie de flèches":"Arc","Arbalète à répétition":"Arbalète","Arbalète de poing":"Arbalète","Baliste à répétition":"Baliste, scorpion","Orgue à canons":"Bombarde","Hwacha":"Fusée chinoise","Gatling":"Orgue à canons","Mitraillette":"Gatling","Canon à plasma":"Mitrailleuse lourde","Fusil à vapeur":"Fusil à culasse","Fusil d’assaut":"Fusil à répétition","Lance de bronze":"Lance","Javelot de fer":"Propulseur",
 "Bâton de jet":"Bâton","Chakram":"Boomerang","Francisque":"Hache de jet","Shuriken":"Chakram","Tomahawk":"Francisque","Disque laser":"Shuriken",
@@ -14,17 +14,27 @@ const PARENTS={
 "Épée longue en fer":"Épée de bronze","Xiphos":"Épée de bronze","Épée franque":"Épée longue en fer","Épée de chevalier":"Épée franque","Sabre courbe, dao":"Khépesh","Épée bâtarde":"Épée de chevalier","Rapière":"Épée bâtarde","Sabre d’abordage":"Sabre courbe, dao","Baïonnette":"Rapière","Sabre de cavalerie":"Sabre d’abordage","Épée dadao":"Sabre courbe, dao","Lame laser":"Katana",
 "Dory grecque":"Lance de bronze","Trident":"Harpon barbelé","Lance franque, viking":"Dory grecque","Naginata":"Lance franque, viking","Hallebarde":"Lance franque, viking","Pique révolutionnaire":"Hallebarde","Lance de uhlan":"Lance de chevalier",
 "Sagaie en os":"Gourdin en os","Poignard en os":"Os et dents de dinos","Hameçon en os":"Harpon barbelé",
-"Ceste":"Bouclier en peau","Fouet":"Liane à nœud","Fléau d’armes":"Masse d’armes","Kusarigama":"Fouet","Nunchaku":"Fléau d’armes","Fouet électrique":"Fouet",
+"Ceste":"Bouclier en peau","Fouet":"Bâton","Fléau d’armes":"Masse d’armes","Kusarigama":"Fouet","Nunchaku":"Fléau d’armes","Fouet électrique":"Fouet",
 // exploser
-"Bélier":"Catapulte","Baliste, scorpion":"Catapulte","Onagre":"Catapulte","Griffe d’Archimède":"Bélier","Trébuchet":"Onagre","Fusée chinoise":"Lance à feu","Bombarde":"Trébuchet","Arbalète géante":"Baliste, scorpion","Canon de bronze":"Bombarde","Fusée Congreve":"Fusée chinoise","Canon Parrott":"Canon de campagne","Canon à rouages":"Canon de campagne","Torpille":"Fusée Congreve","Roquette":"Fusée Congreve","Canon antiaérien":"Canon Parrott","Fusée V2":"Roquette","Missile":"Fusée V2","Frappe orbitale":"Missile guidé",
+"Baliste, scorpion":"Catapulte","Onagre":"Catapulte","Trébuchet":"Onagre","Fusée chinoise":"Lance à feu","Bombarde":"Trébuchet","Arbalète géante":"Baliste, scorpion","Canon de bronze":"Bombarde","Fusée Congreve":"Fusée chinoise","Canon Parrott":"Canon de campagne","Canon à rouages":"Canon de campagne","Torpille":"Fusée Congreve","Roquette":"Fusée Congreve","Canon antiaérien":"Canon Parrott","Fusée V2":"Roquette","Missile":"Fusée V2","Frappe orbitale":"Missile guidé",
 "Pierre en cloche":"Rocher roulé","Grenade à main":"Grenade à mèche","Cocktail Molotov":"Pot à feu","Miroir ardent":"Torche","Feu grégeois":"Flèche enflammée","Lance-flammes":"Feu grégeois","Jet de plasma":"Lance-flammes",
 "Fil barbelé":"Chausse-trape","Mine marine":"Mine à poudre","Mine moderne":"Mine à poudre","C4":"Dynamite","Mine à gravité":"Mine moderne",
 // aider
-"Grappin":"Hameçon en os","Lasso":"Liane à nœud","Gaz":"Grenade à mèche","Taser":"Gants électriques","Grenade aveuglante":"Grenade à main","Cyberattaque":"Taser",
-"Chien de guerre":"Animal dressé","Faucon":"Animal dressé","Ballon":"Pigeon voyageur","Nanorobots":"Drone armé",
-"Fortifications":"Piège à fosse","Bouclier, casque":"Bouclier en peau","Cotte de mailles":"Bouclier, casque","Pavois":"Bouclier cerclé","Tranchées":"Fortifications","Bouclier antiémeute":"Pavois","Gilet pare-balles":"Armure de plaques",
-"Char de guerre":"Animal dressé","Trirème":"Pirogue de guerre","Cavalerie":"Animal dressé","Tour de siège":"Bélier","Char de Léonard":"Char de guerre","Galion":"Trirème","Char d’assaut":"Char de Léonard","Zeppelin":"Ballon","Avion de combat":"Zeppelin","Sous-marin nucléaire":"Cuirassé","Avion furtif":"Avion de combat"
+"Grappin":"Hameçon en os","Gaz":"Grenade à mèche","Taser":"Gants électriques","Grenade aveuglante":"Grenade à main","Cyberattaque":"Taser",
+"Chien de guerre":"Animal dressé","Faucon":"Animal dressé","Nanorobots":"Drone armé",
+"Bouclier, casque":"Bouclier en peau","Cotte de mailles":"Bouclier, casque","Pavois":"Bouclier cerclé","Bouclier antiémeute":"Pavois","Gilet pare-balles":"Armure de plaques",
+"Bolas":"Fronde",
+// locomotion : une seule branche, à la suite (demande de Gaël, 24/12)
+"Char de guerre":"Caillou","Trirème":"Char de guerre","Cavalerie":"Trirème","Éléphant de guerre":"Cavalerie","Char de Léonard":"Éléphant de guerre","Galion":"Char de Léonard","Ballon":"Galion","Cuirassé":"Ballon","Zeppelin":"Cuirassé","Char d’assaut":"Zeppelin","Avion de combat":"Char d’assaut","Hélicoptère":"Avion de combat","Avion furtif":"Hélicoptère",
+"Avion télécommandé":"Pigeon voyageur"
 };
+// Sorties de l'arbre (toujours dans la page en lignes). Pour en remettre une : effacer son nom ici.
+const ENLEVEES={
+decor:["Fortifications","Tranchées","Griffe d’Archimède","Bélier","Tour de siège"], // liées à des bâtiments : peut-être utiles comme décor du jeu
+gael:["Pirogue de guerre","Sous-marin nucléaire","Filet","Lasso","Liane à nœud"] // « Reste pas » de Gaël, 24/12
+};
+// Armes rangées ici dans une autre ligne que sur la page en lignes
+const AUTRE_LIGNE={"Ballon":"vehicules"};
 // Objets à trouver : simple note d'idée, sans effet sur l'arbre. [objet, où le trouver, 1 = déjà dans le jeu]
 const OBJETS={
 "Propulseur":["Un os","Sur un squelette.",1],
@@ -38,7 +48,6 @@ const OBJETS={
 "Poignard de bronze":["De l’étain","Âge du bronze, sur un marchand : cuivre + étain = bronze."],
 "Khépesh":["L’épée du pharaon","Chapitre Égypte, dans un tombeau."],
 "Épée longue en fer":["Une forge","Chapitre César et la Gaule, dans un village gaulois."],
-"Griffe d’Archimède":["Les plans d’Archimède","Chapitre Grèce, pendant le siège de Syracuse."],
 "Miroir ardent":["Un bouclier poli","Chapitre Grèce, clin d’œil à Méduse."],
 "Trident":["Le trident d’un gardien","Chapitre Atlantide."],
 "Arbalète":["Une détente en bronze","Chapitre Chine impériale."],

@@ -140,3 +140,7 @@ Toutes les notes « Prochaine version » ci-dessus sont codées. Choix de Claude
 - `moteur.js` : 20 armes de contact dans `MW` (valeurs), `MA` (largeur du coup en degrés), `ME` (étourdissement d'origine). `dansCoup` décide qui est touché, `contactDraw` dessine l'arme, `ONDES` = armes sans lame (cyberattaque, micro-ondes, sonique), `meleeSon` = le bruit. L'identifiant d'achat est le même que celui de la fiche (`katana` / `arme_katana`), sauf `dents` = `arme_massue_dents`.
 - Arme de contact portée : `mel` dans `gg_save` (bouton « Prendre en main » de l'arbre), sinon la dernière achetée (`meleeId`).
 - Champ `angle` dans `extra` (bestiaire) et dans l'armurerie.
+
+## v12.8 (codé le 24/12)
+- `moteur.js` : armes de jet dans `RW` (valeurs) et `JN` (nombre en l'air), projectiles dans `S.jets`, `jetStep` (vol, retour, rebonds, touches) et `jetsDraw`. `TRAVERSE` = celles qui traversent, `REBONDS` = 4 pour le disque. Une même arme ne touche un ennemi qu'une fois par passage (`hits`, remis à zéro au retour ou au rebond).
+- Arme de loin portée : `loin` dans `gg_save`, choisie dans l'arbre ; `LOIN` relie l'achat à la fiche. Vide = la meilleure du tronc (`arcId`, puis `lanceurId`).

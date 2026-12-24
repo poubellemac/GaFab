@@ -1,6 +1,6 @@
 # Gron Gron : cahier des charges complet (document de référence)
 
-Version du document : 7 (24/12/2026), état du jeu : **v12.7**.
+Version du document : 8 (24/12/2026), état du jeu : **v12.8**.
 Ce fichier est **la référence unique** pour refaire le jeu, par exemple sous Godot. Il se met à jour au fil de l'eau : on ne le duplique pas. Une ancienne version se renomme en `old_…`.
 Copies : Google Doc « Gron Gron — cahier des charges complet (référence) » (Drive, dossier gafab) et dépôt GitHub `poubellemac/GaFab`, fichier `gron-gron/GRON_GRON_REFERENCE.md`.
 Le détail technique de la version HTML est dans `gron-gron/cahier/*.md`. Les valeurs chiffrées des ennemis et des armes sont dans `gron-gron/bestiaire/donnees.js`, réglables dans la page développeur du bestiaire.
@@ -123,9 +123,11 @@ Règles d'affichage :
 - Le grand arbre des compétences (`arbre-competences/`, 5 branches, 103 armes + carquois + lampes) s'ouvre par-dessus le jeu : bouton « Arbre des compétences » sous le jeu, ou « ARBRE DES ARMES > » dans l'écran de l'arbre. On y achète ses armes ; le choix clic gauche / clic droit reste dans l'écran de l'arbre.
 - **Armurerie** : bouton dans l'arbre (liste de toutes les armes), ou clic sur une arme. On y change prix, dégâts, portée, vitesse, cadence, nombre, étourdissement (oui/non, force, durée, rayon), explosion, lumière. Le jeu en tient compte tout de suite.
 - **Prix (règle de Gaël)** : améliorer la même arme = 5 ; première nouvelle arme d'une branche = 40, puis ×1,5 à chaque nouvelle arme (arrondi à 5 au-dessus de 100). Bras alien : 3 améliorations très chères (100, 150 et 225 or, prix proposés).
-- Jouables aujourd'hui : cailloux 1-4, couteaux 1-4 (40), fronde 1-3 (60), sarbacane (90), arc (135), arc composite (205), arc long (305), arbalète (455) ; massue (40), massue à dents (60), hache polie (90), gros marteau (135) et les 20 autres armes de contact (valeurs en section 10) ; lance (40), propulseur (60, il faut l'os) ; torche (40), lampes (60, 90, 135). Lance trouvée au nid et massue fabriquée au prologue = gratuites.
-- Les autres armes portent « Bientôt » et ne s'achètent pas. Une arme « bientôt » ne bloque pas la suivante. [À FAIRE] les rendre jouables par famille : armes à feu, armes de jet, lances, explosifs, bras alien.
+- Jouables aujourd'hui : cailloux 1-4, couteaux 1-4 (40), fronde 1-3 (60), sarbacane (90), arc (135), arc composite (205), arc long (305), arbalète (455) ; boomerang (135), hache de jet (205), tomahawk (305), shuriken (455), disque laser (685) ; massue (40), massue à dents (60), hache polie (90), gros marteau (135) et les 20 autres armes de contact (valeurs en section 10) ; lance (40), propulseur (60, il faut l'os) ; torche (40), lampes (60, 90, 135). Lance trouvée au nid et massue fabriquée au prologue = gratuites.
+- Les autres armes portent « Bientôt » et ne s'achètent pas. Une arme « bientôt » ne bloque pas la suivante. [À FAIRE] les rendre jouables par famille : armes à feu, lances, explosifs, bras alien.
 - **Armes de contact** [FAIT v12.7] : Gron Gron en utilise une à la fois, celle choisie avec « Prendre en main » dans l'arbre, sinon la dernière achetée. Chaque arme a une largeur de coup (180° = tout ce qui est devant, 360° = tout autour). Exception à la règle 14 : le fouet, moins fort car il touche de loin.
+- **Armes de jet** [FAIT v12.8] : elles ne se ramassent pas. Le boomerang traverse les ennemis et revient dans la main, il touche donc à l'aller et au retour. La hache de jet repousse l'ennemi. Le tomahawk traverse tous les ennemis. Le shuriken part par 3 en éventail (6 en l'air au plus). Le disque laser rebondit 4 fois et traverse les ennemis.
+- **Arme de loin portée** [FAIT v12.8] : « Prendre en main » choisit aussi l'arme de loin. Sinon, c'est la meilleure du tronc cailloux → arbalète. Acheter une arme de loin la met en main. Au prologue rejoué, les armes de jet ne servent pas : Gron Gron garde son arme du tronc.
 - **Sarbacane** : 4 dégâts, puis poison (1 dégât par seconde pendant 3 s ; ne se cumule pas). [FAIT v12.6]
 - **Carquois** [FAIT v12.6] : 1 flèche donnée avec l'arc, puis 2, 3, 4 et 5 flèches (20, 25, 30, 35). Il sert à tous les arcs et à l'arbalète. Une flèche reste dans l'ennemi touché jusqu'à sa mort, puis tombe près du corps ; ratée, elle se plante au sol. On la reprend en passant dessus. Le compagnon les ramène s'il a « Ramène les objets », autant que de pièces à la fois. Changer de salle remplit le carquois. Carquois vide : Gron Gron tire avec son arme de jet d'avant. En haut à gauche, une petite flèche par place, grise si elle est dehors.
 - Dégâts : arc 8, arc composite 10, arc long 13, arbalète 20 (1 s pour recharger). Comme la lance, ces armes sont plus fortes car il faut ramasser le projectile.
@@ -160,6 +162,11 @@ Portée en GG (24 px), vitesse du projectile en GG (70 px/s), cadence = secondes
 | Arc composite (carquois) | 10 | 11,5 | oui | 4,5 | 1/1 | 0,4 | 205 | 0 |
 | Arc long (carquois) | 13 | 15 | oui | 5 | 1/1 | 0,6 | 305 | 0 |
 | Arbalète (carquois) | 20 | 16 | oui | 6 | 1/1 | 1 | 455 | 0 |
+| Boomerang (aller et retour) | 8 | 7 | oui | 3,4 | 1/1 | 0,4 | 135 | 0 |
+| Hache de jet | 10 | 6,5 | oui | 3,6 | 2/2 | 0,5 | 205 | 0 |
+| Tomahawk | 13 | 9 | oui | 4,2 | 2/2 | 0,5 | 305 | 0 |
+| Shuriken (3 d'un coup) | 7 | 10 | oui | 5 | 6/6 | 0,4 | 455 | 0 |
+| Disque laser (4 rebonds) | 20 | 30 au total | oui | 5,5 | 2/2 | 0,5 | 685 | 0 |
 | Massue | 3 | 1,5 | non | – | 1/1 | 0,4 | 40 | 0 |
 | Massue à dents | 5 | 1,5 | non | – | 1/1 | 0,4 | 60 | 0 |
 | Hache en pierre polie | 6 | 1,6 | non | – | 1/1 | 0,3 | 90 | 0 |
@@ -247,6 +254,8 @@ Jeu en ligne : https://poubellemac.github.io/GaFab/gron-gron/ (compte GitHub : p
 - [FAIT v12.6] (24/12) Sarbacane, arc composite, arc long, arbalète, carquois avec flèches à ramasser.
 
 - [FAIT v12.7] (24/12) 20 armes de contact jouables, « Prendre en main », largeur du coup réglable, gros marteau à 12 dégâts (règle 14).
+
+- [FAIT v12.8] (24/12) Armes de jet jouables (boomerang, hache de jet, tomahawk, shuriken, disque laser), choix de l'arme de loin.
 
 ## Annexe : chapitre 2 : hiver (codé en v12.3, 23/12)
 

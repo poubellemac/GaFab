@@ -70,7 +70,7 @@ label{display:block;font-size:13px;color:var(--mut)}
 input,select{width:100%;min-height:44px;font-size:16px;padding:4px 10px;background:var(--bg);border:2px solid var(--line)}
 @media(max-width:800px){body{grid-template:auto minmax(0,1fr) minmax(0,46%)/minmax(0,1fr)}aside{border-left:0;border-top:3px solid var(--acc);padding:10px 14px}header{padding:8px 12px;gap:2px 12px}#etat{margin-left:0}}
 </style></head><body>
-<header><h1>Arbre des compétences <small>v9.5 · 24/12/2026</small></h1><span id="poche" title="Tes pièces dans le jeu. 10 bronze = 1 argent, 10 argent = 1 or."></span><button id="b-armurerie">Armurerie</button><button id="jouer">Tester le jeu</button><span id="bilan"></span><span id="etat" role="status">Chargement de ton tri…</span></header>
+<header><h1>Arbre des compétences <small>v9.6 · 24/12/2026</small></h1><span id="poche" title="Tes pièces dans le jeu. 10 bronze = 1 argent, 10 argent = 1 or."></span><button id="b-armurerie">Armurerie</button><button id="jouer">Tester le jeu</button><span id="bilan"></span><span id="etat" role="status">Chargement de ton tri…</span></header>
 <div id="carte"><svg id="a" role="group" aria-label="Arbre des armes autour du caillou"><defs id="d"></defs><g id="m"><g id="lien"></g><g id="noeud"></g></g></svg>
 <div class="zoom"><button id="z-plus" aria-label="Zoomer">+</button><button id="z-moins" aria-label="Dézoomer">−</button><button id="z-tout">Tout voir</button><button id="b-aide" aria-expanded="false" aria-controls="aide">Indications</button></div>
 <div id="aide" hidden><b>Indications</b><ul>
@@ -79,7 +79,7 @@ input,select{width:100%;min-height:44px;font-size:16px;padding:4px 10px;backgrou
 <li><b>Clic sur une case</b> : la garder à l’écran pour l’acheter, régler ses caractéristiques ou la trier.</li>
 <li><b>Rond blanc en bas d’une case</b> : un objet à trouver pour cette arme. C’est juste une idée, sans effet sur l’arbre.</li>
 <li><b>Bord jaune plein</b> : arme achetée. <b>Bord jaune en tirets</b> : tu peux l’acheter.</li>
-<li><b>Plusieurs armes de contact</b> : « Prendre en main » choisit celle que Gron Gron utilise. Elle va sur le clic droit si elle n’est encore sur aucun clic.</li>
+<li><b>« Prendre en main »</b> : Gron Gron utilise une arme de loin et une arme de contact à la fois. Ce bouton choisit laquelle. L’arme de contact va sur le clic droit et l’arme de loin sur le clic gauche si elles ne sont encore sur aucun clic.</li>
 <li><b>Clavier</b> : R = reste, P = reste pas, V = à voir.</li></ul><details><summary>Armes sorties de l’arbre</summary><p id="sorties"></p></details><button id="aide-ferme">Fermer</button></div></div>
 <aside>
 <div id="fiche" aria-live="polite"></div>
@@ -246,21 +246,23 @@ $("a-raz").onclick=()=>{const l=Object.keys(R).filter(i=>F[i]);if(!l.length){$("
 // ---------- 5 ter) les achats, avec la sauvegarde du jeu (gg_save) ----------
 let P={};const relitPartie=()=>{const s=lire("gg_save");P={...s,coins:+s.coins||0,bought:Array.isArray(s.bought)?s.bought:[]}};
 const acquis=n=>n.donne||P.bought.includes(n.achat);
-// arme de contact en main : celle choisie, sinon la dernière achetée (même règle que meleeId dans le jeu)
-const contact=n=>n.jouable&&!n.donne&&n.fiche.contact,CONTACTS=new Set(L.filter(contact).map(n=>n.achat));
-// portée = sur un des deux clics (sans lance, elle prend toute seule le clic droit)
-const portee=()=>(P.equip||[]).includes("massue")||!P.bought.includes("lance");
-const enMain=()=>P.mel&&P.bought.includes(P.mel)?P.mel:P.bought.filter(a=>CONTACTS.has(a)).pop();
+// arme en main : une de contact (mel) et une de loin (loin) à la fois. Celle choisie ; sinon la dernière achetée (contact) ou la meilleure du tronc (loin). Mêmes règles que meleeId et loinId dans le jeu.
+const TRONC=["couteaux","fronde","sarbacane","arc","arc_comp","arc_long","arbalete"],JETS=["boomerang","hache_de_jet","tomahawk","shuriken","disque_laser"];
+const genre=n=>!n.jouable||n.donne?null:n.fiche.contact?"mel":TRONC.includes(n.achat)||JETS.includes(n.achat)?"loin":null,CONTACTS=new Set(L.filter(n=>genre(n)=="mel").map(n=>n.achat));
+// sur un des deux clics (sans lance, l'arme de contact prend toute seule le clic droit)
+const portee=g=>g=="mel"?(P.equip||[]).includes("massue")||!P.bought.includes("lance"):!P.equip||P.equip.includes("pierre");
+const enMain=g=>P[g]&&P.bought.includes(P[g])?P[g]:g=="mel"?P.bought.filter(a=>CONTACTS.has(a)).pop():TRONC.filter(a=>P.bought.includes(a)).pop();
+const prend=n=>{const g=genre(n);P[g]=n.achat;if(!portee(g)){const e=P.equip||["pierre","lance"];P.equip=g=="mel"?[e[0],"massue"]:["pierre",e[1]]}};
 // l'arme à acheter avant : la plus proche sur le chemin qui existe déjà dans le jeu
 const avant=n=>{let q=n.p;while(q&&!q.jouable)q=q.p;return q&&!acquis(q)?q:null};
 const possible=n=>n.jouable&&!acquis(n)&&!avant(n)&&(!n.objet||P.bought.includes(n.objet))&&P.coins>=prixDe(n,val);
 function poche(){relitPartie();$("poche").innerHTML=`<span class="mut">En poche</span> ${sous(P.coins)}`;L.forEach(n=>{G[n.i].classList.toggle("acquis",n.jouable&&acquis(n));G[n.i].classList.toggle("possible",possible(n))})}
 function achat(n){const p=prixDe(n,val),a=avant(n);
- $("achat").innerHTML=n.donne||!n.jouable&&n.fiche.v.prix===0?`<p>${n.jouable?(n.p?"Rien à payer : Gron Gron le trouve dans le prologue.":"Gron Gron l’a depuis le début."):"Bientôt dans le jeu. Donné par l’histoire, à la fin du prologue."}</p>`:!n.jouable?`<p><b>Bientôt dans le jeu.</b> Prix prévu : ${sous(p)}</p>`:acquis(n)?(!contact(n)?"<p><b>Achetée.</b></p>":enMain()===n.achat&&portee()?"<p><b>Achetée, et en main.</b> C’est l’arme de contact que Gron Gron utilise.</p>":'<p><b>Achetée.</b></p><button id="prendre">Prendre en main</button>')
+ $("achat").innerHTML=n.donne||!n.jouable&&n.fiche.v.prix===0?`<p>${n.jouable?(n.p?"Rien à payer : Gron Gron le trouve dans le prologue.":"Gron Gron l’a depuis le début."):"Bientôt dans le jeu. Donné par l’histoire, à la fin du prologue."}</p>`:!n.jouable?`<p><b>Bientôt dans le jeu.</b> Prix prévu : ${sous(p)}</p>`:acquis(n)?(!genre(n)?"<p><b>Achetée.</b></p>":enMain(genre(n))===n.achat&&portee(genre(n))?`<p><b>Achetée, et en main.</b> C’est l’arme ${genre(n)=="mel"?"de contact":"de loin"} que Gron Gron utilise.</p>`:'<p><b>Achetée.</b></p><button id="prendre">Prendre en main</button>')
  :a?`<p>Prix : ${sous(p)}<br>Il faut d’abord : <b>${esc(a.nom)}</b></p>`:n.objet&&!P.bought.includes(n.objet)?`<p>Prix : ${sous(p)}<br>Il faut d’abord ramasser un os sur un squelette, dans le jeu.</p>`
  :P.coins<p?`<p>Prix : ${sous(p)}<br>Il te manque ${sous(p-P.coins)}</p>`:`<button id="acheter">Acheter ${sous(p)}</button>`;
- const m=$("prendre");if(m)m.onclick=()=>{poche();P.mel=n.achat;if(!portee())P.equip=[(P.equip||[])[0]||"pierre","massue"];ecrire("gg_save",P);prevenir();montre(n)};
- const b=$("acheter");if(b)b.onclick=()=>{poche();if(!possible(n)){achat(n);return}P.coins-=prixDe(n,val);P.bought.push(n.achat);if(contact(n))P.mel=n.achat;if(!ecrire("gg_save",P))etat("Achat impossible : ce navigateur ne garde rien",true);prevenir();poche();montre(n);filtre()}}
+ const m=$("prendre");if(m)m.onclick=()=>{poche();prend(n);ecrire("gg_save",P);prevenir();montre(n)};
+ const b=$("acheter");if(b)b.onclick=()=>{poche();if(!possible(n)){achat(n);return}P.coins-=prixDe(n,val);P.bought.push(n.achat);if(genre(n))P[genre(n)]=n.achat;if(!ecrire("gg_save",P))etat("Achat impossible : ce navigateur ne garde rien",true);prevenir();poche();montre(n);filtre()}}
 // ---------- 5 quater) aller et retour avec le jeu ----------
 const JEU="../index.html",DANS_JEU=location.hash=="#dans-jeu";
 if(DANS_JEU)$("jouer").textContent="Retour au jeu";

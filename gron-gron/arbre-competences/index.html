@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arbre des compétences</title>
+<meta name="claude:search" content="Arbre de compétences complet des armes d’un jeu pixel art, en étoile autour du caillou, de l’âge de pierre au futur. On zoome, on déplace, on survole une petite case pour lire le nom de l’arme et voir s’allumer son chemin, avec les objets à trouver en note. On marque chaque arme « reste » ou « reste pas » et le choix est enregistré. Fond sombre, icônes en pixels. Autres noms : skill tree, arbre d’évolution, arbre technologique.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f2a12;--pan:#183d1c;--ink:#e6f2d4;--mut:#a9c39a;--acc:#c6e84a;--line:#4f8a4f;--non:#ff8a6b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Rubik,system-ui,sans-serif;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 320px;overflow:hidden}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 16px;border-bottom:2px solid var(--line)}
+h1{font:700 clamp(18px,2.4vw,28px)/1.05 Silkscreen,monospace;margin:0;color:var(--acc)}h1 small{font:600 13px Rubik,sans-serif;color:var(--mut);white-space:nowrap}
+#bilan{color:var(--mut)}#bilan b{color:var(--ink)}
+#etat{font-size:13px;color:var(--mut);margin-left:auto}#etat.ko{color:var(--non)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:40px;padding:4px 12px;font-weight:600;background:var(--pan);border:2px solid var(--line)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:1px}
+#carte{position:relative;overflow:hidden}
+svg#a{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+svg#a.bouge{cursor:grabbing}
+.zoom{position:absolute;left:12px;bottom:12px;display:flex;gap:6px}
+#lien path{fill:none;stroke:#4d8fc4;stroke-width:1.5}
+#lien path.on{stroke:var(--acc);stroke-width:4}
+.n{cursor:pointer;outline:none}
+.n rect{fill:var(--c);stroke:#0a1c0c;stroke-width:1.5}
+.n use{fill:#10200f}
+.n text{fill:var(--ink);font-size:6px;text-anchor:middle;display:none;paint-order:stroke;stroke:var(--bg);stroke-width:2px}
+.pres .n text{display:block}
+.n .obj{fill:#fff;stroke:#10200f;stroke-width:1}
+.n .mq{display:none;stroke-width:3;fill:none}
+.n.oui rect{stroke:#fff;stroke-width:3}
+.n.oui .ok{display:block;stroke:#fff}
+.n.non rect{fill:#3a4a3a}.n.non use{fill:#7d8f7a}.n.non .ko{display:block;stroke:var(--non)}
+.n.on rect,.n:focus-visible rect{stroke:var(--acc);stroke-width:3.5}
+.voile .n:not(.vu):not(.on){opacity:.18}
+aside{border-left:2px solid var(--line);background:var(--pan);overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+aside h2{font-size:21px;line-height:1.15;margin:0}aside p{margin:4px 0 0}
+aside>*{flex:none}#fiche{min-height:290px}
+.mut{color:var(--mut)}#fiche em{font-style:normal;color:var(--acc)}
+#fiche .o{border:2px solid var(--line);background:var(--bg);padding:8px 10px;margin-top:8px}
+.tri{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.tri button{background:var(--bg);min-height:46px;padding:2px 4px;line-height:1.15}
+.tri button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#10200f}
+#t-non[aria-pressed=true]{background:var(--non);border-color:var(--non)}
+.act{display:flex;flex-wrap:wrap;gap:6px}
+label{display:block;font-size:13px;color:var(--mut)}
+input,select{width:100%;min-height:44px;font-size:16px;padding:4px 10px;background:var(--bg);border:2px solid var(--line)}
+@media(max-width:800px){body{grid-template:auto minmax(0,1fr) minmax(0,46%)/minmax(0,1fr)}aside{border-left:0;border-top:3px solid var(--acc);padding:10px 14px}#fiche{min-height:0}header{padding:8px 12px;gap:2px 12px}#etat{margin-left:0}}
+</style></head><body>
+<header><h1>Arbre des compétences <small>v1 · 24/12/2026</small></h1><span id="bilan"></span><span id="etat" role="status">Chargement de ton tri…</span></header>
+<div id="carte"><svg id="a" role="group" aria-label="Arbre des armes autour du caillou"><defs id="d"></defs><g id="m"><g id="lien"></g><g id="noeud"></g></g></svg>
+<div class="zoom"><button id="z-plus" aria-label="Zoomer">+</button><button id="z-moins" aria-label="Dézoomer">−</button><button id="z-tout">Tout voir</button></div></div>
+<aside>
+<div id="fiche" aria-live="polite"></div>
+<div class="tri" role="group" aria-label="Ton choix pour cette arme"><button id="t-oui" data-v="oui">Reste</button><button id="t-non" data-v="non">Reste pas</button><button id="t-avoir" data-v="">À voir</button></div>
+<div class="act"><button id="annuler" disabled>Annuler le dernier choix</button></div>
+<div><label for="cherche">Chercher une arme</label><input id="cherche" type="search" list="noms" autocomplete="off"><datalist id="noms"></datalist></div>
+<div><label for="montre">Faire ressortir</label><select id="montre"></select></div>
+<p class="mut">Molette pour zoomer, glisser pour se déplacer. Passe la souris sur une case pour voir l’arme et son chemin, clique pour la garder à l’écran et la trier. Au clavier : R reste, P reste pas, V à voir. Losange blanc : un objet à trouver, juste une idée, sans effet sur l’arbre.</p>
+</aside>
+<script src="../arbre-armes/armes.js"></script>
+<script src="../arbre-armes/icones.js"></script>
+<script src="liens.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),NS="http://www.w3.org/2000/svg";
+// ---------- 1) les nœuds ----------
+const slug=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/œ/g,"oe").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const L=[],PAR={};
+LIGNES.forEach(l=>l.armes.forEach((a,j)=>{const n={nom:a[0],ep:a[1],ic:a[2],ref:a[3],o:a[4]||{},ligne:l,id:slug(a[0]),i:L.length,enf:[]};n.pn=PARENTS[a[0]]??(j?l.armes[j-1][0]:null);L.push(n);PAR[a[0]]=n}));
+const C=PAR[CENTRE];
+L.forEach(n=>{if(n!==C){n.p=PAR[n.pn]||C;n.p.enf.push(n)}});
+const feuilles=n=>n.f=n.enf.length?n.enf.reduce((s,e)=>s+feuilles(e),0):1;feuilles(C);
+// ---------- 2) la disposition : une étoile, puis des ressorts pour l'étaler ----------
+(function place(n,a,b,d){const m=(a+b)/2;n.x=Math.cos(m)*d*95*1.3;n.y=Math.sin(m)*d*95;n.d=d;let t=a;for(const e of n.enf){const w=(b-a)*e.f/n.f;place(e,t,t+w,d+1);t+=w}})(C,-Math.PI/2,Math.PI*1.5,0);
+for(let k=0;k<500;k++){const f=1-k/500;
+ for(const n of L){n.vx=-n.x*.0022;n.vy=-n.y*.0042}
+ for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],x=b.x-a.x,y=b.y-a.y,q=x*x+y*y+.01;if(q>32400)continue;const r=Math.sqrt(q),s=(1300/q*r/40+(r<48?(48-r)*.4:0))/r;a.vx-=x*s;a.vy-=y*s;b.vx+=x*s;b.vy+=y*s}
+ for(const n of L)if(n.p){const x=n.x-n.p.x,y=n.y-n.p.y,r=Math.hypot(x,y)||1,s=(r-(n.p===C?95:50))*.2/r;n.vx-=x*s;n.vy-=y*s;n.p.vx+=x*s;n.p.vy+=y*s}
+ // un trait ne doit pas passer sur une case qui n'est pas la sienne
+ for(const n of L)if(n.p){const p=n.p,x=n.x-p.x,y=n.y-p.y,q=x*x+y*y||1;for(const m of L){if(m===n||m===p)continue;const t=((m.x-p.x)*x+(m.y-p.y)*y)/q;if(t<=0||t>=1)continue;const u=m.x-p.x-t*x,w=m.y-p.y-t*y,r=Math.hypot(u,w)||1;if(r<25){const c=(25-r)*.3/r;m.vx+=u*c;m.vy+=w*c;n.vx-=u*c*.5;n.vy-=w*c*.5}}}
+ for(const n of L)if(n!==C){const v=Math.hypot(n.vx,n.vy),c=Math.min(v,14*f+1)/(v||1);n.x+=n.vx*c;n.y+=n.vy*c}else n.x=n.y=0}
+// ---------- 3) le dessin ----------
+const pix=k=>I[k].split(" ").map((r,y)=>[...r].map((c,x)=>c=="#"?`M${x} ${y}h1v1h-1z`:"").join("")).join("");
+$("d").innerHTML=Object.keys(I).map(k=>`<symbol id="i-${k}" viewBox="0 0 8 8"><path d="${pix(k)}" shape-rendering="crispEdges"/></symbol>`).join("");
+$("lien").innerHTML=L.map(n=>n.p?`<path id="l-${n.i}" d="M${n.p.x.toFixed(1)} ${n.p.y.toFixed(1)}L${n.x.toFixed(1)} ${n.y.toFixed(1)}"/>`:"").join("");
+$("noeud").innerHTML=L.map(n=>{const s=n===C?21:13;return`<g class="n" id="n-${n.i}" data-i="${n.i}" tabindex="${n===C?0:-1}" role="button" aria-label="${n.nom}" transform="translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})" style="--c:${EP[n.ep][1]}"><rect x="${-s}" y="${-s}" width="${2*s}" height="${2*s}"/><use href="#i-${n.ic}" x="${-s*.68}" y="${-s*.68}" width="${s*1.36}" height="${s*1.36}"/>${OBJETS[n.nom]?`<path class="obj" d="M${s} ${-s-6}l6 6l-6 6l-6 -6z"/>`:""}<path class="mq ok" d="M${-s-3} ${s-3}l4 4l7 -8"/><path class="mq ko" d="M${-s} ${-s}L${s} ${s}M${s} ${-s}L${-s} ${s}"/><text y="${s+7}">${n.nom}</text></g>`}).join("");
+const G=L.map(n=>$("n-"+n.i));
+// ---------- 4) zoom et déplacement ----------
+const svg=$("a"),V={x:0,y:0,k:1};let auto=true;
+const pose=()=>{$("m").setAttribute("transform",`translate(${V.x} ${V.y}) scale(${V.k})`);svg.classList.toggle("pres",V.k>=1.5)};
+const cadre=()=>{const xs=L.map(n=>n.x),ys=L.map(n=>n.y),a=Math.min(...xs)-26,b=Math.max(...xs)+26,c=Math.min(...ys)-26,d=Math.max(...ys)+26,w=svg.clientWidth,h=svg.clientHeight;V.k=Math.min(w/(b-a),h/(d-c),2);V.x=w/2-V.k*(a+b)/2;V.y=h/2-V.k*(c+d)/2;auto=true;pose()};
+const zoom=(f,x=svg.clientWidth/2,y=svg.clientHeight/2)=>{const k=Math.min(6,Math.max(.15,V.k*f));V.x=x-(x-V.x)*k/V.k;V.y=y-(y-V.y)*k/V.k;V.k=k;auto=false;pose()};
+const vers=n=>{if(V.k<1.5)V.k=1.6;V.x=svg.clientWidth/2-n.x*V.k;V.y=svg.clientHeight/2-n.y*V.k;auto=false;pose()};
+svg.addEventListener("wheel",e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoom(Math.exp(-e.deltaY*(e.deltaMode?.05:.0016)),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+const D=new Map();let bouge=0,cible=null;
+svg.addEventListener("pointerdown",e=>{D.set(e.pointerId,[e.clientX,e.clientY]);if(D.size==1){bouge=0;cible=e.target.closest(".n")}});
+addEventListener("pointermove",e=>{const o=D.get(e.pointerId);if(!o)return;const x=e.clientX,y=e.clientY;
+ if(D.size==1){bouge+=Math.hypot(x-o[0],y-o[1]);if(bouge>5){V.x+=x-o[0];V.y+=y-o[1];auto=false;svg.classList.add("bouge");pose()}}
+ else if(D.size==2){bouge=99;const u=[...D].find(p=>p[0]!=e.pointerId)[1],r=svg.getBoundingClientRect();zoom(Math.hypot(x-u[0],y-u[1])/(Math.hypot(o[0]-u[0],o[1]-u[1])||1),(x+u[0])/2-r.left,(y+u[1])/2-r.top)}
+ D.set(e.pointerId,[x,y])});
+const leve=e=>{if(!D.delete(e.pointerId))return;if(!D.size){svg.classList.remove("bouge");if(e.type=="pointerup"&&bouge<=5&&cible)fixe(L[cible.dataset.i])}};
+addEventListener("pointerup",leve);addEventListener("pointercancel",leve);
+$("z-plus").onclick=()=>zoom(1.4);$("z-moins").onclick=()=>zoom(1/1.4);$("z-tout").onclick=cadre;
+const ro=new ResizeObserver(()=>{if(auto)cadre()});ro.observe(svg);
+// ---------- 5) survol, fiche ----------
+let sel=C;const chemin=n=>{const r=[];for(let q=n;q;q=q.p)r.unshift(q);return r};
+function montre(n){document.querySelectorAll("#a .on").forEach(e=>e.classList.remove("on"));const ch=chemin(n);
+ ch.forEach(q=>{G[q.i].classList.add("on");if(q.p)$("l-"+q.i).classList.add("on")});
+ const o=OBJETS[n.nom],ou=[...new Set(n.ref.split(" ").map(r=>CH[r.replace(/\d+$/,"")]).filter(Boolean))];
+ $("fiche").innerHTML=`<h2>${n.nom}</h2><p class="mut">${EP[n.ep][0]} · ${n.ligne.nom}</p>`
+ +`<p>${n.o.jeu?`Déjà dans le jeu : <em>${n.o.jeu}</em>`:n.o.web||(n.o.neuf?"Inventée pour compléter la ligne.":"Dans la frise, pas encore dans le jeu.")}</p>`
+ +(o?`<p class="o"><b>À trouver : ${o[0]}</b>${o[2]?" (déjà dans le jeu)":" (idée)"}<br>${o[1]}</p>`:"")
+ +`<p><span class="mut">Chemin :</span> ${ch.map(q=>q===n?`<em>${q.nom}</em>`:q.nom).join(" → ")}</p>`
+ +(n.enf.length?`<p><span class="mut">Ouvre :</span> ${n.enf.map(q=>q.nom).join(", ")}</p>`:'<p class="mut">Fin de branche.</p>')
+ +(ou.length?`<p><span class="mut">Chapitres possibles :</span> ${ou.join(", ")}</p>`:"");
+ const v=TRI[n.id]||"";document.querySelectorAll(".tri button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===v)))}
+const fixe=n=>{G[sel.i].tabIndex=-1;sel=n;G[n.i].tabIndex=0;montre(n)};
+$("noeud").addEventListener("pointerover",e=>{const g=e.target.closest(".n");if(g&&e.pointerType=="mouse"&&!D.size)montre(L[g.dataset.i])});
+$("noeud").addEventListener("pointerout",e=>{if(e.pointerType=="mouse"&&!D.size&&!e.relatedTarget?.closest?.(".n"))montre(sel)});
+// clavier : flèches = case la plus proche dans cette direction
+addEventListener("keydown",e=>{if(e.target.matches("input,select")||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
+ if(k=="r")choix(sel,"oui");else if(k=="p")choix(sel,"non");else if(k=="v")choix(sel,"");
+ const v={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}[k];if(!v||!e.target.closest?.(".n"))return;e.preventDefault();
+ let b=null,bs=1e9;for(const n of L){const x=n.x-sel.x,y=n.y-sel.y,a=x*v[0]+y*v[1],t=Math.abs(x*v[1])+Math.abs(y*v[0]);if(a>4&&a+2*t<bs){bs=a+2*t;b=n}}if(b){fixe(b);G[b.i].focus({preventScroll:true})}});
+// ---------- 6) le tri ----------
+const CLE="gg_tri_armes";let TRI={},att={},der=null,col=null,file=Promise.resolve();
+try{TRI=JSON.parse(localStorage.getItem(CLE))||{}}catch{}
+const etat=(t,ko)=>{$("etat").textContent=t;$("etat").classList.toggle("ko",!!ko)};
+const peint=()=>{let o=0,x=0;L.forEach(n=>{const v=TRI[n.id];G[n.i].classList.toggle("oui",v=="oui");G[n.i].classList.toggle("non",v=="non");if(v=="oui")o++;if(v=="non")x++});$("bilan").innerHTML=`<b>${L.length}</b> armes : <b>${o}</b> restent, <b>${x}</b> partent, <b>${L.length-o-x}</b> à voir`;filtre()};
+const garde=()=>{try{localStorage.setItem(CLE,JSON.stringify(TRI))}catch{}};
+const pret=()=>etat(col?"Tri enregistré, Claude peut le lire":"Tri gardé seulement dans ce navigateur",!col);
+function choix(n,v,annule){const av=TRI[n.id]||"";if(av===v||!charge)return;if(v)TRI[n.id]=v;else delete TRI[n.id];der=annule?null:[n,av];$("annuler").disabled=!der;garde();peint();montre(n);
+ if(!col)return;etat("Enregistrement…");att[n.id]=v;
+ file=file.then(()=>v?col.doc(n.id).set({nom:n.nom,choix:v}):col.doc(n.id).delete()).then(()=>{if(att[n.id]===v)delete att[n.id];pret()},()=>{if(att[n.id]===v){delete att[n.id];if(av)TRI[n.id]=av;else delete TRI[n.id];garde();peint();montre(sel)}etat(`« ${n.nom} » n’a pas été enregistré, réessaie`,true)})}
+document.querySelectorAll(".tri button").forEach(b=>b.addEventListener("click",()=>choix(sel,b.dataset.v)));
+$("annuler").onclick=()=>{if(der){const[n,v]=der;fixe(n);choix(n,v,true)}};
+let charge=false;
+(async()=>{let fini=false;const sec=setTimeout(()=>{if(!fini){charge=true;pret()}},10000);
+ try{const db=await window.claude?.use?.("db");
+  if(db){const c=db.collection("tri");let prem=true;c.onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;if(!prem&&s.metadata?.hasPendingWrites)return;fini=true;clearTimeout(sec);col=c;charge=true;const t={};s.docs.forEach(d=>{const v=d.data().choix;if(v=="oui"||v=="non")t[d.id]=v});for(const k in att)if(att[k])t[k]=att[k];else delete t[k]; // choix en cours d'envoi
+    TRI=t;garde();peint();montre(sel);if(prem){prem=false;pret()}},()=>{fini=true;clearTimeout(sec);charge=true;if(!col)pret();else etat("Connexion perdue, recharge la page",true)});return}}catch{}
+ fini=true;clearTimeout(sec);charge=true;pret()})();
+// ---------- 7) recherche et filtre ----------
+$("noms").innerHTML=L.map(n=>`<option value="${n.nom}">`).join("");
+$("montre").innerHTML='<option value="">Tout l’arbre</option><option value="jeu">Déjà dans le jeu</option><option value="obj">Avec un objet à trouver</option><option value="avoir">À voir (pas encore trié)</option><option value="oui">Ce qui reste</option><option value="non">Ce qui part</option><optgroup label="Une époque">'+Object.keys(EP).map(k=>`<option value="e-${k}">${EP[k][0]}</option>`).join("")+'</optgroup><optgroup label="Un type d’arme">'+LIGNES.map(l=>`<option value="l-${l.id}">${l.nom}</option>`).join("")+"</optgroup>";
+function filtre(){const f=$("montre").value,q=slug($("cherche").value);const ok=n=>(!q||n.id.includes(q))&&(!f||(f=="jeu"?n.o.jeu:f=="obj"?OBJETS[n.nom]:f=="avoir"?!TRI[n.id]:f=="oui"||f=="non"?TRI[n.id]==f:f[0]=="e"?n.ep==f.slice(2):n.ligne.id==f.slice(2)));
+ svg.classList.toggle("voile",!!(f||q));L.forEach(n=>G[n.i].classList.toggle("vu",!!ok(n)))}
+$("montre").addEventListener("change",filtre);
+$("cherche").addEventListener("input",()=>{filtre();const q=slug($("cherche").value),r=q&&(L.find(n=>n.id==q)||(L.filter(n=>n.id.includes(q)).length==1&&L.find(n=>n.id.includes(q))));if(r){fixe(r);vers(r)}});
+// une nouvelle version de la page garde la recherche, le filtre et l'arme choisie
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({q:$("cherche").value,f:$("montre").value,s:sel.id}));
+hot?.ready?.(d=>{if(!d)return;$("cherche").value=d.q||"";$("montre").value=d.f||"";const n=L.find(x=>x.id==d.s);if(n)fixe(n);filtre()});
+cadre();peint();fixe(C);
+}
+</script></body></html>

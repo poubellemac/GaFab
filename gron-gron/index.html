@@ -20,15 +20,16 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;curso
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px;align-items:center}
 .bar span{font-size:10px;margin-right:4px;min-width:120px;color:var(--acc)}
 .groups .bar{margin:8px 0;padding:8px;background:#163016;border-radius:6px}
-button{font:10px "Press Start 2P",monospace;min-height:40px;padding:8px 12px;border:3px solid #081f08;border-radius:6px;background:var(--mid);color:var(--ink);cursor:pointer}
-button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button,.btn{font:10px "Press Start 2P",monospace;min-height:40px;padding:8px 12px;border:3px solid #081f08;border-radius:6px;background:var(--mid);color:var(--ink);cursor:pointer}
+.btn{display:inline-flex;align-items:center;text-decoration:none}
+button:focus-visible,.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #help{font-size:10px;line-height:2;background:#081f08;padding:10px 12px;border-radius:6px}
 small{font-size:9px;opacity:.75}
 </style>
 </head>
 <body>
 <main>
-<header><h1>Gron Gron <small>v12.3</small></h1><p>Prologue, arbre d'évolution, chapitres 1 et 2</p></header>
+<header><h1>Gron Gron <small>v12.3.1</small></h1><p>Prologue, arbre d'évolution, chapitres 1 et 2</p></header>
 <div id="wrap"><canvas id="c" width="384" height="288"></canvas></div>
 <div id="help">ZQSD / WASD / flèches : bouger (diagonales au prologue, à acheter ensuite). Souris : viser. Clic gauche : cailloux. Clic droit : bâton puis massue au prologue ; dans les chapitres, l'arme choisie dans l'arbre (lance ou massue). Espace : sauter (et menus). Cœurs en haut à droite : un coup = 1 cœur (ou plus pour les gros ennemis), Gron Gron clignote 1 s. À la mort, on recommence le stage avec les pièces et les cœurs du début du stage. Falaise : Z / Espace = sauter, S = descendre.</div>
 <div class="groups">
@@ -51,6 +52,7 @@ small{font-size:9px;opacity:.75}
 <button id="best">Bestiaire</button>
 <button id="dev">Réglages développeur</button>
 <button id="frise">Frise des âges</button>
+<a class="btn" id="competences" href="https://claude.ai/artifact/PL4SsHk8C4FGduux5x6BWk" target="_blank" rel="noopener">Arbre des compétences</a>
 </div>
 <div class="bar"><span>Réglages :</span>
 <button id="snd">Son : oui</button>

@@ -1,4 +1,4 @@
-# Gron Gron – prototype (v12.3)
+# Gron Gron – prototype (v12.3.1)
 
 Jeu « room clear » vu du dessus, en pixel art façon Game Boy.
 Gron Gron, homme préhistorique, poursuit les aliens qui ont enlevé sa famille.
@@ -33,6 +33,7 @@ v1 à v3 :
 - v10.1 (19/12/2026) : chapitre 1 refait avec les 3 premiers stages (raptors et aliens verts redessinés, sans nid ni boss), arbre des armes et arbre du personnage séparés, 2 armes portées au choix, lance à 5 dégâts, couteaux, massue, tir à 360° à acheter. v10 gardée dans `v10/`.
 - v11 (19/12/2026) : prologue à 2 chemins (falaise → marais → carrière → vaisseau, ou trou secret → nid → vaisseau), crocodiles qui plongent, lien et pierre taillée à ramasser, plus de boss au prologue, cailloux limités (1 à la fois, jusqu'à 4 avec l'arbre), boutons de stage et de frise des âges. v10.1 gardée dans `v10.1/`.
 - v12.2 (21/12/2026, nuit) : règle absolue d'apparition (1 s immobile et inoffensif, jamais à moins de 2,5 GG), arbre des compétences refait (titres sur 2 lignes, achat suivant + 1 point grisé, infobulle avec les dégâts, fronde 1-2-3 en éventail, arc 90), un seul os, G3 et grotte plus lisibles, rochers aléatoires à chaque partie, onglet Compagnon du bestiaire branché, frise v10. Référence complète : GRON_GRON_REFERENCE.md. v12.1 gardée dans v12.1/.
+- v12.3.1 (24/12/2026) : bouton « Arbre des compétences » en bas du jeu (rangée Paramétrage). Rien d'autre ne change dans le jeu.
 - v12.3 (23/12/2026) : chapitre 2 d'hiver (neige, sapins blancs, montagne ; coins de la carte échangés ; loups en D2 ; rhinocéros seul en D3 ; combat ours + rhinocéros + mammouth en M2, ouvert sur 4 côtés ; boss mammouth blanc qui fait rouler les rochers ; trou vers une grotte secrète à 20 pièces). Chapitre 1 : compagnon caché vraiment invisible en G3. v12.2 gardée dans v12.2/.
 - v12.1 (21/12/2026, soir) : bestiaire branché (ennemis et armes réglables), ennemis ralentis quand on les touche, vitesse plafonnée, pièces ×2 au chapitre 1 et ×3 au chapitre 2, rochers en angle contournés, T-rex qui recule et fait rouler le rocher, ventre du T-rex, Frogger varié, os sur les squelettes, nouvelles armes (propulseur, fronde, arc, massue à dents, hache, marteau), arbre plus petit avec infobulles, boutons rangés en 3 groupes. v12 gardée dans `v12/`.
 - v12 (21/12/2026) : cœurs, pièces du stage perdues à la mort, bâton puis massue au prologue, grand gris obligatoire sans la lance, nouvel arbre (Gron Gron, compagnon), écran de progression, chapitre 1 en carte 3×3, chapitre 2. v11.1 gardée dans `v11.1/`.
@@ -45,4 +46,5 @@ v1 à v3 :
 - v1 (15/12/2026) : premier prototype (3 ennemis par stage, boss à 10 PV). Conservée dans `v1/index.html`.
 - Cahier des charges complet : [CAHIER_DES_CHARGES.md](CAHIER_DES_CHARGES.md)
 - Arbre des armes (v1.2, 24/12/2026) : une ligne par type d'arme, de l'âge de pierre au futur, avec toutes les armes de la frise. Pour le modifier : `arbre-armes/armes.js`. [arbre-armes/](arbre-armes/index.html), en ligne sur https://poubellemac.github.io/GaFab/gron-gron/arbre-armes/
+- Arbre des compétences (v1, 24/12/2026) : les mêmes armes en étoile autour du caillou, avec embranchements, objets à trouver et tri « reste / reste pas ». Liens et objets : `arbre-competences/liens.js`. La version où le tri est enregistré : https://claude.ai/artifact/PL4SsHk8C4FGduux5x6BWk (privée, Gaël). Copie publique : https://poubellemac.github.io/GaFab/gron-gron/arbre-competences/
 - Fiche chapitre (maquette du formulaire pour décrire un nouveau chapitre, export JSON) : [fiche-chapitre/](fiche-chapitre/index.html), en ligne sur https://poubellemac.github.io/GaFab/gron-gron/fiche-chapitre/

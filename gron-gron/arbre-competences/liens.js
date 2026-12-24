@@ -2,7 +2,10 @@
 // Les armes viennent de ../arbre-armes/armes.js. Par défaut, une arme part de celle d'avant dans sa ligne.
 // PARENTS change ce départ : "Arme" : "Arme d'où elle part". C'est ce qui fait les embranchements.
 const CENTRE="Caillou";
+// Le carquois (idée de Gaël, 24/12) : pas une arme, donc absent du catalogue de la page en lignes. Prix proposés, règle pas encore dans le jeu.
+LIGNES.push({id:"carquois",nom:"Carquois",groupe:"tirer",armes:[[2,20],[3,25],[4,30],[5,35]].map(([n,prix])=>["Carquois : "+n+" flèches","neo","carquois","",{web:"Pas encore dans le jeu. "+prix+" pièces (prix proposé). L’arc est donné avec 1 flèche. Une flèche tirée se récupère sur le cadavre, comme la lance, ou le compagnon la ramène. Sert à tous les arcs et arbalètes."}])});
 const PARENTS={
+"Carquois : 2 flèches":"Arc",
 // les 4 grandes branches partent du caillou ; celle du bâton se coupe en tranchant / contondant après la massue
 "Lance":"Caillou","Bâton":"Caillou","Torche":"Caillou",
 // tirer et lancer
@@ -46,6 +49,14 @@ const RENOMME={"Os et dents de dinos":"Gourdin en os de dino"};
 const CAP={"2 cailloux":0,"Lance":30,"Bâton":135,"Torche":-135,"Bras alien soudé":-60};
 // Objets à trouver : simple note d'idée, sans effet sur l'arbre. [objet, où le trouver, 1 = déjà dans le jeu]
 const OBJETS={
+// objets d'armes sorties, replacés ailleurs (demande de Gaël, 24/12)
+"Lame laser":["Un rubis","Ère atomique, dans un labo : le premier laser (1960) utilisait un rubis."],
+"Cocktail Molotov":["Du naphte (pétrole)","Chapitre Croisades, étape à Constantinople."],
+"Épée de chevalier":["Une forge","Chapitre César et la Gaule, dans un village gaulois."],
+"Épée viking":["L’épée d’un jarl","Chapitre Vikings, sur le drakkar."],
+"Orgue à canons":["Une cloche à fondre","Chapitre guerre de Cent Ans, dans une église en ruine (avec la poudre de Chine)."],
+"Carquois : 5 flèches":["Des pointes en obsidienne","Chapitre Aztèques et Incas, près d’un volcan."],
+"Cyberattaque":["Une puce électronique","Ère numérique, sur un robot de sécurité."],
 "Propulseur":["Un os","Sur un squelette.",1],
 "Lance":["La lance perdue","Au nid de l’oiseau géant, stage secret du prologue.",1],
 "Massue":["Un lien et une pierre taillée","Dans le marais puis la carrière du prologue.",1],
@@ -53,21 +64,13 @@ const OBJETS={
 "Fronde":["Une lanière de cuir","Âge de pierre, sur un animal chassé."],
 "Arc":["Une corde en boyau","Âge de pierre, sur un loup."],
 "Sarbacane":["Du poison de plante","Pour ses fléchettes empoisonnées. Jungle, chapitre Aztèques et Incas."],
-// (sortie) "Hache de cuivre":["Du minerai de cuivre","Chapitre Âge du cuivre, dans la montagne d’Ötzi."],
-"Poignard de bronze":["De l’étain","Âge du bronze, sur un marchand : cuivre + étain = bronze."],
-// (sortie) "Khépesh":["L’épée du pharaon","Chapitre Égypte, dans un tombeau."],
-// (sortie) "Épée longue en fer":["Une forge","Chapitre César et la Gaule, dans un village gaulois."],
+"Poignard de bronze":["Du cuivre et de l’étain","Le cuivre dans la montagne d’Ötzi (Âge du cuivre), l’étain sur un marchand (Âge du bronze) : cuivre + étain = bronze."],
 "Trident":["Le trident d’un gardien","Chapitre Atlantide."],
 "Arbalète":["Une détente en bronze","Chapitre Chine impériale."],
-// (sortie) "Feu grégeois":["Du naphte (pétrole)","Chapitre Croisades, étape à Constantinople."],
 "Lance à feu":["La poudre noire","Chapitre Chine impériale. Sans elle, pas d’arme à feu."],
-// (sortie) "Bombarde":["Une cloche à fondre","Chapitre guerre de Cent Ans, dans une église en ruine (avec la poudre de Chine)."],
 "Arbalète lourde":["Un cranequin (manivelle pour tendre la corde)","Chapitre guerre de Cent Ans."],
-// (sortie) "Hache danoise":["La hache d’un jarl","Chapitre Vikings, sur le drakkar."],
-// (sortie) "Faucon":["Un œuf de faucon","Chapitre Empire mongol."],
 "Katana":["De l’acier de sabre","Chapitre Japon féodal, chez un forgeron."],
 "Shuriken":["L’étoile d’un ninja","Chapitre Japon féodal."],
-// (sortie) "Macuahuitl":["Des lames d’obsidienne","Chapitre Aztèques et Incas, près d’un volcan."],
 "Arquebuse":["Une mèche et un canon de fer","Chapitre Léonard de Vinci (avec la poudre de Chine)."],
 "Pistolet à silex":["Un silex","Chapitre Pirates. Clin d’œil : la pierre du tout début ressert."],
 "Fusil long rayé":["Un canon rayé","Chapitre Révolution américaine."],
@@ -78,11 +81,11 @@ const OBJETS={
 "Taser":["Une bobine électrique","Chapitre Steampunk, chez le savant fou."],
 "Fusil à lunette":["Une lentille de télescope","Temps modernes, dans l’atelier de Galilée."],
 "Bombe atomique":["De l’uranium","Ère atomique, dans la base secrète."],
-// (sortie) "Laser anti-drone":["Un rubis","Ère atomique, dans un labo : le premier laser (1960) utilisait un rubis."],
 "Missile guidé":["Une puce GPS","Ère numérique, dans un satellite tombé."],
-// (sortie) "Drone armé":["Une puce électronique","Ère numérique, sur un robot de sécurité."],
 "Railgun":["Des aimants géants","Futur, sur un vaisseau."],
 "Pistolaser":["Le pistolaser du boss","Sur le grand gris du prologue, bien plus tard."],
 "Armes de cristal":["Un cristal d’énergie","Chapitre Atlantide."],
 "Fusil à plasma":["Une cellule d’énergie alien","Chapitre Planète des aliens."]
 };
+// Objets sans arme pour l'instant
+const IDEES=["un œuf de faucon (Empire mongol), pour l’arbre du compagnon","l’épée du pharaon (Égypte, dans un tombeau), pour un ennemi"];

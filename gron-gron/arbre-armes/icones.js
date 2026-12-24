@@ -3,6 +3,7 @@ const EP={paleo:["Paléolithique","#a09d92"],meso:["Mésolithique","#7d9a6a"],ne
 const CH={dinos:"Dinosaures",chalco:"Âge du cuivre",egypte:"Égypte",grece:"Grèce",vikings:"Vikings",mongols:"Mongols",aztec:"Aztèques",japon:"Japon",croisades:"Croisades",chine:"Chine",atlantide:"Atlantide",alexandre:"Alexandre",cesar:"César",charlemagne:"Charlemagne",centans:"Guerre de Cent Ans",leonard:"Léonard de Vinci",revus:"Révolution américaine",revfr:"Révolution française",napoleon:"Napoléon",secession:"Sécession",revchine:"Révolution chinoise",pirates:"Pirates",farwest:"Far West",steam:"Steampunk",planete:"Planète des aliens"};
 // icônes 8x8, une ligne = une chaîne de 8 caractères
 const I={
+carquois:".#.#.#.. .#.#.#.. .######. .#....#. .##..##. .######. ..####.. ..####..",
 gg:".######. ######## #.####.# ######## .#.##.#. .######. .######. ..####..",
 caillou:"........ ..####.. .######. ######## ###.#### ######## .######. ........",
 cailloux:".##..... ####.... ####..## .##..### .....### .###..#. #####... .###....",

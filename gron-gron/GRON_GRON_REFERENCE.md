@@ -5,7 +5,7 @@ Ce fichier est **la référence unique** pour refaire le jeu, par exemple sous G
 Copies : Google Doc « Gron Gron — cahier des charges complet (référence) » (Drive, dossier gafab) et dépôt GitHub `poubellemac/GaFab`, fichier `gron-gron/GRON_GRON_REFERENCE.md`.
 Le détail technique de la version HTML est dans `gron-gron/cahier/*.md`. Les valeurs chiffrées des ennemis et des armes sont dans `gron-gron/bestiaire/donnees.js`, réglables dans la page développeur du bestiaire.
 
-Légende : **[FAIT]** = codé (v12.2). **[À FAIRE]** = décidé par Gaël, prévu pour la prochaine mise à jour. **[IDÉE]** = gardé pour plus tard.
+Légende : **[FAIT]** = codé. **[À FAIRE]** = décidé par Gaël, prévu pour la prochaine mise à jour. **[IDÉE]** = gardé pour plus tard.
 
 ---
 
@@ -117,7 +117,7 @@ Règles d'affichage :
 - Infobulle au survol : effet et **dégâts** (pas le prix, déjà sous le rond). [FAIT]
 - Titres sur deux lignes : « ARBRE DES COMPÉTENCES », puis « ARMES », « GRON GRON » ou « COMPAGNON ». Présentation plus soignée (alignements, espacements, cadre des armes portées). [FAIT]
 - Bouton par arme pour la mettre sur le clic gauche ou droit.
-- Prix réglables dans l'onglet Armes du bestiaire.
+- Prix réglables dans l'armurerie (bouton de l'arbre des compétences).
 
 ### Arbre des armes [FAIT v12.4]
 - Le grand arbre des compétences (`arbre-competences/`, 5 branches, 103 armes + carquois + lampes) s'ouvre par-dessus le jeu : bouton « Arbre des compétences » sous le jeu, ou « ARBRE DES ARMES > » dans l'écran de l'arbre. On y achète ses armes ; le choix clic gauche / clic droit reste dans l'écran de l'arbre.
@@ -143,7 +143,7 @@ Règles d'affichage :
 | Cœurs | +1 cœur : 1 000 (3 cœurs max) |
 | Compagnon | voir section 8 |
 
-- Frise des âges [FAIT, frise v10] : section « Arbre des armes du jeu » avec cet arbre (cailloux → couteaux → fronde 1-2-3 → arc ; massue → massue à dents → hache polie → marteau ; lance → propulseur).
+- Frise des âges [FAIT, frise v10] : section « Arbre des armes du jeu » avec l'ancien arbre de la v12.2, pas encore mise à jour (cailloux → couteaux → fronde 1-2-3 → arc ; massue → massue à dents → hache polie → marteau ; lance → propulseur).
 
 ## 10. Armes : valeurs actuelles (bestiaire)
 Portée en GG (24 px), vitesse du projectile en GG (70 px/s), cadence = secondes entre 2 coups.
@@ -154,7 +154,11 @@ Portée en GG (24 px), vitesse du projectile en GG (70 px/s), cadence = secondes
 | Cailloux | 1 | 5,3 | oui | 2,3 | 1/4 | 0,35 | – | 5 |
 | Couteaux | 3 | 7,2 | oui | 2,3 | 1/4 | 0,35 | 40 | 5 |
 | Fronde | 4 | 8,5 | oui | 3 | 1/4 | 0,4 | 60 | 5 |
-| Arc | 5 | 10 | oui | 4 | 1/4 | 0,45 | 135 | 0 |
+| Sarbacane (+ poison 1/s, 3 s) | 4 | 9 | oui | 4 | 1/4 | 0,4 | 90 | 0 |
+| Arc (carquois 1 à 5) | 8 | 10 | oui | 4 | 1/1 | 0,45 | 135 | 0 |
+| Arc composite (carquois) | 10 | 11,5 | oui | 4,5 | 1/1 | 0,4 | 205 | 0 |
+| Arc long (carquois) | 13 | 15 | oui | 5 | 1/1 | 0,6 | 305 | 0 |
+| Arbalète (carquois) | 20 | 16 | oui | 6 | 1/1 | 1 | 455 | 0 |
 | Massue | 3 | 1,5 | non | – | 1/1 | 0,4 | 40 | 0 |
 | Massue à dents | 5 | 1,5 | non | – | 1/1 | 0,4 | 60 | 0 |
 | Hache en pierre polie | 6 | 1,6 | non | – | 1/1 | 0,3 | 90 | 0 |
@@ -215,9 +219,15 @@ Jeu en ligne : https://poubellemac.github.io/GaFab/gron-gron/ (compte GitHub : p
 
 - [FAIT v12.3] (23/12) Chapitre 2 d'hiver (neige, sapins blancs, montagne au fond), coins de la carte échangés, combat ours + rhinocéros + mammouth en M2 à la place du Frogger, rhinocéros 15 PV / 3 dégâts / charge / assommé 2 s, loups à la place des insectes, boss = un mammouth blanc qui charge et fait rouler les rochers ; à sa mort, un trou mène à une grotte secrète avec 20 pièces. Mammouth blanc 3 GG, 40 PV, piétinement 5, rocher 2, sonné 1,5 s ; trou ouvert tant qu'on est dans la salle ; 20 pièces une seule fois par sauvegarde ; D3 = rhinocéros seul. Détail : cahier/chapitre2.md.
 
+- [FAIT v12.4] (24/12) Grand arbre des compétences dans le jeu, armurerie, prix ×1,5, monnaie bronze / argent / or, torche et halo de la grotte.
+
+- [FAIT v12.5] (24/12) Lampe frontale à huile, lampe frontale électrique, lampe sur l'arme.
+
+- [FAIT v12.6] (24/12) Sarbacane, arc composite, arc long, arbalète, carquois avec flèches à ramasser.
+
 ## Annexe : chapitre 2 : hiver (codé en v12.3, 23/12)
 
-Aujourd'hui (v12.2), le chapitre 2 est une copie exacte du chapitre 1. Gaël veut en faire un vrai nouveau chapitre (23/12).
+Jusqu'à la v12.2, le chapitre 2 était une copie exacte du chapitre 1. Gaël en a fait un vrai nouveau chapitre (23/12).
 
 ## Décor
 - Sol enneigé, sapins blancs à la place de la forêt.

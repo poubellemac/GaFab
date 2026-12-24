@@ -29,7 +29,11 @@ const ROOMS2={
  M3:{n:'Le mammouth blanc',k:'BOSS2',ex:{L:'G3',R:'D3',D:'M2',U:'END'}},
  D3:{n:'Le rhinocéros',k:'RHINO',ex:{D:'D2',L:'M3'}},
  GG3:{n:'La grotte secrète',k:'SEC2',ex:{U:'M3'}}};
-const RM=id=>(C1.ch===2?ROOMS2:ROOMS)[id],K=id=>{const r=RM(id);return r&&r.k||id};
+const ROOMS3={};// chapitre 3 : rempli par chapitre3.js
+const CARTES={1:ROOMS,2:ROOMS2,3:ROOMS3};
+// prises pour les autres chapitres : ennemis de départ d'une salle, dessin particulier d'un ennemi
+const SALLE_INIT={},DESSIN_ENNEMI={};
+const RM=id=>CARTES[C1.ch][id],K=id=>{const r=RM(id);return r&&r.k||id};
 // type : [id bestiaire, rayon, hauteur du centre, PV, vitesse (GG), dégâts, gros ?]
 const ET={raptor:['raptor',6,6,3,.7,1],mammouth:['mammouth',20,16,20,.75,3,1],insecte:['insecte_geant',6,6,3,.5,1],tigre:['tigre_sabre',10,8,10,1.1,2],
  ours:['ours',13,12,10,1,2,1],trex:['trex',20,18,30,1,3,1],tortue:['tortue_geante',18,10,10,.5,3,1],chauve:['chauve_souris',4,10,1,.5,1],
@@ -79,7 +83,7 @@ function art(k){if(ART[k])return ART[k];const A={
   for(let i=1;i<6;i++){const y=f?2+i*.3:5-i*.5;dot(g,7-1-i,y,'a');dot(g,7+1+i,y,'a');if(i<5){dot(g,7-1-i,y+1,'b');dot(g,7+1+i,y+1,'b')}}return spr(outline(g))})
  };return ART[k]=A[k]()}
 // corps couché (assombri, sur le dos) et squelette
-function corpseDraw(c){const im=art(c.type)[c.type==='trex'?2:0];X.save();X.translate(c.x|0,c.y|0);X.scale(c.face<0?-1:1,-1);X.filter='brightness(.5) saturate(.5)';X.drawImage(im,-im.width/2|0,-im.height+6);X.filter='none';X.restore()}
+function corpseDraw(c){if(c.couche){const im=art(c.type)[0];X.save();X.translate(c.x|0,c.y|0);X.rotate(c.face<0?-Math.PI/2:Math.PI/2);X.filter='brightness(.6) saturate(.6)';X.drawImage(im,-13,-14);X.filter='none';X.restore();return}const im=art(c.type)[c.type==='trex'?2:0];X.save();X.translate(c.x|0,c.y|0);X.scale(c.face<0?-1:1,-1);X.filter='brightness(.5) saturate(.5)';X.drawImage(im,-im.width/2|0,-im.height+6);X.filter='none';X.restore()}
 function skelDraw(c){const w=art(c.type)[0].width*.8,x=c.x-w/2,y=c.y-6;X.fillStyle=P.o;X.fillRect(x-1|0,y-1|0,w+2|0,4);X.fillStyle=P.R;X.fillRect(x|0,y|0,w|0,2);
  for(let i=4;i<w*.7;i+=4){X.fillStyle=P.o;X.fillRect(x+i-1|0,y-6|0,3,14);X.fillStyle=P.w;X.fillRect(x+i|0,y-5|0,1,12)}
  const hx=c.face<0?x-6:x+w;X.fillStyle=P.o;X.fillRect(hx-1|0,y-5|0,10,10);X.fillStyle=P.w;X.fillRect(hx|0,y-4|0,8,8);X.fillStyle=P.o;X.fillRect(hx+2|0,y-2|0,2,2);X.fillRect(hx+5|0,y-2|0,2,2)}
@@ -114,7 +118,7 @@ function cliffTop(g){const r=rng(41);const f=(c,x,y,w=1,h=1)=>{g.fillStyle=P[c];
  f('o',0,56,W,2);for(let y=0;y<44;y++){const w=18-Math.max(0,y-30)*0;const ww=Math.sqrt(Math.max(0,1-((y-44)/40)**2))*20;f('0',192-ww,14+y,ww*2,1)}for(let x=0;x<W;x+=3)f(r()<.5?'v':'Q',x,57,2,2)}
 // voies 20 % plus étroites (19 px), bandes sûres plus larges (11 px)
 const LANES=[100,130,160,190,220],LANE_H=19;
-function bgFor(id){const ck=C1.ch+id;if(C1BG[ck])return C1BG[ck];if(C1.ch===2&&K(id)==='SEC2')return C1BG[ck]=caveRoom();if(C1.ch===2)return C1BG[ck]=winterize(bgFor1(id));return C1BG[ck]=bgFor1(id)}
+function bgFor(id){const ck=C1.ch+id;if(C1BG[ck])return C1BG[ck];if(C1.ch===3)return C1BG[ck]=fond3(id);if(C1.ch===2&&K(id)==='SEC2')return C1BG[ck]=caveRoom();if(C1.ch===2)return C1BG[ck]=winterize(bgFor1(id));return C1BG[ck]=bgFor1(id)}
 function bgFor1(id){if(K(id)==='GG3')return bellyRoom();if(K(id)==='D3')return caveRoom();
  const o=canvasOf(W,H),g=o.getContext('2d');g.drawImage(room('plain'),0,0);
  if(K(id)==='G2')g.drawImage(groundLayer('marais'),0,0);
@@ -147,12 +151,14 @@ function makeRocks(id){if(K(id)==='M2'||K(id)==='SEC2')return[];const R=CORNER.m
 function enterRoom(id,dir){C1.cur=id;C1.entry=dir;let rs=C1.rs[id];
  if(!rs)rs=C1.rs[id]={done:false,rocks:makeRocks(id),corpses:[],tree:0,paint:false,frog:null};else for(const c of rs.corpses)c.skel=true;
  buildRoom();enterStage();if(state!=='intro'){state='play';T=0}say(RM(id).n,2)}
-function heroAt(dir){const b={x:192,y:228,face:'up'};if(dir==='U')return{x:192,y:FL.y1-2,face:'up'};if(dir==='D')return{x:192,y:FL.y0+10,face:'down'};if(dir==='L')return{x:FL.x1-4,y:160,face:'left'};if(dir==='R')return{x:FL.x0+4,y:160,face:'right'};return b}
+function heroAt(dir){const b={x:192,y:228,face:'up'};if(dir==='P')return{...TROU3[C1.cur],face:'down'};if(dir==='U')return{x:192,y:FL.y1-2,face:'up'};if(dir==='D')return{x:192,y:FL.y0+10,face:'down'};if(dir==='L')return{x:FL.x1-4,y:160,face:'left'};if(dir==='R')return{x:FL.x0+4,y:160,face:'right'};return b}
 function buildRoom(){const id=C1.cur,rs=C1.rs[id],a=heroAt(C1.entry);
  S={map:1,room:id,hero:{x:a.x,y:a.y,z:0,vz:0,face:a.face,walk:0,cd:0,stop:0,roll:0,rcd:0,air:false,dbl:false,jvx:0,jvy:0},stones:[],shots:[],en:[],coinsOnFloor:[],parts:[],items:[],deco:[],
   rocks:rs.rocks.map(k=>({...k})),waves:[],wave:0,spawnT:1,killed:0,open:rs.done,spearInHand:true,spearObj:null,four:false,noJump:false,noShoot:false,mouth:null,anim:0};
  if(petOn())S.pet={x:a.x-18,y:a.y+4,carry:0,mode:'follow',face:1,t:null};
  const W3=(type,list)=>{S.waves=list;S.wtype=type};
+ if(SALLE_INIT[K(id)]&&!rs.done)SALLE_INIT[K(id)](rs);
+ if(C1.ch===3)passage3();
  if(K(id)==='M1'&&!rs.done)W3('raptor',[2,3,4]);
  if(K(id)==='G2'&&!rs.done)W3('insecte',[2,4,4]);
  if(K(id)==='D3'&&!rs.done)W3('chauve',[3,5,5]);
@@ -180,11 +186,11 @@ function buildRoom(){const id=C1.cur,rs=C1.rs[id],a=heroAt(C1.entry);
  if(rs.done)S.open=true}
 // ---------- dégâts ----------
 function c1Targets(){const L=[];for(const e of S.en){if(e.emerge>0||e.ai==='enter')continue;if(e.type==='tortue'){if(e.hs!=='in'){const p=tortHead(e);L.push({x:p.x,y:p.y+6,r:7,cy:6,ref:e})}continue}L.push(e)}return L}
-function c1Hit(t,d,fx,fy,bounce){const e=t.ref||t;if(e.hp<=0)return;e.hp-=d;e.flash=.15;stun(e,e.id);if(!e.big){e.x+=fx*4;e.y+=fy*4}beep(e.hp>0?300:160,.08,'square',.05,60);puff(t.x,t.y-(t.cy||6),e.type==='chauve'?'b':'y',e.hp>0?4:12);
+function c1Hit(t,d,fx,fy,bounce){const e=t.ref||t;if(e.hp<=0)return;if(e.touche){d=e.touche(e);if(!d)return}e.hp-=d;e.flash=.15;stun(e,e.id);if(!e.big){e.x+=fx*4;e.y+=fy*4}beep(e.hp>0?300:160,.08,'square',.05,60);puff(t.x,t.y-(t.cy||6),e.type==='chauve'?'b':'y',e.hp>0?4:12);
  if(bounce){S.coinsOnFloor.push({x:e.x+8,y:e.y,t:0,vz:80,z:0});say('Touché par rebond : pièce bonus !',1.5)}
  if(e.hp<=0)c1Die(e)}
 function c1Die(e){kill(e.id);e.gone=1;S.en.splice(S.en.indexOf(e),1);S.killed++;const n=BP(e.id,'pieces',e.big?3:1)*(C1.ch+1);for(let i=0;i<n;i++)S.coinsOnFloor.push({x:e.x+(Math.random()*16-8)*(n>1),y:e.y+(Math.random()*10-5)*(n>1),t:0,vz:60+Math.random()*40,z:0});
- const rs=C1.rs[C1.cur];if(e.big&&C1.cur!=='GG3')rs.corpses.push({type:e.type,x:e.x,y:e.y,face:e.face});
+ const rs=C1.rs[C1.cur];if(e.big&&!e.touche&&C1.cur!=='GG3')rs.corpses.push({type:e.type,x:e.x,y:e.y,face:e.face});
  if(e.type==='mblanc'){S.hole={x:e.x,y:e.y};shake=.5;beep(70,1,'sawtooth',.06,30)}
  if(e.type==='trex'){S.mouth={x:e.x+e.face*22,y:e.y-2,t:10};shake=.5;beep(70,1,'sawtooth',.06,30)}
  if(e.type==='tortue'){if(!bought.has('coeurS'))S.items.push({kind:'coeur',x:e.x,y:e.y});else for(let i=0;i<4;i++)S.coinsOnFloor.push({x:e.x+i*6-9,y:e.y,t:0,vz:90,z:0})}}
@@ -193,11 +199,12 @@ function roomCleared(){const rs=C1.rs[C1.cur];if(rs.done)return;rs.done=true;S.o
  // armure bonus du chapitre : elle apparaît dans la salle tirée au sort
  if(C1.cur===C1.armSalle&&!C1.armPrise){rs.arm=true;poseArmure()}
  beep(600,.1,'square',.05);setTimeout(()=>beep(900,.15,'square',.05),100);
- say(K(C1.cur)==='BOSS2'?'Le mammouth blanc est vaincu ! L\'escalier du haut mène à la fin du chapitre.':K(C1.cur)==='M3'?'Le T-rex est vaincu ! L\'escalier du haut mène à la fin du chapitre.':'Salle vidée ! Les passages sont ouverts.',3)}
+ say(K(C1.cur)==='BOSS3'?'Les trois guerriers sont vaincus ! L\'escalier du haut mène à la fin du chapitre.':K(C1.cur)==='BOSS2'?'Le mammouth blanc est vaincu ! L\'escalier du haut mène à la fin du chapitre.':K(C1.cur)==='M3'?'Le T-rex est vaincu ! L\'escalier du haut mène à la fin du chapitre.':'Salle vidée ! Les passages sont ouverts.',3)}
 // ---------- tortue : tête qui sort ----------
 function tortHead(e){const L=e.r+2+(e.hl||0);return{x:e.x+Math.cos(e.ang)*L,y:e.y-4+Math.sin(e.ang)*L*.8}}
 // ---------- mise à jour ----------
-function c1Leave(dir){const rs=C1.rs[C1.cur];rs.rocks=S.rocks.map(({x,y,r,v})=>({x,y,r,v}));if(S.pet&&S.pet.carry){for(let i=0;i<S.pet.carry;i++)gainCoin()}
+function garderRochers(){C1.rs[C1.cur].rocks=S.rocks.filter(k=>!k.grave).map(({x,y,r,v})=>({x,y,r,v}))}
+function c1Leave(dir){const rs=C1.rs[C1.cur];garderRochers();if(S.pet&&S.pet.carry){for(let i=0;i<S.pet.carry;i++)gainCoin()}
  if(K(C1.cur)==='SEC2')rs.gold=S.coinsOnFloor.filter(c=>c.src&&!c.got).map(c=>({x:c.x,y:c.y}));
  if(K(C1.cur)==='M2')rs.frog=S.coinsOnFloor.filter(c=>c.src&&!c.got).map(c=>({x:c.x,y:c.y}));
  const to=RM(C1.cur).ex[dir];beep(500,.3,'triangle',.05,900);if(to==='END'){chapterDone();return}enterRoom(to,dir)}
@@ -379,23 +386,24 @@ function exitsDraw(){const id=C1.cur,ex=RM(id).ex,o=S.open,rs=C1.rs[id];const f=
 function exitArrows(){const id=C1.cur,ex=RM(id).ex;const arrow=(x,y,dx,dy)=>{X.fillStyle=P['0'];for(let i=0;i<6;i++){const w=6-i;if(dx)X.fillRect(x+dx*i-(dx<0?0:0),y-w,1+1,w*2+1);else X.fillRect(x-w,y+dy*i,w*2+1,2)}X.fillStyle=P.Y;for(let i=0;i<5;i++){const w=5-i;if(dx)X.fillRect(x+dx*i,y-w+1,1,w*2-1);else X.fillRect(x-w+1,y+dy*i,w*2-1,1)}};
   if(ex.L)arrow(10,160,-1,0);if(ex.R)arrow(W-10,160,1,0);if(ex.D)arrow(192,H-20,0,1);if(ex.U&&ex.U!=='END'&&K(id)!=='D2')arrow(192,40,0,-1)}
 
-C1.draw=function(){const id=C1.cur,rs=C1.rs[id],h=S.hero;X.drawImage(bgFor(id),0,0);exitsDraw();if(K(id)==='G3')X.drawImage(grassLayer(),0,0);
+C1.draw=function(){const id=C1.cur,rs=C1.rs[id],h=S.hero;X.drawImage(bgFor(id),0,0);exitsDraw();const herbe=K(id)==='G3'?grassLayer():K(id)==='VIPER'?herbe3():null;if(herbe)X.drawImage(herbe,0,0);if(C1.sous)C1.sous();
  for(const c of rs.corpses)if(c.skel)skelDraw(c);else corpseDraw(c);
  if(S.mouth&&S.mouth.t>0&&K(id)==='M3'){}
  if(S.hole){X.fillStyle=P['0'];X.beginPath();X.ellipse(S.hole.x,S.hole.y,16,7,0,0,7);X.fill();X.fillStyle='#2b3440';X.beginPath();X.ellipse(S.hole.x,S.hole.y-1,13,5,0,0,7);X.fill();X.fillStyle=P['0'];X.beginPath();X.ellipse(S.hole.x,S.hole.y+1,10,4,0,0,7);X.fill()}
  for(const it of S.items){if(it.kind==='armure'){shadow(it.x,it.y+8,20);armureDraw(it.x,it.y-3-Math.abs(Math.sin(T*3))*3)}if(it.kind==='coeur'){shadow(it.x,it.y+6,14);heartBig(it.x,it.y-Math.abs(Math.sin(T*4))*3)}}
  for(const c of S.coinsOnFloor){if(c.t>7&&(c.t*(c.t>9?16:8)|0)%2)continue;shadow(c.x,c.y+3,8,.25);X.drawImage(SPR.coin[(T*8+c.x|0)%4],c.x-4|0,c.y-6-c.z|0)}
- const L=[];for(const k of S.rocks)L.push({y:k.y+6,rock:1,d:()=>{shadow(k.x,k.y+8,28,.3);X.drawImage(SPR.rock[k.v],k.x-15|0,k.y-14|0)}});
+ const L=[];for(const k of S.rocks)L.push({y:k.y+6,rock:1,d:()=>{if(k.grave){graveDraw(k);return}shadow(k.x,k.y+8,28,.3);X.drawImage(SPR.rock[k.v],k.x-15|0,k.y-14|0)}});
  for(const dd of S.deco)L.push({y:dd.y,d:()=>{const im=art('tigre')[2];shadow(dd.x,dd.y+2,26,.3);X.drawImage(im,dd.x-15|0,dd.y-16|0);if((T|0)%3===0){txt('z',dd.x+14,dd.y-22-(T%1)*6,'w',8)}}});
  for(const e of S.en)L.push({y:e.y,e,fx:e.type==='chauve'?undefined:e.x,d:()=>enemyDraw(e)});
  if(K(id)==='M2')for(const Ln of S.lane)for(const a of Ln.an)L.push({y:Ln.y,d:()=>{const im=art(Ln.mam?'mammouth':'rhino')[(T*(a.red?7:4)|0)%2];shadow(a.x,Ln.y+2,Ln.mam?40:28,.3);X.save();X.translate(a.x|0,Ln.y|0);if(Ln.dir<0)X.scale(-1,1);if(a.red)X.filter='sepia(1) saturate(6) hue-rotate(-30deg) brightness(.9)';X.drawImage(im,-im.width/2|0,-im.height+4);X.filter='none';X.restore()}});
  L.push({y:h.y+.5,fx:h.x,d:()=>{if(state==='dead'){if(T<.6)drawHero(h,(T*20|0)%2)}else drawHero(h,false)}});
  if(S.pet)L.push({y:S.pet.y,fx:S.pet.x,d:()=>petDraw(S.pet)});
- if(K(id)==='G3'){// herbe déjà posée sous les corps et les rochers (v12.2) ; une touffe cache seulement les pieds des personnages
-  L.sort((a,b)=>a.y-b.y).forEach(o=>{calmDraw(o);if(o.fx!==undefined){X.save();X.beginPath();X.rect(o.fx-15,o.y-4,30,12);X.clip();X.drawImage(grassLayer(),0,0);X.restore()}})}
+ if(herbe){// herbe déjà posée sous les corps et les rochers (v12.2) ; une touffe cache seulement les pieds des personnages
+  L.sort((a,b)=>a.y-b.y).forEach(o=>{calmDraw(o);if(o.fx!==undefined){X.save();X.beginPath();X.rect(o.fx-15,o.y-4,30,12);X.clip();X.drawImage(herbe,0,0);X.restore()}})}
  else L.sort((a,b)=>a.y-b.y).forEach(calmDraw);
  if(K(id)==='D1'){const k=Math.hypot(h.x-192,h.y-160)<40;X.globalAlpha=k?.55:1;X.drawImage(C1.ch===2?snowCanopy():canopy(),112,70);X.globalAlpha=1}
  for(const p of S.shots){shadow(p.x,p.y+6,20,.3);X.drawImage(SPR.rock[1],p.x-15|0,p.y-14-p.z|0)}
+ if(C1.sur)C1.sur();
  spearDraw();swingDraw(h);for(const s of S.stones){shadow(s.x,s.y+5,8,.25);stoneDraw(s,0)}
  for(const p of S.parts){X.fillStyle=P[p.c];X.fillRect(p.x|0,p.y|0,2,2)}
  if(S.boneAnim){const b=S.boneAnim,k=1-b.t/1.4,y=b.y-k*16|0;X.globalAlpha=Math.min(1,b.t*2);X.fillStyle=P.o;X.fillRect(b.x-6|0,y-2,13,5);X.fillStyle=P.w;X.fillRect(b.x-5|0,y-1,11,3);X.fillRect(b.x-7|0,y-3,3,3);X.fillRect(b.x-7|0,y+1,3,3);X.fillRect(b.x+4|0,y-3,3,3);X.fillRect(b.x+4|0,y+1,3,3);X.globalAlpha=1}
@@ -416,7 +424,7 @@ function darkDraw(h){if(!darkC)darkC=canvasOf(W,H);const g=darkC.getContext('2d'
   g.fillStyle=gr;g.beginPath();g.moveTo(h.x,h.y-10);g.arc(h.x,h.y-10,R,a-.3,a+.3);g.fill()}
  for(const[x,y]of TORCH)hole(x,y,36+Math.sin(T*11+x)*3);X.drawImage(darkC,0,0);
  for(const[x,y]of TORCH){X.fillStyle=P.n;X.fillRect(x-1,y,3,8);X.fillStyle=(T*10|0)%2?P.f:P.Y;X.fillRect(x-2,y-5,5,5);X.fillStyle=P.Y;X.fillRect(x-1,y-3,3,2)}}
-function enemyDraw(e){const im=art(e.type),hit=e.flash>0&&(T*30|0)%2;
+function enemyDraw(e){const hit=e.flash>0&&(T*30|0)%2;if(DESSIN_ENNEMI[e.type]){DESSIN_ENNEMI[e.type](e,hit);return}const im=art(e.type);
  if(e.type==='tortue'){shadow(e.x,e.y+6,40,.3);if(e.hs!=='in'){const p=tortHead(e),L=e.r+2+(e.hl||0);X.strokeStyle=P.o;X.lineWidth=5;X.beginPath();X.moveTo(e.x,e.y-4);X.lineTo(p.x,p.y);X.stroke();X.strokeStyle=P.y;X.lineWidth=3;X.stroke();
    if(!hit){X.fillStyle=P.o;X.beginPath();X.arc(p.x,p.y,6,0,7);X.fill();X.fillStyle=P.z;X.beginPath();X.arc(p.x,p.y,5,0,7);X.fill();X.fillStyle=P.o;X.fillRect(p.x+Math.cos(e.ang)*2-1|0,p.y+Math.sin(e.ang)*2-2|0,2,2)}}
   if(e.hs==='in'&&(T*10|0)%2){X.fillStyle=P.Y;X.fillRect(e.x-1,e.y-26,2,5)}X.drawImage(im[(T*2|0)%2],e.x-22|0,e.y-21|0);return}
@@ -433,13 +441,13 @@ function enemyDraw(e){const im=art(e.type),hit=e.flash>0&&(T*30|0)%2;
   if(e.bite){X.globalAlpha=.6;X.fillStyle=P.w;X.beginPath();X.arc(e.bite.x,e.bite.y,12,0,7);X.fill();X.globalAlpha=1}}
  if(big&&e.hp>0){const bw=Math.min(60,w);X.fillStyle=P['0'];X.fillRect(e.x-bw/2|0,e.y-img.height-4|0,bw,4);X.fillStyle=P.B;X.fillRect(e.x-bw/2+1|0,e.y-img.height-3|0,(bw-2)*e.hp/e.max|0,2)}}
 C1.hud=function(){X.fillStyle=P['0'];X.fillRect(0,0,W,11);chHud(C1.cur==='GG3'?'SECRET':'CH'+C1.ch+' '+C1.cur);txt(VER,W-4,2,'w',8,'right');
- if(state==='intro'){X.globalAlpha=.88;X.fillStyle=P['0'];X.fillRect(0,86,W,110);X.globalAlpha=1;txt('CHAPITRE '+C1.ch,W/2,96,'3',16);txt(C1.ch===2?'L\'hiver':'L\'âge de pierre',W/2,118,'w');
-  txt('Explore la carte : 9 salles et un secret.',W/2,138,'2');txt(C1.ch===1?'Un compagnon se cache quelque part...':'Le compagnon t\'accompagne.',W/2,150,'2');if((T*2|0)%2)txt('Cliquer pour commencer',W/2,176,'3')}
+ if(state==='intro'){X.globalAlpha=.88;X.fillStyle=P['0'];X.fillRect(0,86,W,110);X.globalAlpha=1;txt('CHAPITRE '+C1.ch,W/2,96,'3',16);txt(C1.ch===3?'Le néolithique':C1.ch===2?'L\'hiver':'L\'âge de pierre',W/2,118,'w');
+  txt(C1.ch===3?'Explore la carte : 7 salles et un passage secret.':'Explore la carte : 9 salles et un secret.',W/2,138,'2');txt(C1.ch===3?'Trois guerriers t\'attendent au bout.':C1.ch===1?'Un compagnon se cache quelque part...':'Le compagnon t\'accompagne.',W/2,150,'2');if((T*2|0)%2)txt('Cliquer pour commencer',W/2,176,'3')}
  if(state==='dead'&&T>.6){X.globalAlpha=.9;X.fillStyle=P['0'];X.fillRect(0,110,W,56);X.globalAlpha=1;txt('Gron Gron est tombé !',W/2,122,'w');if(T>.8)txt('Cliquer pour recommencer la salle (pièces perdues)',W/2,144,'3')}};
 C1.restart=function(){buildRoom();enterStage();state='play';T=0};
 const poseArmure=()=>S.items.push({kind:'armure',x:192,y:150});
 const ARM_SALLES={1:['G1','G2','G3','D3'],2:['D1','D2','G3','D3']};
-function c1Begin(ch){C1.ch=ch;C1.rs={};C1.armPrise=false;C1.armSalle=ARM_SALLES[ch][Math.random()*4|0];C1.seed=Math.random()*1e6|0;C1.cur='M1';C1.entry='S';hasSpear=true;state='intro';T=0;enterRoom('M1','S');state='intro'}
+function c1Begin(ch){C1.ch=ch;C1.rs={};C1.armPrise=false;C1.armSalle=ARM_SALLES[ch][Math.random()*4|0];C1.seed=Math.random()*1e6|0;C1.pas=null;const dep=ch===3?'D1':'M1';C1.cur=dep;C1.entry='S';hasSpear=true;state='intro';T=0;enterRoom(dep,'S');state='intro'}
 CHAPTERS[1]={id:1,name:'Chapitre 1',begin(){c1Begin(1)},next:{}};
 // ===================== CHAPITRE 2 : copie du chapitre 1, avec le compagnon (pas de bébé tigre à trouver) =====================
 CHAPTERS[2]={id:2,name:'Chapitre 2',begin(){c1Begin(2)},next:{}};

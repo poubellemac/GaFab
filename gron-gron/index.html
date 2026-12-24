@@ -29,7 +29,7 @@ small{font-size:9px;opacity:.75}
 </head>
 <body>
 <main>
-<header><h1>Gron Gron <small>v13.0</small></h1><p>Prologue, arbre d'évolution, chapitres 1 et 2</p></header>
+<header><h1>Gron Gron <small>v13.0</small></h1><p>Prologue, arbre d'évolution, chapitres 1 à 3</p></header>
 <div id="wrap"><canvas id="c" width="384" height="288"></canvas></div>
 <div id="help">ZQSD / WASD / flèches : bouger (diagonales au prologue, à acheter ensuite). Souris : viser. Clic gauche : cailloux. Clic droit : bâton puis massue au prologue ; dans les chapitres, l'arme choisie dans l'arbre (lance ou massue). Espace : sauter (et menus). Cœurs en haut à droite : un coup = 1 cœur (ou plus pour les gros ennemis), Gron Gron clignote 1 s. À la mort, on recommence le stage avec les pièces et les cœurs du début du stage. Falaise : Z / Espace = sauter, S = descendre.</div>
 <div class="groups">
@@ -44,6 +44,7 @@ small{font-size:9px;opacity:.75}
 <button id="st4b">Vaisseau (avec lance)</button>
 <button id="ch1">Chapitre 1</button>
 <button id="ch2">Chapitre 2</button>
+<button id="ch3">Chapitre 3</button>
 <button id="prog">Progression</button>
 <button id="tree">Arbre des compétences</button>
 <button id="reset">Nouvelle partie</button>
@@ -70,6 +71,7 @@ small{font-size:9px;opacity:.75}
 <script src="prologue.js"></script>
 <script src="arbre.js"></script>
 <script src="chapitre1.js"></script>
+<script src="chapitre3.js"></script>
 <script>
 // démarrage : relie les modules entre eux
 loadGame();CH=CHAPTERS[0];hearts=maxHearts();build();fit();

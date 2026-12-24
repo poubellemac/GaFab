@@ -75,7 +75,7 @@ SCREENS.stats={
  click(){if(T>1&&inBox(START)){state='prog';T=0;progSel=CH?CH.id:0}}};
 // ---------- 2) progression des chapitres (modèle : We March as One) ----------
 let progSel=0;
-const CH_LIST=[[0,'Prologue'],[1,'Chapitre 1'],[2,'Chapitre 2']];
+const CH_LIST=[[0,'Prologue'],[1,'Chapitre 1'],[2,'Chapitre 2'],[3,'Chapitre 3']];
 const PBTN=[{x:8,y:262,w:120,h:20,l:'DÉMARRER'},{x:132,y:262,w:120,h:20,l:'UPGRADES'},{x:256,y:262,w:120,h:20,l:'REJOUER'}];
 function crown(x,y,on){X.fillStyle=on?P.Y:P.u;X.fillRect(x,y+3,9,4);X.fillRect(x,y,2,3);X.fillRect(x+4,y-1,2,4);X.fillRect(x+7,y,2,3);if(on){X.fillStyle=P.B;X.fillRect(x+4,y+4,1,1)}}
 const unlocked=id=>id===0||!!(loadBest()[id-1]||{}).done;

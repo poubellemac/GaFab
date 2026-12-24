@@ -1,6 +1,6 @@
 # Gron Gron : cahier des charges complet (document de référence)
 
-Version du document : 6 (24/12/2026), état du jeu : **v12.6**.
+Version du document : 7 (24/12/2026), état du jeu : **v12.7**.
 Ce fichier est **la référence unique** pour refaire le jeu, par exemple sous Godot. Il se met à jour au fil de l'eau : on ne le duplique pas. Une ancienne version se renomme en `old_…`.
 Copies : Google Doc « Gron Gron — cahier des charges complet (référence) » (Drive, dossier gafab) et dépôt GitHub `poubellemac/GaFab`, fichier `gron-gron/GRON_GRON_REFERENCE.md`.
 Le détail technique de la version HTML est dans `gron-gron/cahier/*.md`. Les valeurs chiffrées des ennemis et des armes sont dans `gron-gron/bestiaire/donnees.js`, réglables dans la page développeur du bestiaire.
@@ -123,8 +123,9 @@ Règles d'affichage :
 - Le grand arbre des compétences (`arbre-competences/`, 5 branches, 103 armes + carquois + lampes) s'ouvre par-dessus le jeu : bouton « Arbre des compétences » sous le jeu, ou « ARBRE DES ARMES > » dans l'écran de l'arbre. On y achète ses armes ; le choix clic gauche / clic droit reste dans l'écran de l'arbre.
 - **Armurerie** : bouton dans l'arbre (liste de toutes les armes), ou clic sur une arme. On y change prix, dégâts, portée, vitesse, cadence, nombre, étourdissement (oui/non, force, durée, rayon), explosion, lumière. Le jeu en tient compte tout de suite.
 - **Prix (règle de Gaël)** : améliorer la même arme = 5 ; première nouvelle arme d'une branche = 40, puis ×1,5 à chaque nouvelle arme (arrondi à 5 au-dessus de 100). Bras alien : 3 améliorations très chères (100, 150 et 225 or, prix proposés).
-- Jouables aujourd'hui : cailloux 1-4, couteaux 1-4 (40), fronde 1-3 (60), sarbacane (90), arc (135), arc composite (205), arc long (305), arbalète (455) ; massue (40), massue à dents (60), hache polie (90), gros marteau (135) ; lance (40), propulseur (60, il faut l'os) ; torche (40), lampes (60, 90, 135). Lance trouvée au nid et massue fabriquée au prologue = gratuites.
-- Les autres armes portent « Bientôt » et ne s'achètent pas. Une arme « bientôt » ne bloque pas la suivante. [À FAIRE] les rendre jouables par famille : tirer, lancer, frapper, exploser.
+- Jouables aujourd'hui : cailloux 1-4, couteaux 1-4 (40), fronde 1-3 (60), sarbacane (90), arc (135), arc composite (205), arc long (305), arbalète (455) ; massue (40), massue à dents (60), hache polie (90), gros marteau (135) et les 20 autres armes de contact (valeurs en section 10) ; lance (40), propulseur (60, il faut l'os) ; torche (40), lampes (60, 90, 135). Lance trouvée au nid et massue fabriquée au prologue = gratuites.
+- Les autres armes portent « Bientôt » et ne s'achètent pas. Une arme « bientôt » ne bloque pas la suivante. [À FAIRE] les rendre jouables par famille : armes à feu, armes de jet, lances, explosifs, bras alien.
+- **Armes de contact** [FAIT v12.7] : Gron Gron en utilise une à la fois, celle choisie avec « Prendre en main » dans l'arbre, sinon la dernière achetée. Chaque arme a une largeur de coup (180° = tout ce qui est devant, 360° = tout autour). Exception à la règle 14 : le fouet, moins fort car il touche de loin.
 - **Sarbacane** : 4 dégâts, puis poison (1 dégât par seconde pendant 3 s ; ne se cumule pas). [FAIT v12.6]
 - **Carquois** [FAIT v12.6] : 1 flèche donnée avec l'arc, puis 2, 3, 4 et 5 flèches (20, 25, 30, 35). Il sert à tous les arcs et à l'arbalète. Une flèche reste dans l'ennemi touché jusqu'à sa mort, puis tombe près du corps ; ratée, elle se plante au sol. On la reprend en passant dessus. Le compagnon les ramène s'il a « Ramène les objets », autant que de pièces à la fois. Changer de salle remplit le carquois. Carquois vide : Gron Gron tire avec son arme de jet d'avant. En haut à gauche, une petite flèche par place, grise si elle est dehors.
 - Dégâts : arc 8, arc composite 10, arc long 13, arbalète 20 (1 s pour recharger). Comme la lance, ces armes sont plus fortes car il faut ramasser le projectile.
@@ -162,7 +163,27 @@ Portée en GG (24 px), vitesse du projectile en GG (70 px/s), cadence = secondes
 | Massue | 3 | 1,5 | non | – | 1/1 | 0,4 | 40 | 0 |
 | Massue à dents | 5 | 1,5 | non | – | 1/1 | 0,4 | 60 | 0 |
 | Hache en pierre polie | 6 | 1,6 | non | – | 1/1 | 0,3 | 90 | 0 |
-| Gros marteau | 8 | 1,7 | non | – | 1/1 | 0,45 | 135 | 0 |
+| Gros marteau | 12 | 1,7 | non | – | 1/1 | 0,45 | 135 | 0 |
+| Poignard en os | 5 | 1,3 | non | – | 1/1 | 0,22 | 60 | 0 |
+| Poignard de bronze | 6 | 1,3 | non | – | 1/1 | 0,2 | 90 | 0 |
+| Épée de bronze | 12 | 1,8 | non | – | 1/1 | 0,35 | 135 | 0 |
+| Katana | 15 | 1,9 | non | – | 1/1 | 0,28 | 205 | 0 |
+| Épée viking | 20 | 1,9 | non | – | 1/1 | 0,4 | 305 | 0 |
+| Épée de chevalier (200°) | 30 | 2,2 | non | – | 1/1 | 0,5 | 455 | 0 |
+| Taser (60°, étourdit 2 s) | 32 | 1,5 | non | – | 1/1 | 0,6 | 685 | 0 |
+| Cyberattaque (360°, étourdit 3 s) | 35 | 5 | non | – | 1/1 | 1,2 | 1025 | 0 |
+| Canon à micro-ondes (30°) | 42 | 7 | non | – | 1/1 | 0,8 | 1540 | 0 |
+| Arme sonique (90°, étourdit 2 s, repousse) | 50 | 6 | non | – | 1/1 | 0,9 | 2305 | 0 |
+| Lame laser (200°) | 75 | 2,4 | non | – | 1/1 | 0,3 | 3460 | 0 |
+| Gourdin en os de dino | 7 | 1,7 | non | – | 1/1 | 0,4 | 90 | 0 |
+| Masse d'armes | 12 | 1,6 | non | – | 1/1 | 0,42 | 135 | 0 |
+| Fléau d'armes (360°) | 15 | 2,2 | non | – | 1/1 | 0,55 | 205 | 0 |
+| Fouet (50°) | 13 | 3,5 | non | – | 1/1 | 0,45 | 305 | 0 |
+| Fouet électrique (50°, étourdit 1 s) | 22 | 4 | non | – | 1/1 | 0,45 | 455 | 0 |
+| Hache de guerre | 13 | 1,8 | non | – | 1/1 | 0,4 | 135 | 0 |
+| Tronçonneuse (90°, en continu) | 4 | 1,5 | non | – | 1/1 | 0,12 | 205 | 0 |
+| Marteau de guerre (étourdit 1 s, rayon 2) | 17 | 1,8 | non | – | 1/1 | 0,6 | 205 | 0 |
+| Marteau à énergie (étourdit 1,5 s, rayon 3) | 26 | 2 | non | – | 1/1 | 0,65 | 305 | 0 |
 | Lance | 6 | 8 | oui | 3,3 | 1/1 | 0,5 | 40 | 0 |
 | Propulseur (lance) | 12 | 16 | oui | 4,5 | 1/1 | 0,5 | 60 | 0 |
 
@@ -224,6 +245,8 @@ Jeu en ligne : https://poubellemac.github.io/GaFab/gron-gron/ (compte GitHub : p
 - [FAIT v12.5] (24/12) Lampe frontale à huile, lampe frontale électrique, lampe sur l'arme.
 
 - [FAIT v12.6] (24/12) Sarbacane, arc composite, arc long, arbalète, carquois avec flèches à ramasser.
+
+- [FAIT v12.7] (24/12) 20 armes de contact jouables, « Prendre en main », largeur du coup réglable, gros marteau à 12 dégâts (règle 14).
 
 ## Annexe : chapitre 2 : hiver (codé en v12.3, 23/12)
 

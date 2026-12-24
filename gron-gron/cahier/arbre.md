@@ -135,3 +135,8 @@ Toutes les notes « Prochaine version » ci-dessus sont codées. Choix de Claude
 ## v12.6 (codé le 24/12)
 - `moteur.js` : `arcId` (meilleur arc acheté), `lanceurId` (cailloux à sarbacane), `jetId` (arme des projectiles simples), `quiver` / `arrowsLeft`, `S.arrows` et `arrowStep` (vol, plantée dans l'ennemi, au sol, ramassée), `poisonStep`, `quiverHud`. Achats : `sarbacane`, `arc_comp`, `arc_long`, `arbalete`, `q2` à `q5`.
 - `chapitre1.js`, `petStep` : modes `arrow` et `backA` du compagnon (il faut `cl`).
+
+## v12.7 (codé le 24/12)
+- `moteur.js` : 20 armes de contact dans `MW` (valeurs), `MA` (largeur du coup en degrés), `ME` (étourdissement d'origine). `dansCoup` décide qui est touché, `contactDraw` dessine l'arme, `ONDES` = armes sans lame (cyberattaque, micro-ondes, sonique), `meleeSon` = le bruit. L'identifiant d'achat est le même que celui de la fiche (`katana` / `arme_katana`), sauf `dents` = `arme_massue_dents`.
+- Arme de contact portée : `mel` dans `gg_save` (bouton « Prendre en main » de l'arbre), sinon la dernière achetée (`meleeId`).
+- Champ `angle` dans `extra` (bestiaire) et dans l'armurerie.

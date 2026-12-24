@@ -49,7 +49,7 @@ label{display:block;font-size:13px;color:var(--mut)}
 input,select{width:100%;min-height:44px;font-size:16px;padding:4px 10px;background:var(--bg);border:2px solid var(--line)}
 @media(max-width:800px){body{grid-template:auto minmax(0,1fr) minmax(0,46%)/minmax(0,1fr)}aside{border-left:0;border-top:3px solid var(--acc);padding:10px 14px}#fiche{min-height:0}header{padding:8px 12px;gap:2px 12px}#etat{margin-left:0}}
 </style></head><body>
-<header><h1>Arbre des compétences <small>v3 · 24/12/2026</small></h1><span id="bilan"></span><span id="etat" role="status">Chargement de ton tri…</span></header>
+<header><h1>Arbre des compétences <small>v4 · 24/12/2026</small></h1><span id="bilan"></span><span id="etat" role="status">Chargement de ton tri…</span></header>
 <div id="carte"><svg id="a" role="group" aria-label="Arbre des armes autour du caillou"><defs id="d"></defs><g id="m"><g id="lien"></g><g id="noeud"></g></g></svg>
 <div class="zoom"><button id="z-plus" aria-label="Zoomer">+</button><button id="z-moins" aria-label="Dézoomer">−</button><button id="z-tout">Tout voir</button></div></div>
 <aside>
@@ -146,7 +146,7 @@ let charge=false;
  fini=true;clearTimeout(sec);charge=true;pret()})();
 // ---------- 7) recherche et filtre ----------
 $("noms").innerHTML=L.map(n=>`<option value="${n.nom}">`).join("");
-$("montre").innerHTML='<option value="">Tout l’arbre</option><option value="jeu">Déjà dans le jeu</option><option value="obj">Avec un objet à trouver</option><option value="avoir">À voir (pas encore trié)</option><option value="oui">Ce qui reste</option><option value="non">Ce qui part</option><optgroup label="Une époque">'+Object.keys(EP).map(k=>`<option value="e-${k}">${EP[k][0]}</option>`).join("")+'</optgroup><optgroup label="Un type d’arme">'+LIGNES.map(l=>`<option value="l-${l.id}">${l.nom}</option>`).join("")+"</optgroup>";
+$("montre").innerHTML='<option value="">Tout l’arbre</option><option value="jeu">Déjà dans le jeu</option><option value="obj">Avec un objet à trouver</option><option value="avoir">À voir (pas encore trié)</option><option value="oui">Ce qui reste</option><option value="non">Ce qui part</option><optgroup label="Une époque">'+Object.keys(EP).map(k=>`<option value="e-${k}">${EP[k][0]}</option>`).join("")+'</optgroup><optgroup label="Un type d’arme">'+LIGNES.filter(l=>L.some(n=>n.ligne===l)).map(l=>`<option value="l-${l.id}">${l.nom}</option>`).join("")+"</optgroup>";
 function filtre(){const f=$("montre").value,q=slug($("cherche").value);const ok=n=>(!q||n.id.includes(q))&&(!f||(f=="jeu"?n.o.jeu:f=="obj"?OBJETS[n.nom]:f=="avoir"?!TRI[n.id]:f=="oui"||f=="non"?TRI[n.id]==f:f[0]=="e"?n.ep==f.slice(2):n.ligne.id==f.slice(2)));
  svg.classList.toggle("voile",!!(f||q));L.forEach(n=>G[n.i].classList.toggle("vu",!!ok(n)))}
 $("montre").addEventListener("change",filtre);

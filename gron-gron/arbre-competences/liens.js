@@ -3,18 +3,18 @@
 // PARENTS change ce départ : "Arme" : "Arme d'où elle part". C'est ce qui fait les embranchements.
 const CENTRE="Caillou";
 const PARENTS={
-// les 5 grandes branches, reliées au caillou
-"Lance":"Caillou","Bâton":"Caillou","Biface":"Caillou","Gourdin en os":"Bâton","Rocher roulé":"2 cailloux","Torche":"Caillou","Animal dressé":"Bâton de jet","Bras alien soudé":"Arme sonique",
+// les 4 grandes branches partent du caillou ; celle du bâton se coupe en tranchant / contondant après la massue
+"Lance":"Caillou","Bâton":"Caillou","Biface":"Massue","Gourdin en os":"Massue à dents","Rocher roulé":"2 cailloux","Torche":"Caillou","Animal dressé":"Bâton de jet","Bras alien soudé":"Arme sonique",
 // tirer et lancer
-"Poignée de cailloux":"3 cailloux","Arbalète":"Arc","Arc long, yumi":"Arc composite","Arquebuse":"Arbalète","Pluie de flèches":"Arc","Arbalète à répétition":"Arbalète","Arbalète de poing":"Arbalète","Orgue à canons":"Bombarde","Gatling":"Orgue à canons","Mitraillette":"Gatling","Canon à plasma":"Mitrailleuse lourde","Fusil à vapeur":"Fusil à culasse","Fusil d’assaut":"Fusil à répétition","Lance de bronze":"Lance","Javelot de fer":"Propulseur",
-"Bâton de jet":"Bâton","Chakram":"Boomerang","Francisque":"Hache de jet","Shuriken":"Chakram","Tomahawk":"Francisque","Disque laser":"Shuriken",
-"Sarbacane":"Bâton","Fusil à air comprimé":"Mousquet","Pistolet à silencieux":"Pistolet auto","Fusil hypodermique":"Fléchettes empoisonnées",
+"Poignée de cailloux":"3 cailloux","Arbalète":"Arc","Arc long, yumi":"Arc composite","Arquebuse":"Arbalète","Pluie de flèches":"Arc","Arbalète à répétition":"Arbalète","Arbalète de poing":"Arbalète","Orgue à canons":"Arbalète à répétition","Gatling":"Orgue à canons","Mitraillette":"Gatling","Canon à plasma":"Mitrailleuse lourde","Fusil à vapeur":"Fusil à culasse","Fusil d’assaut":"Fusil à répétition","Lance de bronze":"Lance","Javelot de fer":"Propulseur",
+"Bâton de jet":"2 cailloux","Chakram":"Boomerang","Francisque":"Hache de jet","Shuriken":"Chakram","Tomahawk":"Francisque","Disque laser":"Shuriken",
+"Sarbacane":"Fronde","Fusil à air comprimé":"Mousquet","Pistolet à silencieux":"Pistolet auto","Fusil hypodermique":"Fléchettes empoisonnées",
 // frapper
 "Hache de cuivre":"Hache polie","Masse d’armes":"Massue à dents","Macuahuitl":"Massue à dents","Marteau de guerre":"Gros marteau","Marteau à énergie":"Marteau de guerre","Tronçonneuse":"Hache de guerre","Gants électriques":"Armure de plaques",
 "Épée longue en fer":"Épée de bronze","Xiphos":"Épée de bronze","Épée franque":"Épée longue en fer","Épée de chevalier":"Épée franque","Sabre courbe, dao":"Khépesh","Épée bâtarde":"Épée de chevalier","Rapière":"Épée bâtarde","Sabre d’abordage":"Sabre courbe, dao","Baïonnette":"Rapière","Sabre de cavalerie":"Sabre d’abordage","Épée dadao":"Sabre courbe, dao","Lame laser":"Katana",
 "Dory grecque":"Lance de bronze","Trident":"Harpon barbelé","Lance franque, viking":"Dory grecque","Naginata":"Lance franque, viking","Hallebarde":"Lance franque, viking","Pique révolutionnaire":"Hallebarde","Lance de uhlan":"Lance de chevalier",
-"Sagaie en os":"Lance","Poignard en os":"Os et dents de dinos",
-"Fouet":"Bâton","Fléau d’armes":"Masse d’armes","Kusarigama":"Fouet","Nunchaku":"Fléau d’armes","Fouet électrique":"Fouet",
+"Sagaie en os":"Lance","Poignard en os":"Couteau de silex",
+"Fouet":"Massue à dents","Fléau d’armes":"Masse d’armes","Kusarigama":"Fouet","Nunchaku":"Fléau d’armes","Fouet électrique":"Fouet",
 // exploser
 "Fusée chinoise":"Flèche enflammée","Bombarde":"Fusée chinoise","Fusée Congreve":"Fusée chinoise","Torpille":"Fusée Congreve","Roquette":"Fusée Congreve","Fusée V2":"Roquette","Missile":"Fusée V2","Frappe orbitale":"Missile guidé",
 "Pierre en cloche":"Rocher roulé","Grenade à main":"Grenade à mèche","Cocktail Molotov":"Pot à feu","Feu grégeois":"Flèche enflammée","Lance-flammes":"Feu grégeois","Jet de plasma":"Lance-flammes",
@@ -39,8 +39,8 @@ gael:["Filet","Lasso","Liane à nœud",
 };
 // Armes rangées ici dans une autre ligne que sur la page en lignes
 const AUTRE_LIGNE={"Lance à feu":"piques"};
-// Les grandes branches au départ du caillou : [1re arme, nom, couleur du trait]
-const BRANCHES=[["2 cailloux","Tirer","#6fb4e8"],["Lance","Lances","#f0b45a"],["Bâton","Coups et lancer","#e58fc0"],["Biface","Lames et armures","#f2f2e6"],["Torche","Feu et explosifs","#ff7f5c"]];
+// Les grandes branches (logique de Gaël : la façon de jouer) : [1re arme, nom, couleur du trait, 1 = fourche de la branche au-dessus]
+const BRANCHES=[["2 cailloux","Cailloux : lancer, tirer","#6fb4e8"],["Lance","Lances : une par une","#f0b45a"],["Bâton","Corps à corps","#b79cf0"],["Biface","Tranchant","#f2f2e6",1],["Massue à dents","Contondant","#e58fc0",1],["Torche","Feu et explosifs","#ff7f5c"]];
 // Objets à trouver : simple note d'idée, sans effet sur l'arbre. [objet, où le trouver, 1 = déjà dans le jeu]
 const OBJETS={
 "Propulseur":["Un os","Sur un squelette.",1],

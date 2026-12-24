@@ -29,7 +29,7 @@ small{font-size:9px;opacity:.75}
 </head>
 <body>
 <main>
-<header><h1>Gron Gron <small>v13.2</small></h1><p>Prologue, arbre d'évolution, chapitres 1 à 3</p></header>
+<header><h1>Gron Gron <small>v13.3</small></h1><p>Prologue, arbre d'évolution, chapitres 1 à 4</p></header>
 <div id="wrap"><canvas id="c" width="384" height="288"></canvas></div>
 <div id="help">ZQSD / WASD / flèches : bouger (diagonales au prologue, à acheter ensuite). Souris : viser. Clic gauche : cailloux. Clic droit : bâton puis massue au prologue ; dans les chapitres, l'arme choisie dans l'arbre (lance ou massue). Espace : sauter (et menus). Cœurs en haut à droite : un coup = 1 cœur (ou plus pour les gros ennemis), Gron Gron clignote 1 s. À la mort, on recommence le stage avec les pièces et les cœurs du début du stage. Falaise : Z / Espace = sauter, S = descendre.</div>
 <div class="groups">
@@ -45,6 +45,7 @@ small{font-size:9px;opacity:.75}
 <button id="ch1">Chapitre 1</button>
 <button id="ch2">Chapitre 2</button>
 <button id="ch3">Chapitre 3</button>
+<button id="ch4">Chapitre 4</button>
 <button id="prog">Progression</button>
 <button id="tree">Arbre des compétences</button>
 <button id="reset">Nouvelle partie</button>
@@ -62,7 +63,7 @@ small{font-size:9px;opacity:.75}
 <button id="timer">Minuteur : non</button>
 </div>
 </div>
-<small>Version 13.2 : chapitre 3, le néolithique (carte en H, passage secret, trois guerriers empilés). Version 13.1 : 108 ennemis armés à essayer dans l'arène, pièces d'argent et d'or. Version 13.0 : toutes les armes de l'arbre sont jouables (armes de jet, lances, armes à feu, explosifs, bras alien), armures bonus à trouver et 7 compagnons de combat. Les anciennes versions restent jouables (dossiers v1 à v12.7).</small>
+<small>Version 13.3 : chapitre 4, l'âge du bronze (carte en P, bord de mer, char à cheval, bébé lion à trouver). Version 13.2 : chapitre 3, le néolithique (carte en H, passage secret, trois guerriers empilés). Version 13.1 : 108 ennemis armés à essayer dans l'arène, pièces d'argent et d'or. Version 13.0 : toutes les armes de l'arbre sont jouables (armes de jet, lances, armes à feu, explosifs, bras alien), armures bonus à trouver et 7 compagnons de combat. Les anciennes versions restent jouables (dossiers v1 à v12.7).</small>
 </main>
 <script src="bestiaire/donnees.js" onerror="0"></script>
 <script src="bestiaire/armes-ennemis.js" onerror="0"></script>
@@ -75,6 +76,7 @@ small{font-size:9px;opacity:.75}
 <script src="chapitre1.js"></script>
 <script src="ennemis.js"></script>
 <script src="chapitre3.js"></script>
+<script src="chapitre4.js"></script>
 <script>
 // démarrage : relie les modules entre eux
 loadGame();CH=CHAPTERS[0];hearts=maxHearts();build();fit();

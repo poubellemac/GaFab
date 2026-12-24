@@ -23,11 +23,15 @@ const branchDone=b=>b.nodes.every(n=>bought.has(n[0]));
 const GX=192,GY=112,NR=11,START={x:120,y:262,w:144,h:20},PET={x:192,y:154};
 const inBox=(b)=>mouse.x>b.x&&mouse.x<b.x+b.w&&mouse.y>b.y&&mouse.y<b.y+b.h;
 const WBTN=['pierre','lance','massue','feu','bras'].map((w,i)=>({w,x:i<3?30+i*112:86+(i-3)*112,y:i<3?189:206,w2:100,h:15}));
-const hasPet=()=>bought.has('compagnon');
-// le compagnon ne vaut que jusqu'au chapitre « dernier_chapitre » (bestiaire) ; ensuite il se récupère en refaisant sa mission
-const petOn=()=>hasPet()&&(!CH||!CH.id||CH.id<=BP('bebe_tigre','dernier_chapitre',3));
+const hasPet=()=>bought.has('compagnon')||bought.has('lion');
+// le bébé tigre suit jusqu'au chapitre « dernier_chapitre » (bestiaire) ; ensuite c'est le bébé lion, à trouver au chapitre 4.
+// Les achats de l'arbre (vitesse, pièces, compagnons de combat) servent aux deux.
+const apresTigre=()=>!!(CH&&CH.id>BP('bebe_tigre','dernier_chapitre',3));
+const petOn=()=>CH&&CH.id?bought.has(apresTigre()?'lion':'compagnon'):hasPet();
+// quel animal montrer ? en chapitre, celui de l'époque ; dans l'arbre, le dernier trouvé
+const petLion=()=>bought.has('lion')&&(state.startsWith('tree')||apresTigre());
 // bébé tigre à dents de sabre (compagnon du chapitre 1)
-function petSpr(){if(petForme())return petFormeSpr(petForme());if(SPR.pet)return SPR.pet;return SPR.pet=[0,1].map(f=>{const g=grid(16,12),R=['s','f','Y'];
+function petSpr(){if(petForme())return petFormeSpr(petForme());if(petLion())return lionSpr();if(SPR.pet)return SPR.pet;return SPR.pet=[0,1].map(f=>{const g=grid(16,12),R=['s','f','Y'];
  ell(g,7,7,5,3,R);ell(g,12,5,3.2,3,R);dot(g,13,2,'s');dot(g,11,2,'s');dot(g,12,4,'o');dot(g,14,4,'o');dot(g,13,8,'w');dot(g,15,6,'o');
  for(const x of[5,7,9])dot(g,x,5,'o');for(let x=0;x<3;x++)dot(g,x,5-x*.6,'f');
  for(const[x,y]of f?[[4,10],[6,10],[9,10],[11,10]]:[[5,10],[5,11],[10,10],[10,11]])dot(g,x,y,'s');return spr(outline(g))})}
@@ -56,7 +60,7 @@ function drawBranches(list){
   if(hov){tip=done?[[o.name+' : '+o.done,'3'],['Branche terminée.','2']]:nodeTip(nx,'3');if(nx&&!ok)tip.push(['Il faut d\'abord ramasser un os sur un squelette.','B'])}}}
 function clickBranches(list){for(const o of list){if(Math.hypot(mouse.x-o.x,mouse.y-o.y)<NR+2){const nx=o.nodes.find(n=>!bought.has(n[0]));
  if(!nx){beep(200,.1);return true}if(!reqOk(nx)){say('Il faut d\'abord ramasser un os sur un squelette.',2);beep(150,.15,'square',.04);return true}
- if(nx[0].startsWith('coeur')&&maxHearts()>=3){say('Gron Gron a déjà 3 cœurs, le maximum.',2);beep(150,.15,'square',.04);return true}
+ if(nx[0].startsWith('coeur')&&coeursBase()>=3){say('Gron Gron a déjà 3 cœurs, le maximum.',2);beep(150,.15,'square',.04);return true}
  const pr=price(nx);if(coins<pr){say('Il manque '+prixTxt(pr-coins)+' pour '+nx[1]+'.',2);beep(150,.15,'square',.04);return true}
  coins-=pr;bought.add(nx[0]);if(nx[0].startsWith('coeur'))hearts=maxHearts();saveGame();say(nx[1]+' acquis !'+(branchDone(o)?' Branche terminée : '+o.done+'.':''),2.5);beep(700,.1,'square',.05,1200);return true}}return false}
 function topBar(title,sub){X.fillStyle='#14200f';X.fillRect(0,0,W,H);if(sub){X.fillStyle='#0c160a';X.fillRect(0,0,W,26);X.fillStyle=P.n;X.fillRect(0,26,W,1);txt(title,W/2,4,'3',8);txt(sub,W/2,15,'w',8)}else txt(title,W/2,6,'3',8);drawCoins(coins,8,6);txt(VER,W-4,6,'w',8,'right')}
@@ -67,15 +71,16 @@ SCREENS.stats={
  draw(){X.fillStyle=P['0'];X.fillRect(0,0,W,H);
   txt('FIN '+(CH&&CH.id?'DU CHAPITRE '+CH.id:'DU PROLOGUE'),W/2,22,'3',16);X.drawImage(SPR.heroAlien[(T*3|0)%2],180,44);
   const L=[['Temps',mmss(stats.time)],['Pièces ramassées',stats.coins],['Monstres tués',stats.kills],['Morts',stats.deaths],['Passage secret',stats.secret?'trouvé !':'non trouvé']];
-  if(CH&&CH.id===1)L.push(['Compagnon',stats.comp?'trouvé !':'non trouvé']);
+  if(CH&&A_COMPAGNON.includes(CH.id))L.push(['Compagnon',stats.comp?'trouvé !':'non trouvé']);
   L.forEach(([a,v],i)=>{txt(a,90,84+i*18,'w',8,'left');txt(String(v),294,84+i*18,(i===4&&stats.secret)||(i===5&&stats.comp)?'3':'2',8,'right')});
-  if(CH&&CH.id===1&&stats.comp){X.globalAlpha=.9;X.fillStyle=P.J;X.fillRect(20,198,344,30);X.globalAlpha=1;X.drawImage(petSpr()[(T*4|0)%2],28,206);txt('Un compagnon a été trouvé ! Va voir ses',W/2+8,203,'3',8);txt('compétences dans l\'arbre de Gron Gron.',W/2+8,215,'3',8)}
+  if(CH&&A_COMPAGNON.includes(CH.id)&&stats.comp){X.globalAlpha=.9;X.fillStyle=P.J;X.fillRect(20,198,344,30);X.globalAlpha=1;X.drawImage(petSpr()[(T*4|0)%2],28,206);txt('Un compagnon a été trouvé ! Va voir ses',W/2+8,203,'3',8);txt('compétences dans l\'arbre de Gron Gron.',W/2+8,215,'3',8)}
   else txt('En poche : '+prixTxt(coins),W/2,212,'w');
   button(START,'SUIVANT >',T>1)},
  click(){if(T>1&&inBox(START)){state='prog';T=0;progSel=CH?CH.id:0}}};
 // ---------- 2) progression des chapitres (modèle : We March as One) ----------
 let progSel=0;
-const CH_LIST=[[0,'Prologue'],[1,'Chapitre 1'],[2,'Chapitre 2'],[3,'Chapitre 3']];
+const CH_LIST=[[0,'Prologue'],[1,'Chapitre 1'],[2,'Chapitre 2'],[3,'Chapitre 3'],[4,'Chapitre 4']];
+const A_COMPAGNON=[1,4];// chapitres où un compagnon est à trouver
 const PBTN=[{x:8,y:262,w:120,h:20,l:'DÉMARRER'},{x:132,y:262,w:120,h:20,l:'UPGRADES'},{x:256,y:262,w:120,h:20,l:'REJOUER'}];
 function crown(x,y,on){X.fillStyle=on?P.Y:P.u;X.fillRect(x,y+3,9,4);X.fillRect(x,y,2,3);X.fillRect(x+4,y-1,2,4);X.fillRect(x+7,y,2,3);if(on){X.fillStyle=P.B;X.fillRect(x+4,y+4,1,1)}}
 const unlocked=id=>id===0||!!(loadBest()[id-1]||{}).done;
@@ -87,7 +92,7 @@ SCREENS.prog={
   const id=progSel,b=B[id]||{},on=unlocked(id);X.fillStyle='#1b2a1b';X.fillRect(148,24,228,230);
   txt(CH_LIST[id][1],262,30,'3',8);
   if(!on){txt('Termine le chapitre',262,90,'u',8);txt('précédent pour l\'ouvrir.',262,102,'u',8)}
-  else{const L=[['Meilleur temps',b.time?mmss(b.time):'-'],['Record de pièces',b.coins||0],['Passage secret',b.secret?'trouvé':'non']];if(id===1)L.push(['Compagnon',b.comp?'trouvé':'non']);
+  else{const L=[['Meilleur temps',b.time?mmss(b.time):'-'],['Record de pièces',b.coins||0],['Passage secret',b.secret?'trouvé':'non']];if(A_COMPAGNON.includes(id))L.push(['Compagnon',b.comp?'trouvé':'non']);
    L.forEach(([a,v],i)=>{txt(a,156,48+i*13,'w',8,'left');txt(String(v),370,48+i*13,'2',8,'right')});
    txt('OBJECTIFS',262,108,'3',8);(OBJ[id]||[]).forEach(([k,lab],i)=>{const ok=!!(b.obj||{})[k],y=124+i*24;crown(156,y,ok);wrap(lab,26).forEach((l,j)=>txt(l,170,y-1+j*10,ok?'w':'u',8,'left'))})}
   const nx=nextCh();button(PBTN[0],nx===null?'BIENTÔT':nx?'CHAPITRE '+nx:'PROLOGUE',nx!==null&&!!CHAPTERS[nx]);button(PBTN[1],PBTN[1].l);button(PBTN[2],PBTN[2].l,on&&!!CHAPTERS[id])},

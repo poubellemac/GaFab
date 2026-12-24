@@ -178,7 +178,7 @@ const COMPAGNONS={
  p_chien:{nom:'Chien de guerre',d:2,cd:1.4,r:110,mord:1},p_faucon:{nom:'Faucon',d:4,cd:1.3,r:190,mord:1,vol:1},p_pigeon:{nom:'Pigeon voyageur',d:4,cd:1.3,r:190,mord:1,vol:1},
  p_avion:{nom:'Avion télécommandé',d:8,cd:2.5,r:200,bombe:1.3,vol:1},p_drone:{nom:'Drone armé',d:8,cd:.8,r:220,tir:1,vol:1},p_kamikaze:{nom:'Drone kamikaze',d:35,cd:5,r:240,saute:2,vol:1},p_nano:{nom:'Nanorobots',d:6,cd:.4,r:150,tir:1,vol:1,soin:1}};
 const petForme=()=>{let r=null;for(const k in COMPAGNONS)if(bought.has(k))r=k;return r};
-const petNom=()=>{const k=petForme();return k?COMPAGNONS[k].nom:'Bébé tigre à dents de sabre'};
+const petNom=()=>{const k=petForme();return k?COMPAGNONS[k].nom:petLion()?'Bébé lion':'Bébé tigre à dents de sabre'};
 function petAttaque(dt,h,targets,hit){const p=S.pet,k=petForme();if(!p||!k)return;const c=COMPAGNONS[k],C=(n,d)=>BP(k,n,d);p.at=(p.at||0)-dt;if(p.ko>0){p.ko-=dt;return}
  const sus=[...targets()].filter(e=>(e.ref||e).hp>0&&!((e.ref||e).calm>0));let m=null,md=C('vue',c.r/24)*24;for(const e of sus){const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<md){md=d;m=e}}
  if(p.cible){// il court (ou vole) vers l'ennemi, frappe et revient

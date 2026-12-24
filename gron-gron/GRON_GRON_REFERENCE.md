@@ -1,6 +1,6 @@
 # Gron Gron : cahier des charges complet (document de référence)
 
-Version du document : 10 (24/12/2026), état du jeu : **v13.2**.
+Version du document : 11 (24/12/2026), état du jeu : **v13.3**.
 Ce fichier est **la référence unique** pour refaire le jeu, par exemple sous Godot. Il se met à jour au fil de l'eau : on ne le duplique pas. Une ancienne version se renomme en `old_…`.
 Copies : Google Doc « Gron Gron — cahier des charges complet (référence) » (Drive, dossier gafab) et dépôt GitHub `poubellemac/GaFab`, fichier `gron-gron/GRON_GRON_REFERENCE.md`.
 Le détail technique de la version HTML est dans `gron-gron/cahier/*.md`. Les valeurs chiffrées des ennemis et des armes sont dans `gron-gron/bestiaire/donnees.js`, réglables dans la page développeur du bestiaire.
@@ -30,7 +30,7 @@ Légende : **[FAIT]** = codé. **[À FAIRE]** = décidé par Gaël, prévu pour 
 4. **Pièces à la mort** [FAIT] : les pièces gagnées dans un stage ne comptent qu'à la fin du stage. Si Gron Gron meurt, il repart avec les pièces et les cœurs qu'il avait en entrant dans le stage.
 5. **Cœurs** [FAIT] : 1 cœur au départ, 3 maximum. Touché avec des cœurs restants : clignote, invincible 1,2 s. À 0 : mort, le stage recommence. Tous les cœurs sont rendus à la fin de chaque chapitre.
 6. **Dégâts reçus** [FAIT] : prologue, tout ennemi = 1 cœur. À partir du chapitre 1 : ennemi plus petit que GG = 1 cœur, plus grand = 2 cœurs (sauf valeurs spéciales du bestiaire, ex. T-rex 5).
-7. **Pièces par chapitre** [FAIT] : valeur du bestiaire × multiplicateur du chapitre (prologue ×1, chapitre 1 ×2, chapitre 2 ×3, chapitre 3 ×4). Les PV, eux, ne changent pas d'un chapitre à l'autre : une seule valeur par ennemi (décision du 21/12).
+7. **Pièces par chapitre** [FAIT] : valeur du bestiaire × multiplicateur du chapitre (prologue ×1, chapitre 1 ×2, chapitre 2 ×3, chapitre 3 ×4, chapitre 4 ×5). Les PV, eux, ne changent pas d'un chapitre à l'autre : une seule valeur par ennemi (décision du 21/12).
 8. **Pièces au sol** [FAIT] : vivent 10 s, clignotent à partir de 7 s. Une pierre qui touche après un rebond sur un mur donne 1 pièce bonus.
 9. **Salles déjà faites** [FAIT] : une salle vidée reste vide quand on y revient (sortie ouverte). Refaire le chapitre remet tout à zéro.
 10. **Corps** [FAIT] : un ennemi plus grand que GG laisse son corps au sol ; en revenant dans la salle, c'est un squelette. Exception : l'oiseau du nid (on n'y retourne pas).
@@ -106,12 +106,16 @@ Même forme que le chapitre 1 (carte 3 × 3), dans la neige : loups, ours, rhino
 ## 7 bis. Chapitre 3 (néolithique) [FAIT v13.2]
 Carte en H de 7 salles, départ en bas à droite, boss en haut à gauche, passage secret entre D3 et G1. Chiens errants, sangliers, aurochs, tribu pillarde, vipères, loups et ours. Boss : guerrier, lanceur et sorcier empilés. Pièces ×4. Détail dans l'annexe « chapitre 3 ».
 
+## 7 ter. Chapitre 4 (âge du bronze) [FAIT v13.3]
+Carte en P de 7 salles, une par animal de l'époque : loups, scorpions, cobras, crocodiles du Nil, hippopotames, lions (puis les Peuples de la mer en bateau). Bord de mer en D3 et D2, grotte secrète à marée basse. Boss : un cheval qui tire un char avec un archer ; battre l'archer d'abord donne un cœur définitif. Bébé lion à trouver. Pièces ×5. Détail dans l'annexe « chapitre 4 ».
+
 ## 8. Compagnon
+- **Bébé lion** [FAIT v13.3] : trouvé au chapitre 4, il remplace le bébé tigre à partir de là et garde tous les achats. Son rugissement fige les ennemis à moins de 4 GG pendant 1 s, toutes les 10 s.
 - Chapitre 1 : bébé tigre à dents de sabre. Il suit Gron Gron partout, à la vitesse de GG. Immortel pour l'instant.
 - Réglages dans l'onglet Compagnon du bestiaire : vitesse (1), vitesse après achat (1,3), pièces rapportées (1 au départ, 3 max), prix des achats (100), dernier chapitre valide (3). [FAIT]
 - Quand GG tue un ennemi, il va chercher la pièce et la ramène ; dès qu'il l'a prise, elle ne disparaît plus.
 - Son arbre (rond à côté de GG dans l'arbre du personnage, visible une fois trouvé) : ramène 2 pièces (100), 3 pièces (100), plus rapide (100), **ramène les objets** (100 : lance plantée, cœur du secret, objets au sol).
-- [IDÉE, 21/12] Durée de vie : le compagnon ne vaut que pour quelques chapitres. Arrivé au chapitre 3 ou 4, il disparaît et on peut en trouver un nouveau. On récupère l'ancien en refaisant sa mission (ex. G3 du chapitre 1). À tester : faut-il le garder ou non ? Nom à lui donner. Évolue avec les époques (tigre/loup → chien → drone).
+- [FAIT v13.3 : tigre jusqu'au chapitre 3, lion ensuite ; idée d'origine du 21/12] Durée de vie : le compagnon ne vaut que pour quelques chapitres. Arrivé au chapitre 3 ou 4, il disparaît et on peut en trouver un nouveau. On récupère l'ancien en refaisant sa mission (ex. G3 du chapitre 1). À tester : faut-il le garder ou non ? Nom à lui donner. Évolue avec les époques (tigre/loup → chien → drone).
 
 - **Compagnons de combat** [FAIT v13.0] : une branche de plus dans son arbre. Le compagnon change de forme et attaque, sans perdre ses autres talents : chien de guerre (150), faucon (225), pigeon voyageur (340, porte 2 fois plus), avion télécommandé (505, petites bombes), drone armé (760, tire), drone kamikaze (1 140, explose puis revient), nanorobots (1 710, tirent et rendent 1 cœur par salle vidée). Prix et dégâts proposés par Claude.
 
@@ -155,7 +159,7 @@ Une armure par chapitre, au sol dans une salle tirée au hasard, une fois la sal
 | Vitesse | Diagonales 10 ; puis +1 % de vitesse par achat, 100 chacun (voulu faible : l'arbre dure tout le jeu) |
 | Saut | Double saut 100 |
 | Roulade | Roulade 50 → tir en roulade 100 → immortel en roulade 1 000 → double roulade 100 |
-| Cœurs | +1 cœur : 1 000 (3 cœurs max) |
+| Cœurs | +1 cœur : 1 000 (3 cœurs max, plus celui du char au chapitre 4) |
 | Compagnon | voir section 8 |
 
 - Frise des âges [FAIT, frise v11] : l'arbre actuel (110 cases, 5 branches) et la liste des 108 armes des ennemis. L'ancienne frise est gardée dans frise-des-ages/v10/.
@@ -335,6 +339,7 @@ Jeu en ligne : https://poubellemac.github.io/GaFab/gron-gron/ (compte GitHub : p
 - [FAIT v13.0] (24/12) Toutes les armes de l'arbre jouables (54 de plus), 5 sortes d'armes portées, armures bonus (cœurs bleus), 7 compagnons de combat.
 - [FAIT v13.1] (24/12) 108 ennemis armés et leur arène, pièces d'argent et d'or, frise v11.
 - [FAIT v13.2] (24/12) Chapitre 3, le néolithique : carte en H, passage secret, 5 nouveaux ennemis, boss de trois guerriers empilés. Prix décidés par Gaël : bombe atomique 100 or, frappe orbitale 150 or.
+- [FAIT v13.3] (24/12) Chapitre 4, l'âge du bronze : carte en P, bord de mer, 7 nouveaux ennemis, boss du char, bébé lion, cœur bonus.
 
 ## Annexe : chapitre 2 : hiver (codé en v12.3, 23/12)
 
@@ -436,3 +441,64 @@ Règle du jeu : valeur du bestiaire × (chapitre + 1), donc ×4 ici. Petit ennem
 - `chapitre3.js` : tout le chapitre (carte `CARTE3`, IA, dessins, décors `fond3`, passage `TROU3`, zones, boss `trio`).
 - `chapitre1.js` : quelques prises ajoutées : `CARTES`, `SALLE_INIT` (ennemis d'une salle), `DESSIN_ENNEMI`, `C1.sous` et `C1.sur` (calques), `e.encaisse` (dégâts particuliers d'un ennemi).
 - Charger après `chapitre1.js` et `ennemis.js`.
+
+## Annexe : chapitre 4 : l'âge du bronze (codé en v13.3, 24/12)
+
+Demandé par Gaël le 24/12, 8 points validés (« OK pour tous les points »).
+
+### Carte en P : 7 salles et une grotte
+```
+G3 cobras     | M3 crocodiles | D3 hippopotames (mer)
+G2 scorpions  | M2 BOSS       | D2 lions (plage)
+G1 loups,     |               | D1 grotte secrète
+   départ     |               |    (hors du P)
+```
+Trajet : G1, G2, G3, M3, D3, D2, M2. Une porte de bronze ferme le passage entre G2 et M2 ; elle s'ouvre quand le boss est battu.
+
+| Salle | Décor | Ennemis |
+|---|---|---|
+| G1 | Steppe, tertres | Loups, vagues de 3, 4 et 5 |
+| G2 | Désert, pyramides | Scorpions, vagues de 3, 4 et 5 |
+| G3 | Temple égyptien | Cobras, vagues de 2, 3 et 4 |
+| M3 | Rive du Nil | Crocodiles, vagues de 2, 3 et 3 |
+| D3 | Estuaire, mer à droite | 2 hippopotames |
+| D2 | Plage, mer à droite | 1 lion et 2 lionnes, puis les Peuples de la mer en bateau, vagues de 3 et 4 |
+| M2 | Arène d'un palais | Boss |
+
+On ne nage pas : ni dans la mer, ni dans le Nil. Une arme ou une pièce qui tombe à l'eau revient au bord.
+
+### Grotte secrète (D1)
+Une fois D2 vidée, la marée monte et descend (9 s haute, 7 s basse). À marée basse, l'entrée d'une grotte se découvre en bas à droite de la plage. Dedans : 20 pièces de bronze et 3 d'argent, une seule fois par sauvegarde (marqueur « sec4 »).
+
+### Ennemis (valeurs réglables dans le bestiaire)
+| Ennemi | PV | Dégâts | Attaque |
+|---|---|---|---|
+| Scorpion | 4 | 1 | Avance de côté, lève la queue 0,55 s, pique ; venin : ralenti 2 s |
+| Cobra | 5 | 1 | Se dresse 0,6 s, crache du venin tout droit ; mord de près |
+| Crocodile du Nil | 10 | 2 | Nage caché (bulles), sort la tête 1 s, bondit sur la rive, reste 1,3 s à terre |
+| Hippopotame | 24 | 3 | Charge jusqu'au mur ; onde au sol de 2,3 GG à sauter (1 dégât) ; un rocher l'assomme 2 s |
+| Lionne | 8 | 1 | Tourne autour de Gron Gron, puis bondit |
+| Lion | 18 | 2 | Bondit de loin ; rugit (cercle de 3 GG annoncé 0,9 s) : ralenti 1,5 s |
+| Peuple de la mer | 9 | 1 | Un sur deux à l'épée, l'autre à l'arc |
+
+### Boss : le char
+- Deux ennemis séparés : le cheval (30 PV) et l'archer (15 PV, sur le char).
+- Le cheval vise 1 s, fonce jusqu'au mur (3 dégâts), souffle 1,6 s. Un rocher coince le char 2,5 s. Sous la moitié de ses PV, il charge deux fois de suite.
+- L'archer tire pendant la course (1 dégât par flèche), jamais à l'arrêt.
+- **L'archer meurt d'abord** : le cheval s'enfuit et l'archer laisse un cœur. Il est définitif, une seule fois par sauvegarde, et s'ajoute au maximum de 3 (donc 4 cœurs). Les fois suivantes : les pièces du cheval à la place.
+- **Le cheval meurt d'abord** : le char se renverse, l'archer finit à pied, pas de bonus.
+
+### Bébé lion
+- Dans une cage derrière la barque échouée de D2. Une fois la salle vidée, il miaule toutes les 5 s. On casse la cage en 3 coups, avec n'importe quelle arme.
+- Il remplace le bébé tigre à partir du chapitre 4. Tous les achats de l'arbre du compagnon sont communs (vitesse, pièces, objets, compagnons de combat). Avant de l'avoir trouvé, aucun compagnon au chapitre 4.
+- Rugissement : les ennemis à moins de 4 GG sont figés 1 s, toutes les 10 s. Il marche aussi quand un compagnon de combat a pris sa place.
+- Quand on rejoue les chapitres 1 à 3, c'est le bébé tigre qui suit.
+
+### Pièces
+Valeur du bestiaire × 5. Petit ennemi 5, lion et hippopotame 15, cheval 30, archer 20. Objectif : 160 pièces.
+
+### Code
+- `chapitre4.js` : tout le chapitre (carte `CARTE4`, `salle4`, `bronzeStep`, `plageStep`, IA, dessins, décors `fond4`, `lionStep`).
+- `chapitre1.js` : prises ajoutées : `MORT` (à la mort d'un ennemi), `PRISE` (objet ramassé), `DEPART`, `INTRO`, `BOSS_VAINCU`, `e.sous` (sous l'eau, intouchable), `e.parti` (il s'enfuit).
+- `arbre.js` : `petOn`, `petLion`, `A_COMPAGNON`. `moteur.js` : `coeursBase` (3 au maximum) et `maxHearts` (avec le cœur du char).
+- Charger après `chapitre3.js`.

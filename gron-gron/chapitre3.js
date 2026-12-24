@@ -36,7 +36,7 @@ const TROU3={D3:{x:300,y:100},G1:{x:70,y:226}};
 // appelé à chaque construction de salle : pose le rocher gravé (sur le trou, ou à côté si le passage est ouvert)
 function passage3(){const t=TROU3[C1.cur];if(!t)return;S.rocks=S.rocks.filter(k=>Math.hypot(k.x-t.x,k.y-t.y)>52);
  const p=C1.pas&&(C1.pas[C1.cur]||{x:t.x+(t.x<192?-26:26),y:t.y});S.rocks.push({x:p?p.x:t.x,y:p?p.y:t.y,r:12,v:0,grave:1});S.verrou=true}
-function passageStep(h,dt){const t=TROU3[C1.cur];if(!t)return;const k=S.rocks.find(q=>q.grave);
+function passageStep(h,dt){if(C1.ch!==3)return;const t=TROU3[C1.cur];if(!t)return;const k=S.rocks.find(q=>q.grave);
  if(S.glisse){const g=S.glisse;g.t+=dt;const q=Math.min(1,g.t/.6);k.x=lerp(g.x0,g.x1,q);k.y=lerp(g.y0,g.y1,q);if(q>=1){S.glisse=null;C1.pas={[C1.cur]:{x:g.x1,y:g.y1}};S.verrou=true;say('Le rocher cachait un passage !',2.5);beep(500,.15,'triangle',.05,900)}return}
  if(!C1.pas){// pousser le rocher : rester appuyé contre lui une demi-seconde
   const m=S.open&&h.z<6&&moveVec(),dx=k.x-h.x,dy=k.y-h.y,d=Math.hypot(dx,dy)||1;
@@ -52,7 +52,7 @@ function neoStep(h,dt){
   else if(s.x<FL.x0-6||s.x>FL.x1+6||s.y<FL.y0-10||s.y>FL.y1+4||s.dist>330||S.rocks.some(k=>Math.hypot(k.x-s.x,k.y-s.y)<k.r)){s.dead=1;puff(s.x,s.y,s.genre==='sagaie'?'j':'r',4)}}
  if(S.traits)S.traits=S.traits.filter(s=>!s.dead);
  // zone du sorcier : elle se dessine d'abord (0,7 s), puis Gron Gron y marche deux fois moins vite. Un saut passe au-dessus.
- const f=1-clamp(BP('trio_neo','ralenti',50),0,95)/100;let lent=false;
+ const f=1-clamp(BP('trio_neo','ralenti',50),0,95)/100;let lent=S.venin>0;/* piqûre de scorpion, rugissement (chapitre 4) */
  for(const z of S.zones||[]){z.t+=dt;if(z.t>.7&&h.z<6&&Math.hypot(h.x-z.x,(h.y-z.y)*1.4)<z.r)lent=true}
  if(S.zones)S.zones=S.zones.filter(z=>z.t<z.dur);
  if(lent&&S.av){const mx=h.x-S.av.x,my=h.y-S.av.y;if(Math.hypot(mx,my)<14){h.x=S.av.x+mx*f;h.y=S.av.y+my*f}}
@@ -86,9 +86,9 @@ Object.assign(AI,{
  aurochs(e,h,dt,dx,dy,d){charge3(e,dt,dx,dy,{visee:BP('aurochs','visee',.9),v:3.2,nb:BP('aurochs','charges',2),repos:1.4,etourdi:BP('aurochs','etourdi',2)})},
  // pillard : un sur deux a une massue, l'autre une fronde et garde ses distances
  pillard(e,h,dt,dx,dy,d){e.face=dx<0?-1:1;e.fr=undefined;const tir=e.n%2;
-  if(e.ai==='walk'){if(tir){const voit=ligneLibre(e,h);versHero(e,dx,dy,d,!voit||d>130?e.sp:d<85?-e.sp:0,dt);/* un rocher le gêne : il avance et le contourne */if(voit&&e.aiT<=0&&d<190){e.ai='crouch';e.aiT=BP('pillard','visee',.7)}}
+  if(e.ai==='walk'){if(tir){const voit=ligneLibre(e,h);versHero(e,dx,dy,d,!voit||d>130?e.sp:d<85?-e.sp:0,dt);/* un rocher le gêne : il avance et le contourne */if(voit&&e.aiT<=0&&d<190){e.ai='crouch';e.aiT=BP(e.id,'visee',.7)}}
    else{versHero(e,dx,dy,d,e.sp,dt);if(d<32){e.ai='crouch';e.aiT=.4;e.ang=Math.atan2(dy,dx)}}}
-  else if(e.ai==='crouch'){if(tir)e.ang=Math.atan2(dy,dx);if(e.aiT<=0){e.ai='frappe';e.aiT=.25;if(tir){trait(e,e.ang,'caillou',150,e.dmg);beep(500,.1,'triangle',.05,260)}
+  else if(e.ai==='crouch'){if(tir)e.ang=Math.atan2(dy,dx);if(e.aiT<=0){e.ai='frappe';e.aiT=.25;if(tir){trait(e,e.ang,e.type==='marin'?'fleche':'caillou',150,e.dmg);beep(500,.1,'triangle',.05,260)}
     else{beep(200,.12,'triangle',.06,80);if(d<36&&h.z<8&&(dx*Math.cos(e.ang)+dy*Math.sin(e.ang))/d>.3)hurtHero(e.dmg)}}}
   else if(e.ai==='frappe'){e.fr=2;if(e.aiT<=0){e.ai=tir?'walk':'repos';e.aiT=tir?1.3+Math.random()*.6:.8}}
   else{versHero(e,dx,dy,d,-e.sp*.5,dt);if(e.aiT<=0)e.ai='walk'}},
@@ -186,8 +186,8 @@ C1.sous=function(){if(C1.ch!==3)return;const t=TROU3[C1.cur];
  if(t&&(C1.pas||S.glisse)){X.fillStyle=P['0'];X.beginPath();X.ellipse(t.x,t.y+3,13,7,0,0,7);X.fill();X.fillStyle='#3a2c20';X.beginPath();X.ellipse(t.x,t.y+2,11,5,0,0,7);X.fill();X.fillStyle=P['0'];X.beginPath();X.ellipse(t.x,t.y+4,9,4,0,0,7);X.fill()}
  for(const z of S.zones||[]){const on=z.t>.7,fin=Math.min(1,(z.dur-z.t)*2),q=Math.min(1,z.t/.7);X.globalAlpha=(on?.38:.18)*fin;X.fillStyle='#6a4ad8';X.beginPath();X.ellipse(z.x,z.y,z.r*q,z.r*q/1.4,0,0,7);X.fill();X.globalAlpha=.8*fin;X.strokeStyle=on?'#c9a8ff':'#8fe8ff';X.lineWidth=2;X.setLineDash(on?[]:[4,4]);X.beginPath();X.ellipse(z.x,z.y,z.r*q,z.r*q/1.4,0,0,7);X.stroke();X.setLineDash([]);X.lineWidth=1;
   if(on)for(let i=0;i<6;i++){const a=T*.8+i*1.05;F3('#e8d8ff',z.x+Math.cos(a)*z.r*.65,z.y+Math.sin(a)*z.r*.46,2,2)}X.globalAlpha=1}};
-C1.sur=function(){if(C1.ch!==3)return;for(const e of S.en)visee3(e);
- for(const s of S.traits||[]){shadow(s.x,s.y+10,10,.25);if(s.genre==='sagaie'){X.save();X.translate(s.x|0,s.y|0);X.rotate(s.ang);weapon(-14,20,true);X.restore()}else{F3('o',s.x-3,s.y-3,6,6);F3('r',s.x-2,s.y-2,4,4);F3('w',s.x-2,s.y-2,1,1)}}
+C1.sur=function(){if(!(C1.ch>=3))return;for(const e of S.en)visee3(e);
+ for(const s of S.traits||[]){shadow(s.x,s.y+10,10,.25);if(s.genre==='sagaie'){X.save();X.translate(s.x|0,s.y|0);X.rotate(s.ang);weapon(-14,20,true);X.restore()}else if(s.genre==='fleche'){X.save();X.translate(s.x|0,s.y|0);X.rotate(s.ang);arrowShape('arc');X.restore()}else if(s.genre==='venin'){F3('o',s.x-3,s.y-3,7,7);F3('#7dff6a',s.x-2,s.y-2,5,5);F3('w',s.x-1,s.y-2,2,1);F3('#4fae3a',s.x-2-s.vx*.04,s.y-1-s.vy*.04,3,3)}else{F3('o',s.x-3,s.y-3,6,6);F3('r',s.x-2,s.y-2,4,4);F3('w',s.x-2,s.y-2,1,1)}}
  for(const p of S.soins||[]){X.globalAlpha=Math.min(1,p.t*2);F3('o',p.x-5,p.y-2,11,5);F3('o',p.x-2,p.y-5,5,11);F3('#7dff6a',p.x-4,p.y-1,9,3);F3('#7dff6a',p.x-1,p.y-4,3,9);X.globalAlpha=1}
  if(S.lent&&state==='play')txt('ralenti',S.hero.x,S.hero.y-30,'S',8)};
 

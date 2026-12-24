@@ -6,7 +6,7 @@ const PARENTS={
 // premières branches, reliées au caillou
 "Lance":"Caillou","Bâton":"Caillou","Biface":"Caillou","Gourdin en os":"Caillou","Rocher roulé":"Caillou","Torche":"Caillou","Piège à fosse":"Caillou","Animal dressé":"Caillou","Bouclier en peau":"Caillou","Bras alien soudé":"Caillou",
 // tirer et lancer
-"Poignée de cailloux":"3 cailloux","Arbalète":"Arc","Arc long, yumi":"Arc composite","Arquebuse":"Arbalète","Pluie de flèches":"Arc","Arbalète à répétition":"Arbalète","Arbalète de poing":"Arbalète","Baliste à répétition":"Baliste, scorpion","Orgue à canons":"Bombarde","Hwacha":"Fusée chinoise","Gatling":"Orgue à canons","Mitraillette":"Gatling","Canon à plasma":"Mitrailleuse lourde","Fusil à vapeur":"Fusil à culasse","Fusil d’assaut":"Fusil à répétition","Lance de bronze":"Lance","Javelot de fer":"Propulseur",
+"Poignée de cailloux":"3 cailloux","Arbalète":"Arc","Arc long, yumi":"Arc composite","Arquebuse":"Arbalète","Pluie de flèches":"Arc","Arbalète à répétition":"Arbalète","Arbalète de poing":"Arbalète","Orgue à canons":"Bombarde","Hwacha":"Fusée chinoise","Gatling":"Orgue à canons","Mitraillette":"Gatling","Canon à plasma":"Mitrailleuse lourde","Fusil à vapeur":"Fusil à culasse","Fusil d’assaut":"Fusil à répétition","Lance de bronze":"Lance","Javelot de fer":"Propulseur",
 "Bâton de jet":"Bâton","Chakram":"Boomerang","Francisque":"Hache de jet","Shuriken":"Chakram","Tomahawk":"Francisque","Disque laser":"Shuriken",
 "Sarbacane":"Bâton","Fusil à air comprimé":"Mousquet","Pistolet à silencieux":"Pistolet auto","Fusil hypodermique":"Fléchettes empoisonnées",
 // frapper
@@ -16,7 +16,7 @@ const PARENTS={
 "Sagaie en os":"Gourdin en os","Poignard en os":"Os et dents de dinos","Hameçon en os":"Harpon barbelé",
 "Ceste":"Bouclier en peau","Fouet":"Bâton","Fléau d’armes":"Masse d’armes","Kusarigama":"Fouet","Nunchaku":"Fléau d’armes","Fouet électrique":"Fouet",
 // exploser
-"Baliste, scorpion":"Catapulte","Onagre":"Catapulte","Trébuchet":"Onagre","Fusée chinoise":"Lance à feu","Bombarde":"Trébuchet","Arbalète géante":"Baliste, scorpion","Canon de bronze":"Bombarde","Fusée Congreve":"Fusée chinoise","Canon Parrott":"Canon de campagne","Canon à rouages":"Canon de campagne","Torpille":"Fusée Congreve","Roquette":"Fusée Congreve","Canon antiaérien":"Canon Parrott","Fusée V2":"Roquette","Missile":"Fusée V2","Frappe orbitale":"Missile guidé",
+"Fusée chinoise":"Lance à feu","Bombarde":"Rocher roulé","Canon de bronze":"Bombarde","Fusée Congreve":"Fusée chinoise","Canon Parrott":"Canon de campagne","Canon à rouages":"Canon de campagne","Torpille":"Fusée Congreve","Roquette":"Fusée Congreve","Canon antiaérien":"Canon Parrott","Fusée V2":"Roquette","Missile":"Fusée V2","Frappe orbitale":"Missile guidé",
 "Pierre en cloche":"Rocher roulé","Grenade à main":"Grenade à mèche","Cocktail Molotov":"Pot à feu","Miroir ardent":"Torche","Feu grégeois":"Flèche enflammée","Lance-flammes":"Feu grégeois","Jet de plasma":"Lance-flammes",
 "Fil barbelé":"Chausse-trape","Mine marine":"Mine à poudre","Mine moderne":"Mine à poudre","C4":"Dynamite","Mine à gravité":"Mine moderne",
 // aider
@@ -31,6 +31,7 @@ const PARENTS={
 // Sorties de l'arbre (toujours dans la page en lignes). Pour en remettre une : effacer son nom ici.
 const ENLEVEES={
 decor:["Fortifications","Tranchées","Griffe d’Archimède","Bélier","Tour de siège"], // liées à des bâtiments : peut-être utiles comme décor du jeu
+ennemis:["Catapulte","Onagre","Trébuchet","Baliste, scorpion","Baliste à répétition","Arbalète géante"], // machines de siège : pas pour Gron Gron, plutôt comme ennemis plus tard
 gael:["Pirogue de guerre","Sous-marin nucléaire","Filet","Lasso","Liane à nœud"] // « Reste pas » de Gaël, 24/12
 };
 // Armes rangées ici dans une autre ligne que sur la page en lignes
@@ -63,7 +64,6 @@ const OBJETS={
 "Macuahuitl":["Des lames d’obsidienne","Chapitre Aztèques et Incas, près d’un volcan."],
 "Arquebuse":["Une mèche et un canon de fer","Chapitre Léonard de Vinci (avec la poudre de Chine)."],
 "Char de Léonard":["Une page du carnet de Léonard","Chapitre Léonard de Vinci."],
-"Arbalète géante":["Une autre page du carnet","Chapitre Léonard de Vinci."],
 "Pistolet à silex":["Un silex","Chapitre Pirates. Clin d’œil : la pierre du tout début ressert."],
 "Fusil long rayé":["Un canon rayé","Chapitre Révolution américaine."],
 "Fusée Congreve":["Une caisse de fusées anglaises","Chapitre Napoléon."],

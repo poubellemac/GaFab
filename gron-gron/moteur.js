@@ -1,5 +1,5 @@
 const cv=document.getElementById('c'),X=cv.getContext('2d');X.imageSmoothingEnabled=false;
-const W=384,H=288,VER='v13.0';
+const W=384,H=288,VER='v13.1';
 const FL={x0:32,x1:352,y0:66,y1:256};// zone où l'on marche
 const DOOR={x0:168,x1:216};
 // ---------- palettes ----------
@@ -165,7 +165,7 @@ const CHAPTERS={},SCREENS={};let CH=null;
 let stats={coins:0,kills:0,deaths:0,secret:false,comp:false,t0:0,time:0};
 let bought=new Set(),equip=['pierre','lance'],mel=null,loin=null,lan=null,feu=null,brs=null;
 function loadGame(){try{const s=JSON.parse(localStorage.getItem('gg_save')||'{}');coins=s.coins||0;bought=new Set(s.bought||[]);if(Array.isArray(s.equip))equip=s.equip;mel=s.mel||null;loin=s.loin||null;lan=s.lan||null;feu=s.feu||null;brs=s.brs||null}catch(e){}}
-function saveGame(){try{localStorage.setItem('gg_save',JSON.stringify({coins,bought:[...bought],equip,mel,loin,lan,feu,brs}))}catch(e){}}
+function saveGame(){if(typeof AR!=='undefined'&&AR.on)return;try{localStorage.setItem('gg_save',JSON.stringify({coins,bought:[...bought],equip,mel,loin,lan,feu,brs}))}catch(e){}}
 function startChapter(id){CH=CHAPTERS[id];stats={coins:0,kills:0,deaths:0,secret:false,comp:false,t0:performance.now(),time:0};hearts=maxHearts();armure=0;caption='';applySkin();CH.begin()}
 function goNext(from){(CH.next[from]||CH.next.default)()}
 function chapterDone(){stats.time=(performance.now()-stats.t0)/1000;hearts=maxHearts();armure=0;saveBest();saveGame();state='stats';T=0;caption=''}
@@ -174,7 +174,7 @@ function monnaie(n){n=Math.max(0,Math.round(n));const L=[[n/100|0,'coinOr','or']
 const prixTxt=n=>monnaie(n).map(p=>p[0]+' '+p[2]).join(', ');
 // dessine une somme avec ses pièces ; align 'left' ou 'center'. Rend la largeur.
 function drawCoins(n,x,y,c='w',align='left'){const L=monnaie(n),w=L.reduce((s,p)=>s+10+String(p[0]).length*8+3,-3);if(align==='center')x-=w/2;for(const[q,k]of L){X.drawImage(SPR[k][0],x|0,y-1);txt(String(q),(x|0)+10,y,c,8,'left');x+=13+String(q).length*8}return w}
-function gainCoin(){coins++;stats.coins++}
+function gainCoin(v=1){coins+=v;stats.coins+=v}// v : bronze 1, argent 10, or 100
 function kill(id){stats.kills++;if(id)try{window.GGB&&GGB.tue(id)}catch(e){}}
 function seen(id){try{window.GGB&&GGB.vu(id)}catch(e){}}
 // réglage d'un ennemi lu dans le bestiaire (bestiaire/donnees.js), avec une valeur par défaut si le fichier manque

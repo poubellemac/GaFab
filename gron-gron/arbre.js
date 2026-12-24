@@ -1,17 +1,9 @@
 // ===================== MODULE ARBRE =====================
 // 1) Résumé du chapitre (stats) -> bouton Suivant.  2) Écran de progression des chapitres (objectifs, records).
-// 3) Arbres d'évolution : ARMES (écran principal), GRON GRON (clic sur lui, bouton Sortie), COMPAGNON (rond près de Gron Gron, une fois trouvé).
+// 3) Arbres d'évolution : ARMES PORTÉES (écran principal, le grand arbre s'ouvre avec le bouton), GRON GRON (clic sur lui, bouton Sortie), COMPAGNON (rond près de Gron Gron, une fois trouvé).
 // Achats et records gardés dans le navigateur (saveGame / saveBest du moteur).
 // Un nœud = [id, nom, prix, effet]. Une branche montre l'achat suivant, puis les suivants en grisé.
-// prix lus dans l'onglet Armes du bestiaire (prix du 1er achat, + prix_plus par achat suivant), valeurs par défaut sinon
-const PR=(id,d,i=0)=>()=>WP(id,'prix',d)+i*WP(id,'prix_plus',5);
-const TREE_W=[
- {id:'lance',name:'Lance',done:'Lance + propulseur',nodes:[['lance','Lance',PR('lance',20),'Javelot : 6 dégâts, reste planté dans les gros'],['propulseur','Propulseur',PR('propulseur',50),'La lance va 2 fois plus loin et fait 2 fois plus de dégâts','os']],x:192,y:62,gx:216,gy:42,side:1},
- {id:'cailloux',name:'Cailloux',done:'Maître archer',nodes:[['c2','2 cailloux',PR('caillou',20),'2 cailloux en l\'air à la fois'],['c3','3 cailloux',PR('caillou',20,1),'3 cailloux à la fois'],['c4','4 cailloux',PR('caillou',20,2),'4 cailloux : la mitraillette !'],
-  ['couteaux','Couteaux',PR('couteaux',35),'Remplacent les cailloux : 3 dégâts, plus loin'],['k2','2 couteaux',PR('couteaux',35,1),'2 couteaux à la fois'],['k3','3 couteaux',PR('couteaux',35,2),'3 couteaux à la fois'],['k4','4 couteaux',PR('couteaux',35,3),'4 couteaux à la fois'],
-  ['fronde','Fronde',PR('fronde',60),'Remplace les couteaux : plus loin, 1 pierre'],['f2','Fronde 2',PR('fronde',60,1),'Tire 2 pierres d\'un coup, en éventail'],['f3','Fronde 3',PR('fronde',60,2),'Tire 3 pierres d\'un coup, en éventail'],
-  ['arc','Arc',PR('arc',90),'Remplace la fronde : flèches, très loin']],x:122,y:112,gx:94,gy:112},
- {id:'massue',name:'Massue',done:'Gros marteau',nodes:[['massue','Massue',PR('massue',20),'Coup en arc de 180° : 3 dégâts'],['dents','Massue à dents',PR('massue_dents',40),'5 dégâts'],['hache','Hache polie',PR('hache',60),'6 dégâts, coup plus rapide'],['marteau','Gros marteau',PR('marteau',80),'8 dégâts, étourdit les ennemis autour']],x:262,y:112,gx:290,gy:112}];
+// Les ARMES s'achètent dans la page arbre-competences/ (le grand arbre), ouverte par-dessus le jeu : voir ouvrirArbre() plus bas.
 const TREE_P=[
  {id:'tir',name:'Tir',done:'Tireur d\'élite',nodes:[['tir360','Tir à 360°',10,'Viser partout (sinon 4 directions)'],['marche','Tir en marchant',100,'Plus d\'arrêt quand il tire']],x:192,y:62,gx:216,gy:42,side:1},
  {id:'vite',name:'Vitesse',done:'Rapide',nodes:[['diag','Diagonales',10,'Marcher en diagonale'],['v1','Plus vite',100,'+1 % de vitesse'],['v2','Plus vite',100,'+1 % de vitesse'],['v3','Plus vite',100,'+1 % de vitesse'],['v4','Plus vite',100,'+1 % de vitesse'],['v5','Plus vite',100,'+1 % de vitesse']],x:122,y:118,gx:94,gy:118},
@@ -40,10 +32,7 @@ function petSpr(){if(SPR.pet)return SPR.pet;return SPR.pet=[0,1].map(f=>{const g
 function drawGG(hint){const hov=Math.hypot(mouse.x-GX,mouse.y-GY)<17&&hint;X.fillStyle=hov?P.w:P.n;X.beginPath();X.arc(GX,GY,17,0,7);X.fill();X.fillStyle=P.J;X.beginPath();X.arc(GX,GY,15,0,7);X.fill();X.drawImage(SPR.heroAlien[0],GX-12,GY-14)}
 function drawPetNode(){if(!hasPet())return;const hov=Math.hypot(mouse.x-PET.x,mouse.y-PET.y)<13;X.strokeStyle=P.n;X.lineWidth=2;X.beginPath();X.moveTo(GX,GY+17);X.lineTo(PET.x,PET.y-13);X.stroke();
  X.fillStyle=hov?P.w:P.f;X.beginPath();X.arc(PET.x,PET.y,13,0,7);X.fill();X.fillStyle=P['0'];X.beginPath();X.arc(PET.x,PET.y,11,0,7);X.fill();X.drawImage(petSpr()[0],PET.x-8,PET.y-7)}
-// dégâts affichés dans l'infobulle (onglet Armes du bestiaire)
-const NODE_DMG={c2:'caillou',c3:'caillou',c4:'caillou',couteaux:'couteaux',k2:'couteaux',k3:'couteaux',k4:'couteaux',fronde:'fronde',f2:'fronde',f3:'fronde',arc:'arc',massue:'massue',dents:'massue_dents',hache:'hache',marteau:'marteau',lance:'lance',propulseur:'propulseur'};
-const NODE_DEF={caillou:1,couteaux:3,fronde:4,arc:5,massue:3,massue_dents:5,hache:6,marteau:8,lance:6,propulseur:12};
-function nodeTip(n,c){const t=[[n[1],c],[n[3],c==='u'?'u':'2']];const w=NODE_DMG[n[0]];if(w){const d=WP(w,'degats',NODE_DEF[w]),v=n[0]==='f2'?' x 2 pierres':n[0]==='f3'?' x 3 pierres':'';t.push(['Dégâts : '+d+v,c==='u'?'u':'w'])}return t}
+function nodeTip(n,c){return[[n[1],c],[n[3],c==='u'?'u':'2']]}
 let tip=null;
 function drawTip(){if(!tip)return;const L=[];for(const[t,c]of tip)wrap(t,26).forEach(l=>L.push([l,c]));const w=214,hh=L.length*10+8;let x=clamp(mouse.x+10,4,W-w-4),y=clamp(mouse.y+12,26,H-hh-4);
  X.globalAlpha=.94;X.fillStyle=P['0'];X.fillRect(x,y,w,hh);X.globalAlpha=1;X.strokeStyle=P['3'];X.lineWidth=1;X.strokeRect(x+.5,y+.5,w-1,hh-1);L.forEach(([l,c],i)=>txt(l,x+6,y+5+i*10,c,8,'left'))}
@@ -53,22 +42,22 @@ function drawBranches(list){
  for(const o of list){const done=branchDone(o),i=o.nodes.findIndex(n=>!bought.has(n[0])),nx=o.nodes[i],after=nx&&o.nodes[i+1],hov=Math.hypot(mouse.x-o.x,mouse.y-o.y)<NR+2,ok=nx&&reqOk(nx),pr=nx?price(nx):0,afford=ok&&coins>=pr;
   // la suite : un seul point grisé, plus loin sur la branche
   if(after){X.strokeStyle=P.u;X.lineWidth=1;X.setLineDash([2,2]);X.beginPath();X.moveTo(o.x,o.y);X.lineTo(o.gx,o.gy);X.stroke();X.setLineDash([]);disc(o.gx,o.gy,5,P.u,'#2a3328');
-   if(Math.hypot(mouse.x-o.gx,mouse.y-o.gy)<8)tip=[['Ensuite','u'],...nodeTip(after,'u'),[String(price(after))+' pièces','u']]}
+   if(Math.hypot(mouse.x-o.gx,mouse.y-o.gy)<8)tip=[['Ensuite','u'],...nodeTip(after,'u'),[prixTxt(price(after)),'u']]}
   const lv=o.nodes.length>1?o.nodes.filter(n=>bought.has(n[0])).length+'/'+o.nodes.length:'';
   disc(o.x,o.y,NR,done?P['3']:!ok?P.u:afford?P.v:P.N,P['0']);if(hov){X.strokeStyle=P.w;X.lineWidth=1;X.beginPath();X.arc(o.x,o.y,NR+2,0,7);X.stroke()}
   const name=done?o.done:nx[1];
   // branche verticale (side) : nom et niveau à gauche du rond, prix à droite ; sinon nom au-dessus, prix et niveau dessous
   if(o.side)txt(name,o.x-NR-5,o.y-9,done?'3':'2',8,'right');else txt(name,o.x,o.y-NR-11,done?'3':'2',8);
   if(done){txt('OK',o.x,o.y-4,'3',8)}
-  else{X.drawImage(SPR.coin[0],o.x-4,o.y-5);if(o.side)txt(!ok?'os ?':String(pr),o.x+NR+5,o.y-4,afford?'3':'w',8,'left');else txt(!ok?'os ?':String(pr),o.x,o.y+NR+3,afford?'3':'w',8)}
+  else{X.drawImage(SPR[monnaie(pr)[0][1]][0],o.x-4,o.y-5);if(o.side)drawCoins(pr,o.x+NR+5,o.y-4,afford?'3':'w');else drawCoins(pr,o.x,o.y+NR+3,afford?'3':'w','center')}
   if(lv&&!done)txt(lv,o.side?o.x-NR-5:o.x,o.side?o.y+2:o.y+NR+13,'u',8,o.side?'right':'center');
   if(hov){tip=done?[[o.name+' : '+o.done,'3'],['Branche terminée.','2']]:nodeTip(nx,'3');if(nx&&!ok)tip.push(['Il faut d\'abord ramasser un os sur un squelette.','B'])}}}
 function clickBranches(list){for(const o of list){if(Math.hypot(mouse.x-o.x,mouse.y-o.y)<NR+2){const nx=o.nodes.find(n=>!bought.has(n[0]));
  if(!nx){beep(200,.1);return true}if(!reqOk(nx)){say('Il faut d\'abord ramasser un os sur un squelette.',2);beep(150,.15,'square',.04);return true}
  if(nx[0].startsWith('coeur')&&maxHearts()>=3){say('Gron Gron a déjà 3 cœurs, le maximum.',2);beep(150,.15,'square',.04);return true}
- const pr=price(nx);if(coins<pr){say('Il manque '+(pr-coins)+' pièce(s) pour '+nx[1]+'.',2);beep(150,.15,'square',.04);return true}
+ const pr=price(nx);if(coins<pr){say('Il manque '+prixTxt(pr-coins)+' pour '+nx[1]+'.',2);beep(150,.15,'square',.04);return true}
  coins-=pr;bought.add(nx[0]);if(nx[0].startsWith('coeur'))hearts=maxHearts();saveGame();say(nx[1]+' acquis !'+(branchDone(o)?' Branche terminée : '+o.done+'.':''),2.5);beep(700,.1,'square',.05,1200);return true}}return false}
-function topBar(title,sub){X.fillStyle='#14200f';X.fillRect(0,0,W,H);if(sub){X.fillStyle='#0c160a';X.fillRect(0,0,W,26);X.fillStyle=P.n;X.fillRect(0,26,W,1);txt(title,W/2,4,'3',8);txt(sub,W/2,15,'w',8)}else txt(title,W/2,6,'3',8);X.drawImage(SPR.coin[0],8,5);txt('x'+coins,18,6,'w',8,'left');txt(VER,W-4,6,'w',8,'right')}
+function topBar(title,sub){X.fillStyle='#14200f';X.fillRect(0,0,W,H);if(sub){X.fillStyle='#0c160a';X.fillRect(0,0,W,26);X.fillStyle=P.n;X.fillRect(0,26,W,1);txt(title,W/2,4,'3',8);txt(sub,W/2,15,'w',8)}else txt(title,W/2,6,'3',8);drawCoins(coins,8,6);txt(VER,W-4,6,'w',8,'right')}
 function button(b,label,on=true){const hs=on&&inBox(b);X.fillStyle=!on?P.u:hs?P['3']:P['2'];X.fillRect(b.x,b.y,b.w,b.h);txt(label,b.x+b.w/2,b.y+6,'0',8)}
 const mmss=s=>(s/60|0)+':'+String(s%60|0).padStart(2,'0');
 // ---------- 1) résumé du chapitre ----------
@@ -79,7 +68,7 @@ SCREENS.stats={
   if(CH&&CH.id===1)L.push(['Compagnon',stats.comp?'trouvé !':'non trouvé']);
   L.forEach(([a,v],i)=>{txt(a,90,84+i*18,'w',8,'left');txt(String(v),294,84+i*18,(i===4&&stats.secret)||(i===5&&stats.comp)?'3':'2',8,'right')});
   if(CH&&CH.id===1&&stats.comp){X.globalAlpha=.9;X.fillStyle=P.J;X.fillRect(20,198,344,30);X.globalAlpha=1;X.drawImage(petSpr()[(T*4|0)%2],28,206);txt('Un compagnon a été trouvé ! Va voir ses',W/2+8,203,'3',8);txt('compétences dans l\'arbre de Gron Gron.',W/2+8,215,'3',8)}
-  else txt('Pièces en poche : '+coins,W/2,212,'w');
+  else txt('En poche : '+prixTxt(coins),W/2,212,'w');
   button(START,'SUIVANT >',T>1)},
  click(){if(T>1&&inBox(START)){state='prog';T=0;progSel=CH?CH.id:0}}};
 // ---------- 2) progression des chapitres (modèle : We March as One) ----------
@@ -105,21 +94,32 @@ SCREENS.prog={
   if(inBox(PBTN[1])){state='tree';T=0;return}
   if(inBox(PBTN[2])&&unlocked(progSel)&&CHAPTERS[progSel])startChapter(progSel)}};
 // ---------- 3) arbres ----------
+// Le grand arbre des compétences (page arbre-competences/) s'ouvre par-dessus le jeu. On y achète les armes et on y règle leurs
+// caractéristiques. Tout passe par le navigateur : gg_save (pièces, achats) et ggb_reglages (armurerie), relus à la fermeture.
+const ARMB={x:104,y:48,w:176,h:20};
+let arbreFrame=null;
+function ouvrirArbre(){saveGame();
+ if(location.hash==='#dans-arbre'){parent.postMessage('gg-arbre','*');return} // le jeu est lui-même ouvert depuis l'arbre
+ if(arbreFrame)return;const f=arbreFrame=document.createElement('iframe');f.title='Arbre des compétences';f.src='arbre-competences/index.html#dans-jeu';
+ f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;background:#0f2a12';f.onload=()=>f.focus();document.body.append(f)}
+function relireArbre(){try{window.GGB&&GGB.relire&&GGB.relire()}catch(e){}loadGame()}
+addEventListener('message',e=>{if(e.data==='gg-jeu'&&arbreFrame&&e.source===arbreFrame.contentWindow){arbreFrame.remove();arbreFrame=null;relireArbre();window.focus()}
+ else if(e.data==='gg-relire'&&location.hash==='#dans-arbre')relireArbre()});
 SCREENS.tree={
- draw(){tip=null;topBar('ARBRE DES COMPÉTENCES','ARMES');drawBranches(TREE_W);drawGG(true);drawPetNode();
+ draw(){topBar('ARBRE DES COMPÉTENCES','ARMES');button(ARMB,'ARBRE DES ARMES >');drawGG(true);drawPetNode();
   X.fillStyle='#0c160a';X.fillRect(20,174,344,64);X.strokeStyle=P.n;X.strokeRect(20.5,174.5,343,63);txt('ARMES PORTÉES (clic gauche / droit)',W/2,178,'2',8);
   for(const b of WBTN){const own=owns(b.w),sel=[0,1].filter(i=>slotW(i)===b.w),hs=own&&inBox({x:b.x,y:b.y,w:b.w2,h:b.h});
    X.fillStyle=!own?P.u:sel.length?P['3']:(hs?P.w:P['2']);X.fillRect(b.x,b.y,b.w2,b.h);txt(own?WNAME[b.w]():WNAME[b.w]()+' ?',b.x+b.w2/2,b.y+5,'0',8);
    if(sel.length)txt(sel.map(i=>i?'D':'G').join('+'),b.x+b.w2-3,b.y+5,'0',8,'right')}
   txt('Gauche : '+WNAME[slotW(0)]()+'   Droite : '+WNAME[slotW(1)](),W/2,216,'w',8);
   txt(Math.hypot(mouse.x-GX,mouse.y-GY)<17?'Clic : arbre de Gron Gron':'Clic sur Gron Gron : ses évolutions',W/2,246,Math.hypot(mouse.x-GX,mouse.y-GY)<17?'2':'w',8);
-  button(START,'< RETOUR');drawTip()},
+  button(START,'< RETOUR')},
  click(){if(inBox(START)){state='prog';T=0;return}
   if(Math.hypot(mouse.x-GX,mouse.y-GY)<17){state='treeP';T=0;beep(500,.08,'square',.04,800);return}
   if(hasPet()&&Math.hypot(mouse.x-PET.x,mouse.y-PET.y)<13){state='treeC';T=0;beep(500,.08,'square',.04,800);return}
-  for(const b of WBTN)if(inBox({x:b.x,y:b.y,w:b.w2,h:b.h})){if(!owns(b.w)){say('Achète d\'abord '+(b.w==='lance'?'la lance':'la massue')+' dans l\'arbre.',2);beep(150,.15,'square',.04);return}
+  for(const b of WBTN)if(inBox({x:b.x,y:b.y,w:b.w2,h:b.h})){if(!owns(b.w)){say('Achète d\'abord '+(b.w==='lance'?'la lance':'la massue')+' dans l\'arbre des armes.',2);beep(150,.15,'square',.04);return}
    const i=mouse.b===2?1:0,o=1-i;if(slotW(o)===b.w)equip[o]=slotW(i);equip[i]=b.w;saveGame();beep(800,.06,'square',.04);return}
-  clickBranches(TREE_W)}};
+  if(inBox(ARMB)){beep(500,.08,'square',.04,800);ouvrirArbre()}}};
 SCREENS.treeP={
  draw(){tip=null;topBar('ARBRE DES COMPÉTENCES','GRON GRON');drawBranches(TREE_P);drawGG(false);drawPetNode();if(hasPet()&&Math.hypot(mouse.x-PET.x,mouse.y-PET.y)<13)txt('Clic : arbre du compagnon',W/2,250,'2',8);button(START,'< SORTIE');drawTip()},
  click(){if(inBox(START)){state='tree';T=0;beep(400,.08,'square',.04,300);return}

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Arbre des compétences</title>
-<meta name="claude:search" content="Arbre de compétences complet des armes d’un jeu pixel art, en étoile autour du caillou, de l’âge de pierre au futur. On zoome, on déplace, on survole une petite case pour lire le nom de l’arme et voir s’allumer son chemin, avec les objets à trouver en note. On marque chaque arme « reste » ou « reste pas » et le choix est enregistré. Fond sombre, icônes en pixels. Autres noms : skill tree, arbre d’évolution, arbre technologique.">
+<meta name="claude:search" content="Arbre de compétences complet des armes d’un jeu pixel art, en étoile autour du caillou, de l’âge de pierre au futur. On zoome, on déplace, on survole une petite case pour lire le nom de l’arme et voir s’allumer son chemin, avec les objets à trouver en note. On y achète les armes du jeu avec ses pièces, on règle le prix, les dégâts et les options de chaque arme, et on marque « reste » ou « reste pas ». Fond sombre, icônes en pixels. Autres noms : skill tree, arbre d’évolution, arbre technologique.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -26,6 +26,7 @@ svg#a.bouge{cursor:grabbing}
 .n{cursor:pointer;outline:none}
 .n rect{fill:var(--c);stroke:#0a1c0c;stroke-width:1.5}
 .n use{fill:#10200f}
+.n.possible rect{stroke:#ffd84a;stroke-width:3;stroke-dasharray:5 3}.n.acquis rect{stroke:#ffd84a;stroke-width:4}
 .n text{fill:var(--ink);font-size:6px;text-anchor:middle;display:none;paint-order:stroke;stroke:var(--bg);stroke-width:2px}
 .pres .n text{display:block}
 .n .obj{fill:#fff;stroke:#10200f;stroke-width:1}
@@ -37,7 +38,25 @@ svg#a.bouge{cursor:grabbing}
 .voile .n:not(.vu):not(.on){opacity:.18}
 aside{border-left:2px solid var(--line);background:var(--pan);overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:14px}
 aside h2{font-size:21px;line-height:1.15;margin:0}aside p{margin:4px 0 0}
-aside>*{flex:none}#fiche{min-height:290px}
+aside>*{flex:none}
+.sous{display:inline-flex;flex-wrap:wrap;gap:3px 9px;font-weight:600;white-space:nowrap}.sous i{font-style:normal;display:inline-flex;align-items:center;gap:4px}
+.sous i::before{content:"";width:11px;height:11px;border-radius:50%;border:2px solid #10200f;background:#c07a3a}.sous .argent::before{background:#d6dbe6}.sous .or::before{background:#ffd84a}
+#achat button{width:100%;min-height:48px;background:#ffd84a;border-color:#ffd84a;color:#10200f}#achat button .sous{margin-left:8px}
+#achat p{margin:0;padding:8px 10px;background:var(--bg);border:2px solid var(--line)}
+.champs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.champs label{font-size:13px;line-height:1.2;display:flex;flex-direction:column;justify-content:space-between;gap:3px}
+#regl h3{font-size:16px;margin:0 0 6px}#regl .act{margin-top:8px}
+.modif{border-color:#ff9f3f!important;color:#ffc98a}
+#jouer{background:var(--acc);border-color:var(--acc);color:#10200f}
+#armurerie{position:fixed;inset:0;z-index:5;background:var(--bg);display:grid;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}
+#armurerie[hidden]{display:none}#armurerie h2{font:700 24px/1.1 Silkscreen,monospace;color:var(--acc);margin:0}
+.haut{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 16px;border-bottom:2px solid var(--line)}.haut #a-ferme{margin-left:auto}.haut input,.haut select{width:auto;flex:1 1 180px;max-width:300px}
+#a-aide{margin:0;padding:8px 16px;color:var(--mut);font-size:14px}#a-texte{width:100%;height:120px;font:13px monospace;color:var(--ink);background:var(--pan);border:2px solid var(--line);margin-top:6px}
+#a-table{overflow:auto}#a-table table{border-collapse:collapse;font-size:14px}
+#a-table th{position:sticky;top:0;background:var(--pan);z-index:2;text-align:left;font-size:13px;line-height:1.15;padding:8px 6px;vertical-align:bottom;cursor:help}
+#a-table td{padding:3px 6px;border-bottom:1px solid #2c5a30;vertical-align:middle}#a-table td input,#a-table td select{width:78px;min-height:40px;padding:2px 6px}#a-table .prix input{width:88px}
+#a-table .nm{position:sticky;left:0;background:var(--bg);z-index:1;min-width:170px}#a-table th.nm{z-index:3;background:var(--pan)}.nm button{width:100%;text-align:left;min-height:40px;line-height:1.15;border-left:6px solid var(--b)}.nm small{display:block;font-weight:400;color:var(--mut)}
+#a-table tr.groupe td{background:var(--pan);font-weight:600;color:var(--b)}#a-table tr.groupe span{position:sticky;left:8px}
+#partie{position:fixed;inset:0;z-index:9;width:100%;height:100%;border:0;background:#0f380f}
 .mut{color:var(--mut)}#fiche em{font-style:normal;color:var(--acc)}
 #fiche .o{border:2px solid var(--line);background:var(--bg);padding:8px 10px;margin-top:8px}
 .tri{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
@@ -48,24 +67,34 @@ aside>*{flex:none}#fiche{min-height:290px}
 .brs{display:grid;gap:4px}.brs button{display:flex;align-items:center;gap:10px;min-height:36px;padding:2px 10px;background:var(--bg);text-align:left}.brs button::before{content:"";width:22px;height:5px;background:var(--b)}.brs button span{margin-left:auto;color:var(--mut);font-weight:400}.brs button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
 label{display:block;font-size:13px;color:var(--mut)}
 input,select{width:100%;min-height:44px;font-size:16px;padding:4px 10px;background:var(--bg);border:2px solid var(--line)}
-@media(max-width:800px){body{grid-template:auto minmax(0,1fr) minmax(0,46%)/minmax(0,1fr)}aside{border-left:0;border-top:3px solid var(--acc);padding:10px 14px}#fiche{min-height:0}header{padding:8px 12px;gap:2px 12px}#etat{margin-left:0}}
+@media(max-width:800px){body{grid-template:auto minmax(0,1fr) minmax(0,46%)/minmax(0,1fr)}aside{border-left:0;border-top:3px solid var(--acc);padding:10px 14px}header{padding:8px 12px;gap:2px 12px}#etat{margin-left:0}}
 </style></head><body>
-<header><h1>Arbre des compétences <small>v8.2 · 24/12/2026</small></h1><span id="bilan"></span><span id="etat" role="status">Chargement de ton tri…</span></header>
+<header><h1>Arbre des compétences <small>v9 · 24/12/2026</small></h1><span id="poche" title="Tes pièces dans le jeu. 10 bronze = 1 argent, 10 argent = 1 or."></span><button id="b-armurerie">Armurerie</button><button id="jouer">Tester le jeu</button><span id="bilan"></span><span id="etat" role="status">Chargement de ton tri…</span></header>
 <div id="carte"><svg id="a" role="group" aria-label="Arbre des armes autour du caillou"><defs id="d"></defs><g id="m"><g id="lien"></g><g id="noeud"></g></g></svg>
 <div class="zoom"><button id="z-plus" aria-label="Zoomer">+</button><button id="z-moins" aria-label="Dézoomer">−</button><button id="z-tout">Tout voir</button></div></div>
 <aside>
 <div id="fiche" aria-live="polite"></div>
+<div id="achat"></div>
+<div id="regl"></div>
 <div class="tri" role="group" aria-label="Ton choix pour cette arme"><button id="t-oui" data-v="oui">Reste</button><button id="t-non" data-v="non">Reste pas</button><button id="t-avoir" data-v="">À voir</button></div>
 <div class="act"><button id="annuler" disabled>Annuler le dernier choix</button></div>
+<div id="plus"></div>
 <div class="brs" id="brs" role="group" aria-label="Les grandes branches"></div>
 <div><label for="cherche">Chercher une arme</label><input id="cherche" type="search" list="noms" autocomplete="off"><datalist id="noms"></datalist></div>
 <div><label for="montre">Faire ressortir</label><select id="montre"></select></div>
-<p class="mut">Molette pour zoomer, glisser pour se déplacer. Passe la souris sur une case pour voir l’arme et son chemin, clique pour la garder à l’écran et la trier. Au clavier : R reste, P reste pas, V à voir. Losange blanc : un objet à trouver, juste une idée, sans effet sur l’arbre.</p>
+<p class="mut">Molette pour zoomer, glisser pour se déplacer. Passe la souris sur une case pour voir l’arme et son chemin, clique pour la garder à l’écran, l’acheter, régler ses caractéristiques ou la trier. Bord jaune plein : achetée. Bord jaune en tirets : tu peux l’acheter. Au clavier : R reste, P reste pas, V à voir. Losange blanc : un objet à trouver, juste une idée, sans effet sur l’arbre.</p>
 <div class="mut"><p id="sorties"></p></div>
 </aside>
+<section id="armurerie" hidden aria-label="Armurerie">
+<div class="haut"><h2>Armurerie</h2><input id="a-cherche" type="search" placeholder="Chercher une arme" aria-label="Chercher une arme"><select id="a-filtre" aria-label="Montrer"></select><button id="a-export">Copier mes réglages</button><button id="a-raz">Tout remettre d’origine</button><button id="a-ferme">Fermer</button></div>
+<div id="a-aide">Passe la souris sur le nom d’une colonne pour lire son explication. Case orange : valeur que tu as changée. Les armes « bientôt » ne sont pas encore dans le jeu : leurs valeurs sont des propositions, gardées pour le jour où on les code.<div id="a-sortie"></div></div>
+<div id="a-table"></div>
+</section>
 <script src="../arbre-armes/armes.js"></script>
 <script src="../arbre-armes/icones.js"></script>
 <script src="liens.js"></script>
+<script src="../bestiaire/donnees.js"></script>
+<script src="fiches.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),NS="http://www.w3.org/2000/svg";
@@ -77,6 +106,7 @@ const C=PAR[CENTRE];
 L.forEach(n=>{if(n!==C){n.p=PAR[n.pn]||C;n.p.enf.push(n)}});
 // n.brs = toutes les branches qui contiennent l'arme, de la plus proche à la plus large
 L.forEach(n=>{n.brs=[];for(let q=n;q;q=q.p){const b=BRANCHES.find(b=>b[0]==q.cle);if(b)n.brs.push(b)}n.br=n.brs[0]||null});
+const F=faireFiches(L,slug);
 const feuilles=n=>n.f=n.enf.length?n.enf.reduce((s,e)=>s+feuilles(e),0):1;feuilles(C);
 // ---------- 2) la disposition : des tiges droites qui s'éloignent du caillou, les rameaux partent sur les côtés ----------
 const PAS=46,prof=n=>n.h=1+Math.max(0,...n.enf.map(prof));prof(C);
@@ -132,25 +162,97 @@ addEventListener("pointerup",leve);addEventListener("pointercancel",leve);
 $("z-plus").onclick=()=>zoom(1.4);$("z-moins").onclick=()=>zoom(1/1.4);$("z-tout").onclick=cadre;
 const ro=new ResizeObserver(()=>{if(auto)cadre()});ro.observe(svg);
 // ---------- 5) survol, fiche ----------
-let sel=C;const chemin=n=>{const r=[];for(let q=n;q;q=q.p)r.unshift(q);return r};
+let sel=C,vue=C;const chemin=n=>{const r=[];for(let q=n;q;q=q.p)r.unshift(q);return r};
 function montre(n){document.querySelectorAll("#a .on").forEach(e=>e.classList.remove("on"));const ch=chemin(n);
  ch.forEach(q=>{G[q.i].classList.add("on");if(q.p)$("l-"+q.i).classList.add("on")});
  const o=OBJETS[n.cle],ou=[...new Set(n.ref.split(" ").map(r=>CH[r.replace(/\d+$/,"")]).filter(Boolean))];
- $("fiche").innerHTML=`<h2>${n.nom}</h2><p class="mut">${EP[n.ep][0]} · ${n.ligne.nom}${n.br?` · branche « ${n.br[1]} »`:""}</p>`
- +`<p>${n.o.jeu?`Déjà dans le jeu : <em>${n.o.jeu}</em>`:n.o.web||(n.o.neuf?"Inventée pour compléter la ligne.":"Dans la frise, pas encore dans le jeu.")}</p>`
+ vue=n;$("fiche").innerHTML=`<h2>${n.nom}</h2><p class="mut">${EP[n.ep][0]} · ${n.ligne.nom}${n.br?` · branche « ${n.br[1]} »`:""}</p>`
+ ;
+ achat(n);regl(n);
+ $("plus").innerHTML=(n.o.web||n.o.neuf?`<p>${n.o.web||"Inventée pour compléter la ligne."}</p>`:"")
  +(o?`<p class="o"><b>À trouver : ${o[0]}</b>${o[2]?" (déjà dans le jeu)":" (idée)"}<br>${o[1]}</p>`:"")
  +`<p><span class="mut">Chemin :</span> ${ch.map(q=>q===n?`<em>${q.nom}</em>`:q.nom).join(" → ")}</p>`
  +(n.enf.length?`<p><span class="mut">Ouvre :</span> ${n.enf.map(q=>q.nom).join(", ")}</p>`:'<p class="mut">Fin de branche.</p>')
  +(ou.length?`<p><span class="mut">Chapitres possibles :</span> ${ou.join(", ")}</p>`:"");
  const v=TRI[n.id]||"";document.querySelectorAll(".tri button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===v)))}
 const fixe=n=>{G[sel.i].tabIndex=-1;sel=n;G[n.i].tabIndex=0;montre(n)};
-$("noeud").addEventListener("pointerover",e=>{const g=e.target.closest(".n");if(g&&e.pointerType=="mouse"&&!D.size)montre(L[g.dataset.i])});
-$("noeud").addEventListener("pointerout",e=>{if(e.pointerType=="mouse"&&!D.size&&!e.relatedTarget?.closest?.(".n"))montre(sel)});
+$("noeud").addEventListener("pointerover",e=>{const g=e.target.closest(".n");if(g&&e.pointerType=="mouse"&&!D.size&&!ecrit())montre(L[g.dataset.i])});
+$("noeud").addEventListener("pointerout",e=>{if(e.pointerType=="mouse"&&!D.size&&!ecrit()&&!e.relatedTarget?.closest?.(".n"))montre(sel)});
 // clavier : flèches = case la plus proche dans cette direction
-addEventListener("keydown",e=>{if(e.target.matches("input,select")||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
+addEventListener("keydown",e=>{if(!$("armurerie").hidden||$("partie")||e.target.matches("input,select,textarea")||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
  if(k=="r")choix(sel,"oui");else if(k=="p")choix(sel,"non");else if(k=="v")choix(sel,"");
  const v={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}[k];if(!v||!e.target.closest?.(".n"))return;e.preventDefault();
  let b=null,bs=1e9;for(const n of L){const x=n.x-sel.x,y=n.y-sel.y,a=x*v[0]+y*v[1],t=Math.abs(x*v[1])+Math.abs(y*v[0]);if(a>4&&a+2*t<bs){bs=a+2*t;b=n}}if(b){fixe(b);G[b.i].focus({preventScroll:true})}});
+// ---------- 5 bis) l'armurerie : les caractéristiques de chaque arme, modifiables ----------
+// Mes changements : ggb_reglages dans le navigateur (le jeu les lit) et, sur claude.ai, la base de la page (Claude peut les lire).
+const lire=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return{}}},ecrire=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+let R=lire("ggb_reglages"),regCol=null;
+const ecrit=()=>!!document.activeElement?.closest?.("#regl,#armurerie");
+const val=(f,k)=>{const r=R[f.id]?.[k];return r===undefined||r===""?f.v[k]:+r};
+const change=(f,k)=>R[f.id]?.[k]!==undefined;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+const sous=b=>`<span class="sous">${monnaie(b).map(([q,m])=>`<i class="${m}" title="${m}">${q}</i>`).join("")}</span>`,enMots=b=>monnaie(b).map(([q,m])=>q+" "+m).join(", ");
+// en : "f" dans la fiche, "t" dans le tableau
+const champ=(f,k,en)=>{const i=`${en}-${f.id}-${k}`,c=change(f,k)?' class="modif"':"",t=`id="${i}" data-f="${f.id}" data-k="${k}"${c} title="${esc(CHAMPS[k][1])} Valeur d’origine : ${k=="etourdi"?(f.v[k]?"oui":"non"):f.v[k]}." aria-label="${esc(CHAMPS[k][0]+", "+f.nom)}"`;
+ return k=="etourdi"?`<select ${t}><option value="0">Non</option><option value="1"${val(f,k)>0?" selected":""}>Oui</option></select>`:`<input ${t} type="number" min="0" step="any" inputmode="decimal" value="${val(f,k)}">`};
+function regl(n){const f=n.fiche,ks=f.ks.filter(k=>!/^etourdi_/.test(k)||val(f,"etourdi")>0);
+ $("regl").innerHTML=`<h3>Caractéristiques${f.nn.length>1?` (${esc(f.nom)})`:""}</h3><div class="champs">${ks.map(k=>`<label title="${esc(CHAMPS[k][1])}"><span>${CHAMPS[k][0]} ⓘ</span>${champ(f,k,"f")}</label>`).join("")}</div>`
+ +`<p class="mut" id="f-note">${f.jouable?"Le jeu en tient compte tout de suite.":"Valeurs proposées, gardées pour le jour où cette arme sera dans le jeu."}</p><div class="act"><button id="f-raz"${R[f.id]?"":" disabled"}>Remettre d’origine</button></div>`;
+ $("f-raz").onclick=()=>{delete R[f.id];sauve([f.id]);regl(n);achat(n);poche()}}
+let envoi={},minut=0;
+function sauve(ids){ecrire("ggb_reglages",R);prevenir();if(!regCol)return;ids.forEach(i=>envoi[i]=1);clearTimeout(minut);minut=setTimeout(pousse,500)}
+// une écriture à la fois, toujours la dernière valeur
+let enCours=false;async function pousse(){if(enCours)return;enCours=true;etat("Enregistrement…");let rate=0;
+ while(Object.keys(envoi).length&&!rate){const id=Object.keys(envoi)[0];delete envoi[id];try{const d=regCol.doc(id);if(R[id])await d.set({nom:F[id]?.nom||id,valeurs:{...R[id]}});else await d.delete()}catch{envoi[id]=1;rate=1}}
+ enCours=false;if(rate)etat("Réglage gardé ici, mais pas envoyé. Change une valeur pour réessayer.",true);else pret()}
+addEventListener("input",e=>{const i=e.target;if(!i.dataset?.k)return;const f=F[i.dataset.f],k=i.dataset.k;if(!f)return;const v=i.value===""?NaN:+i.value;if(isNaN(v)&&i.value!=="")return;
+ const r=R[f.id]={...R[f.id]};if(isNaN(v)||v<0||v===f.v[k])delete r[k];else r[k]=v;if(!Object.keys(r).length)delete R[f.id];
+ i.classList.toggle("modif",change(f,k));sauve([f.id]);
+ if(i.closest("#regl")){if(k=="etourdi"){regl(vue);$(`f-${f.id}-etourdi`)?.focus()}else $("f-raz").disabled=!R[f.id];achat(vue)}else if(k=="etourdi")ligneEtourdi(f);poche()});
+addEventListener("change",e=>{const i=e.target;if(i.dataset?.k&&i.dataset.k!="etourdi"){const f=F[i.dataset.f];if(f)i.value=val(f,i.dataset.k)}});
+function suivreReglages(db){const c=db.collection("reglages");let prem=true;c.onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;if(!prem&&s.metadata?.hasPendingWrites)return;regCol=c;
+ const miens=Object.keys(R).filter(i=>F[i]);if(prem&&!s.docs.length&&miens.length){prem=false;sauve(miens);return}prem=false;
+ if(enCours||Object.keys(envoi).length)return;miens.forEach(i=>delete R[i]);
+ s.docs.forEach(d=>{const f=F[d.id],v=d.data().valeurs,o={};if(!f||!v)return;for(const k in f.v)if(typeof v[k]=="number"&&isFinite(v[k]))o[k]=v[k];if(Object.keys(o).length)R[d.id]=o});
+ ecrire("ggb_reglages",R);prevenir();poche();if(!ecrit()){montre(sel);if(!$("armurerie").hidden)tableau()}},()=>{})}
+// --- la liste de toutes les armes ---
+const COLS=["prix","degats","portee","vitesse","cadence","nombre","nombre_max","zone","etourdi","etourdi_force","etourdi_duree","etourdi_rayon","prix_plus","halo"];
+const grande=f=>f.n.brs[f.n.brs.length-1];
+function tableau(){const q=slug($("a-cherche").value),g=$("a-filtre").value;let h="";
+ for(const b of BRANCHES.filter(b=>!b[3])){const l=Object.values(F).filter(f=>(grande(f)||BRANCHES[0])===b&&(!q||slug(f.nom).includes(q))&&(!g||(g=="jeu"?f.jouable:g=="regle"?R[f.id]:g=="bientot"?!f.jouable:b[0]==g)));if(!l.length)continue;
+  h+=`<tr class="groupe" style="--b:${b[2]}"><td colspan="${COLS.length+1}"><span>${b[1]} (${l.length})</span></td></tr>`+l.map(f=>`<tr id="r-${f.id}"><td class="nm" style="--b:${b[2]}"><button data-voir="${f.n.i}" title="Voir dans l’arbre">${esc(f.nom)}<small>${f.jouable?"dans le jeu":"bientôt"}</small></button></td>${COLS.map(k=>{const kk=f.ks.includes(k);if(k=="prix"&&f.v.prix_2)return`<td title="Le prix de chaque flèche se règle dans sa fiche">dans sa fiche</td>`;return`<td class="${k}">${kk?champ(f,k,"t"):""}</td>`}).join("")}</tr>`).join("")}
+ $("a-table").innerHTML=h?`<table><thead><tr><th class="nm">Arme</th>${COLS.map(k=>`<th title="${esc(CHAMPS[k][1])}">${CHAMPS[k][0]} ⓘ</th>`).join("")}</tr></thead><tbody>${h}</tbody></table>`:'<p style="padding:16px">Aucune arme ne correspond.</p>';
+ Object.values(F).forEach(ligneEtourdi)}
+const ligneEtourdi=f=>["force","duree","rayon"].forEach(k=>{const i=$(`t-${f.id}-etourdi_${k}`);if(i)i.style.visibility=val(f,"etourdi")>0?"":"hidden"});
+$("a-filtre").innerHTML='<option value="">Toutes les armes</option><option value="jeu">Déjà dans le jeu</option><option value="bientot">Bientôt</option><option value="regle">Celles que j’ai changées</option>'+BRANCHES.filter(b=>!b[3]).map(b=>`<option value="${b[0]}">${b[1]}</option>`).join("");
+$("b-armurerie").onclick=()=>{$("armurerie").hidden=false;$("a-sortie").innerHTML="";tableau();$("a-cherche").focus()};
+const ferme=()=>{$("armurerie").hidden=true;montre(sel);filtre();$("b-armurerie").focus()};$("a-ferme").onclick=ferme;
+addEventListener("keydown",e=>{if(e.key=="Escape"&&!$("armurerie").hidden)ferme()});
+$("a-cherche").oninput=tableau;$("a-filtre").onchange=tableau;
+$("a-table").onclick=e=>{const b=e.target.closest("[data-voir]");if(b){ferme();fixe(L[b.dataset.voir]);vers(L[b.dataset.voir])}};
+$("a-export").onclick=()=>{const m={};Object.keys(R).filter(i=>F[i]).forEach(i=>m[i]=R[i]);const vide=!Object.keys(m).length;$("a-sortie").innerHTML=vide?"<b>Aucune valeur changée.</b>":'<textarea id="a-texte" readonly aria-label="Mes réglages"></textarea><b id="a-dit">Copie ce texte et colle-le-moi dans la conversation.</b>';if(vide)return;
+ const t=$("a-texte");t.value="Réglages des armes :\n"+JSON.stringify(m,null,1);t.select();navigator.clipboard?.writeText(t.value).then(()=>$("a-dit").textContent="Copié : colle-le-moi dans la conversation.",()=>{})};
+$("a-raz").onclick=()=>{const l=Object.keys(R).filter(i=>F[i]);if(!l.length){$("a-sortie").innerHTML="<b>Aucune valeur changée.</b>";return}
+ $("a-sortie").innerHTML=`<b>Remettre les valeurs d’origine de ${l.length} arme${l.length>1?"s":""} ?</b> <button id="a-oui">Oui, tout remettre</button> <button id="a-non">Non</button>`;$("a-non").onclick=()=>$("a-sortie").innerHTML="";$("a-oui").onclick=()=>{l.forEach(i=>delete R[i]);sauve(l);tableau();poche();$("a-sortie").innerHTML="<b>C’est fait.</b>"}};
+// ---------- 5 ter) les achats, avec la sauvegarde du jeu (gg_save) ----------
+let P={};const relitPartie=()=>{const s=lire("gg_save");P={...s,coins:+s.coins||0,bought:Array.isArray(s.bought)?s.bought:[]}};
+const acquis=n=>n.donne||P.bought.includes(n.achat);
+// l'arme à acheter avant : la plus proche sur le chemin qui existe déjà dans le jeu
+const avant=n=>{let q=n.p;while(q&&!q.jouable)q=q.p;return q&&!acquis(q)?q:null};
+const possible=n=>n.jouable&&!acquis(n)&&!avant(n)&&(!n.objet||P.bought.includes(n.objet))&&P.coins>=prixDe(n,val);
+function poche(){relitPartie();$("poche").innerHTML=`<span class="mut">En poche</span> ${sous(P.coins)}`;L.forEach(n=>{G[n.i].classList.toggle("acquis",n.jouable&&acquis(n));G[n.i].classList.toggle("possible",possible(n))})}
+function achat(n){const p=prixDe(n,val),a=avant(n);
+ $("achat").innerHTML=n.donne||!n.jouable&&n.fiche.v.prix===0?`<p>${n.jouable?(n.p?"Rien à payer : Gron Gron le trouve dans le prologue.":"Gron Gron l’a depuis le début."):"Bientôt dans le jeu. Donné par l’histoire, à la fin du prologue."}</p>`:!n.jouable?`<p><b>Bientôt dans le jeu.</b> Prix prévu : ${sous(p)}</p>`:acquis(n)?"<p><b>Achetée.</b></p>"
+ :a?`<p>Prix : ${sous(p)}<br>Il faut d’abord : <b>${esc(a.nom)}</b></p>`:n.objet&&!P.bought.includes(n.objet)?`<p>Prix : ${sous(p)}<br>Il faut d’abord ramasser un os sur un squelette, dans le jeu.</p>`
+ :P.coins<p?`<p>Prix : ${sous(p)}<br>Il te manque ${sous(p-P.coins)}</p>`:`<button id="acheter">Acheter ${sous(p)}</button>`;
+ const b=$("acheter");if(b)b.onclick=()=>{poche();if(!possible(n)){achat(n);return}P.coins-=prixDe(n,val);P.bought.push(n.achat);if(!ecrire("gg_save",P))etat("Achat impossible : ce navigateur ne garde rien",true);prevenir();poche();montre(n);filtre()}}
+// ---------- 5 quater) aller et retour avec le jeu ----------
+const JEU="../index.html",DANS_JEU=location.hash=="#dans-jeu";
+if(DANS_JEU)$("jouer").textContent="Retour au jeu";
+function prevenir(){$("partie")?.contentWindow.postMessage("gg-relire","*")}
+$("jouer").onclick=()=>{if(DANS_JEU){parent.postMessage("gg-jeu","*");return}if($("partie"))return;const f=document.createElement("iframe");f.id="partie";f.title="Gron Gron";f.src=JEU+"#dans-arbre";f.onload=()=>f.focus();document.body.append(f)};
+addEventListener("message",e=>{const f=$("partie");if(e.data==="gg-arbre"&&f&&e.source===f.contentWindow){f.remove();R=lire("ggb_reglages");poche();montre(sel);filtre();$("jouer").focus()}});
+addEventListener("storage",e=>{if(e.key=="gg_save"){poche();if(!ecrit())montre(sel)}});
 // ---------- 6) le tri ----------
 const CLE="gg_tri_armes";let TRI={},att={},der=null,col=null,file=Promise.resolve();
 try{TRI=JSON.parse(localStorage.getItem(CLE))||{}}catch{}
@@ -166,13 +268,13 @@ $("annuler").onclick=()=>{if(der){const[n,v]=der;fixe(n);choix(n,v,true)}};
 let charge=false;
 (async()=>{let fini=false;const sec=setTimeout(()=>{if(!fini){charge=true;pret()}},10000);
  try{const db=await window.claude?.use?.("db");
-  if(db){const c=db.collection("tri");let prem=true;c.onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;if(!prem&&s.metadata?.hasPendingWrites)return;fini=true;clearTimeout(sec);col=c;charge=true;const t={};s.docs.forEach(d=>{const v=d.data().choix;if(v=="oui"||v=="non")t[d.id]=v});for(const k in att)if(att[k])t[k]=att[k];else delete t[k]; // choix en cours d'envoi
-    TRI=t;garde();peint();montre(sel);if(prem){prem=false;pret()}},()=>{fini=true;clearTimeout(sec);charge=true;if(!col)pret();else etat("Connexion perdue, recharge la page",true)});return}}catch{}
+  if(db){suivreReglages(db);const c=db.collection("tri");let prem=true;c.onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;if(!prem&&s.metadata?.hasPendingWrites)return;fini=true;clearTimeout(sec);col=c;charge=true;const t={};s.docs.forEach(d=>{const v=d.data().choix;if(v=="oui"||v=="non")t[d.id]=v});for(const k in att)if(att[k])t[k]=att[k];else delete t[k]; // choix en cours d'envoi
+    TRI=t;garde();peint();if(!ecrit())montre(sel);if(prem){prem=false;pret()}},()=>{fini=true;clearTimeout(sec);charge=true;if(!col)pret();else etat("Connexion perdue, recharge la page",true)});return}}catch{}
  fini=true;clearTimeout(sec);charge=true;pret()})();
 // ---------- 7) recherche et filtre ----------
 $("noms").innerHTML=L.map(n=>`<option value="${n.nom}">`).join("");
-$("montre").innerHTML='<option value="">Tout l’arbre</option><option value="jeu">Déjà dans le jeu</option><option value="obj">Avec un objet à trouver</option><option value="avoir">À voir (pas encore trié)</option><option value="oui">Ce qui reste</option><option value="non">Ce qui part</option><optgroup label="Une époque">'+Object.keys(EP).map(k=>`<option value="e-${k}">${EP[k][0]}</option>`).join("")+'</optgroup><optgroup label="Une grande branche">'+BRANCHES.map((b,i)=>`<option value="b-${i}">${b[1]}</option>`).join("")+'</optgroup><optgroup label="Un type d’arme">'+LIGNES.filter(l=>L.some(n=>n.ligne===l)).map(l=>`<option value="l-${l.id}">${l.nom}</option>`).join("")+"</optgroup>";
-function filtre(){const f=$("montre").value;document.querySelectorAll("#brs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===f)));const q=slug($("cherche").value);const ok=n=>(!q||n.id.includes(q))&&(!f||(f=="jeu"?n.o.jeu:f=="obj"?OBJETS[n.cle]:f=="avoir"?!TRI[n.id]:f=="oui"||f=="non"?TRI[n.id]==f:f[0]=="b"?n.brs.includes(BRANCHES[f.slice(2)]):f[0]=="e"?n.ep==f.slice(2):n.ligne.id==f.slice(2)));
+$("montre").innerHTML='<option value="">Tout l’arbre</option><option value="jeu">Déjà dans le jeu</option><option value="possible">Ce que je peux acheter</option><option value="acquis">Ce que j’ai acheté</option><option value="regle">Ce que j’ai réglé</option><option value="obj">Avec un objet à trouver</option><option value="avoir">À voir (pas encore trié)</option><option value="oui">Ce qui reste</option><option value="non">Ce qui part</option><optgroup label="Une époque">'+Object.keys(EP).map(k=>`<option value="e-${k}">${EP[k][0]}</option>`).join("")+'</optgroup><optgroup label="Une grande branche">'+BRANCHES.map((b,i)=>`<option value="b-${i}">${b[1]}</option>`).join("")+'</optgroup><optgroup label="Un type d’arme">'+LIGNES.filter(l=>L.some(n=>n.ligne===l)).map(l=>`<option value="l-${l.id}">${l.nom}</option>`).join("")+"</optgroup>";
+function filtre(){const f=$("montre").value;document.querySelectorAll("#brs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===f)));const q=slug($("cherche").value);const ok=n=>(!q||n.id.includes(q))&&(!f||(f=="jeu"?n.jouable:f=="acquis"?acquis(n):f=="possible"?possible(n):f=="regle"?!!R[n.fiche.id]:f=="obj"?OBJETS[n.cle]:f=="avoir"?!TRI[n.id]:f=="oui"||f=="non"?TRI[n.id]==f:f[0]=="b"?n.brs.includes(BRANCHES[f.slice(2)]):f[0]=="e"?n.ep==f.slice(2):n.ligne.id==f.slice(2)));
  svg.classList.toggle("voile",!!(f||q));L.forEach(n=>G[n.i].classList.toggle("vu",!!ok(n)))}
 $("montre").addEventListener("change",filtre);
 $("brs").innerHTML=BRANCHES.map((b,i)=>`<button id="b-${i}" data-v="b-${i}" aria-pressed="false" style="--b:${b[2]}${b[3]?";margin-left:22px":""}">${b[1]}<span>${L.filter(n=>n.brs.includes(b)).length}</span></button>`).join("");
@@ -182,6 +284,6 @@ $("cherche").addEventListener("input",()=>{filtre();const q=slug($("cherche").va
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({q:$("cherche").value,f:$("montre").value,s:sel.id}));
 hot?.ready?.(d=>{if(!d)return;$("cherche").value=d.q||"";$("montre").value=d.f||"";const n=L.find(x=>x.id==d.s);if(n)fixe(n);filtre()});
 $("sorties").innerHTML=`<b>Sorties de l’arbre</b><br>Pour le décor du jeu : ${ENLEVEES.decor.join(", ")}.<br>Ennemis possibles plus tard : ${ENLEVEES.ennemis.join(", ")}.<br>Autres armes, à donner à des ennemis : ${ENLEVEES.gael.join(", ")}.<br>Bonus à trouver (1 ou 2 cœurs temporaires) : ${ENLEVEES.bonus.join(", ")}.<br>Compagnon, dans son propre arbre : ${ENLEVEES.compagnon.join(", ")}.<br>Réunies avec une autre : fléchettes empoisonnées (sarbacane), gourdin en os (os de dino).<br>Objets à placer : ${IDEES.join(" ; ")}.`;
-cadre();peint();fixe(C);
+cadre();peint();poche();fixe(C);
 }
 </script></body></html>

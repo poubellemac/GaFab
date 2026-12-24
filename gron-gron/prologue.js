@@ -109,7 +109,7 @@ const st2={
    if(s.dead)continue;
    if(s.dist>stoneRange()||s.y>H){s.dead=1;puff(s.x,s.y,'r',3);continue}
    for(const b of S.birds)if(Math.hypot(b.x-s.x,b.y-s.y)<9){s.dead=1;b.hp-=stoneDmg();b.flash=.15;stun(b,'oiseau_falaise');puff(b.x,b.y,'j',10);beep(160,.08,'square',.05,60);
-    if(b.hp<=0){kill('oiseau_falaise');b.dead=1;S.coinsOnFloor.push({x:b.x,y:b.y,vy:-60,t:0});if(s.b>0){S.coinsOnFloor.push({x:b.x+8,y:b.y,vy:-90,t:0,bonus:1});say('Touché par rebond : pièce d\'or bonus !',1.5)}}break}}
+    if(b.hp<=0){kill('oiseau_falaise');b.dead=1;S.coinsOnFloor.push({x:b.x,y:b.y,vy:-60,t:0});if(s.b>0){S.coinsOnFloor.push({x:b.x+8,y:b.y,vy:-90,t:0,bonus:1});say('Touché par rebond : pièce bonus !',1.5)}}break}}
   S.stones=S.stones.filter(s=>!s.dead);
   // coup de bâton / massue (clic droit), en arc devant Gron Gron
   if(btnR&&h.cd<=0&&h.roll<=0&&prMelee){let dx=mouse.x-h.x,dy=mouse.y-(h.y-14),dl=Math.hypot(dx,dy)||1;const fx=dx/dl,fy=dy/dl,ang=Math.atan2(fy,fx);h.face=fx<0?-1:1;h.swing={t:.2,d:.2,ang,kind:prMelee};h.cd=wv(MW,prMelee==='massue'?'massue':'baton',3);h.thr0=performance.now();h.tang=ang;h.stop=.2;beep(200,.12,'triangle',.06,80);
@@ -142,7 +142,7 @@ const st2={
   for(const s of S.stones){X.fillStyle=P.o;X.fillRect(s.x-2|0,s.y-2|0,4,4);X.fillStyle=P.R;X.fillRect(s.x-1|0,s.y-1|0,2,2)}
   for(const p of S.parts){X.fillStyle=P[p.c];X.fillRect(p.x|0,p.y|0,2,2)}},
  hud(){X.fillStyle=P['0'];X.fillRect(0,0,W,11);txt('PROLOGUE 2',4,2,'3',8,'left');txt(prW(),W/2-40,2,'w');
-  X.drawImage(SPR.coin[0],W/2+20,1);txt('x'+coins,W/2+30,2,'w',8,'left');drawHearts(W-34);txt(VER,W-4,2,'w',8,'right');
+  drawCoins(coins,W/2+20,2);drawHearts(W-34);txt(VER,W-4,2,'w',8,'right');
   if(state==='intro'){X.globalAlpha=.88;X.fillStyle=P['0'];X.fillRect(0,96,W,92);X.globalAlpha=1;txt('PROLOGUE – STAGE 2',W/2,106,'3',16);txt('La falaise',W/2,128,'w');txt('Grimpe jusqu\'à la sortie, tout en haut...',W/2,144,'2');txt('Z / Espace : sauter. S : descendre.',W/2,156,'2');if((T*2|0)%2)txt('Cliquer pour commencer',W/2,172,'3')}
   if(state==='dead'&&T>.6){X.globalAlpha=.9;X.fillStyle=P['0'];X.fillRect(0,110,W,56);X.globalAlpha=1;txt('Gron Gron est tombé !',W/2,122,'w');if(T>.8)txt('Cliquer pour recommencer (pièces du stage perdues)',W/2,144,'3')}}};
 // ---------- cinématique finale ----------

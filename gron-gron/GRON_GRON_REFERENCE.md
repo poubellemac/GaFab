@@ -1,6 +1,6 @@
 # Gron Gron : cahier des charges complet (document de référence)
 
-Version du document : 3 (23/12/2026), état du jeu : **v12.3**.
+Version du document : 4 (24/12/2026), état du jeu : **v12.4** (pas encore en ligne, en attente de l'accord de Gaël).
 Ce fichier est **la référence unique** pour refaire le jeu, par exemple sous Godot. Il se met à jour au fil de l'eau : on ne le duplique pas. Une ancienne version se renomme en `old_…`.
 Copies : Google Doc « Gron Gron — cahier des charges complet (référence) » (Drive, dossier gafab) et dépôt GitHub `poubellemac/GaFab`, fichier `gron-gron/GRON_GRON_REFERENCE.md`.
 Le détail technique de la version HTML est dans `gron-gron/cahier/*.md`. Les valeurs chiffrées des ennemis et des armes sont dans `gron-gron/bestiaire/donnees.js`, réglables dans la page développeur du bestiaire.
@@ -95,7 +95,7 @@ Salle secrète : **ventre du T-rex** (on entre par sa gueule ouverte, dans les 1
 - **M2, traversée « Frogger »** (clin d'œil) : pas de tir, pas de saut, déplacement case par case. 5 voies de mammouths et rhinocéros. 1 fois sur 3, 2 animaux à la queue leu leu ; 1 fois sur 3, un animal 20 % plus lent ; 1 rhinocéros sur 5 est rouge, plus rapide, et pousse ceux de devant. Les mammouths poussent des pièces (15 max). Touché = retour en bas. Sortie uniquement vers M3.
 - **D2, tigre à dents de sabre** : au moins 5 rochers. Il n'attaque que s'il voit GG ; caché derrière un rocher, GG le voit s'éloigner. Quand il le voit : pause, se ramasse, bondit vers l'endroit vu. **Avec le compagnon, il dort entre les rochers du coin.**
 - **G3, ours ×2** (hautes herbes : elles ne cachent que les pieds) : l'ours approche, se lève 0,5 s à 1,5 GG, puis avance 2 s en donnant des coups de patte (2 dégâts). **Compagnon caché** derrière les 3 rochers du coin. Corps, squelettes et rochers restent visibles au-dessus de l'herbe. [FAIT]
-- **D3, grotte obscure** : noir sauf un cercle de lumière autour de GG et des torches. Chauves-souris (0,3 GG, 1 PV, 50 % de la vitesse de GG) en vagues 3, 5, 5, en zigzag vers la lumière. Peinture rupestre = 5 pièces, une fois. Flèches de sortie et yeux rouges des chauves-souris dessinés au-dessus du noir. [FAIT]
+- **D3, grotte obscure** : noir sauf un cercle de lumière autour de GG et des torches. Sans la torche (achat, 40), le cercle de GG est tout petit ; avec elle, rayon 2,7 GG (réglable). [FAIT v12.4] Chauves-souris (0,3 GG, 1 PV, 50 % de la vitesse de GG) en vagues 3, 5, 5, en zigzag vers la lumière. Peinture rupestre = 5 pièces, une fois. Flèches de sortie et yeux rouges des chauves-souris dessinés au-dessus du noir. [FAIT]
 - **M3, boss T-rex** (30 PV, 5 dégâts par morsure, 3 en piétinant) : va au bord, vise 2 s (direction affichée), fonce là où était GG, 3 morsures (devant, ±45°), recommence. Contre un rocher : recule à 90° de sa direction, le rocher roule de 1 à 2 largeurs dans l'autre sens, puis il est assommé 2 s (étoiles). Mort : il tombe gueule ouverte (10 s pour entrer). Sortie du haut = fin du chapitre.
 - **Ventre du T-rex (secret)** : décor rouge, côtes en guise de murs. Tortue géante (10 PV, 3 dégâts) : rentre la tête 0,5 s puis l'allonge de 2 GG vers GG, dans un angle de 180° devant elle, toutes les 3 s. Seuls la tête et le cou se touchent. Morte : **+1 cœur** (3 max), une seule fois par sauvegarde.
 - **Compagnon trouvé** : message en fin de chapitre, « va voir l'arbre de Gron Gron ».
@@ -119,14 +119,16 @@ Règles d'affichage :
 - Bouton par arme pour la mettre sur le clic gauche ou droit.
 - Prix réglables dans l'onglet Armes du bestiaire.
 
-### Arbre des armes (prix en pièces)
-| Branche | Achats |
-|---|---|
-| De loin | +1 caillou en l'air : 20, 25, 30 (4 max) → Couteaux 35 (remplacent les cailloux, 3 dégâts, portée +35 %) → +1 couteau : 40, 45, 50 → Fronde 60, 70, 80 (1, 2 puis 3 pierres d'un coup, en éventail) → Arc 90 |
-| De près | Massue 20 (gratuite si fabriquée) → massue à dents 40 → hache en pierre polie 60 (plus rapide) → gros marteau 80 (étourdit les ennemis autour) |
-| Lance | Lance 20 (gratuite si trouvée au nid) → Propulseur 50 (débloqué par l'os : portée et dégâts ×2) |
+### Arbre des armes [FAIT v12.4]
+- Le grand arbre des compétences (`arbre-competences/`, 5 branches, 103 armes + carquois + lampes) s'ouvre par-dessus le jeu : bouton « Arbre des compétences » sous le jeu, ou « ARBRE DES ARMES > » dans l'écran de l'arbre. On y achète ses armes ; le choix clic gauche / clic droit reste dans l'écran de l'arbre.
+- **Armurerie** : bouton dans l'arbre (liste de toutes les armes), ou clic sur une arme. On y change prix, dégâts, portée, vitesse, cadence, nombre, étourdissement (oui/non, force, durée, rayon), explosion, lumière. Le jeu en tient compte tout de suite.
+- **Prix (règle de Gaël)** : améliorer la même arme = 5 ; première nouvelle arme d'une branche = 40, puis ×1,5 à chaque nouvelle arme (arrondi à 5 au-dessus de 100). Bras alien : 3 améliorations très chères (100, 150 et 225 or, prix proposés).
+- Jouables aujourd'hui : cailloux 1-4, couteaux 1-4 (40), fronde 1-3 (60), arc (135) ; massue (40), massue à dents (60), hache polie (90), gros marteau (135) ; lance (40), propulseur (60, il faut l'os) ; torche (40). Lance trouvée au nid et massue fabriquée au prologue = gratuites.
+- Les autres armes portent « Bientôt » et ne s'achètent pas. Une arme « bientôt » ne bloque pas la suivante (ex. la sarbacane avant l'arc). [À FAIRE] les rendre jouables par famille : tirer, lancer, frapper, exploser.
+- [À FAIRE] Carquois : 1 à 5 flèches, payantes, récupérées sur les cadavres comme la lance ou ramenées par le compagnon.
 
-Le nom écrit sur chaque branche est celui de l'achat suivant. [FAIT]
+### Monnaie [FAIT v12.4]
+10 bronze = 1 argent, 10 argent = 1 or (100 bronze). Tout est compté en bronze, le change est automatique. Aujourd'hui les ennemis lâchent du bronze. [À FAIRE] argent puis or dans les chapitres suivants.
 
 ### Arbre du personnage
 | Branche | Achats |
@@ -146,18 +148,18 @@ Portée en GG (24 px), vitesse du projectile en GG (70 px/s), cadence = secondes
 | Arme | Dégâts | Portée | Lancée | Vitesse | Nombre (départ/max) | Cadence | Prix | + par achat |
 |---|---|---|---|---|---|---|---|---|
 | Bâton | 1 | 1,5 | non | – | 1/1 | 0,36 | 0 | 0 |
-| Cailloux | 1 | 5,3 | oui | 2,3 | 1/4 | 0,35 | 20 | 5 |
-| Couteaux | 3 | 7,2 | oui | 2,3 | 1/4 | 0,35 | 35 | 5 |
-| Fronde | 4 | 8,5 | oui | 3 | 1/4 | 0,4 | 60 | 10 |
-| Arc | 5 | 10 | oui | 4 | 1/4 | 0,45 | 90 | 0 |
-| Massue | 3 | 1,5 | non | – | 1/1 | 0,4 | 20 | 0 |
-| Massue à dents | 5 | 1,5 | non | – | 1/1 | 0,4 | 40 | 0 |
-| Hache en pierre polie | 6 | 1,6 | non | – | 1/1 | 0,3 | 60 | 0 |
-| Gros marteau | 8 | 1,7 | non | – | 1/1 | 0,45 | 80 | 0 |
-| Lance | 6 | 8 | oui | 3,3 | 1/1 | 0,5 | 20 | 0 |
-| Propulseur (lance) | 12 | 16 | oui | 4,5 | 1/1 | 0,5 | 50 | 0 |
+| Cailloux | 1 | 5,3 | oui | 2,3 | 1/4 | 0,35 | – | 5 |
+| Couteaux | 3 | 7,2 | oui | 2,3 | 1/4 | 0,35 | 40 | 5 |
+| Fronde | 4 | 8,5 | oui | 3 | 1/4 | 0,4 | 60 | 5 |
+| Arc | 5 | 10 | oui | 4 | 1/4 | 0,45 | 135 | 0 |
+| Massue | 3 | 1,5 | non | – | 1/1 | 0,4 | 40 | 0 |
+| Massue à dents | 5 | 1,5 | non | – | 1/1 | 0,4 | 60 | 0 |
+| Hache en pierre polie | 6 | 1,6 | non | – | 1/1 | 0,3 | 90 | 0 |
+| Gros marteau | 8 | 1,7 | non | – | 1/1 | 0,45 | 135 | 0 |
+| Lance | 6 | 8 | oui | 3,3 | 1/1 | 0,5 | 40 | 0 |
+| Propulseur (lance) | 12 | 16 | oui | 4,5 | 1/1 | 0,5 | 60 | 0 |
 
-Coups de massue et de bâton : animation 20 % plus rapide. Fronde : 60, puis 70 et 80 pour les niveaux 2 et 3 (+10 par achat) ; arc 90. [FAIT]
+Coups de massue et de bâton : animation 20 % plus rapide. « + par achat » = prix de chaque amélioration. [FAIT]
 
 ## 11. Ennemis : valeurs actuelles (bestiaire)
 Taille et vitesse en GG ; dégâts en cœurs ; attaque = secondes entre 2 attaques ; stun = ralenti % / durée s.
@@ -188,6 +190,7 @@ Pièces réelles = pièces de base × multiplicateur du chapitre. Champ « appar
 
 ## 13. Boutons sous le jeu (version HTML)
 - **Jeu** : intro, stages du prologue, nid, vaisseau, chapitre 1, chapitre 2, progression, arbre, nouvelle partie.
+- **Arbre des compétences** (rangée Jeu) : ouvre le grand arbre.
 - **Paramétrage** : bestiaire joueur, bestiaire développeur, frise des âges.
 - **Réglages** : son, viseur (4 modèles), roulade (test), minuteur.
 

@@ -30,7 +30,8 @@ champs_compagnon:[
 // portée en GG (1 GG = 24 px), vitesse du projectile en vitesses de Gron Gron (1 = 70 px/s),
 // lancee : 1 = arme lancée, 0 = arme de contact ; nombre = projectiles en l'air au départ (max = avec tous les achats) ;
 // cadence = secondes entre deux coups ;
-// prix = prix du 1er achat, prix_plus = ce qu'ajoute chaque achat suivant de la même branche.
+// prix = prix de l'arme, prix_plus = prix de chaque amélioration de la même arme (2, 3, 4 couteaux…). En pièces de bronze.
+// Règle de Gaël (24/12) : même arme = 5 pièces ; nouvelle arme = 40, puis x1,5 à chaque nouvelle arme de la branche.
 champs_armes:[
  {k:'degats',n:'Dégâts',a:'PV retirés à l\'ennemi touché.'},
  {k:'portee',n:'Portée (GG)',a:'Distance maximale. 1 GG = taille de Gron Gron (24 px). La salle fait 16 GG de large.'},
@@ -39,32 +40,38 @@ champs_armes:[
  {k:'nombre',n:'Nombre en l\'air',a:'Projectiles en l\'air en même temps au départ, sans achat.'},
  {k:'nombre_max',n:'Nombre max',a:'Projectiles en l\'air en même temps quand tout est acheté.'},
  {k:'cadence',n:'Entre 2 coups (s)',a:'Temps minimal en secondes entre deux tirs ou deux coups.'},
- {k:'prix',n:'Prix',a:'Prix en pièces du premier achat dans l\'arbre.'},
- {k:'prix_plus',n:'+ par achat',a:'Ce que chaque achat suivant de la même branche coûte en plus (ex. 20, puis 25, 30, 35).'}],
+ {k:'prix',n:'Prix',a:'Prix de l\'arme, en pièces de bronze (10 bronze = 1 argent, 100 bronze = 1 or).'},
+ {k:'prix_plus',n:'Prix amélioration',a:'Prix de chaque amélioration de la même arme (2, 3 puis 4 couteaux, fronde 2 et 3), en pièces de bronze.'},
+ {k:'etourdi',n:'Étourdit (1/0)',a:'1 = l\'ennemi touché est étourdi, 0 = seulement le petit ralenti habituel. Jamais sur les boss.'},
+ {k:'etourdi_force',n:'Force (%)',a:'100 = l\'ennemi ne bouge plus du tout, 50 = il va deux fois moins vite.'},
+ {k:'etourdi_duree',n:'Durée (s)',a:'Durée de l\'étourdissement, en secondes.'},
+ {k:'etourdi_rayon',n:'Rayon (GG)',a:'Étourdit aussi les ennemis autour, jusqu\'à cette distance de Gron Gron. 0 = seulement l\'ennemi touché. Pour les armes de contact.'}],
 // règle de Gaël (21/12) : une arme de près fait au moins 50 % de dégâts en plus que l'arme de loin du même niveau.
 armes:[
 {id:'arme_baton',nom:'Bâton',icone:'🦯',degats:1,portee:1.5,lancee:0,vitesse:0,nombre:1,nombre_max:1,cadence:.36,prix:0,prix_plus:0,
  effet:'Trouvé à la fin de la clairière (prologue). Coup en arc de 180° devant Gron Gron. Remplacé par la massue.'},
-{id:'arme_caillou',nom:'Cailloux',icone:'🪨',degats:1,portee:5.3,lancee:1,vitesse:2.3,nombre:1,nombre_max:4,cadence:.35,prix:20,prix_plus:5,
- effet:'Rebondit sur les bords ; un touché après rebond rapporte une pièce d\'or. Achats : 2, 3 puis 4 cailloux en l\'air (20, 25, 30 pièces).'},
-{id:'arme_couteaux',nom:'Couteaux',icone:'🔪',degats:3,portee:7.2,lancee:1,vitesse:2.3,nombre:1,nombre_max:4,cadence:.35,prix:35,prix_plus:5,
- effet:'Remplacent les cailloux après les 4 cailloux. 3 fois les dégâts du caillou. Prix proposés : 35, 40, 45, 50 (à valider).'},
-{id:'arme_massue',nom:'Massue',icone:'🏏',degats:3,portee:1.5,lancee:0,vitesse:0,nombre:1,nombre_max:1,cadence:.4,prix:20,prix_plus:0,
+{id:'arme_caillou',nom:'Cailloux',icone:'🪨',degats:1,portee:5.3,lancee:1,vitesse:2.3,nombre:1,nombre_max:4,cadence:.35,prix:5,prix_plus:5,
+ effet:'Rebondit sur les bords ; un touché après rebond rapporte une pièce. Achats : 2, 3 puis 4 cailloux en l\'air (5 pièces chacun).'},
+{id:'arme_couteaux',nom:'Couteaux',icone:'🔪',degats:3,portee:7.2,lancee:1,vitesse:2.3,nombre:1,nombre_max:4,cadence:.35,prix:40,prix_plus:5,
+ effet:'Remplacent les cailloux après les 4 cailloux. 3 fois les dégâts du caillou. 40 pièces, puis 5 par couteau en plus.'},
+{id:'arme_massue',nom:'Massue',icone:'🏏',degats:3,portee:1.5,lancee:0,vitesse:0,nombre:1,nombre_max:1,cadence:.4,prix:40,prix_plus:0,
  effet:'Bâton + lien + pierre (fin de la carrière). Coup en arc de 180° devant Gron Gron.'},
-{id:'arme_lance',nom:'Lance',icone:'🗡️',degats:6,portee:8,lancee:1,vitesse:3.3,nombre:1,nombre_max:1,cadence:.5,prix:20,prix_plus:0,
+{id:'arme_lance',nom:'Lance',icone:'🗡️',degats:6,portee:8,lancee:1,vitesse:3.3,nombre:1,nombre_max:1,cadence:.5,prix:40,prix_plus:0,
  effet:'Javelot. Reste plantée dans un ennemi plus grand que Gron Gron jusqu\'à sa mort, puis se ramasse. Gratuite si trouvée au nid.'},
-{id:'arme_fronde',nom:'Fronde',icone:'🪃',degats:4,portee:8.5,lancee:1,vitesse:3,nombre:1,nombre_max:4,cadence:.4,prix:60,prix_plus:10,
+{id:'arme_fronde',nom:'Fronde',icone:'🪃',degats:4,portee:8.5,lancee:1,vitesse:3,nombre:1,nombre_max:4,cadence:.4,prix:60,prix_plus:5,
  effet:'Arme de loin après les couteaux.'},
-{id:'arme_arc',nom:'Arc',icone:'🏹',degats:5,portee:10,lancee:1,vitesse:4,nombre:1,nombre_max:4,cadence:.45,prix:90,prix_plus:0,
+{id:'arme_arc',nom:'Arc',icone:'🏹',degats:5,portee:10,lancee:1,vitesse:4,nombre:1,nombre_max:4,cadence:.45,prix:135,prix_plus:0,
  effet:'Arme de loin après la fronde.'},
-{id:'arme_massue_dents',nom:'Massue à dents',icone:'🦷',degats:5,portee:1.5,lancee:0,vitesse:0,nombre:1,nombre_max:1,cadence:.4,prix:40,prix_plus:0,
+{id:'arme_massue_dents',nom:'Massue à dents',icone:'🦷',degats:5,portee:1.5,lancee:0,vitesse:0,nombre:1,nombre_max:1,cadence:.4,prix:60,prix_plus:0,
  effet:'Arme de près, niveau des couteaux (règle : +50 % de dégâts au moins par rapport à l\'arme de loin du même niveau).'},
-{id:'arme_hache',nom:'Hache en pierre polie',icone:'🪓',degats:6,portee:1.6,lancee:0,vitesse:0,nombre:1,nombre_max:1,cadence:.3,prix:60,prix_plus:0,
+{id:'arme_hache',nom:'Hache en pierre polie',icone:'🪓',degats:6,portee:1.6,lancee:0,vitesse:0,nombre:1,nombre_max:1,cadence:.3,prix:90,prix_plus:0,
  effet:'Arme de près, niveau de la fronde. Plus rapide.'},
-{id:'arme_marteau',nom:'Gros marteau',icone:'🔨',degats:8,portee:1.7,lancee:0,vitesse:0,nombre:1,nombre_max:1,cadence:.45,prix:80,prix_plus:0,extra:{etourdi_rayon:2,etourdi_duree:1},
+{id:'arme_marteau',nom:'Gros marteau',icone:'🔨',degats:8,portee:1.7,lancee:0,vitesse:0,nombre:1,nombre_max:1,cadence:.45,prix:135,prix_plus:0,etourdi:1,etourdi_rayon:2,etourdi_duree:1,
  effet:'Arme de près, niveau de l\'arc. Étourdit les ennemis autour (rayon 2 GG, 1 s).'},
-{id:'arme_propulseur',nom:'Propulseur',icone:'🎯',degats:12,portee:16,lancee:1,vitesse:4.5,nombre:1,nombre_max:1,cadence:.5,prix:50,prix_plus:0,
- effet:'Lance ×2 en portée et en dégâts. Se débloque quand Gron Gron a ramassé un os sur un squelette.'}
+{id:'arme_propulseur',nom:'Propulseur',icone:'🎯',degats:12,portee:16,lancee:1,vitesse:4.5,nombre:1,nombre_max:1,cadence:.5,prix:60,prix_plus:0,
+ effet:'Lance ×2 en portée et en dégâts. Se débloque quand Gron Gron a ramassé un os sur un squelette.'},
+{id:'arme_torche',nom:'Torche',icone:'🔥',degats:0,portee:0,lancee:0,vitesse:0,nombre:0,nombre_max:0,cadence:0,prix:40,prix_plus:0,extra:{halo:2.7},
+ effet:'Option : dans le noir (grotte du chapitre 1), un grand halo de lumière autour de Gron Gron. Sans elle, seulement un tout petit halo. halo = rayon en GG.'}
 
 ],
 ennemis:[
@@ -380,5 +387,7 @@ frise:[
 {"id":"f_vers_des_sables","nom":"Vers des sables","icone":"👽","epoques":["planete"]},
 {"id":"f_plantes_carnivores","nom":"Plantes carnivores","icone":"🌿","epoques":["planete"]}
 ]};
+// étourdissement des armes : non, sauf réglage contraire
+for(const a of GGB_DATA.armes)for(const[k,v]of[['etourdi',0],['etourdi_force',100],['etourdi_duree',1],['etourdi_rayon',0]])if(a[k]===undefined)a[k]=v;
 // stun dégâts : un ennemi touché est ralenti de 50 % pendant 0,3 s (par défaut) ; les boss n'y sont pas sensibles
 for(const e of GGB_DATA.ennemis){if(e.stun===undefined)e.stun=e.boss?0:50;if(e.stun_duree===undefined)e.stun_duree=e.boss?0:.3;if(e.apparition===undefined)e.apparition=1}

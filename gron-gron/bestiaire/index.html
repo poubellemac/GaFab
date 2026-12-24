@@ -35,7 +35,7 @@ label.aide{cursor:help}.tabs{display:flex;gap:6px;margin:4px 0}.tabs button{font
 </head>
 <body>
 <main>
-<h1>Bestiaire développeur <small>v6 · Gron Gron</small></h1>
+<h1>Bestiaire développeur <small>v7 · Gron Gron</small></h1>
 <p class="aide">Trois onglets : Ennemis, Armes et Compagnon. Change une valeur : elle est enregistrée dans ce navigateur et le jeu la prend au prochain rechargement (même navigateur, même site). Une case orange = valeur changée par rapport au fichier. « Exporter » donne le texte à me coller pour rendre les changements définitifs dans le dépôt. Laisse la souris sur le nom d'un champ pour voir son explication. Unités : taille et vitesse en GG (1 GG = Gron Gron), dégâts en cœurs, attaque = secondes entre deux attaques.</p>
 <div class="bar">
  <a class="btn" href="../index.html">Ouvrir le jeu</a>
@@ -81,7 +81,7 @@ liste.appendChild(tb);
 // ---------- onglet Armes ----------
 const arm=document.getElementById('armes');
 arm.appendChild(el('h2',null,'Armes'));
-arm.appendChild(el('p','aide','Portée en GG (1 GG = taille de Gron Gron), vitesse de l\'objet en vitesses de Gron Gron, Lancée : 1 = lancée, 0 = contact. Le stun (ralenti quand on touche) se règle par ennemi, dans l\'onglet Ennemis. Prix : 1er achat, puis + par achat.'));
+arm.appendChild(el('p','aide','Portée en GG (1 GG = taille de Gron Gron), vitesse de l\'objet en vitesses de Gron Gron, Lancée : 1 = lancée, 0 = contact. Le stun (ralenti quand on touche) se règle par ennemi, dans l\'onglet Ennemis. Toutes les armes, y compris les futures, se règlent dans l\'armurerie de l\'arbre des compétences ; ici, celles déjà dans le jeu. Prix en pièces de bronze.'));
 for(const e of D.armes){const f=el('div','fiche');const t=el('div','titre');t.append(el('span','ic',e.icone),el('b',null,e.nom),el('span','id',e.id));f.appendChild(t);
  const c=el('div','champs');for(const k of D.champs_armes)champ(c,e,k.k,k.n,e[k.k],k.a);for(const k in e.extra||{})champ(c,e,k,k.replace(/_/g,' '),e.extra[k],'Réglage propre à cette arme (voir le texte en dessous).');f.append(c,el('div','comp',e.effet));arm.appendChild(f)}
 // ---------- onglet Compagnon ----------

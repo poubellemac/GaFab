@@ -11,7 +11,8 @@ const D=window.GGB_DATA||{ennemis:[],compagnons:[],frise:[],epoques:{}};
 const lire=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
 const ecrire=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let C=lire('ggb_compteurs');
-const R=lire('ggb_reglages');
+let R=lire('ggb_reglages');
+const relire=()=>{R=lire('ggb_reglages')}; // après un passage dans l'armurerie
 const par={};for(const e of[...D.ennemis,...(D.armes||[]),...(D.compagnons||[]),...(D.frise||[])])par[e.id]=e;
 
 function p(id,k){const r=R[id];if(r&&r[k]!==undefined&&r[k]!=='')return +r[k];const e=par[id];if(!e)return undefined;
@@ -67,5 +68,5 @@ function ouvrir(cible,force){
  for(const k of ordre)section('À venir : '+ep[k],D.frise.filter(e=>e.epoques[0]===k),false);
  const pied=document.createElement('small');pied.textContent='Compteurs gardés dans ce navigateur. Données v'+(D.version||'?')+'.';b.appendChild(pied);
 }
-window.GGB={p,vu,tue,raz,ouvrir,get compteurs(){return C},data:D};
+window.GGB={p,relire,vu,tue,raz,ouvrir,get compteurs(){return C},data:D};
 })();

@@ -42,6 +42,8 @@ fusion:["Fléchettes empoisonnées"] // réunie avec la sarbacane
 const AUTRE_LIGNE={"Lance à feu":"piques","Sagaie en os":"lance"};
 // Les grandes branches (logique de Gaël : la façon de jouer) : [1re arme, nom, couleur du trait, 1 = fourche de la branche au-dessus]
 const BRANCHES=[["2 cailloux","Cailloux : lancer, tirer","#6fb4e8"],["Lance","Lances : une par une","#f0b45a"],["Bâton","Corps à corps","#b79cf0"],["Biface","Tranchant","#f2f2e6",1],["Massue à dents","Contondant","#e58fc0",1],["Torche","Feu et explosifs","#ff7f5c"],["Bras alien soudé","Bras alien : très cher, fin du jeu","#5fe0b0"]];
+// Direction de chaque branche au départ du caillou, en degrés (0 = droite, 90 = bas, 180 = gauche, -90 = haut)
+const CAP={"2 cailloux":0,"Lance":30,"Bâton":135,"Torche":-135,"Bras alien soudé":-60};
 // Objets à trouver : simple note d'idée, sans effet sur l'arbre. [objet, où le trouver, 1 = déjà dans le jeu]
 const OBJETS={
 "Propulseur":["Un os","Sur un squelette.",1],

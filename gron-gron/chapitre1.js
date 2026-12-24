@@ -176,6 +176,7 @@ function buildRoom(){const id=C1.cur,rs=C1.rs[id],a=heroAt(C1.entry);
   for(const c of rs.frog)S.coinsOnFloor.push({x:c.x,y:c.y,t:0,z:0,vz:0,perm:1,src:c})}
  if(K(id)==='G3'&&!petOn()&&C1.ch===1&&!rs.petGone)S.items.push({kind:'pet',x:PETSPOT.x,y:PETSPOT.y});
  for(const e of S.en)if(e.ai!=='enter'&&!e.emerge)e.calm=APP(e);// règle absolue : 1 s immobile et inoffensif à l'entrée
+ if(rs.arm)poseArmure();
  if(rs.done)S.open=true}
 // ---------- dégâts ----------
 function c1Targets(){const L=[];for(const e of S.en){if(e.emerge>0||e.ai==='enter')continue;if(e.type==='tortue'){if(e.hs!=='in'){const p=tortHead(e);L.push({x:p.x,y:p.y+6,r:7,cy:6,ref:e})}continue}L.push(e)}return L}
@@ -187,7 +188,11 @@ function c1Die(e){kill(e.id);e.gone=1;S.en.splice(S.en.indexOf(e),1);S.killed++;
  if(e.type==='mblanc'){S.hole={x:e.x,y:e.y};shake=.5;beep(70,1,'sawtooth',.06,30)}
  if(e.type==='trex'){S.mouth={x:e.x+e.face*22,y:e.y-2,t:10};shake=.5;beep(70,1,'sawtooth',.06,30)}
  if(e.type==='tortue'){if(!bought.has('coeurS'))S.items.push({kind:'coeur',x:e.x,y:e.y});else for(let i=0;i<4;i++)S.coinsOnFloor.push({x:e.x+i*6-9,y:e.y,t:0,vz:90,z:0})}}
-function roomCleared(){const rs=C1.rs[C1.cur];if(rs.done)return;rs.done=true;S.open=true;beep(600,.1,'square',.05);setTimeout(()=>beep(900,.15,'square',.05),100);
+function roomCleared(){const rs=C1.rs[C1.cur];if(rs.done)return;rs.done=true;S.open=true;
+ if(petOn()&&petForme()==='p_nano'&&hearts<maxHearts())hearts++;
+ // armure bonus du chapitre : elle apparaît dans la salle tirée au sort
+ if(C1.cur===C1.armSalle&&!C1.armPrise){rs.arm=true;poseArmure()}
+ beep(600,.1,'square',.05);setTimeout(()=>beep(900,.15,'square',.05),100);
  say(K(C1.cur)==='BOSS2'?'Le mammouth blanc est vaincu ! L\'escalier du haut mène à la fin du chapitre.':K(C1.cur)==='M3'?'Le T-rex est vaincu ! L\'escalier du haut mène à la fin du chapitre.':'Salle vidée ! Les passages sont ouverts.',3)}
 // ---------- tortue : tête qui sort ----------
 function tortHead(e){const L=e.r+2+(e.hl||0);return{x:e.x+Math.cos(e.ang)*L,y:e.y-4+Math.sin(e.ang)*L*.8}}
@@ -256,6 +261,7 @@ C1.update=function(dt){for(const p of S.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.
  // objets
  for(const it of S.items){if(Math.hypot(it.x-h.x,it.y-h.y)>12)continue;it.got=1;
   if(it.kind==='coeur'){bought.add('coeurS');hearts=Math.min(maxHearts(),hearts+1);saveGame();beep(600,.1,'square',.05);setTimeout(()=>beep(1200,.3,'square',.05),120);say('Un cœur de plus ! Gron Gron a maintenant '+maxHearts()+' cœur'+(maxHearts()>1?'s':'')+'.',3)}
+  if(it.kind==='armure'){const[n,c]=armureDuChapitre();armure=c;rs.arm=false;C1.armPrise=true;beep(500,.1,'square',.05);setTimeout(()=>beep(900,.25,'square',.05),110);say(n+' ! '+c+' cœur'+(c>1?'s bleus':' bleu')+' en plus, jusqu\'au prochain coup dur.',3)}
   if(it.kind==='pet'){rs.petGone=true;S.anim=2;S.petAnim={x:it.x,y:it.y};beep(700,.2,'triangle',.05,1200);seen('bebe_tigre');say('Un bébé tigre à dents de sabre ! Il veut suivre Gron Gron.',3);
    S.onAnim=()=>{bought.add('compagnon');stats.comp=true;saveGame();S.pet={x:it.x,y:it.y,carry:0,mode:'follow',face:-1,t:null};S.petAnim=null;say('Le compagnon te suit : il rapporte les pièces !',3)}}}
  S.items=S.items.filter(i=>!i.got);
@@ -341,7 +347,7 @@ const ROOM_UP={
    if(Math.abs(h.x-a.x)<r+5&&Math.abs(h.y-L.y)<LANE_H/2+1){hurtHero(L.mam?BP('mammouth','pietine',3):2);if(state==='play'){h.y=FL.y1-2;h.x=192;say('Retour au départ !',1.2)}}}},
  D3(h,dt,rs){if(!rs.paint&&h.y<FL.y0+14&&Math.abs(h.x-118)<34){rs.paint=true;for(let i=0;i<5;i++)S.coinsOnFloor.push({x:100+i*9,y:FL.y0+10,t:0,z:0,vz:110+i*10});beep(900,.3,'triangle',.05,1400);say('Une peinture rupestre ! 5 pièces.',2.5)}}};
 // ---------- compagnon ----------
-function petStep(dt,h){const p=S.pet;if(!p)return;const sp=spd()*BP('bebe_tigre','vitesse',1)*(bought.has('cv')?BP('bebe_tigre','vitesse_achat',1.3):1),go=(x,y)=>{const ux=x-p.x,uy=y-p.y,ud=Math.hypot(ux,uy)||1;if(ud>1){p.x+=ux/ud*Math.min(ud,sp*dt);p.y+=uy/ud*Math.min(ud,sp*dt);p.face=ux<0?-1:1;p.walk=(p.walk||0)+dt}return ud},cap=petCap();
+function petStep(dt,h){const p=S.pet;if(!p||p.cible||p.ko>0)return;const sp=spd()*BP('bebe_tigre','vitesse',1)*(bought.has('cv')?BP('bebe_tigre','vitesse_achat',1.3):1),go=(x,y)=>{const ux=x-p.x,uy=y-p.y,ud=Math.hypot(ux,uy)||1;if(ud>1){p.x+=ux/ud*Math.min(ud,sp*dt);p.y+=uy/ud*Math.min(ud,sp*dt);p.face=ux<0?-1:1;p.walk=(p.walk||0)+dt}return ud},cap=petCap();
  const landed=()=>(S.arrows||[]).filter(a=>!a.fly&&!a.stuck);
  const free=()=>S.coinsOnFloor.filter(c=>!c.got&&c.z<4&&!c.pet);
  if(p.mode==='follow'){const fx=h.x-18*(h.face==='left'?-1:1),d=go(fx,h.y+4);if(d<3)p.walk=0;
@@ -359,7 +365,7 @@ function petStep(dt,h){const p=S.pet;if(!p)return;const sp=spd()*BP('bebe_tigre'
  else if(p.mode==='arrow'){const L=landed();if(!L.length||p.fl>=cap){p.mode=p.fl?'backA':'follow';return}const a=L.reduce((a,b)=>Math.hypot(b.x-p.x,b.y-p.y)<Math.hypot(a.x-p.x,a.y-p.y)?b:a);if(go(a.x,a.y)<8){S.arrows.splice(S.arrows.indexOf(a),1);p.fl=(p.fl||0)+1;beep(900,.05,'square',.03)}}
  else if(p.mode==='backA'){if(go(h.x,h.y)<14){p.fl=0;beep(700,.06,'square',.04);p.mode='follow'}}
  else if(p.mode==='backS'){if(go(h.x,h.y)<14){p.spear=0;S.spearInHand=true;beep(600,.08,'square',.05);p.mode='follow'}}}
-function petDraw(p){shadow(p.x,p.y+2,12,.25);X.save();X.translate(p.x|0,p.y|0);if(p.face<0)X.scale(-1,1);X.drawImage(petSpr()[p.walk&&(p.walk*8|0)%2?1:0],-8,-10);X.restore();
+function petDraw(p){shadow(p.x,p.y+2,12,.25);X.save();X.translate(p.x|0,p.y|0);if(p.face<0)X.scale(-1,1);const pf=petForme(),pv=pf&&COMPAGNONS[pf].vol;X.globalAlpha=p.ko>0?.25:1;X.drawImage(petSpr()[pv?(T*8|0)%2:p.walk&&(p.walk*8|0)%2?1:0],pf?-10:-8,pv?-24+Math.sin(T*5)*2|0:pf?-12:-10);X.globalAlpha=1;X.restore();
  for(let i=0;i<p.carry;i++)X.drawImage(SPR.coin[0],p.x-4+i*5-(p.carry-1)*2.5|0,p.y-18);if(p.spear){X.save();X.translate(p.x|0,p.y-8|0);weapon(-10,12,true);X.restore()}for(let i=0;i<(p.fl||0);i++){X.save();X.translate(p.x|0,p.y-10-i*3|0);arrowShape('arc');X.restore()}}
 // ---------- dessin ----------
 function exitsDraw(){const id=C1.cur,ex=RM(id).ex,o=S.open,rs=C1.rs[id];const f=(c,x,y,w,h)=>{X.fillStyle=P[c]||c;X.fillRect(x,y,w,h)};
@@ -377,7 +383,7 @@ C1.draw=function(){const id=C1.cur,rs=C1.rs[id],h=S.hero;X.drawImage(bgFor(id),0
  for(const c of rs.corpses)if(c.skel)skelDraw(c);else corpseDraw(c);
  if(S.mouth&&S.mouth.t>0&&K(id)==='M3'){}
  if(S.hole){X.fillStyle=P['0'];X.beginPath();X.ellipse(S.hole.x,S.hole.y,16,7,0,0,7);X.fill();X.fillStyle='#2b3440';X.beginPath();X.ellipse(S.hole.x,S.hole.y-1,13,5,0,0,7);X.fill();X.fillStyle=P['0'];X.beginPath();X.ellipse(S.hole.x,S.hole.y+1,10,4,0,0,7);X.fill()}
- for(const it of S.items){if(it.kind==='coeur'){shadow(it.x,it.y+6,14);heartBig(it.x,it.y-Math.abs(Math.sin(T*4))*3)}}
+ for(const it of S.items){if(it.kind==='armure'){shadow(it.x,it.y+8,20);armureDraw(it.x,it.y-3-Math.abs(Math.sin(T*3))*3)}if(it.kind==='coeur'){shadow(it.x,it.y+6,14);heartBig(it.x,it.y-Math.abs(Math.sin(T*4))*3)}}
  for(const c of S.coinsOnFloor){if(c.t>7&&(c.t*(c.t>9?16:8)|0)%2)continue;shadow(c.x,c.y+3,8,.25);X.drawImage(SPR.coin[(T*8+c.x|0)%4],c.x-4|0,c.y-6-c.z|0)}
  const L=[];for(const k of S.rocks)L.push({y:k.y+6,rock:1,d:()=>{shadow(k.x,k.y+8,28,.3);X.drawImage(SPR.rock[k.v],k.x-15|0,k.y-14|0)}});
  for(const dd of S.deco)L.push({y:dd.y,d:()=>{const im=art('tigre')[2];shadow(dd.x,dd.y+2,26,.3);X.drawImage(im,dd.x-15|0,dd.y-16|0);if((T|0)%3===0){txt('z',dd.x+14,dd.y-22-(T%1)*6,'w',8)}}});
@@ -431,7 +437,9 @@ C1.hud=function(){X.fillStyle=P['0'];X.fillRect(0,0,W,11);chHud(C1.cur==='GG3'?'
   txt('Explore la carte : 9 salles et un secret.',W/2,138,'2');txt(C1.ch===1?'Un compagnon se cache quelque part...':'Le compagnon t\'accompagne.',W/2,150,'2');if((T*2|0)%2)txt('Cliquer pour commencer',W/2,176,'3')}
  if(state==='dead'&&T>.6){X.globalAlpha=.9;X.fillStyle=P['0'];X.fillRect(0,110,W,56);X.globalAlpha=1;txt('Gron Gron est tombé !',W/2,122,'w');if(T>.8)txt('Cliquer pour recommencer la salle (pièces perdues)',W/2,144,'3')}};
 C1.restart=function(){buildRoom();enterStage();state='play';T=0};
-function c1Begin(ch){C1.ch=ch;C1.rs={};C1.seed=Math.random()*1e6|0;C1.cur='M1';C1.entry='S';hasSpear=true;state='intro';T=0;enterRoom('M1','S');state='intro'}
+const poseArmure=()=>S.items.push({kind:'armure',x:192,y:150});
+const ARM_SALLES={1:['G1','G2','G3','D3'],2:['D1','D2','G3','D3']};
+function c1Begin(ch){C1.ch=ch;C1.rs={};C1.armPrise=false;C1.armSalle=ARM_SALLES[ch][Math.random()*4|0];C1.seed=Math.random()*1e6|0;C1.cur='M1';C1.entry='S';hasSpear=true;state='intro';T=0;enterRoom('M1','S');state='intro'}
 CHAPTERS[1]={id:1,name:'Chapitre 1',begin(){c1Begin(1)},next:{}};
 // ===================== CHAPITRE 2 : copie du chapitre 1, avec le compagnon (pas de bébé tigre à trouver) =====================
 CHAPTERS[2]={id:2,name:'Chapitre 2',begin(){c1Begin(2)},next:{}};

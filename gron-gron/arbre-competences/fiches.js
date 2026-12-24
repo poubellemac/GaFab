@@ -3,7 +3,7 @@
 // Pour les autres, ce sont des valeurs de départ proposées, calculées ici : elles attendent que l'arme soit codée dans le jeu.
 // Les changements de Gaël vont dans ggb_reglages (navigateur), comme ceux du bestiaire : {arme_xxx:{champ:valeur}}.
 
-// Armes jouables : "Nom dans l'arbre" : [achat dans la sauvegarde du jeu (null = donné), fiche, objet à trouver avant]
+// Armes jouables : "Nom dans l'arbre" : [achat dans la sauvegarde du jeu (null = donné), fiche, objet à trouver avant, donné par l'histoire]
 const JOUABLE={
 "Caillou":[null,"arme_caillou"],"2 cailloux":["c2","arme_caillou"],"3 cailloux":["c3","arme_caillou"],"4 cailloux":["c4","arme_caillou"],
 "Couteaux":["couteaux","arme_couteaux"],"2 couteaux":["k2","arme_couteaux"],"3 couteaux":["k3","arme_couteaux"],"4 couteaux":["k4","arme_couteaux"],
@@ -13,6 +13,7 @@ const JOUABLE={
 "Lance":["lance","arme_lance"],"Propulseur":["propulseur","arme_propulseur","os"],
 "Bâton":[null,"arme_baton"],"Massue":["massue","arme_massue"],"Massue à dents":["dents","arme_massue_dents"],"Hache polie":["hache","arme_hache"],"Gros marteau":["marteau","arme_marteau"],
 "Poignard en os":["poignard_en_os","arme_poignard_en_os"],"Poignard de bronze":["poignard_de_bronze","arme_poignard_de_bronze"],"Épée de bronze":["epee_de_bronze","arme_epee_de_bronze"],"Katana":["katana","arme_katana"],"Épée viking":["epee_viking","arme_epee_viking"],"Épée de chevalier":["epee_de_chevalier","arme_epee_de_chevalier"],"Taser":["taser","arme_taser"],"Cyberattaque":["cyberattaque","arme_cyberattaque"],"Canon à micro-ondes":["canon_a_micro_ondes","arme_canon_a_micro_ondes"],"Arme sonique":["arme_sonique","arme_arme_sonique"],"Lame laser":["lame_laser","arme_lame_laser"],"Os et dents de dinos":["os_et_dents_de_dinos","arme_os_et_dents_de_dinos"],"Masse d’armes":["masse_d_armes","arme_masse_d_armes"],"Fléau d’armes":["fleau_d_armes","arme_fleau_d_armes"],"Fouet":["fouet","arme_fouet"],"Fouet électrique":["fouet_electrique","arme_fouet_electrique"],"Hache de guerre":["hache_de_guerre","arme_hache_de_guerre"],"Tronçonneuse":["tronconneuse","arme_tronconneuse"],"Marteau de guerre":["marteau_de_guerre","arme_marteau_de_guerre"],"Marteau à énergie":["marteau_a_energie","arme_marteau_a_energie"],
+"Arquebuse":["arquebuse","arme_arquebuse"],"Mousquet":["mousquet","arme_mousquet"],"Fusil à culasse":["fusil_a_culasse","arme_fusil_a_culasse"],"Fusil à répétition":["fusil_a_repetition","arme_fusil_a_repetition"],"Fusil d’assaut":["fusil_d_assaut","arme_fusil_d_assaut"],"Fusil à plasma":["fusil_a_plasma","arme_fusil_a_plasma"],"Lance de bronze":["lance_de_bronze","arme_lance_de_bronze"],"Javelot de fer":["javelot_de_fer","arme_javelot_de_fer"],"Arbalète lourde":["arbalete_lourde","arme_arbalete_lourde"],"Arquebuse à croc":["arquebuse_a_croc","arme_arquebuse_a_croc"],"Fusil long rayé":["fusil_long_raye","arme_fusil_long_raye"],"Fusil à lunette":["fusil_a_lunette","arme_fusil_a_lunette"],"Railgun":["railgun","arme_railgun"],"Arbalète de poing":["arbalete_de_poing","arme_arbalete_de_poing"],"Pistolet à silex":["pistolet_a_silex","arme_pistolet_a_silex"],"Revolver":["revolver","arme_revolver"],"Pistolet auto":["pistolet_auto","arme_pistolet_auto"],"Pistolaser":["pistolaser","arme_pistolaser"],"Arbalète à répétition":["arbalete_a_repetition","arme_arbalete_a_repetition"],"Orgue à canons":["orgue_a_canons","arme_orgue_a_canons"],"Gatling":["gatling","arme_gatling"],"Mitrailleuse lourde":["mitrailleuse_lourde","arme_mitrailleuse_lourde"],"Mitraillette":["mitraillette","arme_mitraillette"],"Tromblon":["tromblon","arme_tromblon"],"Fusil de chasse":["fusil_de_chasse","arme_fusil_de_chasse"],"Fusil à pompe":["fusil_a_pompe","arme_fusil_a_pompe"],"Éclateur à énergie":["eclateur_a_energie","arme_eclateur_a_energie"],"Trident":["trident","arme_trident"],"Hallebarde":["hallebarde","arme_hallebarde"],"Sagaie en os":["sagaie_en_os","arme_sagaie_en_os"],"Fusée chinoise":["fusee_chinoise","arme_fusee_chinoise"],"Fusée Congreve":["fusee_congreve","arme_fusee_congreve"],"Roquette":["roquette","arme_roquette"],"Fusée V2":["fusee_v2","arme_fusee_v2"],"Bombe atomique":["bombe_atomique","arme_bombe_atomique"],"Missile":["missile","arme_missile"],"Missile guidé":["missile_guide","arme_missile_guide"],"Missile hypersonique":["missile_hypersonique","arme_missile_hypersonique"],"Frappe orbitale":["frappe_orbitale","arme_frappe_orbitale"],"Grenade à main":["grenade_a_main","arme_grenade_a_main"],"Lance-grenades":["lance_grenades","arme_lance_grenades"],"Grenade à plasma":["grenade_a_plasma","arme_grenade_a_plasma"],"Flèche enflammée":["fleche_enflammee","arme_fleche_enflammee"],"Lance à feu":["lance_a_feu","arme_lance_a_feu"],"Lance-flammes":["lance_flammes","arme_lance_flammes"],"Cocktail Molotov":["cocktail_molotov","arme_cocktail_molotov"],"Jet de plasma":["jet_de_plasma","arme_jet_de_plasma"],"Dynamite":["dynamite","arme_dynamite"],"C4":["explo_c4","arme_explo_c4"],"Bolas":["bolas","arme_bolas"],"Bras alien soudé":["bras_alien_soude","arme_bras_alien_soude",null,true],"Armes de cristal":["armes_de_cristal","arme_armes_de_cristal"],"Armes aliens":["armes_aliens","arme_armes_aliens"],"Bras alien amélioré":["bras_alien_ameliore","arme_bras_alien_ameliore"],
 "Torche":["torche","arme_torche"],"Lampe frontale à huile":["lampe_huile","arme_lampe_huile"],"Lampe frontale électrique":["lampe_elec","arme_lampe_elec"],"Lampe sur l’arme":["lampe_arme","arme_lampe_arme"]};
 // Améliorations d'une même arme : elles partagent sa fiche et coûtent le prix d'amélioration
 const AMELIORE={"2 cailloux":"Caillou","3 cailloux":"Caillou","4 cailloux":"Caillou","2 couteaux":"Couteaux","3 couteaux":"Couteaux","4 couteaux":"Couteaux","Fronde 2":"Fronde","Fronde 3":"Fronde",
@@ -38,6 +39,9 @@ nombre:["Nombre en l’air","Projectiles en l’air en même temps, sans amélio
 nombre_max:["Nombre maximum","Projectiles en l’air en même temps, quand toutes les améliorations sont achetées."],
 poison:["Poison (dégâts par s)","Points de vie perdus chaque seconde après la fléchette."],
 poison_duree:["Durée du poison (s)","Combien de temps le poison agit, en secondes."],
+plombs:["Projectiles par tir","Nombre de balles ou de plombs qui partent en même temps, en éventail."],
+feu:["Brûlure (dégâts par s)","Points de vie perdus chaque seconde par un ennemi en feu."],
+feu_duree:["Durée du feu (s)","Combien de temps l’ennemi (ou le sol) brûle, en secondes."],
 zone:["Rayon d’explosion (GG)","Tous les ennemis dans ce rayon sont touchés. 0 = pas d’explosion."],
 halo:["Rayon de lumière (GG)","Taille du halo autour de Gron Gron quand il fait noir."],
 faisceau:["Portée du faisceau (GG)","Jusqu’où la lampe éclaire, dans la direction où l’on vise."],
@@ -60,7 +64,7 @@ const PROPOSE={
 function faireFiches(L,slug){
  const F={},jeu={};(window.GGB_DATA?GGB_DATA.armes:[]).forEach(a=>jeu[a.id]=a);
  const vu=new Set(),suivre=n=>{if(vu.has(n))return;if(n.p)suivre(n.p);vu.add(n);
-  const j=JOUABLE[n.cle];n.jouable=!!j;n.achat=j?j[0]:"x-"+n.id;n.objet=j&&j[2];n.donne=!!(j&&!j[0]);
+  const j=JOUABLE[n.cle];n.jouable=!!j;n.achat=j?j[0]:"x-"+n.id;n.objet=j&&j[2];n.donne=!!(j&&(!j[0]||j[3]));
   const base=AMELIORE[n.cle];n.plus=!!base;
   n.rang=!n.p?0:base||PRIX_FIXE[n.cle]===0?n.p.rang:n.p.rang+1;
   if(base){n.fiche=n.p.fiche;n.fiche.nn.push(n);return}
@@ -76,6 +80,8 @@ function faireFiches(L,slug){
    f.ks=["prix","degats","portee",...(contact?["angle"]:["vitesse"]),"cadence",...(contact||["Lance","Propulseur","Arc","Arc composite","Arc long, yumi","Arbalète"].includes(n.cle)?[]:["nombre"]),...(pr.poison?["poison","poison_duree"]:[]),...(boum||pr.zone?["zone"]:[]),"etourdi","etourdi_force","etourdi_duree",...(contact?["etourdi_rayon"]:[])]}
   // armes jouables : les vraies valeurs du jeu
   const a=jeu[id];if(a){for(const k in f.v){const x=a[k]??(a.extra&&a.extra[k]);if(x!==undefined)f.v[k]=x}if(a.prix_plus>0)f.ks.splice(1,0,"prix_plus");if(f.v.nombre_max>1&&f.v.nombre_max>f.v.nombre&&!f.contact)f.ks.splice(f.ks.indexOf("nombre")+1,0,"nombre_max")}
+  // armes du module arsenal.js : leurs propres champs
+  if(a&&a.tir){Object.assign(f.v,a.extra);if(!(a.extra&&a.extra.zone))f.v.zone=0;f.ks=["prix","degats","portee","vitesse","cadence",...Object.keys(a.extra||{}).filter(k=>CHAMPS[k]),"etourdi","etourdi_force","etourdi_duree"]}
   if(n.donne)f.ks=f.ks.filter(k=>k!="prix")};
  L.forEach(suivre);return F}
 const prixDe=(n,val)=>n.donne?0:n.ligne.id=="carquois"?val(n.fiche,"prix_"+n.cle.match(/\d/)[0]):val(n.fiche,n.plus?"prix_plus":"prix");

@@ -144,3 +144,9 @@ Toutes les notes « Prochaine version » ci-dessus sont codées. Choix de Claude
 ## v12.8 (codé le 24/12)
 - `moteur.js` : armes de jet dans `RW` (valeurs) et `JN` (nombre en l'air), projectiles dans `S.jets`, `jetStep` (vol, retour, rebonds, touches) et `jetsDraw`. `TRAVERSE` = celles qui traversent, `REBONDS` = 4 pour le disque. Une même arme ne touche un ennemi qu'une fois par passage (`hits`, remis à zéro au retour ou au rebond).
 - Arme de loin portée : `loin` dans `gg_save`, choisie dans l'arbre ; `LOIN` relie l'achat à la fiche. Vide = la meilleure du tronc (`arcId`, puis `lanceurId`).
+
+## v13.0 (codé le 24/12)
+- `arsenal.js` (chargé après `moteur.js`) : `TIRS` (48 armes à tirer, lancer ou poser), `JAVELOTS` (6 lances à ramasser), `ARMURES`, `COMPAGNONS`. `tirer` crée les projectiles (`S.tirs`), `tirsStep` les fait avancer, `boum` = explosion, `brule` = ennemi en feu, `S.feux` = flaques. `S.pret` = recharge des explosifs et du bras, à part.
+- `gg_save` : `lan`, `feu`, `brs` en plus de `loin` et `mel` (arme portée de chaque sorte). `moteur.js` : `armure` (cœurs bleus, pas sauvegardés).
+- Fiches : 54 armes ajoutées dans `bestiaire/donnees.js` et `JOUABLE` ; champs `plombs`, `feu`, `feu_duree`.
+- `chapitre1.js` : `poseArmure` (salle tirée au hasard, `C1.armSalle`), dessin des compagnons. Arbre du compagnon : branche `cforme`.

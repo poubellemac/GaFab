@@ -12,20 +12,22 @@ const TREE_P=[
  {id:'coeur',name:'Cœurs',done:'3 cœurs',nodes:[['coeur1','+1 cœur',1000,'Un cœur de plus (3 au maximum)'],['coeur2','+1 cœur',1000,'Un cœur de plus (3 au maximum)']],x:246,y:182,gx:274,gy:194}];
 const PC=()=>BP('bebe_tigre','prix',100);
 const TREE_C=[
- {id:'cpie',name:'Pièces',done:'3 pièces',nodes:[['cp2','2 pièces',PC,'Ramène 2 pièces à la fois'],['cp3','3 pièces',PC,'Ramène 3 pièces à la fois']],x:122,y:112,gx:94,gy:112},
- {id:'cvite',name:'Vitesse',done:'Rapide',nodes:[['cv','Plus rapide',PC,'Le compagnon court plus vite que Gron Gron']],x:192,y:62,gx:216,gy:42,side:1},
- {id:'clan',name:'Objets',done:'Rapporteur',nodes:[['cl','Ramène les objets',PC,'Va chercher la lance, les flèches et les objets']],x:286,y:112,gx:312,gy:112}];
+ {id:'cpie',name:'Pièces',done:'3 pièces',nodes:[['cp2','2 pièces',PC,'Ramène 2 pièces à la fois'],['cp3','3 pièces',PC,'Ramène 3 pièces à la fois']],x:110,y:136,gx:82,gy:136},
+ {id:'cvite',name:'Vitesse',done:'Rapide',nodes:[['cv','Plus rapide',PC,'Le compagnon court plus vite que Gron Gron']],x:110,y:60,gx:82,gy:60},
+ {id:'clan',name:'Objets',done:'Rapporteur',nodes:[['cl','Ramène les objets',PC,'Va chercher la lance, les flèches et les objets']],x:280,y:136,gx:308,gy:136},
+ // compagnons de combat (arsenal.js) : le dernier acheté remplace celui d'avant ; prix x1,5 à chaque fois
+ {id:'cforme',name:'Compagnon',done:'Nanorobots',nodes:[['p_chien','Chien de guerre',()=>BP('p_chien','prix',150),'Mord les ennemis proches'],['p_faucon','Faucon',()=>BP('p_faucon','prix',225),'Vole et attaque de plus loin'],['p_pigeon','Pigeon voyageur',()=>BP('p_pigeon','prix',340),'Comme le faucon, et ramène 2 fois plus de pièces'],['p_avion','Avion télécommandé',()=>BP('p_avion','prix',505),'Lâche des petites bombes'],['p_drone','Drone armé',()=>BP('p_drone','prix',760),'Tire au laser sur les ennemis'],['p_kamikaze','Drone kamikaze',()=>BP('p_kamikaze','prix',1140),'Explose sur un ennemi, puis revient'],['p_nano','Nanorobots',()=>BP('p_nano','prix',1710),'Attaquent sans arrêt et rendent 1 cœur par salle vidée']],x:280,y:60,gx:308,gy:60}];
 const price=n=>typeof n[2]==='function'?n[2]():n[2];
 const reqOk=n=>!n[4]||bought.has(n[4]);
 const branchDone=b=>b.nodes.every(n=>bought.has(n[0]));
 const GX=192,GY=112,NR=11,START={x:120,y:262,w:144,h:20},PET={x:192,y:154};
 const inBox=(b)=>mouse.x>b.x&&mouse.x<b.x+b.w&&mouse.y>b.y&&mouse.y<b.y+b.h;
-const WBTN=['pierre','lance','massue'].map((w,i)=>({w,x:30+i*112,y:190,w2:100,h:18}));
+const WBTN=['pierre','lance','massue','feu','bras'].map((w,i)=>({w,x:i<3?30+i*112:86+(i-3)*112,y:i<3?189:206,w2:100,h:15}));
 const hasPet=()=>bought.has('compagnon');
 // le compagnon ne vaut que jusqu'au chapitre « dernier_chapitre » (bestiaire) ; ensuite il se récupère en refaisant sa mission
 const petOn=()=>hasPet()&&(!CH||!CH.id||CH.id<=BP('bebe_tigre','dernier_chapitre',3));
 // bébé tigre à dents de sabre (compagnon du chapitre 1)
-function petSpr(){if(SPR.pet)return SPR.pet;return SPR.pet=[0,1].map(f=>{const g=grid(16,12),R=['s','f','Y'];
+function petSpr(){if(petForme())return petFormeSpr(petForme());if(SPR.pet)return SPR.pet;return SPR.pet=[0,1].map(f=>{const g=grid(16,12),R=['s','f','Y'];
  ell(g,7,7,5,3,R);ell(g,12,5,3.2,3,R);dot(g,13,2,'s');dot(g,11,2,'s');dot(g,12,4,'o');dot(g,14,4,'o');dot(g,13,8,'w');dot(g,15,6,'o');
  for(const x of[5,7,9])dot(g,x,5,'o');for(let x=0;x<3;x++)dot(g,x,5-x*.6,'f');
  for(const[x,y]of f?[[4,10],[6,10],[9,10],[11,10]]:[[5,10],[5,11],[10,10],[10,11]])dot(g,x,y,'s');return spr(outline(g))})}
@@ -109,15 +111,15 @@ SCREENS.tree={
  draw(){topBar('ARBRE DES COMPÉTENCES','ARMES');button(ARMB,'ARBRE DES ARMES >');drawGG(true);drawPetNode();
   X.fillStyle='#0c160a';X.fillRect(20,174,344,64);X.strokeStyle=P.n;X.strokeRect(20.5,174.5,343,63);txt('ARMES PORTÉES (clic gauche / droit)',W/2,178,'2',8);
   for(const b of WBTN){const own=owns(b.w),sel=[0,1].filter(i=>slotW(i)===b.w),hs=own&&inBox({x:b.x,y:b.y,w:b.w2,h:b.h});
-   X.fillStyle=!own?P.u:sel.length?P['3']:(hs?P.w:P['2']);X.fillRect(b.x,b.y,b.w2,b.h);txt(own?WNAME[b.w]():WNAME[b.w]()+' ?',b.x+b.w2/2,b.y+5,'0',8);
-   if(sel.length)txt(sel.map(i=>i?'D':'G').join('+'),b.x+b.w2-3,b.y+5,'0',8,'right')}
-  txt('Gauche : '+WNAME[slotW(0)]()+'   Droite : '+WNAME[slotW(1)](),W/2,216,'w',8);
+   X.fillStyle=!own?P.u:sel.length?P['3']:(hs?P.w:P['2']);X.fillRect(b.x,b.y,b.w2,b.h);txt(own?WNAME[b.w]():WNAME[b.w]()+' ?',b.x+b.w2/2-(sel.length?6:0),b.y+4,'0',8);
+   if(sel.length)txt(sel.map(i=>i?'D':'G').join('+'),b.x+b.w2-3,b.y+4,'0',8,'right')}
+  txt('Gauche : '+WNAME[slotW(0)]()+'   Droite : '+WNAME[slotW(1)](),W/2,226,'w',8);
   txt(Math.hypot(mouse.x-GX,mouse.y-GY)<17?'Clic : arbre de Gron Gron':'Clic sur Gron Gron : ses évolutions',W/2,246,Math.hypot(mouse.x-GX,mouse.y-GY)<17?'2':'w',8);
   button(START,'< RETOUR')},
  click(){if(inBox(START)){state='prog';T=0;return}
   if(Math.hypot(mouse.x-GX,mouse.y-GY)<17){state='treeP';T=0;beep(500,.08,'square',.04,800);return}
   if(hasPet()&&Math.hypot(mouse.x-PET.x,mouse.y-PET.y)<13){state='treeC';T=0;beep(500,.08,'square',.04,800);return}
-  for(const b of WBTN)if(inBox({x:b.x,y:b.y,w:b.w2,h:b.h})){if(!owns(b.w)){say('Achète d\'abord '+(b.w==='lance'?'la lance':'la massue')+' dans l\'arbre des armes.',2);beep(150,.15,'square',.04);return}
+  for(const b of WBTN)if(inBox({x:b.x,y:b.y,w:b.w2,h:b.h})){if(!owns(b.w)){say(b.w==='bras'?'Gron Gron aura son bras alien à la fin du prologue.':'Achète d\'abord '+(b.w==='lance'?'la lance':b.w==='feu'?'une arme de feu ou un explosif':'la massue')+' dans l\'arbre des armes.',2);beep(150,.15,'square',.04);return}
    const i=mouse.b===2?1:0,o=1-i;if(slotW(o)===b.w)equip[o]=slotW(i);equip[i]=b.w;saveGame();beep(800,.06,'square',.04);return}
   if(inBox(ARMB)){beep(500,.08,'square',.04,800);ouvrirArbre()}}};
 SCREENS.treeP={
@@ -126,6 +128,6 @@ SCREENS.treeP={
   if(hasPet()&&Math.hypot(mouse.x-PET.x,mouse.y-PET.y)<13){state='treeC';T=0;beep(500,.08,'square',.04,800);return}clickBranches(TREE_P)}};
 SCREENS.treeC={
  draw(){tip=null;topBar('ARBRE DES COMPÉTENCES','COMPAGNON');drawBranches(TREE_C);X.fillStyle=P.f;X.beginPath();X.arc(GX,GY,17,0,7);X.fill();X.fillStyle=P['0'];X.beginPath();X.arc(GX,GY,15,0,7);X.fill();X.save();X.translate(GX,GY);X.scale(1.5,1.5);X.drawImage(petSpr()[(T*3|0)%2],-8,-6);X.restore();
-  txt('Bébé tigre à dents de sabre',W/2,166,'w',8);txt('Il suit Gron Gron, ne peut pas mourir,',W/2,184,'2',8);txt('et rapporte les pièces : '+petCap()+' à la fois.',W/2,196,'2',8);button(START,'< SORTIE');drawTip()},
+  txt(petNom(),W/2,182,'w',8);txt('Il suit Gron Gron, ne peut pas mourir,',W/2,198,'2',8);txt('et rapporte les pièces : '+petCap()+' à la fois.',W/2,210,'2',8);button(START,'< SORTIE');drawTip()},
  click(){if(inBox(START)){state='treeP';T=0;beep(400,.08,'square',.04,300);return}clickBranches(TREE_C)}};
-const petCap=()=>Math.min(BP('bebe_tigre','pieces_max',3),BP('bebe_tigre','pieces',1)+(bought.has('cp2')?1:0)+(bought.has('cp3')?1:0));
+const petCap=()=>Math.min(BP('bebe_tigre','pieces_max',3),BP('bebe_tigre','pieces',1)+(bought.has('cp2')?1:0)+(bought.has('cp3')?1:0))*(['p_pigeon','p_avion','p_drone','p_kamikaze','p_nano'].some(k=>bought.has(k))?2:1);

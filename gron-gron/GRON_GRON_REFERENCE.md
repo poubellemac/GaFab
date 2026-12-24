@@ -1,6 +1,6 @@
 # Gron Gron : cahier des charges complet (document de référence)
 
-Version du document : 11 (24/12/2026), état du jeu : **v13.3**.
+Version du document : 12 (24/12/2026), état du jeu : **v13.3**.
 Ce fichier est **la référence unique** pour refaire le jeu, par exemple sous Godot. Il se met à jour au fil de l'eau : on ne le duplique pas. Une ancienne version se renomme en `old_…`.
 Copies : Google Doc « Gron Gron — cahier des charges complet (référence) » (Drive, dossier gafab) et dépôt GitHub `poubellemac/GaFab`, fichier `gron-gron/GRON_GRON_REFERENCE.md`.
 Le détail technique de la version HTML est dans `gron-gron/cahier/*.md`. Les valeurs chiffrées des ennemis et des armes sont dans `gron-gron/bestiaire/donnees.js`, réglables dans la page développeur du bestiaire.
@@ -28,7 +28,7 @@ Légende : **[FAIT]** = codé. **[À FAIRE]** = décidé par Gaël, prévu pour 
 2. **Vitesse** [FAIT] : aucun ennemi ne se déplace plus vite que Gron Gron. Les attaques (charge, piqué) gardent leur vitesse.
 3. **Ralenti à l'impact (« stun dégâts »)** [FAIT] : un ennemi touché est ralenti de 50 % pendant 0,3 s (réglable par ennemi). Jamais sur les boss.
 4. **Pièces à la mort** [FAIT] : les pièces gagnées dans un stage ne comptent qu'à la fin du stage. Si Gron Gron meurt, il repart avec les pièces et les cœurs qu'il avait en entrant dans le stage.
-5. **Cœurs** [FAIT] : 1 cœur au départ, 3 maximum. Touché avec des cœurs restants : clignote, invincible 1,2 s. À 0 : mort, le stage recommence. Tous les cœurs sont rendus à la fin de chaque chapitre.
+5. **Cœurs** [FAIT] : 1 cœur au départ, 3 maximum, plus celui du char au chapitre 4 (donc 4). Les cœurs bleus des armures s'ajoutent, pour un chapitre. Touché avec des cœurs restants : clignote, invincible 1,2 s. À 0 : mort, le stage recommence. Tous les cœurs sont rendus à la fin de chaque chapitre.
 6. **Dégâts reçus** [FAIT] : prologue, tout ennemi = 1 cœur. À partir du chapitre 1 : ennemi plus petit que GG = 1 cœur, plus grand = 2 cœurs (sauf valeurs spéciales du bestiaire, ex. T-rex 5).
 7. **Pièces par chapitre** [FAIT] : valeur du bestiaire × multiplicateur du chapitre (prologue ×1, chapitre 1 ×2, chapitre 2 ×3, chapitre 3 ×4, chapitre 4 ×5). Les PV, eux, ne changent pas d'un chapitre à l'autre : une seule valeur par ennemi (décision du 21/12).
 8. **Pièces au sol** [FAIT] : vivent 10 s, clignotent à partir de 7 s. Une pierre qui touche après un rebond sur un mur donne 1 pièce bonus.
@@ -44,7 +44,7 @@ Légende : **[FAIT]** = codé. **[À FAIRE]** = décidé par Gaël, prévu pour 
 Titre (touches affichées) → histoire animée → prologue → résumé du chapitre → **Suivant** (un clic n'importe où) → écran de progression → Démarrer / Upgrades (arbre) / Rejouer.
 - **Résumé de fin de chapitre** [FAIT] : pièces ramassées, monstres tués, morts, passage secret trouvé ou non.
 - **Écran de progression** [FAIT] (modèle : *We March as One*) : à gauche la liste des chapitres ; à droite le détail (meilleur temps, record de pièces, secret, compagnon) et les objectifs. Objectif réussi = couronne ; pas encore réussi = grisé.
-- **Objectifs, identiques pour tous les chapitres** : temps (prologue 5 min, chapitres 12 min), pièces (prologue 25, chapitres 60), stage secret trouvé, anachronie (finir avec une arme d'une autre époque), compagnon trouvé (s'il y en a un).
+- **Objectifs, identiques pour tous les chapitres** : temps (prologue 5 min, chapitres 12 min), pièces (prologue 25, chapitres 1 et 2 : 60, chapitre 3 : 100, chapitre 4 : 160), stage secret trouvé, anachronie (finir avec une arme d'une autre époque), compagnon trouvé (s'il y en a un).
 - **Meilleurs scores** gardés par chapitre. En HTML : navigateur (localStorage). **Godot : vrai fichier de sauvegarde, puis sauvegarde en ligne (Supabase).**
 - **Minuteur de stage** [FAIT, option désactivée par défaut] : après 3 min 30 dans un stage, compte à rebours de 2 min, puis Gron Gron meurt de faim.
 
@@ -101,7 +101,7 @@ Salle secrète : **ventre du T-rex** (on entre par sa gueule ouverte, dans les 1
 - **Compagnon trouvé** : message en fin de chapitre, « va voir l'arbre de Gron Gron ».
 
 ## 7. Chapitre 2 (hiver) [FAIT v12.3]
-Même forme que le chapitre 1 (carte 3 × 3), dans la neige : loups, ours, rhinocéros, combat à trois au milieu, boss mammouth blanc et grotte secrète. Pièces ×3. Pas de compagnon à trouver. Les chapitres 1 et 2 se rejouent avec le compagnon. Détail dans l'annexe « chapitre 2 : hiver ».
+Même forme que le chapitre 1 (carte 3 × 3), dans la neige : loups, ours, rhinocéros, combat à trois au milieu, boss mammouth blanc et grotte secrète. Pièces ×3. Pas de compagnon à trouver. Les chapitres 1 à 3 se rejouent avec le bébé tigre. Détail dans l'annexe « chapitre 2 : hiver ».
 
 ## 7 bis. Chapitre 3 (néolithique) [FAIT v13.2]
 Carte en H de 7 salles, départ en bas à droite, boss en haut à gauche, passage secret entre D3 et G1. Chiens errants, sangliers, aurochs, tribu pillarde, vipères, loups et ours. Boss : guerrier, lanceur et sorcier empilés. Pièces ×4. Détail dans l'annexe « chapitre 3 ».
@@ -115,7 +115,7 @@ Carte en P de 7 salles, une par animal de l'époque : loups, scorpions, cobras, 
 - Réglages dans l'onglet Compagnon du bestiaire : vitesse (1), vitesse après achat (1,3), pièces rapportées (1 au départ, 3 max), prix des achats (100), dernier chapitre valide (3). [FAIT]
 - Quand GG tue un ennemi, il va chercher la pièce et la ramène ; dès qu'il l'a prise, elle ne disparaît plus.
 - Son arbre (rond à côté de GG dans l'arbre du personnage, visible une fois trouvé) : ramène 2 pièces (100), 3 pièces (100), plus rapide (100), **ramène les objets** (100 : lance plantée, cœur du secret, objets au sol).
-- [FAIT v13.3 : tigre jusqu'au chapitre 3, lion ensuite ; idée d'origine du 21/12] Durée de vie : le compagnon ne vaut que pour quelques chapitres. Arrivé au chapitre 3 ou 4, il disparaît et on peut en trouver un nouveau. On récupère l'ancien en refaisant sa mission (ex. G3 du chapitre 1). À tester : faut-il le garder ou non ? Nom à lui donner. Évolue avec les époques (tigre/loup → chien → drone).
+- [FAIT v13.3 : tigre jusqu'au chapitre 3, lion ensuite ; idée d'origine du 21/12] Durée de vie : un compagnon ne vaut que pour quelques chapitres, puis on en trouve un nouveau. À tester : faut-il garder cette règle ? Nom à lui donner. Évolue avec les époques (tigre/loup → chien → drone).
 
 - **Compagnons de combat** [FAIT v13.0] : une branche de plus dans son arbre. Le compagnon change de forme et attaque, sans perdre ses autres talents : chien de guerre (150), faucon (225), pigeon voyageur (340, porte 2 fois plus), avion télécommandé (505, petites bombes), drone armé (760, tire), drone kamikaze (1 140, explose puis revient), nanorobots (1 710, tirent et rendent 1 cœur par salle vidée). Prix et dégâts proposés par Claude.
 
@@ -150,7 +150,7 @@ Règles d'affichage :
 Une armure par chapitre, au sol dans une salle tirée au hasard, une fois la salle vidée : cotte de mailles (1), armure de plaques (2), gilet pare-balles (1), exosquelette (2). Elle ajoute des **cœurs bleus temporaires**, qui partent en premier. Ils sont perdus à la mort et en fin de chapitre.
 
 ### Monnaie [FAIT v12.4]
-10 bronze = 1 argent, 10 argent = 1 or (100 bronze). Tout est compté en bronze, le change est automatique. Dans les chapitres 1 et 2, les ennemis lâchent du bronze. [FAIT v13.1] Il existe aussi des pièces d'argent (10) et d'or (100) à ramasser : un ennemi avancé lâche le moins de pièces possible (13 = 1 argent + 3 bronze). Pièces par niveau d'ennemi armé : 1, 2, 5, 10, 20, 50, 100, 200 ; machine × 3, boss × 5 (proposition de Claude). Le compagnon les rapporte à leur vraie valeur.
+10 bronze = 1 argent, 10 argent = 1 or (100 bronze). Tout est compté en bronze, le change est automatique. Dans les chapitres 1 et 2, les ennemis lâchent du bronze ; à partir du chapitre 3, de l'argent et du bronze. [FAIT v13.1] Il existe aussi des pièces d'argent (10) et d'or (100) à ramasser : un ennemi avancé lâche le moins de pièces possible (13 = 1 argent + 3 bronze). Pièces par niveau d'ennemi armé : 1, 2, 5, 10, 20, 50, 100, 200 ; machine × 3, boss × 5 (proposition de Claude). Le compagnon les rapporte à leur vraie valeur.
 
 ### Arbre du personnage
 | Branche | Achats |
@@ -286,12 +286,30 @@ Taille et vitesse en GG ; dégâts en cœurs ; attaque = secondes entre 2 attaqu
 | Chauve-souris | Ch.1 D3 | 0,3 | 1 | 1 | 0,5 | 1 | 1 | 50 / 0,3 |
 | T-rex (boss) | Ch.1 M3 | 2 | 30 | 5 | 1,2 | 2 | 10 | 0 |
 | Tortue géante (boss) | Ch.1 secret | 2 | 10 | 3 | 0,5 | 3 | 5 | 0 |
+| Loup | Ch.2 D2 | 0,6 | 3 | 1 | 0,5 | 1 | 1 | 50 / 0,3 |
+| Rhinocéros laineux | Ch.2 D3 seul ; M2 avec l'ours et le mammouth | 1,5 | 15 | 3 | 1 | 0,8 | 3 | 50 / 0,3 |
+| Mammouth blanc (boss) | Ch.2 M3 | 3 | 40 | 5 | 0,75 | 1,2 | 10 | 0 |
+| Chien errant | Ch.3 D1 : départ (vagues 3-4-5) | 0,5 | 3 | 1 | 0,7 | 1,4 | 1 | 50 / 0,3 |
+| Sanglier | Ch.3 D2 : champs de blé (×3) | 0,8 | 8 | 1 | 0,8 | 2 | 1 | 50 / 0,3 |
+| Aurochs | Ch.3 D3 | 2 | 25 | 3 | 0,8 | 2 | 3 | 50 / 0,3 |
+| Pillard | Ch.3 M2 : village (vagues 2-3-4) | 1 | 6 | 1 | 0,6 | 1,6 | 1 | 50 / 0,3 |
+| Vipère | Ch.3 G1 : hautes herbes (vagues 3-4-5) | 0,4 | 2 | 1 | 0,35 | 1,6 | 1 | 50 / 0,3 |
+| Les trois guerriers (boss) | Ch.3 G3 | 1 | 15 | 1 | 0,6 | 2 | 10 | 0 |
+| Scorpion | Ch.4 G2 : désert (vagues 3-4-5) | 0,6 | 4 | 1 | 0,6 | 1,6 | 1 | 50 / 0,3 |
+| Cobra | Ch.4 G3 : temple (vagues 2-3-4) | 0,7 | 5 | 1 | 0,4 | 2 | 1 | 50 / 0,3 |
+| Crocodile du Nil | Ch.4 M3 : le Nil (vagues 2-3-3) | 1,4 | 10 | 2 | 0,9 | 3 | 1 | 50 / 0,3 |
+| Hippopotame | Ch.4 D3 : estuaire (×2) | 2 | 24 | 3 | 0,7 | 2,5 | 3 | 50 / 0,3 |
+| Lionne | Ch.4 D2 : plage (×2) | 1,1 | 8 | 1 | 0,8 | 1,6 | 1 | 50 / 0,3 |
+| Lion | Ch.4 D2 : plage (×1) | 1,5 | 18 | 2 | 0,7 | 2 | 3 | 50 / 0,3 |
+| Peuple de la mer | Ch.4 D2 : débarquent après les lions (vagues 3-4) | 1 | 9 | 1 | 0,6 | 1,6 | 1 | 50 / 0,3 |
+| Cheval du char (boss) | Ch.4 M2 | 2,5 | 30 | 3 | 0,9 | 3 | 6 | 0 |
+| Archer du char (boss) | Ch.4 M2 | 1 | 15 | 1 | 0,7 | 0,6 | 4 | 0 |
 
 Pièces réelles = pièces de base × multiplicateur du chapitre. Champ « apparition » = 1 s pour tous. [FAIT]
 
 ### Ennemis armés [FAIT v13.1]
 Règle de Gaël : une arme sortie de l'arbre n'est pas supprimée, elle sert à un ennemi. Les 108 armes sorties ont chacune leur ennemi (moyens de transport et machines compris). Les 5 fortifications et engins de siège « décor » n'en font pas partie.
-- **Où** : dans l'arène (bouton « Arène des ennemis », rangée Paramétrage), car leurs chapitres n'existent pas encore. On choisit un ennemi ou « Tout le niveau ». Armes prêtées du bon niveau, ou les siennes. 3 cœurs bleus. Rien n'y est gagné ni perdu.
+- **Où** : dans l'arène (bouton « Arène des ennemis », rangée Paramétrage), car ils ne sont encore placés dans aucun chapitre. On choisit un ennemi ou « Tout le niveau ». Armes prêtées du bon niveau, ou les siennes. 3 cœurs bleus. Rien n'y est gagné ni perdu.
 - **8 niveaux** : Pierre, Bronze, Fer et Antiquité, Moyen Âge, Temps modernes, Révolutions, Guerres, Futur. PV : 8, 16, 26, 36, 60, 85, 110, 180 (machine × 2, boss × 4). Dégâts : 1 à 3.
 - **7 façons d'attaquer** : contact (arc rouge, puis coup), charge (trait rouge, puis fonce ; sonné 1,5 s sur un rocher), tir (trait rouge), en cloche (cercle rouge au sol), attraper (Gron Gron est bloqué 1,2 s, la roulade libère), piège au sol (actif après 1 s), bouclier (arrête les coups de face, sauf explosions ; baissé pendant l'attaque).
 - **Machines** : fixes (catapulte, canon), au bord de l'eau en haut (bateaux), volantes (avion, zeppelin : hors de portée des armes de contact), roulantes (char, cavalerie, éléphant).
@@ -299,12 +317,23 @@ Règle de Gaël : une arme sortie de l'arbre n'est pas supprimée, elle sert à 
 - Valeurs réglables dans la page développeur du bestiaire. Toutes sont des propositions de Claude, à confirmer.
 - **Code** : bestiaire/armes-ennemis.js (liste et valeurs), ennemis.js (comportements, dessins, arène). Dans une salle : mk('e_glaive', x, y).
 
+Liste des 108 armes, par niveau :
+
+- **1. Pierre** (12) : Biface ; Couteau de silex ; Poignard de silex ; Poignée de cailloux ; Bâton de jet ; Rocher roulé ; Hameçon en os ; Harpon barbelé ; Liane à nœud ; Piège à fosse ; Bouclier en peau ; Pirogue de guerre.
+- **2. Bronze** (7) : Poignard de cuivre ; Hache de cuivre ; Hache de bronze ; Khépesh ; Lasso ; Char de guerre ; Macuahuitl.
+- **3. Fer et Antiquité** (22) : Filet ; Xiphos ; Dory grecque ; Sarisse ; Bouclier cerclé ; Épée longue en fer ; Glaive ; Pilum ; Bouclier, casque ; Formation en tortue ; Ceste ; Chausse-trape ; Miroir ardent ; Fronde à grenaille ; Chakram ; Trirème ; Catapulte ; Onagre ; Baliste, scorpion ; Baliste à répétition ; Éléphant de guerre (boss) ; Pierre en cloche.
+- **4. Moyen Âge** (24) : Francisque ; Épée franque ; Lance franque, viking ; Hache danoise ; Feu grégeois ; Pot à feu ; Pluie de flèches ; Lance de chevalier ; Cavalerie ; Pavois ; Épée bâtarde ; Grappin ; Faux de guerre ; Sabre courbe, dao ; Épée dadao ; Nunchaku ; Katar ; Griffes de tigre ; Kusarigama ; Naginata ; Trébuchet ; Hwacha ; Bombarde ; Grenade à mèche.
+- **5. Temps modernes** (10) : Espadon ; Rapière ; Sabre d’abordage ; Arbalète géante ; Char de Léonard ; Canon à rouages ; Galion (boss) ; Canon de bronze ; Mine à poudre ; Fusil à air comprimé.
+- **6. Révolutions** (10) : Pique révolutionnaire ; Baïonnette ; Sabre de cavalerie ; Lance de uhlan ; Canon de campagne ; Canon Parrott ; Ballon ; Cuirassé (boss) ; Mine marine ; Fusil à vapeur.
+- **7. Guerres** (14) : Coup-de-poing américain ; Fil barbelé ; Gaz ; Mortier ; Torpille ; Zeppelin (boss) ; Char d’assaut ; Canon antiaérien ; Avion de combat ; Napalm ; Pistolet à silencieux ; Fusil hypodermique ; Hélicoptère ; Sous-marin nucléaire (boss).
+- **8. Futur** (9) : Bouclier antiémeute ; Grenade aveuglante ; Mine moderne ; Gants électriques ; Laser anti-drone ; Avion furtif ; Mine à gravité ; Lance à énergie ; Canon à plasma.
+
 ## 12. Bestiaire (pages séparées)
 - **Page développeur** : tous les réglages des ennemis (onglet Ennemis) et des armes (onglet Armes), modifiables sans mise à jour du jeu ; bouton Exporter pour les rendre définitifs.
 - **Page joueur** : liste des ennemis avec icône, nom et nombre de fois tués ; ceux jamais croisés sont grisés et cachés.
 
 ## 13. Boutons sous le jeu (version HTML)
-- **Jeu** : intro, stages du prologue, nid, vaisseau, chapitre 1, chapitre 2, progression, arbre, nouvelle partie.
+- **Jeu** : intro, stages du prologue, nid, vaisseau, chapitres 1 à 4, progression, arbre, nouvelle partie.
 - **Arbre des compétences** (rangée Jeu) : ouvre le grand arbre.
 - **Paramétrage** : arène des ennemis, bestiaire joueur, bestiaire développeur, frise des âges.
 - **Réglages** : son, viseur (4 modèles), roulade (test), minuteur.
@@ -317,6 +346,19 @@ Règle de Gaël : une arme sortie de l'arbre n'est pas supprimée, elle sert à 
 - Chapitres possibles : voir la frise des âges et la boîte à chapitres (Égypte, Grèce, Vikings, Charlemagne, Napoléon, Far West, futur…).
 - Clins d'œil aux grands jeux 2D (situation, gag), sans copier personnages ni graphismes.
 - Structure des chapitres : chaque chapitre a une forme (carré 3×3, « 8 », « 9 »…), chaque case est un stage.
+
+## 14 bis. Choix de Claude, à confirmer par Gaël
+Tout est codé et réglable. Ces points n'ont pas encore été validés :
+1. Dégâts, portée et cadence des armes (section 10).
+2. Carquois : prix 20, 25, 30 et 35 ; vide, Gron Gron tire avec son arme d'avant ; changer de salle le remplit.
+3. Gros marteau à 12 dégâts (règle 14), fouet moins fort car il touche de loin.
+4. Prix des 3 améliorations du bras alien : 100, 150 et 225 or.
+5. Ennemis armés : PV, dégâts et pièces.
+6. Compagnons de combat : prix (150 à 1 710) et dégâts.
+7. Armures bonus : une par chapitre, dans une salle tirée au hasard.
+8. Chapitre 4 : le cœur du char dépasse le maximum de 3, la grotte s'ouvre à marée basse, PV et dégâts des animaux, objectif de 160 pièces. Le boss est peut-être trop court.
+
+Déjà validés le 24/12 : règle des prix (5, puis 40, puis ×1,5), monnaie, bombe atomique 100 or, frappe orbitale 150 or, bras alien de base faible, pièces du chapitre 3 (4, 12 et 40), 1 s de répit du boss du chapitre 3, plans des chapitres 3 et 4.
 
 ## 15. Historique des versions
 v1–v3 prototype (15/12) · v4–v9 prologue refait, falaise, nid, vaisseau (16–18/12) · v10 jeu découpé en modules (19/12) · v10.1 arbres séparés, chapitre 1 en 3 stages · v11 prologue à 2 chemins (marais, carrière) · v11.1 escaliers, volcan, frise v8 · v12 cœurs, progression, chapitre 1 en carte 3×3, chapitre 2, compagnon, bestiaire (21/12) · v12.1 bestiaire branché, nouvelles armes, ralenti, Frogger varié, ventre du T-rex, boutons groupés (21/12 soir) · **v12.2** règle d'apparition, arbre des compétences refait (titres, point grisé, infobulle avec dégâts, fronde 1-2-3), un seul os, G3 et grotte plus lisibles, rochers aléatoires, onglet Compagnon branché (21/12 nuit).

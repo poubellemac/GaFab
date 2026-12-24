@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arbre des armes</title>
+<meta name="claude:search" content="Arbre de développement des armes d’un jeu pixel art, de l’âge de pierre au futur. Un tronc relie des lignes d’armes : caillou, lance, massue, couteau, canon, feu, pièges, boucliers, véhicules. On fait défiler chaque ligne, on clique une arme pour voir son époque, son prix dans le jeu et les chapitres où elle apparaît, et on peut faire ressortir les armes déjà jouables. Fond vert sombre, icônes en pixels. Autres noms : arbre de compétences, arbre technologique.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f2a12;--pan:#183d1c;--ink:#e6f2d4;--mut:#a9c39a;--acc:#c6e84a;--line:#4f8a4f;--g:16px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Silkscreen,monospace;font-weight:700;line-height:1.05;margin:0;color:var(--acc)}
+h1{font-size:clamp(28px,5vw,46px)}h1 small{font:600 13px Rubik,sans-serif;color:var(--mut);white-space:nowrap}
+h2{font-size:20px;padding:30px var(--g) 4px}
+h3{font-size:16px;font-weight:600;margin:0}
+header{padding:24px var(--g) 12px}header p{margin:8px 0 0;color:var(--mut);max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+.bar button,.bar a{display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;font-weight:600;border:2px solid var(--line);background:var(--pan);color:var(--ink);text-decoration:none}
+.bar button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#10200f}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#gg{display:flex;align-items:center;gap:12px;padding:14px var(--g) 0}
+#gg svg{width:52px;height:52px;background:var(--acc);padding:6px;flex:none}
+/* tronc vertical à gauche, une branche horizontale par ligne */
+#arbre{position:relative;padding-bottom:16px}
+#arbre::before{content:"";position:absolute;left:calc(var(--g) + 24px);top:0;bottom:var(--fin,76px);width:4px;background:var(--line)}
+#arbre h2{position:relative;padding-left:calc(var(--g) + 46px)}
+.lig{position:relative;padding-top:14px}
+.tit{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;padding:0 var(--g) 6px calc(var(--g) + 46px)}
+.tit span{color:var(--mut);font-size:14px}
+.tit button{min-height:32px;padding:0;border:0;background:none;color:var(--acc);font-size:14px;text-decoration:underline}
+.lig::before{content:"";position:absolute;left:calc(var(--g) + 24px);bottom:var(--b,76px);width:24px;height:4px;background:var(--line)}
+.lig.der::before{background:repeating-linear-gradient(90deg,var(--acc) 0 6px,#0000 6px 10px)}
+ol{list-style:none;display:flex;margin:0 0 0 calc(var(--g) + 46px);padding:4px var(--g) 8px 0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--line) var(--bg)}
+li{flex:none;width:100px;position:relative;height:124px}
+li:not(:last-child)::after{content:"";position:absolute;left:50px;top:24px;width:100px;height:4px;background:var(--line)}
+li:first-child::before{content:"";position:absolute;left:0;top:24px;width:50px;height:4px;background:var(--line)}
+.arme{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;width:100%;height:100%;padding:0 4px;border:0;background:none;text-align:center;font-size:13px;line-height:1.2}
+.arme svg{flex:none;width:48px;height:48px;margin:2px auto 5px;padding:6px;background:var(--c);border:3px solid var(--c)}
+.arme.jeu svg{border-color:#fff}
+.arme.neuf svg{background:var(--bg);fill:var(--c);border-style:dashed}
+.arme[aria-pressed=true] svg{outline:3px solid var(--acc);outline-offset:2px}
+.arme i{display:block;font-style:normal;color:var(--mut)}
+body[data-f=jeu] .arme:not(.jeu),body[data-f=neuf] .arme:not(.neuf){opacity:.22}
+#cle{display:flex;flex-wrap:wrap;gap:6px 14px;padding:14px var(--g) 0;font-size:13px;color:var(--mut)}
+#cle span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;background:var(--c);vertical-align:-1px}
+#cle .b::before{background:none;border:2px solid #fff}#cle .p::before{background:none;border:2px dashed var(--acc)}
+#info{position:sticky;bottom:0;z-index:5;background:var(--pan);border-top:3px solid var(--acc);padding:10px var(--g) calc(10px + env(safe-area-inset-bottom,0px));min-height:92px;font-size:14px}
+#info b{font-size:17px}#info p{margin:2px 0 0;color:var(--mut)}#info em{font-style:normal;color:var(--acc)}
+footer{padding:20px var(--g) 28px;color:var(--mut);font-size:14px;max-width:80ch}
+@media(min-width:900px){:root{--g:32px}}
+</style></head><body data-f="">
+<header>
+<h1>Arbre des armes <small>v1 · 24/12/2026</small></h1>
+<p>Une ligne par type d’arme, de l’âge de pierre au futur. Chaque arme remplace celle de gauche. Glisse une ligne vers la gauche pour voir la suite, clique une arme pour son détail.</p>
+<div class="bar"><button id="f-tout" data-v="" aria-pressed="true">Toutes</button><button id="f-jeu" data-v="jeu" aria-pressed="false">Déjà dans le jeu</button><button id="f-neuf" data-v="neuf" aria-pressed="false">Inventées</button><a href="https://poubellemac.github.io/GaFab/gron-gron/frise-des-ages/">Ouvrir la frise des âges</a></div>
+</header>
+<div id="cle"></div>
+<div id="gg"></div>
+<main id="arbre"></main>
+<div id="info" aria-live="polite"></div>
+<footer>Pointillés : arme inventée pour compléter une ligne, absente de la frise. Cadre blanc : arme déjà dans le jeu. Laissé de côté : l’armée de terre cuite (un décor). Les prix sont ceux de la version 12.3 du jeu.</footer>
+<script src="armes.js"></script>
+<script>
+{
+const EP={paleo:["Paléolithique","#a09d92"],meso:["Mésolithique","#7d9a6a"],neo:["Néolithique","#b8965a"],bronze:["Âge du bronze","#d08a42"],fer:["Âge du fer","#a3938c"],antiq:["Antiquité","#d0665c"],ma:["Moyen Âge","#7c90cc"],modernes:["Temps modernes","#ab74bd"],indus:["Industrie","#c07f4e"],guerres:["Guerres mondiales","#8f9568"],atom:["Ère atomique","#4f9abb"],num:["Numérique","#44b490"],futur:["Futur","#c6e84a"]};
+const CH={dinos:"Dinosaures",chalco:"Âge du cuivre",egypte:"Égypte",grece:"Grèce",vikings:"Vikings",mongols:"Mongols",aztec:"Aztèques",japon:"Japon",croisades:"Croisades",chine:"Chine",atlantide:"Atlantide",alexandre:"Alexandre",cesar:"César",charlemagne:"Charlemagne",centans:"Guerre de Cent Ans",leonard:"Léonard de Vinci",revus:"Révolution américaine",revfr:"Révolution française",napoleon:"Napoléon",secession:"Sécession",revchine:"Révolution chinoise",pirates:"Pirates",farwest:"Far West",steam:"Steampunk",planete:"Planète des aliens"};
+// icônes 8x8, une ligne = une chaîne de 8 caractères
+const I={
+gg:".######. ######## #.####.# ######## .#.##.#. .######. .######. ..####..",
+caillou:"........ ..####.. .######. ######## ###.#### ######## .######. ........",
+cailloux:".##..... ####.... ####..## .##..### .....### .###..#. #####... .###....",
+lance:".......# ......## .....##. ....#... ...#.... ..#..... .#...... #.......",
+hache:"..####.. .#####.. .####... ..###... ...#.... ...#.... ...#.... ...#....",
+arc:"##....#. #.#..#.. #..##... #..##... #..##... #.#..#.. ##....#. ........",
+epee:".......# ......#. .....#.. ....#... #..#.... .##..... .##..... #..#....",
+arbalete:"...#.... ..###... ######## ...#.... ...#.... ...#.... ..###... ........",
+mousquet:"........ ........ ######## #####... ##.#.... ##...... ........ ........",
+fusil:"........ ######## #######. ##.##... ##..#... ##...... ........ ........",
+missile:"...##... ..####.. ..####.. ..####.. ..####.. .######. ##.##.## ...##...",
+drone:"##....## ##....## ..####.. ..####.. ..####.. ##....## ##....## ........",
+laser:"........ ###..... ######## ###.#.#. ##...... ##...... ........ ........",
+couteau:"......## .....### ....###. ...###.. ..###... ##.#.... ###..... .##.....",
+fronde:"#......# #......# .#....#. .#....#. ..#..#.. ..####.. ..####.. ...##...",
+baton:"......## .....##. .....##. ....##.. ...##... ..##.... .##..... ##......",
+massue:".....### ....#### ....#### ...####. ..###... .##..... ##...... #.......",
+marteau:".######. .######. .######. ...##... ...##... ...##... ...##... ...##...",
+sabre:".......# ......## ......## .....##. ....##.. #.###... .##..... #.#.....",
+os:"##...... ###..... .###.... ..###... ...###.. ....###. .....### ......##",
+trident:"#..#..#. #..#..#. #..#..#. .#####.. ...#.... ...#.... ...#.... ...#....",
+crochet:"..###... .#...#.. .#...#.. .....#.. ....#... ...#.... ...#.... ...#....",
+boomerang:"####.... ######.. ...####. .....##. .....### ......## ......## ......##",
+etoile:"...##... #..##..# .##..##. ..#..#.. ..#..#.. .##..##. #..##..# ...##...",
+pistolet:"........ #######. ######## ###.#... ###..... ##...... ##...... ........",
+mitrailleuse:"........ ..#..... ######## ######.. ##.##.## ##.##... ...##... ........",
+lunette:"..####.. ...#.... ######## #######. ##.#.... ##...... ........ ........",
+canon:"........ ......## ..###### #######. ######.. .####... .####... ..##....",
+catapulte:"##...... ##...... ..#..... ...#..#. ....##.. ######## ##....## ##....##",
+bombe:".....##. ....#..# ..###... .#####.. #######. #######. .#####.. ..###...",
+dynamite:"......#. .....#.. ..###... ..###... ..###... ..###... ..###... ..###...",
+feu:"...#.... ...##... ..###.#. .####.#. .######. ######## ###..### .##..##.",
+piege:"........ #......# ##.##.## ##.##.## ######## ######## .######. ........",
+filet:"#..#..#. ######## #..#..#. #..#..#. ######## #..#..#. #..#..#. ########",
+gaz:"..###... .#####.# ######## .###.### ........ .###.##. ######## .##..##.",
+eclair:"....###. ...###.. ..###... .######. ....##.. ...##... ..##.... ..#.....",
+patte:".#...#.. ##...##. .#.#.#.. ..###... .#####.. #######. #######. .##.##..",
+oiseau:"........ .##..... ####.... .###.### ..#####. ..####.. ...#.... ..##....",
+ballon:"..####.. .######. ######## ######## .######. ..#..#.. ..####.. ..####..",
+avion:"...##... ...##... ..####.. ######## ######## ...##... ..####.. .##..##.",
+bouclier:"######## ###..### ###..### #......# ###..### .##..##. ..####.. ...##...",
+mur:"#.#..#.# ######## ######## ##.##.## ######## ###..### ###..### ###..###",
+armure:"##....## ######## ######## .######. .######. ..####.. .######. .######.",
+bateau:"...#.... ...##... ...###.. ...####. ...#.... ######## .######. ..####..",
+roue:"..####.. .#.##.#. #..##..# ######## ######## #..##..# .#.##.#. ..####..",
+char:"........ ..###... ..###### ..###... ######## #.#.#.## .######. ........",
+bras:"##.#.#.. ##.#.#.. ######.. #######. .######. ..####.. ..####.. ..####..",
+cristal:"...##... ..####.. .##.###. ##..#### ##.##### .#.####. ..####.. ...##..."};
+const ico=k=>`<svg viewBox="0 0 8 8" fill="#10200f" aria-hidden="true" shape-rendering="crispEdges">${(I[k]||I.caillou).split(" ").map((r,y)=>[...r].map((c,x)=>c=="#"?`<rect x="${x}" y="${y}" width="1" height="1"/>`:"").join("")).join("")}</svg>`;
+const $=i=>document.getElementById(i);
+// index des armes par id, pour savoir d'où repart une ligne
+const ID={};LIGNES.forEach((l,i)=>l.armes.forEach((a,j)=>{if(a[4]?.id)ID[a[4].id]=[i,j]}));
+const bout=(l,i)=>l.armes.map((a,j)=>{const o=a[4]||{};return`<li><button class="arme${o.jeu?" jeu":""}${o.neuf?" neuf":""}" id="a-${i}-${j}" data-i="${i}" data-j="${j}" aria-pressed="false" style="--c:${EP[a[1]][1]}">${ico(a[2])}${a[0]}<i>${EP[a[1]][0]}</i></button></li>`}).join("");
+const ligne=(l,i)=>{const s=ID[l.suite],n=s&&LIGNES[s[0]].armes[s[1]][0];
+ return`<section class="lig${s?" der":""}" id="${l.id}"><div class="tit"><h3>${l.nom}</h3><span>${l.armes.length} armes</span>${s?`<button id="s-${l.id}" data-v="${s.join("-")}">repart de : ${n}</button>`:""}</div><ol>${bout(l,i)}</ol></section>`};
+$("arbre").innerHTML=GROUPES.map(([g,t])=>`<h2>${t}</h2>`+LIGNES.map((l,i)=>l.groupe==g?ligne(l,i):"").join("")).join("");
+$("gg").innerHTML=ico("gg")+`<div><b>Gron Gron</b><br>${LIGNES.length} lignes, ${LIGNES.reduce((s,l)=>s+l.armes.length,0)} armes</div>`;
+$("cle").innerHTML=Object.values(EP).map(([n,c])=>`<span style="--c:${c}">${n}</span>`).join("")+'<span class="b">Déjà dans le jeu</span><span class="p">Inventée</span>';
+// le tronc s'arrête à la dernière branche
+const cale=()=>{const m=$("arbre").getBoundingClientRect();document.querySelectorAll(".lig").forEach(s=>{const r=s.getBoundingClientRect(),v=s.querySelector(".arme svg").getBoundingClientRect(),b=r.bottom-(v.top+v.height/2)-2;s.style.setProperty("--b",b+"px");$("arbre").style.setProperty("--fin",m.bottom-(v.top+v.height/2)-2+"px")})};
+function choisir(i,j,va){const l=LIGNES[i],a=l.armes[j],o=a[4]||{};
+ document.querySelectorAll(".arme[aria-pressed=true]").forEach(b=>b.setAttribute("aria-pressed","false"));
+ const b=$(`a-${i}-${j}`);b.setAttribute("aria-pressed","true");
+ if(va){b.focus({preventScroll:true});b.scrollIntoView({block:"center",inline:"center"})}
+ const ou=[...new Set(a[3].split(" ").map(r=>CH[r.replace(/\d+$/,"")]).filter(Boolean))];
+ const av=l.armes[j-1],ap=l.armes[j+1],s=ID[l.suite],dep=av?av[0]:s?LIGNES[s[0]].armes[s[1]][0]:"Gron Gron";
+ $("info").innerHTML=`<b>${a[0]}</b> · ${EP[a[1]][0]} · ${l.nom}<p>Vient de : <em>${dep}</em>. Ensuite : <em>${ap?ap[0]:"fin de la ligne"}</em>.</p><p>${o.jeu?`Dans le jeu : <em>${o.jeu}</em>.`:o.neuf?"Inventée pour compléter la ligne, absente de la frise.":"Dans la frise, pas encore dans le jeu."}${ou.length?` Chapitres possibles : ${ou.join(", ")}.`:""}</p>`}
+$("arbre").addEventListener("click",e=>{const a=e.target.closest(".arme"),s=e.target.closest(".tit button");if(a)choisir(+a.dataset.i,+a.dataset.j);if(s)choisir(...s.dataset.v.split("-").map(Number),true)});
+document.querySelectorAll(".bar button").forEach(b=>b.addEventListener("click",()=>{document.body.dataset.f=b.dataset.v;document.querySelectorAll(".bar button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))}));
+cale();addEventListener("resize",cale);document.fonts?.ready.then(cale);
+choisir(0,0);
+}
+</script></body></html>

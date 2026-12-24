@@ -5,7 +5,8 @@
 //   suite    = id de l'arme d'une autre ligne d'où celle-ci repart (vide = départ depuis Gron Gron)
 // Une arme   = [ nom, époque, icône, repères dans la frise, options ]
 //   repères  = "napoleon0" : 1re arme de la carte Napoléon ; "L4.2" : 3e arme de la 5e classe du tableau des lignées
-//   options  = id (pour qu'une autre ligne puisse en repartir), jeu (déjà jouable : prix et dégâts), neuf:1 (inventée, absente de la frise)
+//   options  = id (pour qu'une autre ligne puisse en repartir), jeu (déjà jouable : prix et dégâts), neuf:1 (inventée, absente de la frise),
+//              web:"note" (vraie arme oubliée par la frise, ajoutée en v1.2 après recherche)
 const GROUPES=[["tirer","Tirer et lancer"],["frapper","Frapper de près"],["exploser","Exploser, brûler, piéger"],["aider","Aider et protéger"]];
 const LIGNES=[
 {id:"caillou",nom:"Caillou, puis fusil",groupe:"tirer",armes:[
@@ -54,6 +55,7 @@ const LIGNES=[
  ["Arbalète à répétition","antiq","arbalete","chine0 L1.1"],
  ["Baliste à répétition","antiq","arbalete","L5.1"],
  ["Orgue à canons","ma","mitrailleuse","leonard2 L1.2 L5.2"],
+ ["Hwacha","ma","missile","",{web:"Chariot coréen qui tire une volée de flèches-fusées (XVe siècle)."}],
  ["Gatling","indus","mitrailleuse","indus2 secession2 L1.3 L5.3"],
  ["Mitrailleuse lourde","guerres","mitrailleuse","guerres0 revchine1 L5.4"],
  ["Mitraillette","guerres","mitrailleuse","L1.4"],
@@ -66,11 +68,20 @@ const LIGNES=[
  ["Fusil à pompe","guerres","fusil","L3.4"],
  ["Éclateur à énergie","futur","laser","",{neuf:1}]]},
 {id:"retour",nom:"Armes qui tournent",groupe:"tirer",armes:[
+ ["Bâton de jet","paleo","baton","",{web:"Bois taillé lancé en tournant, vers −300 000 (Schöningen)."}],
  ["Boomerang","paleo","boomerang","paleo4 L10.0"],
  ["Hache de jet","antiq","hache","L10.1"],
+ ["Chakram","antiq","roue","",{web:"Anneau tranchant lancé, Inde."}],
  ["Francisque","ma","hache","charlemagne1"],
  ["Shuriken","ma","etoile","japon3 L10.2"],
+ ["Tomahawk","modernes","hache","",{web:"Hache légère d’Amérique du Nord, au corps à corps ou lancée."}],
  ["Disque laser","futur","etoile","",{neuf:1}]]},
+{id:"silence",nom:"Tir silencieux",groupe:"tirer",armes:[
+ ["Sarbacane","neo","baton","",{web:"Tir sans bruit, portée courte. Date d’origine mal connue."}],
+ ["Fléchettes empoisonnées","neo","baton","",{web:"Petit dégât, puis le poison agit dans le temps."}],
+ ["Fusil à air comprimé","modernes","mousquet","",{web:"Girardoni, armée autrichienne, vers 1779 : à répétition et discret."}],
+ ["Pistolet à silencieux","guerres","pistolet","",{web:"N’alerte pas les autres ennemis."}],
+ ["Fusil hypodermique","atom","lunette","",{web:"Endort la cible, utile pour capturer un compagnon."}]]},
 {id:"massue",nom:"Bâton, massue, hache",groupe:"frapper",armes:[
  ["Bâton","paleo","baton","paleo0 L11.0",{jeu:"Trouvé au prologue · 1 dégât"}],
  ["Massue","paleo","massue","paleo0 meso2 neo2",{jeu:"20 pièces, gratuite si fabriquée au prologue · 3 dégâts"}],
@@ -82,8 +93,10 @@ const LIGNES=[
  ["Hache danoise","ma","hache","vikings0"],
  ["Hache de guerre","ma","hache","ma0"],
  ["Masse d’armes","ma","massue","ma0"],
+ ["Marteau de guerre","ma","marteau","",{web:"Perce les armures de plaques."}],
  ["Macuahuitl","ma","massue","aztec0"],
  ["Gants électriques","indus","eclair","steam2"],
+ ["Tronçonneuse","atom","sabre","",{web:"Pas une arme d’armée, un classique des jeux vidéo."}],
  ["Marteau à énergie","futur","marteau","",{neuf:1}]]},
 {id:"lames",nom:"Couteau, épée, sabre",groupe:"frapper",armes:[
  ["Biface","paleo","caillou","paleo1"],
@@ -102,6 +115,7 @@ const LIGNES=[
  ["Sabre courbe, dao","ma","sabre","mongols1 croisades2 chine2"],
  ["Katana","ma","sabre","japon0"],
  ["Épée bâtarde","ma","epee","centans3"],
+ ["Espadon","modernes","epee","",{web:"Très grande épée à deux mains (Zweihänder) : lente, large zone."}],
  ["Rapière","modernes","epee","modernes2"],
  ["Sabre d’abordage","modernes","sabre","pirates0"],
  ["Baïonnette","modernes","couteau","modernes3 revus2 napoleon0"],
@@ -116,6 +130,7 @@ const LIGNES=[
  ["Lance de chevalier","ma","lance","croisades0 mongols2"],
  ["Naginata","ma","lance","japon1"],
  ["Hallebarde","ma","hache","centans2 chine2"],
+ ["Faux de guerre","modernes","crochet","",{web:"Outil de paysan remanché en arme."}],
  ["Pique révolutionnaire","indus","lance","revfr1"],
  ["Lance de uhlan","indus","lance","napoleon2"],
  ["Lance à énergie","futur","lance","",{neuf:1}]]},
@@ -126,11 +141,24 @@ const LIGNES=[
  ["Harpon barbelé","meso","trident","paleo5 meso1 atlantide1"],
  ["Poignard en os","neo","couteau","neo3"],
  ["Hameçon en os","neo","crochet","neo3"]]},
+{id:"poings",nom:"Poings et griffes",groupe:"frapper",armes:[
+ ["Ceste","antiq","bras","",{web:"Gant de cuir et de métal des pugilistes grecs et romains."}],
+ ["Griffes de tigre","modernes","trident","",{web:"Bagh nakh indien, griffes cachées dans la main."}],
+ ["Katar","modernes","couteau","",{web:"Poignard indien tenu au poing."}],
+ ["Coup-de-poing américain","indus","bras","",{web:"Très rapide, très courte portée."}]]},
+{id:"chaines",nom:"Fouets, chaînes et fléaux",groupe:"frapper",armes:[
+ ["Fouet","antiq","crochet","",{web:"Longue portée, faibles dégâts, repousse les animaux."}],
+ ["Fléau d’armes","ma","fronde","",{web:"Boule au bout d’une chaîne, passe derrière les boucliers."}],
+ ["Kusarigama","ma","crochet","",{web:"Faucille et chaîne lestée, Japon."}],
+ ["Nunchaku","modernes","fronde","",{web:"Deux bâtons reliés, coups très rapides."}],
+ ["Fouet électrique","futur","eclair","",{neuf:1}]]},
 {id:"siege",nom:"Rocher, canon, missile",groupe:"exploser",armes:[
  ["Rocher roulé","paleo","caillou","L7.0"],
  ["Catapulte","fer","catapulte","fer3 alexandre3 L7.1"],
+ ["Bélier","fer","baton","",{web:"Pour enfoncer les portes et les murs."}],
  ["Baliste, scorpion","antiq","arbalete","antiq2 cesar1"],
  ["Onagre","antiq","catapulte","antiq2"],
+ ["Griffe d’Archimède","antiq","crochet","",{web:"Grue qui soulève et retourne les navires (Syracuse, −213)."}],
  ["Trébuchet","ma","catapulte","ma3 croisades3 L7.2"],
  ["Fusée chinoise","ma","missile","chine1 L7.2"],
  ["Bombarde","ma","canon","ma5 centans1 leonard3"],
@@ -140,11 +168,15 @@ const LIGNES=[
  ["Fusée Congreve","indus","missile","napoleon4"],
  ["Canon Parrott","indus","canon","secession3"],
  ["Canon à rouages","indus","canon","steam1"],
+ ["Torpille","indus","missile","",{web:"Projectile qui avance sous l’eau."}],
  ["Roquette","guerres","missile","L7.4"],
+ ["Canon antiaérien","guerres","canon","",{web:"Contre les ennemis volants."}],
  ["Fusée V2","guerres","missile","guerres4"],
  ["Bombe atomique","guerres","bombe","guerres5"],
  ["Missile","atom","missile","atom1 L7.5"],
- ["Missile guidé","num","missile","num1"]]},
+ ["Missile guidé","num","missile","num1"],
+ ["Missile hypersonique","num","missile","",{web:"Trop rapide pour être esquivé."}],
+ ["Frappe orbitale","futur","missile","",{web:"Projectile lâché depuis l’espace : on marque une zone, ça tombe."}]]},
 {id:"grenades",nom:"Grenades",groupe:"exploser",armes:[
  ["Pierre en cloche","paleo","caillou","L6.0"],
  ["Pot à feu","ma","bombe","mongols3 L6.1"],
@@ -156,15 +188,20 @@ const LIGNES=[
 {id:"feu",nom:"Feu",groupe:"exploser",armes:[
  ["Torche","paleo","feu","L8.0"],
  ["Flèche enflammée","bronze","feu","L8.1"],
+ ["Miroir ardent","antiq","laser","",{web:"Légende d’Archimède : le soleil concentré sur l’ennemi."}],
  ["Feu grégeois","ma","feu","ma4 L8.2"],
  ["Lance à feu","ma","feu","chine1 L8.2"],
  ["Lance-flammes","guerres","feu","L8.3"],
+ ["Cocktail Molotov","guerres","feu","",{web:"Bouteille enflammée : laisse une flaque de feu au sol."}],
+ ["Napalm","guerres","feu","",{web:"Essence gélifiée, brûle une grande zone."}],
  ["Jet de plasma","futur","feu","",{neuf:1}]]},
 {id:"pieges",nom:"Pièges et mines",groupe:"exploser",armes:[
  ["Piège à fosse","paleo","piege","meso1 L9.0"],
  ["Chausse-trape","antiq","etoile","L9.1"],
  ["Mine à poudre","modernes","bombe","L9.2"],
  ["Dynamite","indus","dynamite","indus3 farwest3"],
+ ["Fil barbelé","indus","filet","",{web:"Ralentit et blesse ceux qui le traversent."}],
+ ["Mine marine","indus","bombe","",{web:"Flotte et explose au contact."}],
  ["Mine moderne","guerres","piege","L9.3"],
  ["C4","atom","dynamite","L9.4"],
  ["Mine à gravité","futur","piege","",{neuf:1}]]},
@@ -176,14 +213,19 @@ const LIGNES=[
  ["Lasso","indus","crochet","farwest2"],
  ["Gaz","guerres","gaz","guerres3 L11.3"],
  ["Taser","atom","eclair","L11.4"],
+ ["Grenade aveuglante","atom","bombe","",{web:"Fige les ennemis quelques secondes."}],
  ["Cyberattaque","num","eclair","num2"],
+ ["Canon à micro-ondes","num","eclair","",{web:"Grille l’électronique des drones (THOR, 2023)."}],
  ["Arme sonique","futur","laser","L11.5"]]},
 {id:"compagnon",nom:"Compagnon, puis drone",groupe:"aider",armes:[
  ["Animal dressé","meso","patte","L12.0",{jeu:"Bébé tigre à trouver au chapitre 1 (il ramène les pièces)"}],
  ["Pigeon voyageur","antiq","oiseau","L12.1"],
+ ["Chien de guerre","antiq","patte","",{web:"Attaque avec Gron Gron."}],
+ ["Faucon","ma","oiseau","",{web:"Pique sur une cible, puis revient."}],
  ["Ballon","indus","ballon","L12.2"],
  ["Avion télécommandé","guerres","avion","L12.3"],
  ["Drone armé","num","drone","num0 L12.4"],
+ ["Drone kamikaze","num","drone","",{web:"Tourne au-dessus de la zone, puis plonge et explose."}],
  ["Nanorobots","futur","cailloux","futur3"]]},
 {id:"defense",nom:"Boucliers et armures",groupe:"aider",armes:[
  ["Bouclier en peau","paleo","bouclier","",{neuf:1}],
@@ -193,7 +235,9 @@ const LIGNES=[
  ["Formation en tortue","antiq","bouclier","cesar2"],
  ["Cotte de mailles","ma","armure","ma2 charlemagne3"],
  ["Armure de plaques","ma","armure","ma2 centans3"],
+ ["Pavois","ma","bouclier","",{web:"Grand bouclier qu’on pose au sol pour tirer à l’abri."}],
  ["Tranchées","guerres","mur","guerres0"],
+ ["Bouclier antiémeute","atom","bouclier","",{web:"Transparent, il arrête les projectiles légers."}],
  ["Gilet pare-balles","num","armure","num3"],
  ["Exosquelette","futur","armure","futur2"]]},
 {id:"vehicules",nom:"Montures et véhicules",groupe:"aider",armes:[
@@ -207,6 +251,7 @@ const LIGNES=[
  ["Galion","modernes","bateau","modernes1"],
  ["Cuirassé","indus","bateau","indus4"],
  ["Char d’assaut","guerres","char","guerres1"],
+ ["Zeppelin","guerres","ballon","",{web:"Déjà boss possible dans la frise, jamais compté comme arme."}],
  ["Avion de combat","guerres","avion","guerres2"],
  ["Hélicoptère","atom","drone","atom2"],
  ["Sous-marin nucléaire","atom","bateau","atom3"],

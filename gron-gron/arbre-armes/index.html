@@ -38,27 +38,28 @@ li:first-child::before{content:"";position:absolute;left:0;top:24px;width:50px;h
 .arme svg{flex:none;width:48px;height:48px;margin:2px auto 5px;padding:6px;background:var(--c);border:3px solid var(--c)}
 .arme.jeu svg{border-color:#fff}
 .arme.neuf svg{background:var(--bg);fill:var(--c);border-style:dashed}
+.arme.web::before{content:"+";position:absolute;left:63px;top:-3px;width:18px;height:18px;background:#fff;color:#10200f;font-weight:600;line-height:18px}
 .arme[aria-pressed=true] svg{outline:3px solid var(--acc);outline-offset:2px}
 .arme i{display:block;font-style:normal;color:var(--mut)}
-body[data-f=jeu] .arme:not(.jeu),body[data-f=neuf] .arme:not(.neuf){opacity:.22}
+body[data-f=jeu] .arme:not(.jeu),body[data-f=neuf] .arme:not(.neuf),body[data-f=web] .arme:not(.web){opacity:.22}
 #cle{display:flex;flex-wrap:wrap;gap:6px 14px;padding:14px var(--g) 0;font-size:13px;color:var(--mut)}
 #cle span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;background:var(--c);vertical-align:-1px}
-#cle .b::before{background:none;border:2px solid #fff}#cle .p::before{background:none;border:2px dashed var(--acc)}
+#cle .w::before{background:#fff}#cle .b::before{background:none;border:2px solid #fff}#cle .p::before{background:none;border:2px dashed var(--acc)}
 #info{position:sticky;bottom:0;z-index:5;background:var(--pan);border-top:3px solid var(--acc);padding:10px var(--g) calc(10px + env(safe-area-inset-bottom,0px));min-height:92px;font-size:14px}
 #info b{font-size:17px}#info p{margin:2px 0 0;color:var(--mut)}#info em{font-style:normal;color:var(--acc)}
 footer{padding:20px var(--g) 28px;color:var(--mut);font-size:14px;max-width:80ch}
 @media(min-width:900px){:root{--g:32px}}
 </style></head><body data-f="">
 <header>
-<h1>Arbre des armes <small>v1.1 · 24/12/2026</small></h1>
+<h1>Arbre des armes <small>v1.2 · 24/12/2026</small></h1>
 <p>Une ligne par type d’arme, de l’âge de pierre au futur. Chaque arme remplace celle de gauche. Glisse une ligne vers la gauche pour voir la suite, clique une arme pour son détail.</p>
-<div class="bar"><button id="f-tout" data-v="" aria-pressed="true">Toutes</button><button id="f-jeu" data-v="jeu" aria-pressed="false">Déjà dans le jeu</button><button id="f-neuf" data-v="neuf" aria-pressed="false">Inventées</button><a href="https://poubellemac.github.io/GaFab/gron-gron/frise-des-ages/">Ouvrir la frise des âges</a></div>
+<div class="bar"><button id="f-tout" data-v="" aria-pressed="true">Toutes</button><button id="f-jeu" data-v="jeu" aria-pressed="false">Déjà dans le jeu</button><button id="f-neuf" data-v="neuf" aria-pressed="false">Inventées</button><button id="f-web" data-v="web" aria-pressed="false">Oubliées, ajoutées en v1.2</button><a href="https://poubellemac.github.io/GaFab/gron-gron/frise-des-ages/">Ouvrir la frise des âges</a></div>
 </header>
 <div id="cle"></div>
 <div id="gg"></div>
 <main id="arbre"></main>
 <div id="info" aria-live="polite"></div>
-<footer>Pointillés : arme inventée pour compléter une ligne, absente de la frise. Cadre blanc : arme déjà dans le jeu. Laissé de côté : l’armée de terre cuite (un décor). Les prix sont ceux de la version 12.3 du jeu.</footer>
+<footer>Pointillés : arme inventée pour compléter une ligne, absente de la frise. Signe + : vraie arme absente de la frise, ajoutée en v1.2 (source principale : Wikipédia, List of premodern combat weapons). Cadre blanc : arme déjà dans le jeu. Laissé de côté : l’armée de terre cuite (un décor). Les prix sont ceux de la version 12.3 du jeu.</footer>
 <script src="armes.js"></script>
 <script>
 {
@@ -118,12 +119,12 @@ const ico=k=>`<svg viewBox="0 0 8 8" fill="#10200f" aria-hidden="true" shape-ren
 const $=i=>document.getElementById(i);
 // index des armes par id, pour savoir d'où repart une ligne
 const ID={};LIGNES.forEach((l,i)=>l.armes.forEach((a,j)=>{if(a[4]?.id)ID[a[4].id]=[i,j]}));
-const bout=(l,i)=>l.armes.map((a,j)=>{const o=a[4]||{};return`<li><button class="arme${o.jeu?" jeu":""}${o.neuf?" neuf":""}" id="a-${i}-${j}" data-i="${i}" data-j="${j}" aria-pressed="false" style="--c:${EP[a[1]][1]}">${ico(a[2])}${a[0]}<i>${EP[a[1]][0]}</i></button></li>`}).join("");
+const bout=(l,i)=>l.armes.map((a,j)=>{const o=a[4]||{};return`<li><button class="arme${o.jeu?" jeu":""}${o.neuf?" neuf":""}${o.web?" web":""}" id="a-${i}-${j}" data-i="${i}" data-j="${j}" aria-pressed="false" style="--c:${EP[a[1]][1]}">${ico(a[2])}${a[0]}<i>${EP[a[1]][0]}</i></button></li>`}).join("");
 const ligne=(l,i)=>{const s=ID[l.suite],n=s&&LIGNES[s[0]].armes[s[1]][0];
  return`<section class="lig${s?" der":""}" id="${l.id}"><div class="tit"><h3>${l.nom}</h3><span>${l.armes.length} armes</span>${s?`<button id="s-${l.id}" data-v="${s.join("-")}">repart de : ${n}</button>`:""}</div><ol>${bout(l,i)}</ol></section>`};
 $("arbre").innerHTML=GROUPES.map(([g,t])=>`<h2>${t}</h2>`+LIGNES.map((l,i)=>l.groupe==g?ligne(l,i):"").join("")).join("");
 $("gg").innerHTML=ico("gg")+`<div><b>Gron Gron</b><br>${LIGNES.length} lignes, ${LIGNES.reduce((s,l)=>s+l.armes.length,0)} armes</div>`;
-$("cle").innerHTML=Object.values(EP).map(([n,c])=>`<span style="--c:${c}">${n}</span>`).join("")+'<span class="b">Déjà dans le jeu</span><span class="p">Inventée</span>';
+$("cle").innerHTML=Object.values(EP).map(([n,c])=>`<span style="--c:${c}">${n}</span>`).join("")+'<span class="b">Déjà dans le jeu</span><span class="p">Inventée</span><span class="w">Signe + : oubliée, ajoutée en v1.2</span>';
 // le tronc s'arrête à la dernière branche
 const cale=()=>{const m=$("arbre").getBoundingClientRect();document.querySelectorAll(".lig").forEach(s=>{const r=s.getBoundingClientRect(),v=s.querySelector(".arme svg").getBoundingClientRect(),b=r.bottom-(v.top+v.height/2)-2;s.style.setProperty("--b",b+"px");$("arbre").style.setProperty("--fin",m.bottom-(v.top+v.height/2)-2+"px")})};
 function choisir(i,j,va){const l=LIGNES[i],a=l.armes[j],o=a[4]||{};
@@ -132,7 +133,7 @@ function choisir(i,j,va){const l=LIGNES[i],a=l.armes[j],o=a[4]||{};
  if(va){b.focus({preventScroll:true});b.scrollIntoView({block:"center",inline:"center"})}
  const ou=[...new Set(a[3].split(" ").map(r=>CH[r.replace(/\d+$/,"")]).filter(Boolean))];
  const av=l.armes[j-1],ap=l.armes[j+1],s=ID[l.suite],dep=av?av[0]:s?LIGNES[s[0]].armes[s[1]][0]:"Gron Gron";
- $("info").innerHTML=`<b>${a[0]}</b> · ${EP[a[1]][0]} · ${l.nom}<p>Vient de : <em>${dep}</em>. Ensuite : <em>${ap?ap[0]:"fin de la ligne"}</em>.</p><p>${o.jeu?`Dans le jeu : <em>${o.jeu}</em>.`:o.neuf?"Inventée pour compléter la ligne, absente de la frise.":"Dans la frise, pas encore dans le jeu."}${ou.length?` Chapitres possibles : ${ou.join(", ")}.`:""}</p>`}
+ $("info").innerHTML=`<b>${a[0]}</b> · ${EP[a[1]][0]} · ${l.nom}<p>Vient de : <em>${dep}</em>. Ensuite : <em>${ap?ap[0]:"fin de la ligne"}</em>.</p><p>${o.jeu?`Dans le jeu : <em>${o.jeu}</em>.`:o.neuf?"Inventée pour compléter la ligne, absente de la frise.":o.web?`Oubliée par la frise : ${o.web}`:"Dans la frise, pas encore dans le jeu."}${ou.length?` Chapitres possibles : ${ou.join(", ")}.`:""}</p>`}
 $("arbre").addEventListener("click",e=>{const a=e.target.closest(".arme"),s=e.target.closest(".tit button");if(a)choisir(+a.dataset.i,+a.dataset.j);if(s)choisir(...s.dataset.v.split("-").map(Number),true)});
 document.querySelectorAll(".bar button").forEach(b=>b.addEventListener("click",()=>{document.body.dataset.f=b.dataset.v;document.querySelectorAll(".bar button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))}));
 cale();addEventListener("resize",cale);document.fonts?.ready.then(cale);

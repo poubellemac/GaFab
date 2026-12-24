@@ -1,6 +1,6 @@
 # Gron Gron : cahier des charges complet (document de référence)
 
-Version du document : 9 (24/12/2026), état du jeu : **v13.0**.
+Version du document : 10 (24/12/2026), état du jeu : **v13.1**.
 Ce fichier est **la référence unique** pour refaire le jeu, par exemple sous Godot. Il se met à jour au fil de l'eau : on ne le duplique pas. Une ancienne version se renomme en `old_…`.
 Copies : Google Doc « Gron Gron — cahier des charges complet (référence) » (Drive, dossier gafab) et dépôt GitHub `poubellemac/GaFab`, fichier `gron-gron/GRON_GRON_REFERENCE.md`.
 Le détail technique de la version HTML est dans `gron-gron/cahier/*.md`. Les valeurs chiffrées des ennemis et des armes sont dans `gron-gron/bestiaire/donnees.js`, réglables dans la page développeur du bestiaire.
@@ -143,7 +143,7 @@ Règles d'affichage :
 Une armure par chapitre, au sol dans une salle tirée au hasard, une fois la salle vidée : cotte de mailles (1), armure de plaques (2), gilet pare-balles (1), exosquelette (2). Elle ajoute des **cœurs bleus temporaires**, qui partent en premier. Ils sont perdus à la mort et en fin de chapitre.
 
 ### Monnaie [FAIT v12.4]
-10 bronze = 1 argent, 10 argent = 1 or (100 bronze). Tout est compté en bronze, le change est automatique. Aujourd'hui les ennemis lâchent du bronze. [À FAIRE] argent puis or dans les chapitres suivants.
+10 bronze = 1 argent, 10 argent = 1 or (100 bronze). Tout est compté en bronze, le change est automatique. Dans les chapitres 1 et 2, les ennemis lâchent du bronze. [FAIT v13.1] Il existe aussi des pièces d'argent (10) et d'or (100) à ramasser : un ennemi avancé lâche le moins de pièces possible (13 = 1 argent + 3 bronze). Pièces par niveau d'ennemi armé : 1, 2, 5, 10, 20, 50, 100, 200 ; machine × 3, boss × 5 (proposition de Claude). Le compagnon les rapporte à leur vraie valeur.
 
 ### Arbre du personnage
 | Branche | Achats |
@@ -155,7 +155,7 @@ Une armure par chapitre, au sol dans une salle tirée au hasard, une fois la sal
 | Cœurs | +1 cœur : 1 000 (3 cœurs max) |
 | Compagnon | voir section 8 |
 
-- Frise des âges [FAIT, frise v10] : section « Arbre des armes du jeu » avec l'ancien arbre de la v12.2, pas encore mise à jour (cailloux → couteaux → fronde 1-2-3 → arc ; massue → massue à dents → hache polie → marteau ; lance → propulseur).
+- Frise des âges [FAIT, frise v11] : l'arbre actuel (110 cases, 5 branches) et la liste des 108 armes des ennemis. L'ancienne frise est gardée dans frise-des-ages/v10/.
 
 ## 10. Armes : valeurs actuelles (bestiaire)
 Portée en GG (24 px), vitesse du projectile en GG (70 px/s), cadence = secondes entre 2 coups.
@@ -282,6 +282,16 @@ Taille et vitesse en GG ; dégâts en cœurs ; attaque = secondes entre 2 attaqu
 
 Pièces réelles = pièces de base × multiplicateur du chapitre. Champ « apparition » = 1 s pour tous. [FAIT]
 
+### Ennemis armés [FAIT v13.1]
+Règle de Gaël : une arme sortie de l'arbre n'est pas supprimée, elle sert à un ennemi. Les 108 armes sorties ont chacune leur ennemi (moyens de transport et machines compris). Les 5 fortifications et engins de siège « décor » n'en font pas partie.
+- **Où** : dans l'arène (bouton « Arène des ennemis », rangée Paramétrage), car leurs chapitres n'existent pas encore. On choisit un ennemi ou « Tout le niveau ». Armes prêtées du bon niveau, ou les siennes. 3 cœurs bleus. Rien n'y est gagné ni perdu.
+- **8 niveaux** : Pierre, Bronze, Fer et Antiquité, Moyen Âge, Temps modernes, Révolutions, Guerres, Futur. PV : 8, 16, 26, 36, 60, 85, 110, 180 (machine × 2, boss × 4). Dégâts : 1 à 3.
+- **7 façons d'attaquer** : contact (arc rouge, puis coup), charge (trait rouge, puis fonce ; sonné 1,5 s sur un rocher), tir (trait rouge), en cloche (cercle rouge au sol), attraper (Gron Gron est bloqué 1,2 s, la roulade libère), piège au sol (actif après 1 s), bouclier (arrête les coups de face, sauf explosions ; baissé pendant l'attaque).
+- **Machines** : fixes (catapulte, canon), au bord de l'eau en haut (bateaux), volantes (avion, zeppelin : hors de portée des armes de contact), roulantes (char, cavalerie, éléphant).
+- Toute attaque est annoncée et la visée se fige 0,2 s avant. La règle d'apparition (1 s immobile, 60 px) s'applique.
+- Valeurs réglables dans la page développeur du bestiaire. Toutes sont des propositions de Claude, à confirmer.
+- **Code** : bestiaire/armes-ennemis.js (liste et valeurs), ennemis.js (comportements, dessins, arène). Dans une salle : mk('e_glaive', x, y).
+
 ## 12. Bestiaire (pages séparées)
 - **Page développeur** : tous les réglages des ennemis (onglet Ennemis) et des armes (onglet Armes), modifiables sans mise à jour du jeu ; bouton Exporter pour les rendre définitifs.
 - **Page joueur** : liste des ennemis avec icône, nom et nombre de fois tués ; ceux jamais croisés sont grisés et cachés.
@@ -289,7 +299,7 @@ Pièces réelles = pièces de base × multiplicateur du chapitre. Champ « appar
 ## 13. Boutons sous le jeu (version HTML)
 - **Jeu** : intro, stages du prologue, nid, vaisseau, chapitre 1, chapitre 2, progression, arbre, nouvelle partie.
 - **Arbre des compétences** (rangée Jeu) : ouvre le grand arbre.
-- **Paramétrage** : bestiaire joueur, bestiaire développeur, frise des âges.
+- **Paramétrage** : arène des ennemis, bestiaire joueur, bestiaire développeur, frise des âges.
 - **Réglages** : son, viseur (4 modèles), roulade (test), minuteur.
 
 ## 14. Idées gardées pour plus tard
@@ -320,6 +330,7 @@ Jeu en ligne : https://poubellemac.github.io/GaFab/gron-gron/ (compte GitHub : p
 
 - [FAIT v12.8] (24/12) Armes de jet jouables (boomerang, hache de jet, tomahawk, shuriken, disque laser), choix de l'arme de loin.
 - [FAIT v13.0] (24/12) Toutes les armes de l'arbre jouables (54 de plus), 5 sortes d'armes portées, armures bonus (cœurs bleus), 7 compagnons de combat.
+- [FAIT v13.1] (24/12) 108 ennemis armés et leur arène, pièces d'argent et d'or, frise v11.
 
 ## Annexe : chapitre 2 : hiver (codé en v12.3, 23/12)
 

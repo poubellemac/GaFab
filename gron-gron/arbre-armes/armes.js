@@ -39,6 +39,7 @@ const LIGNES=[
  ["Javelot de fer","fer","lance","fer1"],
  ["Pilum","antiq","lance","antiq0 cesar0"],
  ["Arbalète lourde","ma","arbalete","L4.1"],
+ ["Arquebuse à croc","modernes","mousquet","modernes0 L2.2"],
  ["Fusil long rayé","modernes","mousquet","revus1 L4.2"],
  ["Fusil à lunette","guerres","lunette","L4.3"],
  ["Railgun","futur","laser","L4.4"]]},

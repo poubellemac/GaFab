@@ -1,4 +1,4 @@
-# Gron Gron – prototype (v13.0)
+# Gron Gron – prototype (v13.2)
 
 Jeu « room clear » vu du dessus, en pixel art façon Game Boy.
 Gron Gron, homme préhistorique, poursuit les aliens qui ont enlevé sa famille.
@@ -37,6 +37,8 @@ v1 à v3 :
 - v12.5 (24/12/2026) : lampe frontale à huile (halo 3,3 GG, vacille), lampe frontale électrique (4,5 GG, stable), lampe sur l'arme (faisceau vers la souris, 9 GG). v12.4 gardée dans `v12.4/`.
 - v12.6 (24/12/2026) : sarbacane (poison), arc composite, arc long et arbalète jouables ; carquois de 1 à 5 flèches à ramasser (sol ou ennemi mort), que le compagnon peut ramener. v12.5 gardée dans `v12.5/`.
 - v12.7 (24/12/2026) : 20 armes de contact jouables (tranchant, électricité, contondant), largeur du coup réglable, « Prendre en main » dans l'arbre pour choisir l'arme de contact portée, gros marteau à 12 dégâts. v12.6 gardée dans `v12.6/`.
+- v13.2 (24/12/2026) : chapitre 3, le néolithique (`chapitre3.js`, `cahier/chapitre3.md`) : carte en H, passage secret, 5 ennemis, boss de trois guerriers empilés.
+- v13.1 (24/12/2026) : 108 ennemis armés (`bestiaire/armes-ennemis.js`, `ennemis.js`) à essayer dans l'arène, pièces d'argent et d'or, frise des âges v11.
 - v13.0 (24/12/2026) : toutes les armes de l'arbre jouables (`arsenal.js` : lances, armes à feu, explosifs, bras alien), armures bonus (cœurs bleus), 7 compagnons de combat, 5 sortes d'armes portées.
 - v12.8 (24/12/2026) : armes de jet jouables (boomerang, hache de jet, tomahawk, shuriken, disque laser), « Prendre en main » choisit aussi l'arme de loin. v12.7 gardée dans `v12.7/`.
 - v12.3.1 (24/12/2026) : bouton « Arbre des compétences » en bas du jeu (rangée Paramétrage). Rien d'autre ne change dans le jeu.

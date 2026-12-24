@@ -1,8 +1,8 @@
 // ===================== MODULE CHAPITRE 3 : le néolithique (carte en H) =====================
-// À charger après chapitre1.js : même moteur de salles (C1), autre carte, 5 nouveaux ennemis et un boss.
+// À charger après chapitre1.js et ennemis.js : même moteur de salles (C1), autre carte, 5 nouveaux ennemis et un boss.
 // Cahier qui fait foi : cahier/chapitre3.md. Départ en D1 (en bas à droite), boss en G3 (en haut à gauche).
 // Passage secret : un rocher gravé à pousser en D3, qui mène en G1 (et retour).
-Object.assign(ROOMS3,{
+Object.assign(CARTE3,{
  D1:{n:'Le campement abandonné',k:'CHIENS',ex:{U:'D2'}},
  D2:{n:'Les champs de blé',k:'SANGL',ex:{D:'D1',U:'D3',L:'M2'}},
  D3:{n:'Le pré de l\'aurochs',k:'AUROCHS',ex:{D:'D2'}},
@@ -27,7 +27,7 @@ Object.assign(SALLE_INIT,{
  TRIBU(){S.waves=[2,3,4];S.wtype='pillard'},
  MEUTE(){const L=loin3([[80,100],[300,100],[80,220],[300,220],[192,110],[192,215]]);S.en.push(mk('ours',...L[0]));L.slice(1,5).forEach(([x,y],i)=>S.en.push(mk('loup',x,y,{n:i})))},
  VIPER(){S.waves=[3,4,5];S.wtype='vipere'},
- BOSS3(){const e=mk('trio',192,104);e.boss=1;const pv=Math.max(1,Math.round(e.hp/3));e.hp=e.max=pv*3;e.m=['guerrier','lanceur','sorcier'].map(role=>({role,hp:pv,max:pv}));e.touche=trioTouche;S.en.push(e);say('Trois guerriers d\'une même tribu, l\'un sur l\'autre !',2.5)}});
+ BOSS3(){const e=mk('trio',192,104);e.boss=1;const pv=Math.max(1,Math.round(e.hp/3));e.hp=e.max=pv*3;e.m=['guerrier','lanceur','sorcier'].map(role=>({role,hp:pv,max:pv}));e.encaisse=trioTouche;S.en.push(e);say('Trois guerriers d\'une même tribu, l\'un sur l\'autre !',2.5)}});
 // places assez loin de Gron Gron (règle absolue : jamais à moins de 2,5 GG)
 const loin3=L=>L.filter(([x,y])=>farFrom(x,y));
 
@@ -42,7 +42,7 @@ function passageStep(h,dt){const t=TROU3[C1.cur];if(!t)return;const k=S.rocks.fi
   const m=S.open&&h.z<6&&moveVec(),dx=k.x-h.x,dy=k.y-h.y,d=Math.hypot(dx,dy)||1;
   if(m&&d<k.r+10&&(m[0]*dx+m[1]*dy)/d>.6){S.pousse=(S.pousse||0)+dt;if(S.pousse>.5){let[ux,uy]=DIRS[dir4(dx,dy)];const x1=clamp(k.x+ux*28,FL.x0+10,FL.x1-10),y1=clamp(k.y+uy*28,FL.y0+4,FL.y1-6);S.glisse={x0:k.x,y0:k.y,x1,y1,t:0};shake=.15;beep(70,.6,'sawtooth',.05,45)}}else S.pousse=0;return}
  const d=Math.hypot(h.x-t.x,h.y-t.y);if(d>24)S.verrou=false;
- if(!S.verrou&&S.open&&d<11&&h.z<6){stats.secret=true;beep(200,.6,'sine',.05,60);if(S.pet&&S.pet.carry)for(let i=0;i<S.pet.carry;i++)gainCoin();garderRochers();enterRoom(C1.cur==='D3'?'G1':'D3','P')}}
+ if(!S.verrou&&S.open&&d<11&&h.z<6){stats.secret=true;beep(200,.6,'sine',.05,60);if(S.pet&&S.pet.carry)gainCoin(S.pet.val);garderRochers();enterRoom(C1.cur==='D3'?'G1':'D3','P')}}
 
 // ---------- projectiles et zones de ralentissement ----------
 function trait(e,ang,genre,v,dmg){(S.traits=S.traits||[]).push({x:e.x+Math.cos(ang)*12,y:e.y-9+Math.sin(ang)*8,vx:Math.cos(ang)*v,vy:Math.sin(ang)*v,ang,genre,dmg,dist:0})}
@@ -59,7 +59,7 @@ function neoStep(h,dt){
  S.lent=lent;S.av={x:h.x,y:h.y};
  for(const p of S.soins||[]){p.t-=dt;p.y-=14*dt}if(S.soins)S.soins=S.soins.filter(p=>p.t>0);
  passageStep(h,dt)}
-for(const k in ROOMS3)ROOM_UP[ROOMS3[k].k]=neoStep;
+for(const k in CARTE3)ROOM_UP[CARTE3[k].k]=neoStep;
 
 // ---------- comportement des ennemis ----------
 // charge en ligne droite (sanglier, aurochs) : vise, fonce jusqu'au mur ; un rocher l'assomme. o.nb charges de suite, puis il souffle.
@@ -71,6 +71,8 @@ function charge3(e,dt,dx,dy,o){e.cdmg=e.ai==='charge'?e.dmg:0;
   if(k){const l=Math.hypot(e.x-k.x,e.y-k.y)||1;e.x=k.x+(e.x-k.x)/l*(e.r+k.r+3);e.y=k.y+(e.y-k.y)/l*(e.r+k.r+3);e.ai='stun';e.aiT=e.dazed=o.etourdi;shake=.2;beep(60,.4,'square',.06,30)}
   else if(e.aiT<=0||e.x<=FL.x0+9||e.x>=FL.x1-9||e.y<=FL.y0+7||e.y>=FL.y1-1){e.nb++;if(e.nb<o.nb){e.ai='crouch';e.aiT=o.visee*.7}else{e.ai='stun';e.aiT=o.repos}}}
  else if(e.aiT<=0){e.ai='walk';e.aiT=.4+Math.random()*.6;e.ph=Math.random()*6.28}}
+// un projectile peut-il passer entre l'ennemi et Gron Gron ? (à hauteur de tir, avec une marge autour des rochers)
+const ligneLibre=(e,h)=>{const x0=e.x,y0=e.y-9,vx=h.x-x0,vy=h.y-6-y0,L=vx*vx+vy*vy||1;return !S.rocks.some(k=>{const t=clamp(((k.x-x0)*vx+(k.y-y0)*vy)/L,0,1);return Math.hypot(k.x-x0-vx*t,k.y-y0-vy*t)<k.r+4})};
 const versHero=(e,dx,dy,d,v,dt)=>{e.x+=dx/d*v*dt;e.y+=dy/d*v*dt};
 Object.assign(AI,{
  // chien errant : il tourne autour de Gron Gron, puis bondit
@@ -84,7 +86,7 @@ Object.assign(AI,{
  aurochs(e,h,dt,dx,dy,d){charge3(e,dt,dx,dy,{visee:BP('aurochs','visee',.9),v:3.2,nb:BP('aurochs','charges',2),repos:1.4,etourdi:BP('aurochs','etourdi',2)})},
  // pillard : un sur deux a une massue, l'autre une fronde et garde ses distances
  pillard(e,h,dt,dx,dy,d){e.face=dx<0?-1:1;e.fr=undefined;const tir=e.n%2;
-  if(e.ai==='walk'){if(tir){versHero(e,dx,dy,d,d>130?e.sp:d<85?-e.sp:0,dt);if(e.aiT<=0&&d<190){e.ai='crouch';e.aiT=BP('pillard','visee',.7)}}
+  if(e.ai==='walk'){if(tir){const voit=ligneLibre(e,h);versHero(e,dx,dy,d,!voit||d>130?e.sp:d<85?-e.sp:0,dt);/* un rocher le gêne : il avance et le contourne */if(voit&&e.aiT<=0&&d<190){e.ai='crouch';e.aiT=BP('pillard','visee',.7)}}
    else{versHero(e,dx,dy,d,e.sp,dt);if(d<32){e.ai='crouch';e.aiT=.4;e.ang=Math.atan2(dy,dx)}}}
   else if(e.ai==='crouch'){if(tir)e.ang=Math.atan2(dy,dx);if(e.aiT<=0){e.ai='frappe';e.aiT=.25;if(tir){trait(e,e.ang,'caillou',150,e.dmg);beep(500,.1,'triangle',.05,260)}
     else{beep(200,.12,'triangle',.06,80);if(d<36&&h.z<8&&(dx*Math.cos(e.ang)+dy*Math.sin(e.ang))/d>.3)hurtHero(e.dmg)}}}
@@ -99,7 +101,7 @@ Object.assign(AI,{
  // ---------- boss : guerrier, lanceur et sorcier empilés ----------
  // e.m = la pile, de bas en haut. Celui du bas agit, puis grimpe tout en haut ; le suivant se retrouve en bas et agit à son tour.
  trio(e,h,dt,dx,dy,d){const b=e.m[0];if(!b)return;e.inv=Math.max(0,(e.inv||0)-dt);e.cdmg=1;if(e.ai!=='act'&&e.ai!=='aim')e.face=dx<0?-1:1;
-  if(e.ai==='walk'){if(e.role!==b){e.role=b;e.aiT=b.role==='guerrier'?2.4:.9}
+  if(e.ai==='walk'){if(e.role!==b){e.role=b;e.aiT=b.role==='guerrier'?1.6:.5}
    if(b.role==='guerrier'||d>120)versHero(e,dx,dy,d,e.sp,dt);if(e.aiT<=0||b.role==='guerrier'&&d<44){e.ai='aim';e.aiT=b.role==='guerrier'?.5:BP('trio_neo','visee',.7);e.ang=Math.atan2(dy,dx);e.face=dx<0?-1:1}}
   else if(e.ai==='aim'){if(b.role==='lanceur'&&e.aiT>.2)e.ang=Math.atan2(dy,dx);if(e.aiT<=0){e.ai='act';e.aiT=.4;trioAgit(e,b,h,dx,dy,d)}}
   else if(e.ai==='act'){if(e.aiT<=0){if(e.m.length>1){e.m.push(e.m.shift());trioLache(e);e.ai='climb';e.aiT=.7;beep(260,.25,'triangle',.04,520)}else{e.ai='souffle';e.aiT=.9}}}
@@ -113,8 +115,9 @@ function trioAgit(e,b,h,dx,dy,d){
   else{e.dejaSoin=false;(S.zones=S.zones||[]).push({x:h.x,y:h.y,r:BP('trio_neo','zone',2)*24,t:0,dur:BP('trio_neo','zone_duree',6)});beep(180,.5,'sine',.06,90)}}}
 // ce qui est planté dans celui qui grimpe ou qui tombe retombe au sol : lance et flèches se ramassent
 function trioLache(e){const x=clamp(e.x-e.face*16,FL.x0,FL.x1),y=clamp(e.y+4,FL.y0,FL.y1),sp=S.spearObj;if(sp&&sp.stuck===e){sp.stuck=null;sp.x=x;sp.y=y}for(const a of S.arrows||[])if(a.stuck===e){a.stuck=null;a.fly=false;a.x=x;a.y=y}}
-// chaque touche retire 1 PV à celui du bas, quelle que soit l'arme (décision de Gaël) ; puis 0,3 s de répit
-function trioTouche(e){if(e.inv>0||!e.m.length)return 0;e.inv=BP('trio_neo','repit',.3);const b=e.m[0];b.hp--;
+// chaque touche retire 1 PV à celui du bas, quelle que soit l'arme (décision de Gaël) ; puis 1 s de répit (il clignote) :
+// sans ce répit, une arme rapide tue la pile avant qu'elle ait joué un seul tour
+function trioTouche(e){if(!e.m.length)return 0;if(e.inv>0){beep(900,.04,'square',.02,600);return 0}e.inv=BP('trio_neo','repit',1);const b=e.m[0];b.hp--;
  if(b.hp<=0){e.m.shift();trioLache(e);C1.rs[C1.cur].corpses.push({type:b.role,x:e.x-e.face*14,y:e.y+2,face:e.face,couche:1});shake=.3;beep(110,.5,'sawtooth',.06,40);e.ai='chute';e.aiT=.6;e.role=null;
   if(e.m.length)say({guerrier:'Le guerrier',lanceur:'Le lanceur',sorcier:'Le sorcier'}[b.role]+' est tombé ! Il en reste '+e.m.length+'.',2)}
  return 1}
@@ -161,14 +164,15 @@ function humainDraw(type,fr,x,y,face){const im=art(type)[fr];X.save();X.translat
 Object.assign(DESSIN_ENNEMI,{
  pillard(e,hit){shadow(e.x,e.y+1,16,.3);if(hit)return;const tir=e.n%2;humainDraw('pillard',e.ai==='frappe'?2:e.ai==='walk'?(T*5|0)%2:0,e.x,e.y,e.face);
   if(!(tir&&e.ai==='frappe'))arme3(tir?'fronde':'massue',e.x+e.face*7,e.y-9,tir&&e.ai==='crouch'?T*18:geste3(e,'massue',e.ai),0);if(e.ai==='crouch'&&(T*8|0)%2)txt('!',e.x,e.y-37,'Y',8)},
+ vipere(e,hit){const up=e.ai==='crouch'?10:e.ai==='bond'?8:5;shadow(e.x,e.y+1,16,.3);if(hit)return;X.save();X.translate(e.x|0,e.y-up|0);if(e.face<0)X.scale(-1,1);if(e.ai==='crouch')X.rotate(-.25);X.drawImage(art('vipere')[(T*5|0)%2],-12,-8);X.restore();if(e.ai==='crouch'&&(T*8|0)%2)txt('!',e.x,e.y-28,'Y',8)},
  trio(e,hit){const n=e.m.length,ARM={guerrier:'epee',lanceur:'sagaie',sorcier:'baton'};shadow(e.x,e.y+1,24,.35);
   const k=e.ai==='climb'?1-clamp(e.aiT/.7,0,1):e.ai==='chute'?1-clamp(e.aiT/.35,0,1):1,q=k*k*(3-2*k);
   const rel=i=>{const top=e.ai==='climb'&&i===n-1&&n>1;if(top)return{x:e.x-e.face*Math.sin(q*Math.PI)*22,y:e.y-(n-1)*18*q};return{x:e.x+Math.sin(T*3+i)*(i?1:0),y:e.y-18*(e.ai==='climb'||e.ai==='chute'?i+1-q:i)}};
-  // on dessine de bas en haut ; les pieds de chacun reposent sur les épaules de celui d'en dessous
-  for(let i=0;i<n;i++){const m=e.m[i],p=rel(i),bas=i===0;if(bas&&hit)continue;const act=bas&&(e.ai==='act'||e.ai==='aim');
+  // on dessine de haut en bas : la tête de chacun passe devant les jambes de celui qu'il porte
+  for(let i=n-1;i>=0;i--){const m=e.m[i],p=rel(i),bas=i===0;if(bas&&(hit||e.inv>0&&(T*12|0)%2))continue;const act=bas&&(e.ai==='act'||e.ai==='aim');
    humainDraw(m.role,act&&e.ai==='act'?2:bas&&e.ai==='walk'?(T*5|0)%2:0,p.x,p.y,e.face);
    if(!(bas&&e.ai==='act'&&m.role==='lanceur'))arme3(ARM[m.role],p.x+e.face*8,p.y-9,geste3(e,ARM[m.role],bas?e.ai:'walk'),act?1:0);
-   if(!bas&&k>=1)F3('K',p.x-6,p.y-1,3,3),F3('K',p.x+4,p.y-1,3,3)}
+}
   if(e.ai==='act'&&e.m[0].role==='guerrier'){X.globalAlpha=.4;X.strokeStyle=P.w;X.lineWidth=4;X.beginPath();X.arc(e.x,e.y-9,30,e.ang-1.2,e.ang+1.2);X.stroke();X.globalAlpha=1}
   if(e.ai==='aim'){if(e.m[0].role==='lanceur'){X.globalAlpha=.45;X.strokeStyle=P.B;X.lineWidth=2;X.setLineDash([5,5]);X.beginPath();X.moveTo(e.x,e.y-9);X.lineTo(e.x+Math.cos(e.ang)*220,e.y-9+Math.sin(e.ang)*220);X.stroke();X.setLineDash([]);X.lineWidth=1;X.globalAlpha=1}if((T*8|0)%2)txt('!',e.x+e.face*16,e.y-30,'Y',8)}
   // vie de chacun : 5 petites cases à côté de lui ; seul celui du bas est en rouge vif (c'est lui qu'on peut toucher)
@@ -191,7 +195,7 @@ C1.sur=function(){if(C1.ch!==3)return;for(const e of S.en)visee3(e);
 // herbe d'été : les verts tirent vers le doré
 function dore(src){const o=canvasOf(src.width,src.height),g=o.getContext('2d');g.drawImage(src,0,0);const im=g.getImageData(0,0,o.width,o.height),d=im.data;for(let i=0;i<d.length;i+=4)if(d[i+3]&&d[i+1]>d[i]+6&&d[i+1]>d[i+2]){d[i]=Math.min(255,d[i]*1.3+20);d[i+1]=Math.min(255,d[i+1]*1.03+6);d[i+2]=d[i+2]*.8}g.putImageData(im,0,0);return o}
 let herbe3C=null;const herbe3=()=>herbe3C||(herbe3C=dore(grassLayer()));
-function fond3(id){const o=dore(room('plain')),g=o.getContext('2d'),r=rng(id.charCodeAt(0)*13+id.charCodeAt(1)),f=(c,x,y,w=1,h=1)=>{g.fillStyle=P[c]||c;g.fillRect(x|0,y|0,w,h)},k=ROOMS3[id].k;
+function fond3(id){const o=dore(room('plain')),g=o.getContext('2d'),r=rng(id.charCodeAt(0)*13+id.charCodeAt(1)),f=(c,x,y,w=1,h=1)=>{g.fillStyle=P[c]||c;g.fillRect(x|0,y|0,w,h)},k=CARTE3[id].k;
  const cadre=()=>{for(let i=0;i<90;i++)f(r()<.5?'q':'Q',r()*W,54+r()*5,2,2)};
  // maison longue : murs de torchis, toit de chaume
  const maison=(x,y,w,feu)=>{f('o',x-1,y+17,w+2,20);f('#b98f5e',x,y+18,w,18);for(let i=0;i<w*2;i++)f(r()<.5?'#a67c4c':'#cba574',x+r()*w,y+18+r()*18,2,1);for(let i=6;i<w-4;i+=12)f('N',x+i,y+18,2,18);f('o',x+w/2-6,y+22,12,15);f('#1d130b',x+w/2-5,y+23,10,14);

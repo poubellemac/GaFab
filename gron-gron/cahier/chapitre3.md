@@ -39,7 +39,7 @@ Un rocher gravé d'une spirale. Une fois la salle vidée, rester appuyé contre 
 - Guerrier : coup d'épée devant lui, même dans le vide (2 dégâts). Lanceur : sagaie en ligne droite (2 dégâts). Sorcier : zone de 2 GG qui ralentit de 50 % pendant 6 s, ou soin de 1 PV au plus blessé, en alternance. Un saut passe au-dessus de la zone.
 - Un mort reste au sol, les autres continuent. Seul, le sorcier ne peut plus soigner.
 - Celui qui grimpe lâche la lance et les flèches plantées en lui.
-- Choix de Claude, à confirmer : après une touche, 1 s de répit (il clignote). Sans lui, les couteaux tuaient la pile en 7 s, avant son premier tour. Avec, le combat dure environ 18 s au minimum.
+- Confirmé par Gaël le 24/12 : après une touche, 1 s de répit (il clignote). Sans lui, les couteaux tuaient la pile en 7 s, avant son premier tour. Avec, le combat dure environ 18 s au minimum.
 
 ## Pièces
 Règle du jeu : valeur du bestiaire × (chapitre + 1), donc ×4 ici. Petit ennemi 4, gros 12, boss 40 (chapitre 2 : 3, 9 et 30). Elles tombent en argent et en bronze.

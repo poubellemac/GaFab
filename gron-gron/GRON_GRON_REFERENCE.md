@@ -239,11 +239,11 @@ Portée en GG (24 px), vitesse du projectile en GG (70 px/s), cadence = secondes
 | Fusée Congreve (explosion 1,8 GG) | 10 | 11 | oui | 5 | 1/1 | 1,2 | 135 | 0 |
 | Roquette (explosion 2 GG) | 14 | 12 | oui | 7 | 1/1 | 1,1 | 205 | 0 |
 | Fusée V2 (explosion 3 GG) | 24 | 16 | oui | 1 | 1/1 | 2,5 | 305 | 0 |
-| Bombe atomique (explosion 20 GG) | 300 | 16 | oui | 1 | 1/1 | 20 | 1025 | 0 |
+| Bombe atomique (explosion 20 GG) | 300 | 16 | oui | 1 | 1/1 | 20 | 10000 | 0 |
 | Missile (explosion 2 GG) | 22 | 16 | oui | 8 | 1/1 | 1,2 | 455 | 0 |
 | Missile guidé (explosion 2 GG) | 26 | 24 | oui | 6 | 1/1 | 1,2 | 685 | 0 |
 | Missile hypersonique (explosion 2,5 GG) | 36 | 24 | oui | 20 | 1/1 | 1,4 | 1025 | 0 |
-| Frappe orbitale (explosion 3,5 GG) | 400 | 16 | oui | 1 | 1/1 | 15 | 1540 | 0 |
+| Frappe orbitale (explosion 3,5 GG) | 400 | 16 | oui | 1 | 1/1 | 15 | 15000 | 0 |
 | Grenade à main (explosion 2 GG) | 22 | 9 | oui | 3,8 | 1/1 | 1,2 | 135 | 0 |
 | Lance-grenades (explosion 2 GG) | 25 | 13 | oui | 7 | 1/1 | 0,9 | 205 | 0 |
 | Grenade à plasma (explosion 2,5 GG) | 34 | 10 | oui | 4,5 | 1/1 | 1,2 | 305 | 0 |
@@ -334,7 +334,7 @@ Jeu en ligne : https://poubellemac.github.io/GaFab/gron-gron/ (compte GitHub : p
 - [FAIT v12.8] (24/12) Armes de jet jouables (boomerang, hache de jet, tomahawk, shuriken, disque laser), choix de l'arme de loin.
 - [FAIT v13.0] (24/12) Toutes les armes de l'arbre jouables (54 de plus), 5 sortes d'armes portées, armures bonus (cœurs bleus), 7 compagnons de combat.
 - [FAIT v13.1] (24/12) 108 ennemis armés et leur arène, pièces d'argent et d'or, frise v11.
-- [FAIT v13.2] (24/12) Chapitre 3, le néolithique : carte en H, passage secret, 5 nouveaux ennemis, boss de trois guerriers empilés.
+- [FAIT v13.2] (24/12) Chapitre 3, le néolithique : carte en H, passage secret, 5 nouveaux ennemis, boss de trois guerriers empilés. Prix décidés par Gaël : bombe atomique 100 or, frappe orbitale 150 or.
 
 ## Annexe : chapitre 2 : hiver (codé en v12.3, 23/12)
 
@@ -427,7 +427,7 @@ Un rocher gravé d'une spirale. Une fois la salle vidée, rester appuyé contre 
 - Guerrier : coup d'épée devant lui, même dans le vide (2 dégâts). Lanceur : sagaie en ligne droite (2 dégâts). Sorcier : zone de 2 GG qui ralentit de 50 % pendant 6 s, ou soin de 1 PV au plus blessé, en alternance. Un saut passe au-dessus de la zone.
 - Un mort reste au sol, les autres continuent. Seul, le sorcier ne peut plus soigner.
 - Celui qui grimpe lâche la lance et les flèches plantées en lui.
-- Choix de Claude, à confirmer : après une touche, 1 s de répit (il clignote). Sans lui, les couteaux tuaient la pile en 7 s, avant son premier tour. Avec, le combat dure environ 18 s au minimum.
+- Confirmé par Gaël le 24/12 : après une touche, 1 s de répit (il clignote). Sans lui, les couteaux tuaient la pile en 7 s, avant son premier tour. Avec, le combat dure environ 18 s au minimum.
 
 ### Pièces
 Règle du jeu : valeur du bestiaire × (chapitre + 1), donc ×4 ici. Petit ennemi 4, gros 12, boss 40 (chapitre 2 : 3, 9 et 30). Elles tombent en argent et en bronze.

@@ -2,8 +2,8 @@
 // Les armes viennent de ../arbre-armes/armes.js. Par défaut, une arme part de celle d'avant dans sa ligne.
 // PARENTS change ce départ : "Arme" : "Arme d'où elle part". C'est ce qui fait les embranchements.
 const CENTRE="Caillou";
-// Le carquois (idée de Gaël, 24/12) : pas une arme, donc absent du catalogue de la page en lignes. Prix proposés, règle pas encore dans le jeu.
-LIGNES.push({id:"carquois",nom:"Carquois",groupe:"tirer",armes:[[2,20],[3,25],[4,30],[5,35]].map(([n,prix])=>["Carquois : "+n+" flèches","neo","carquois","",{web:"Pas encore dans le jeu. "+prix+" pièces (prix proposé). L’arc est donné avec 1 flèche. Une flèche tirée se récupère sur le cadavre, comme la lance, ou le compagnon la ramène. Sert à tous les arcs et arbalètes."}])});
+// Le carquois (idée de Gaël, 24/12) : pas une arme, donc absent du catalogue de la page en lignes. Prix proposés ; règle dans le jeu depuis la v12.6 (moteur.js, arrowStep).
+LIGNES.push({id:"carquois",nom:"Carquois",groupe:"tirer",armes:[[2,20],[3,25],[4,30],[5,35]].map(([n,prix])=>["Carquois : "+n+" flèches","neo","carquois","",{web:"L’arc est donné avec 1 flèche. Une flèche tirée reste dans l’ennemi jusqu’à sa mort, ou au sol : passe dessus pour la reprendre. Le compagnon les ramène s’il a appris « Ramène les objets ». Sert à tous les arcs et à l’arbalète."}])});
 // Les lampes (idée de Gaël, 24/12) : des options, pas des armes. Elles marchent dans la grotte D3 (jeu v12.5). La meilleure lampe achetée remplace la précédente.
 LIGNES.push({id:"lumiere",nom:"Lumière",groupe:"aider",armes:[
  ["Lampe frontale à huile","indus","huile","",{web:"Dans le noir, un halo de lumière tout autour de Gron Gron, plus large que celui de la torche. La flamme vacille."}],

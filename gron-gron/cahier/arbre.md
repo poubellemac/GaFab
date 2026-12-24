@@ -131,3 +131,7 @@ Toutes les notes « Prochaine version » ci-dessus sont codées. Choix de Claude
 
 ## v12.5 (codé le 24/12)
 - Lumière : torche → lampe frontale à huile → lampe frontale électrique → lampe sur l'arme (achats `lampe_huile`, `lampe_elec`, `lampe_arme`). La meilleure achetée donne le halo ; la lampe sur l'arme ajoute un faisceau vers la souris. Dessin : `darkDraw` dans `chapitre1.js`, valeurs `halo` et `faisceau` dans `bestiaire/donnees.js`.
+
+## v12.6 (codé le 24/12)
+- `moteur.js` : `arcId` (meilleur arc acheté), `lanceurId` (cailloux à sarbacane), `jetId` (arme des projectiles simples), `quiver` / `arrowsLeft`, `S.arrows` et `arrowStep` (vol, plantée dans l'ennemi, au sol, ramassée), `poisonStep`, `quiverHud`. Achats : `sarbacane`, `arc_comp`, `arc_long`, `arbalete`, `q2` à `q5`.
+- `chapitre1.js`, `petStep` : modes `arrow` et `backA` du compagnon (il faut `cl`).

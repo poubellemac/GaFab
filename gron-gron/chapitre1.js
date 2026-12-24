@@ -342,10 +342,12 @@ const ROOM_UP={
  D3(h,dt,rs){if(!rs.paint&&h.y<FL.y0+14&&Math.abs(h.x-118)<34){rs.paint=true;for(let i=0;i<5;i++)S.coinsOnFloor.push({x:100+i*9,y:FL.y0+10,t:0,z:0,vz:110+i*10});beep(900,.3,'triangle',.05,1400);say('Une peinture rupestre ! 5 pièces.',2.5)}}};
 // ---------- compagnon ----------
 function petStep(dt,h){const p=S.pet;if(!p)return;const sp=spd()*BP('bebe_tigre','vitesse',1)*(bought.has('cv')?BP('bebe_tigre','vitesse_achat',1.3):1),go=(x,y)=>{const ux=x-p.x,uy=y-p.y,ud=Math.hypot(ux,uy)||1;if(ud>1){p.x+=ux/ud*Math.min(ud,sp*dt);p.y+=uy/ud*Math.min(ud,sp*dt);p.face=ux<0?-1:1;p.walk=(p.walk||0)+dt}return ud},cap=petCap();
+ const landed=()=>(S.arrows||[]).filter(a=>!a.fly&&!a.stuck);
  const free=()=>S.coinsOnFloor.filter(c=>!c.got&&c.z<4&&!c.pet);
  if(p.mode==='follow'){const fx=h.x-18*(h.face==='left'?-1:1),d=go(fx,h.y+4);if(d<3)p.walk=0;
   const sp0=S.spearObj;if(bought.has('cl')&&sp0&&!sp0.fly&&!sp0.stuck){p.mode='spear';return}
   const it=bought.has('cl')&&S.items.find(i=>i.kind==='coeur'&&!i.pet);if(it){it.pet=1;p.item=it;p.mode='item';return}
+  if(bought.has('cl')&&landed().length){p.mode='arrow';return}
   const L=free();if(L.length){p.t=L.reduce((a,b)=>Math.hypot(b.x-p.x,b.y-p.y)<Math.hypot(a.x-p.x,a.y-p.y)?b:a);p.t.pet=1;p.mode='fetch'}}
  else if(p.mode==='fetch'){const c=p.t;if(!c||c.got||!S.coinsOnFloor.includes(c)){p.mode=p.carry?'back':'follow';return}if(go(c.x,c.y)<6){c.got=1;p.carry++;beep(1200,.05,'square',.03);
    const L=free();if(p.carry<cap&&L.length){p.t=L.reduce((a,b)=>Math.hypot(b.x-p.x,b.y-p.y)<Math.hypot(a.x-p.x,a.y-p.y)?b:a);p.t.pet=1}else p.mode='back'}}
@@ -353,9 +355,12 @@ function petStep(dt,h){const p=S.pet;if(!p)return;const sp=spd()*BP('bebe_tigre'
  else if(p.mode==='item'){const it=p.item;if(!it||it.got||!S.items.includes(it)){p.item=null;p.mode='follow';return}if(go(it.x,it.y)<8){it.x=p.x;it.y=p.y;p.mode='backI'}}
  else if(p.mode==='backI'){const it=p.item;if(!it||it.got){p.item=null;p.mode='follow';return}go(h.x,h.y);it.x=p.x;it.y=p.y-6}
  else if(p.mode==='spear'){const s=S.spearObj;if(!s||s.fly||s.stuck){p.mode='follow';return}if(go(s.x,s.y)<8){S.spearObj=null;p.spear=1;p.mode='backS'}}
+ // flèches : il en ramasse autant que de pièces à la fois, puis les rend
+ else if(p.mode==='arrow'){const L=landed();if(!L.length||p.fl>=cap){p.mode=p.fl?'backA':'follow';return}const a=L.reduce((a,b)=>Math.hypot(b.x-p.x,b.y-p.y)<Math.hypot(a.x-p.x,a.y-p.y)?b:a);if(go(a.x,a.y)<8){S.arrows.splice(S.arrows.indexOf(a),1);p.fl=(p.fl||0)+1;beep(900,.05,'square',.03)}}
+ else if(p.mode==='backA'){if(go(h.x,h.y)<14){p.fl=0;beep(700,.06,'square',.04);p.mode='follow'}}
  else if(p.mode==='backS'){if(go(h.x,h.y)<14){p.spear=0;S.spearInHand=true;beep(600,.08,'square',.05);p.mode='follow'}}}
 function petDraw(p){shadow(p.x,p.y+2,12,.25);X.save();X.translate(p.x|0,p.y|0);if(p.face<0)X.scale(-1,1);X.drawImage(petSpr()[p.walk&&(p.walk*8|0)%2?1:0],-8,-10);X.restore();
- for(let i=0;i<p.carry;i++)X.drawImage(SPR.coin[0],p.x-4+i*5-(p.carry-1)*2.5|0,p.y-18);if(p.spear){X.save();X.translate(p.x|0,p.y-8|0);weapon(-10,12,true);X.restore()}}
+ for(let i=0;i<p.carry;i++)X.drawImage(SPR.coin[0],p.x-4+i*5-(p.carry-1)*2.5|0,p.y-18);if(p.spear){X.save();X.translate(p.x|0,p.y-8|0);weapon(-10,12,true);X.restore()}for(let i=0;i<(p.fl||0);i++){X.save();X.translate(p.x|0,p.y-10-i*3|0);arrowShape('arc');X.restore()}}
 // ---------- dessin ----------
 function exitsDraw(){const id=C1.cur,ex=RM(id).ex,o=S.open,rs=C1.rs[id];const f=(c,x,y,w,h)=>{X.fillStyle=P[c]||c;X.fillRect(x,y,w,h)};
  const logs=(x,y,vert)=>{for(let i=0;i<3;i++){if(vert){f('o',x+i*9,y,8,34);f('n',x+1+i*9,y+1,6,32);f('j',x+2+i*9,y+1,2,32)}else{f('o',x,y+i*9,40,8);f('n',x+1,y+1+i*9,38,6);f('j',x+1,y+2+i*9,38,2)}}};

@@ -71,7 +71,13 @@ armes:[
 {id:'arme_propulseur',nom:'Propulseur',icone:'🎯',degats:12,portee:16,lancee:1,vitesse:4.5,nombre:1,nombre_max:1,cadence:.5,prix:60,prix_plus:0,
  effet:'Lance ×2 en portée et en dégâts. Se débloque quand Gron Gron a ramassé un os sur un squelette.'},
 {id:'arme_torche',nom:'Torche',icone:'🔥',degats:0,portee:0,lancee:0,vitesse:0,nombre:0,nombre_max:0,cadence:0,prix:40,prix_plus:0,extra:{halo:2.7},
- effet:'Option : dans le noir (grotte du chapitre 1), un grand halo de lumière autour de Gron Gron. Sans elle, seulement un tout petit halo. halo = rayon en GG.'}
+ effet:'Option : dans le noir (grotte du chapitre 1), un grand halo de lumière autour de Gron Gron. Sans elle, seulement un tout petit halo. halo = rayon en GG.'},
+{id:'arme_lampe_huile',nom:'Lampe frontale à huile',icone:'🪔',degats:0,portee:0,lancee:0,vitesse:0,nombre:0,nombre_max:0,cadence:0,prix:60,prix_plus:0,extra:{halo:3.3},
+ effet:'Option : halo plus large que la torche, la flamme vacille. halo = rayon en GG.'},
+{id:'arme_lampe_elec',nom:'Lampe frontale électrique',icone:'💡',degats:0,portee:0,lancee:0,vitesse:0,nombre:0,nombre_max:0,cadence:0,prix:90,prix_plus:0,extra:{halo:4.5},
+ effet:'Option : halo encore plus large, lumière stable. halo = rayon en GG.'},
+{id:'arme_lampe_arme',nom:'Lampe sur l’arme',icone:'🔦',degats:0,portee:0,lancee:0,vitesse:0,nombre:0,nombre_max:0,cadence:0,prix:135,prix_plus:0,extra:{faisceau:9},
+ effet:'Option : garde le halo de la lampe électrique et éclaire loin là où on vise. faisceau = portée en GG.'}
 
 ],
 ennemis:[

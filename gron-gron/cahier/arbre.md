@@ -128,3 +128,6 @@ Toutes les notes « Prochaine version » ci-dessus sont codées. Choix de Claude
 - `arbre-competences/fiches.js` : armes jouables (JOUABLE), améliorations (AMELIORE), règle des prix, champs de l'armurerie, valeurs proposées. Les armes jouables prennent leurs valeurs dans `bestiaire/donnees.js`.
 - Étourdissement par arme : `etourdi`, `etourdi_force`, `etourdi_duree`, `etourdi_rayon` (moteur : `coupArme`, `etourdir`). Jamais sur les boss.
 - Monnaie : `monnaie`, `prixTxt`, `drawCoins` (moteur).
+
+## v12.5 (codé le 24/12)
+- Lumière : torche → lampe frontale à huile → lampe frontale électrique → lampe sur l'arme (achats `lampe_huile`, `lampe_elec`, `lampe_arme`). La meilleure achetée donne le halo ; la lampe sur l'arme ajoute un faisceau vers la souris. Dessin : `darkDraw` dans `chapitre1.js`, valeurs `halo` et `faisceau` dans `bestiaire/donnees.js`.

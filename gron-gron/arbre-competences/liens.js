@@ -4,12 +4,13 @@
 const CENTRE="Caillou";
 // Le carquois (idée de Gaël, 24/12) : pas une arme, donc absent du catalogue de la page en lignes. Prix proposés, règle pas encore dans le jeu.
 LIGNES.push({id:"carquois",nom:"Carquois",groupe:"tirer",armes:[[2,20],[3,25],[4,30],[5,35]].map(([n,prix])=>["Carquois : "+n+" flèches","neo","carquois","",{web:"Pas encore dans le jeu. "+prix+" pièces (prix proposé). L’arc est donné avec 1 flèche. Une flèche tirée se récupère sur le cadavre, comme la lance, ou le compagnon la ramène. Sert à tous les arcs et arbalètes."}])});
-// Les lampes (idée de Gaël, 24/12) : une option, pas une arme. Portées de lumière proposées par Claude, pas encore dans le jeu.
+// Les lampes (idée de Gaël, 24/12) : des options, pas des armes. Elles marchent dans la grotte D3 (jeu v12.5). La meilleure lampe achetée remplace la précédente.
 LIGNES.push({id:"lumiere",nom:"Lumière",groupe:"aider",armes:[
- ["Lampe frontale","indus","lampe","",{web:"Option, pas encore dans le jeu. Dans le noir, un halo de lumière tout autour de Gron Gron, comme dans la grotte du chapitre 1. Plus large que celui de la torche."}],
- ["Lampe sur l’arme","atom","lampe","",{web:"Option, pas encore dans le jeu. Garde le halo et éclaire plus loin dans la direction où l’on vise."}]]});
+ ["Lampe frontale à huile","indus","huile","",{web:"Dans le noir, un halo de lumière tout autour de Gron Gron, plus large que celui de la torche. La flamme vacille."}],
+ ["Lampe frontale électrique","guerres","lampe","",{web:"Un halo encore plus large, et une lumière stable."}],
+ ["Lampe sur l’arme","atom","lampe","",{web:"Garde le halo de la lampe électrique et ajoute un faisceau qui éclaire loin, dans la direction où l’on vise."}]]});
 const PARENTS={
-"Carquois : 2 flèches":"Arc","Lampe frontale":"Torche",
+"Carquois : 2 flèches":"Arc","Lampe frontale à huile":"Torche",
 // les 4 grandes branches partent du caillou ; celle du bâton se coupe en tranchant / contondant après la massue
 "Lance":"Caillou","Bâton":"Caillou","Torche":"Caillou",
 // tirer et lancer
@@ -60,7 +61,8 @@ const OBJETS={
 "Épée viking":["L’épée d’un jarl","Chapitre Vikings, sur le drakkar."],
 "Orgue à canons":["Une cloche à fondre","Chapitre guerre de Cent Ans, dans une église en ruine (avec la poudre de Chine)."],
 "Carquois : 5 flèches":["Des pointes en obsidienne","Chapitre Aztèques et Incas, près d’un volcan."],
-"Lampe frontale":["Le casque d’un mineur","Chapitre Far West, au fond d’une mine d’or."],
+"Lampe frontale à huile":["Le casque d’un mineur","Chapitre Far West, au fond d’une mine d’or."],
+"Lampe frontale électrique":["Une pile et une ampoule","Époque des guerres mondiales, dans une tranchée."],
 "Cyberattaque":["Une puce électronique","Ère numérique, sur un robot de sécurité."],
 "Propulseur":["Un os","Sur un squelette.",1],
 "Lance":["La lance perdue","Au nid de l’oiseau géant, stage secret du prologue.",1],

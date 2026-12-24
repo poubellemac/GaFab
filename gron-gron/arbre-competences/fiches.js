@@ -10,7 +10,7 @@ const JOUABLE={
 "Fronde":["fronde","arme_fronde"],"Fronde 2":["f2","arme_fronde"],"Fronde 3":["f3","arme_fronde"],"Arc":["arc","arme_arc"],
 "Lance":["lance","arme_lance"],"Propulseur":["propulseur","arme_propulseur","os"],
 "Bâton":[null,"arme_baton"],"Massue":["massue","arme_massue"],"Massue à dents":["dents","arme_massue_dents"],"Hache polie":["hache","arme_hache"],"Gros marteau":["marteau","arme_marteau"],
-"Torche":["torche","arme_torche"]};
+"Torche":["torche","arme_torche"],"Lampe frontale à huile":["lampe_huile","arme_lampe_huile"],"Lampe frontale électrique":["lampe_elec","arme_lampe_elec"],"Lampe sur l’arme":["lampe_arme","arme_lampe_arme"]};
 // Améliorations d'une même arme : elles partagent sa fiche et coûtent le prix d'amélioration
 const AMELIORE={"2 cailloux":"Caillou","3 cailloux":"Caillou","4 cailloux":"Caillou","2 couteaux":"Couteaux","3 couteaux":"Couteaux","4 couteaux":"Couteaux","Fronde 2":"Fronde","Fronde 3":"Fronde",
 "Carquois : 3 flèches":"Carquois : 2 flèches","Carquois : 4 flèches":"Carquois : 2 flèches","Carquois : 5 flèches":"Carquois : 2 flèches"};
@@ -34,6 +34,7 @@ nombre:["Nombre en l’air","Projectiles en l’air en même temps, sans amélio
 nombre_max:["Nombre maximum","Projectiles en l’air en même temps, quand toutes les améliorations sont achetées."],
 zone:["Rayon d’explosion (GG)","Tous les ennemis dans ce rayon sont touchés. 0 = pas d’explosion."],
 halo:["Rayon de lumière (GG)","Taille du halo autour de Gron Gron quand il fait noir."],
+faisceau:["Portée du faisceau (GG)","Jusqu’où la lampe éclaire, dans la direction où l’on vise."],
 etourdi:["Étourdit","Oui = l’ennemi touché est étourdi. Non = seulement le petit ralenti habituel. Jamais sur les boss."],
 etourdi_force:["Force (%)","100 = l’ennemi ne bouge plus du tout. 50 = il va deux fois moins vite."],
 etourdi_duree:["Durée (s)","Combien de temps l’ennemi reste étourdi, en secondes."],
@@ -47,8 +48,7 @@ const PROPOSE={
 "Tromblon":{degats:14,portee:5,cadence:.9},"Fusil de chasse":{degats:20,portee:7,cadence:.8},"Fusil à pompe":{degats:28,portee:6,cadence:.7},"Éclateur à énergie":{degats:45,portee:7,cadence:.6},
 "Flèche enflammée":{degats:6,zone:0},"Dynamite":{degats:20,portee:6,zone:2.5},"C4":{degats:35,portee:4,zone:3},"Bombe atomique":{degats:300,portee:16,cadence:10,zone:16},"Frappe orbitale":{degats:400,portee:16,cadence:8,zone:5},
 "Marteau de guerre":{etourdi:1,etourdi_rayon:2},"Marteau à énergie":{etourdi:1,etourdi_duree:1.5,etourdi_rayon:3},"Taser":{etourdi:1,etourdi_duree:2},"Cyberattaque":{contact:0,etourdi:1,etourdi_duree:3},"Canon à micro-ondes":{contact:0},"Arme sonique":{contact:0,etourdi:1,etourdi_duree:2},"Lame laser":{contact:1},
-"Bras alien soudé":{degats:15},"Armes de cristal":{degats:60},"Armes aliens":{degats:90},"Bras alien amélioré":{degats:130},
-"Lampe frontale":{halo:4},"Lampe sur l’arme":{halo:2.7}};
+"Bras alien soudé":{degats:15},"Armes de cristal":{degats:60},"Armes aliens":{degats:90},"Bras alien amélioré":{degats:130}};
 
 // Calcule les fiches à partir des nœuds de l'arbre (cle, nom, p = parent, brs = branches). Rend {id:fiche} et pose n.fiche, n.achat, n.jouable sur chaque nœud.
 function faireFiches(L,slug){
@@ -63,7 +63,7 @@ function faireFiches(L,slug){
   const f=n.fiche=F[id]={id,nom:NOM_FICHE[n.cle]||n.nom,n,nn:[n],jouable:!!j,v:{},ks:[]};
   const prix=PRIX_FIXE[n.cle]??arrondi(PRIX_1*PRIX_X**(n.rang-1));
   if(car){Object.assign(f.v,{prix_2:20,prix_3:25,prix_4:30,prix_5:35});f.ks=Object.keys(f.v);f.v.degats=pf.degats;f.v.portee=pf.portee;return}
-  if(lum){f.v={prix,halo:pr.halo??2.7};f.ks=["prix","halo"];}
+  if(lum){const fx=n.cle=="Lampe sur l’arme";f.v=fx?{prix,faisceau:9}:{prix,halo:2.7};f.ks=Object.keys(f.v)}
   else{const contact=pr.contact??(br.includes("Bâton")?1:0),boum=br.includes("Torche"),d=pf&&pf.degats||3;f.contact=contact;
    f.v={prix,prix_plus:PRIX_PLUS,degats:Math.max(d+1,Math.round(d*1.18)),portee:contact?1.6:Math.min(16,Math.round((8+n.rang*.7)*10)/10),vitesse:contact?0:4,cadence:contact?.4:boum?1:.5,nombre:1,nombre_max:1,zone:boum?2:0,etourdi:0,etourdi_force:100,etourdi_duree:1,etourdi_rayon:0,...pr};
    if(f.v.nombre>f.v.nombre_max)f.v.nombre_max=f.v.nombre;

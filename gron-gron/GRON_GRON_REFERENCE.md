@@ -100,8 +100,8 @@ Salle secrète : **ventre du T-rex** (on entre par sa gueule ouverte, dans les 1
 - **Ventre du T-rex (secret)** : décor rouge, côtes en guise de murs. Tortue géante (10 PV, 3 dégâts) : rentre la tête 0,5 s puis l'allonge de 2 GG vers GG, dans un angle de 180° devant elle, toutes les 3 s. Seuls la tête et le cou se touchent. Morte : **+1 cœur** (3 max), une seule fois par sauvegarde.
 - **Compagnon trouvé** : message en fin de chapitre, « va voir l'arbre de Gron Gron ».
 
-## 7. Chapitre 2 (test)
-Copie exacte du chapitre 1, sans compagnon à trouver : sert à tester le compagnon. Pièces ×3. Les chapitres 1 et 2 se rejouent avec le compagnon. [IDÉE : Gaël prépare un vrai chapitre 2 dans un nouvel univers.]
+## 7. Chapitre 2 (hiver) [FAIT v12.3]
+Même forme que le chapitre 1 (carte 3 × 3), dans la neige : loups, ours, rhinocéros, combat à trois au milieu, boss mammouth blanc et grotte secrète. Pièces ×3. Pas de compagnon à trouver. Les chapitres 1 et 2 se rejouent avec le compagnon. Détail dans l'annexe « chapitre 2 : hiver ».
 
 ## 8. Compagnon
 - Chapitre 1 : bébé tigre à dents de sabre. Il suit Gron Gron partout, à la vitesse de GG. Immortel pour l'instant.

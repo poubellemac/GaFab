@@ -62,6 +62,7 @@ small{font-size:9px;opacity:.75}
 <button id="aim">Viseur : croix</button>
 <button id="roll">Roulade (test) : non</button>
 <button id="timer">Minuteur : non</button>
+<button id="gfx">Graphismes : nouveaux</button>
 </div>
 </div>
 <small>Version 14.0 : petit arbre des compétences dans le jeu, qui se compile au fil des achats ; bouton Upgrade et pause ; une seule sorte de pièce ; prologue avec le tir en croix, puis le tir à 360° pour 1 pièce. Version 13.3 : chapitre 4, l'âge du bronze (carte en P, bord de mer, char à cheval, bébé lion à trouver). Version 13.2 : chapitre 3, le néolithique (carte en H, passage secret, trois guerriers empilés). Version 13.1 : 108 ennemis armés à essayer dans l'arène, pièces d'argent et d'or. Version 13.0 : toutes les armes de l'arbre sont jouables (armes de jet, lances, armes à feu, explosifs, bras alien), armures bonus à trouver et 7 compagnons de combat. Les anciennes versions restent jouables (dossiers v1 à v13.3).</small>
@@ -88,5 +89,7 @@ function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;update(dt);draw();d
 (document.fonts?document.fonts.load('8px "Press Start 2P"').catch(()=>{}):Promise.resolve()).then(()=>requestAnimationFrame(loop));
 window.__gg={st2,st3,st4,jungle,startChapter,CHAPTERS,get bought(){return bought},setCoins:v=>{coins=v},get coins(){return coins},get stats(){return stats},get CH(){return CH},get C4(){return C4},setSpear:v=>{hasSpear=v},get S(){return S},get state(){return state},startStage,story,setState:v=>{state=v;T=0},jump,roll,C1,enterRoom,get hearts(){return hearts},set hearts(v){hearts=v},bought:()=>bought,save:saveGame};
 </script>
+<script src="graphismes-donnees.js"></script>
+<script src="graphismes.js"></script>
 </body>
 </html>

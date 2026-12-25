@@ -24,7 +24,7 @@ Trajet : G1, G2, G3, M3, D3, D2, M2. Une porte de bronze ferme le passage entre 
 On ne nage pas : ni dans la mer, ni dans le Nil. Une arme ou une pièce qui tombe à l'eau revient au bord.
 
 ## Grotte secrète (D1)
-Une fois D2 vidée, la marée monte et descend (9 s haute, 7 s basse). À marée basse, l'entrée d'une grotte se découvre en bas à droite de la plage. Dedans : 20 pièces de bronze et 3 d'argent, une seule fois par sauvegarde (marqueur « sec4 »).
+Une fois D2 vidée, la marée monte et descend (9 s haute, 7 s basse). À marée basse, l'entrée d'une grotte se découvre en bas à droite de la plage. Dedans : 20 pièces de 1 et 3 pièces de 10, une seule fois par sauvegarde (marqueur « sec4 »).
 
 ## Ennemis (valeurs réglables dans le bestiaire)
 | Ennemi | PV | Dégâts | Attaque |

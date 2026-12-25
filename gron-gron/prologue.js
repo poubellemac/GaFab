@@ -1,6 +1,6 @@
 // ---------- PROLOGUE : enchaînement des stages ----------
 CHAPTERS[0]={id:0,name:'Prologue',begin(){hasSpear=false;prMelee=null;state='story';T=0;caption='';story.init()},
- next:{jungle:()=>st2.start(),falaise:()=>startStage('marais'),marais:()=>startStage('carriere'),carriere:()=>st4.start(),secret:()=>{stats.secret=true;st3.start()},nid:()=>st4.start()}};
+ next:{jungle:()=>achat360(()=>st2.start()),falaise:()=>startStage('marais'),marais:()=>startStage('carriere'),carriere:()=>st4.start(),secret:()=>{stats.secret=true;st3.start()},nid:()=>st4.start()}};
 // ---------- l'histoire animée ----------
 const story={t:0,parts:[],
  init(){this.t=0;this.parts=[];const rn=Math.random;this.bflies=Array.from({length:7},(_,i)=>({x:60+rn()*260,y:90+rn()*150,p:rn()*6,c:['P','F','S','w'][i%4]}));this.birds=Array.from({length:4},(_,i)=>({x:-20-i*26,y:6+i*4+rn()*4}));this.flowers=Array.from({length:26},()=>({x:40+rn()*300|0,y:80+rn()*170|0,c:rn()<.5?'P':'F'}));this.fam=[{k:'woman',x:150,y:190},{k:'kid',x:122,y:206},{k:'kid',x:178,y:212}];this.gg={x:250,y:196};this.ship={x:440,y:-60,alt:120};this.spear=null},
@@ -100,8 +100,8 @@ const st2={
   if(h.y>H+20){die();return}
   // sortie tout en haut
   if(h.y<22){beep(500,.3,'triangle',.05,900);goNext('falaise');return}
-  // tir à 360° vers la souris
-  if(btnL&&h.cd<=0&&h.roll<=0&&stoneOk()){let dx=mouse.x-h.x,dy=mouse.y-(h.y-14),dl=Math.hypot(dx,dy);if(dl<4){dx=h.face;dy=0;dl=1}h.face=dx<0?-1:1;throwStone(h,{x:h.x,y:h.y-14,vx:dx/dl*stoneSpd(),vy:dy/dl*stoneSpd(),dist:0,b:0,k:rangedId()});h.cd=stoneCd();h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
+  // tir vers la souris (en croix tant que le 360° n'est pas acheté)
+  if(btnL&&h.cd<=0&&h.roll<=0&&stoneOk()){let dx=mouse.x-h.x,dy=mouse.y-(h.y-14),dl=Math.hypot(dx,dy);if(dl<4){dx=h.face;dy=0}const[fx,fy]=viser(dx,dy);h.face=dx<0?-1:1;throwStone(h,{x:h.x,y:h.y-14,vx:fx*stoneSpd(),vy:fy*stoneSpd(),dist:0,b:0,k:rangedId()});h.cd=stoneCd();h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
   for(const s of S.stones){const px=s.x,py=s.y;s.x+=s.vx*dt;s.y+=s.vy*dt;s.dist+=Math.hypot(s.vx,s.vy)*dt;
    if(s.x<6||s.x>378){s.vx=-s.vx;s.x=clamp(s.x,6,378);s.b++;beep(900,.03,'square',.02)}
    if(s.y<14){s.vy=-s.vy;s.y=14;s.b++}
@@ -129,7 +129,7 @@ const st2={
   // pièces : tombent, se posent sur les rebords, 10 s de vie
   for(const c of S.coinsOnFloor){c.t+=dt;if(!c.rest){const py=c.y;c.vy+=500*dt;c.y+=c.vy*dt;for(const[x0,x1,y]of PLAT)if(c.vy>0&&c.x>x0&&c.x<x1&&py<=y&&c.y>=y){c.y=y;c.vy=c.vy>60?-c.vy*.35:0;if(!c.vy)c.rest=1}}
    if(Math.hypot(c.x-h.x,c.y-(h.y-10))<coinR()+2){c.got=1;gainCoin();beep(988,.06,'square',.04);setTimeout(()=>beep(1318,.1,'square',.04),60)}}
-  S.coinsOnFloor=S.coinsOnFloor.filter(c=>!c.got&&c.t<10&&c.y<H+10)},
+  premierePiece();S.coinsOnFloor=S.coinsOnFloor.filter(c=>!c.got&&c.t<10&&c.y<H+10)},
  draw(){X.drawImage(sideBg,0,0);
   for(let i=0;i<6;i++){const k=((T*.25+i/6)%1);X.globalAlpha=.6*(1-k);X.fillStyle=P.c;X.fillRect(348+Math.sin(T+i)*3+k*8|0,14-k*14|0,3+k*4|0,3+k*3|0)}X.globalAlpha=1;
   if((T*2|0)%2)txt('SORTIE',27,14,'w',8);
@@ -142,7 +142,7 @@ const st2={
   for(const s of S.stones){X.fillStyle=P.o;X.fillRect(s.x-2|0,s.y-2|0,4,4);X.fillStyle=P.R;X.fillRect(s.x-1|0,s.y-1|0,2,2)}
   for(const p of S.parts){X.fillStyle=P[p.c];X.fillRect(p.x|0,p.y|0,2,2)}},
  hud(){X.fillStyle=P['0'];X.fillRect(0,0,W,11);txt('PROLOGUE 2',4,2,'3',8,'left');txt(prW(),W/2-40,2,'w');
-  drawCoins(coins,W/2+20,2);drawHearts(W-34);txt(VER,W-4,2,'w',8,'right');
+  drawCoins(coins,W/2+20,2);drawHearts(W-4);drawVer();
   if(state==='intro'){X.globalAlpha=.88;X.fillStyle=P['0'];X.fillRect(0,96,W,92);X.globalAlpha=1;txt('PROLOGUE – STAGE 2',W/2,106,'3',16);txt('La falaise',W/2,128,'w');txt('Grimpe jusqu\'à la sortie, tout en haut...',W/2,144,'2');txt('Z / Espace : sauter. S : descendre.',W/2,156,'2');if((T*2|0)%2)txt('Cliquer pour commencer',W/2,172,'3')}
   if(state==='dead'&&T>.6){X.globalAlpha=.9;X.fillStyle=P['0'];X.fillRect(0,110,W,56);X.globalAlpha=1;txt('Gron Gron est tombé !',W/2,122,'w');if(T>.8)txt('Cliquer pour recommencer (pièces du stage perdues)',W/2,144,'3')}}};
 // ---------- cinématique finale ----------

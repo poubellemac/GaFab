@@ -199,7 +199,7 @@ function c1Hit(t,d,fx,fy,bounce){if(t.frappe){t.frappe();return}/* objet à cass
 function c1Die(e){if(!AR.on)kill(e.id);e.gone=1;S.en.splice(S.en.indexOf(e),1);S.killed++;
  // ennemi armé : ses pièces sont réglées pour lui, en argent et en or quand il est avancé ; pas de corps au sol
  if(e.type==='arme'){lacher(e.x,e.y,BP(e.id,'pieces',1));if(e.big){shake=.3;puff(e.x,e.y-(e.alt||0)-10,'f',20)}return}
- const n=BP(e.id,'pieces',e.big?3:1)*(C1.ch+1);if(C1.ch>=3)lacher(e.x,e.y,n);/* dès le chapitre 3 : argent et bronze */else for(let i=0;i<n;i++)S.coinsOnFloor.push({x:e.x+(Math.random()*16-8)*(n>1),y:e.y+(Math.random()*10-5)*(n>1),t:0,vz:60+Math.random()*40,z:0});
+ const n=BP(e.id,'pieces',e.big?3:1)*(C1.ch+1);if(C1.ch>=3)lacher(e.x,e.y,n);/* dès le chapitre 3 : peu de pièces au sol, qui en valent plusieurs */else for(let i=0;i<n;i++)S.coinsOnFloor.push({x:e.x+(Math.random()*16-8)*(n>1),y:e.y+(Math.random()*10-5)*(n>1),t:0,vz:60+Math.random()*40,z:0});
  const rs=C1.rs[C1.cur];if(e.big&&!e.encaisse&&C1.cur!=='GG3')rs.corpses.push({type:e.type,x:e.x,y:e.y,face:e.face});
  if(MORT[e.type])MORT[e.type](e);
  if(e.type==='mblanc'){S.hole={x:e.x,y:e.y};shake=.5;beep(70,1,'sawtooth',.06,30)}
@@ -456,7 +456,7 @@ function enemyDraw(e){if(e.type==='arme'){armeDraw(e);return}const hit=e.flash>0
   if(e.ai==='stun')for(let i=0;i<3;i++){const a=T*5+i*2.1;txt('*',e.x+Math.cos(a)*16,e.y-48+Math.sin(a)*4,'Y',8)}
   if(e.bite){X.globalAlpha=.6;X.fillStyle=P.w;X.beginPath();X.arc(e.bite.x,e.bite.y,12,0,7);X.fill();X.globalAlpha=1}}
  if(big&&e.hp>0){const bw=Math.min(60,w);X.fillStyle=P['0'];X.fillRect(e.x-bw/2|0,e.y-img.height-4|0,bw,4);X.fillStyle=P.B;X.fillRect(e.x-bw/2+1|0,e.y-img.height-3|0,(bw-2)*e.hp/e.max|0,2)}}
-C1.hud=function(){X.fillStyle=P['0'];X.fillRect(0,0,W,11);chHud(AR.on?'Arène':C1.cur==='GG3'?'SECRET':'CH'+C1.ch+' '+C1.cur);txt(VER,W-4,2,'w',8,'right');
+C1.hud=function(){X.fillStyle=P['0'];X.fillRect(0,0,W,11);chHud(AR.on?'Arène':C1.cur==='GG3'?'SECRET':'CH'+C1.ch+' '+C1.cur);drawVer();
  if(state==='intro'){X.globalAlpha=.88;X.fillStyle=P['0'];X.fillRect(0,86,W,110);X.globalAlpha=1;txt('CHAPITRE '+C1.ch,W/2,96,'3',16);const I=INTRO[C1.ch]||INTRO[1];txt(I[0],W/2,118,'w');
   txt(I[1],W/2,138,'2');txt(I[2],W/2,150,'2');if((T*2|0)%2)txt('Cliquer pour commencer',W/2,176,'3')}
  if(state==='dead'&&T>.6){X.globalAlpha=.9;X.fillStyle=P['0'];X.fillRect(0,110,W,56);X.globalAlpha=1;txt('Gron Gron est tombé !',W/2,122,'w');if(T>.8)txt('Cliquer pour recommencer la salle (pièces perdues)',W/2,144,'3')}};

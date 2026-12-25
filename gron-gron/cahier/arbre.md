@@ -150,3 +150,11 @@ Toutes les notes « Prochaine version » ci-dessus sont codées. Choix de Claude
 - `gg_save` : `lan`, `feu`, `brs` en plus de `loin` et `mel` (arme portée de chaque sorte). `moteur.js` : `armure` (cœurs bleus, pas sauvegardés).
 - Fiches : 54 armes ajoutées dans `bestiaire/donnees.js` et `JOUABLE` ; champs `plombs`, `feu`, `feu_duree`.
 - `chapitre1.js` : `poseArmure` (salle tirée au hasard, `C1.armSalle`), dessin des compagnons. Arbre du compagnon : branche `cforme`.
+
+## v14.0 (codé le 25/12, règles de Gaël du 25/12)
+- `arbre-jeu.js` : petit arbre progressif (`SCREENS.tree`), « Mes armes » (`treeM`), pause (`metEnPause`, `reprendre`, `SCREENS.pause`), achat du 360° (`achat360`).
+- Points de compilation : tableau `REGLES` = [case qui reste, armes absorbées, armes qui déclenchent, nom]. `caseDe(id)` donne la case d'une arme, `arbreVisible()` les cases à montrer, `placeArbre()` leur place (tout tient toujours à l'écran).
+- `arbre-donnees.js` est fabriqué par `node arbre-competences/genere-arbre-jeu.js` : à relancer après tout changement de l'arbre, des icônes, des fiches ou du bestiaire (armes). Les réglages de l'armurerie sont relus par `BP`.
+- `depense(n)` : toute dépense passe par là ; pendant un stage, elle baisse aussi les pièces rendues à la mort (`stageIn`).
+- Page `arbre-competences/` = « Arbre des compétences de développement » (v11) : « Retour au jeu » toujours actif ; le bouton précédent du navigateur la ferme (`popstate`).
+- Monnaie : `court` (950, 1K, 22,5K, 3M), `prixTxt`, `drawCoins` ; `monnaie`, argent et or supprimés.

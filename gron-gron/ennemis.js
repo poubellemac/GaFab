@@ -88,9 +88,8 @@ function ennemisStep(dt,h){
 function pare(e,fx,fy){if(e.type!=='arme')return false;if(e.alt&&coupArme&&MW[coupArme])return true;
  if(e.A.style!=='bouclier'||e.ai==='frappe'||e.ai==='cool'||e.dazed>0||!(fx||fy)||coupArme&&TIRS[coupArme]&&TIRS[coupArme].zone)return false;
  if(fx*Math.cos(e.ang)+fy*Math.sin(e.ang)>-.4)return false;beep(900,.05,'square',.04,600);puff(e.x+Math.cos(e.ang)*8,e.y-8+Math.sin(e.ang)*6,'d',3);return true}
-// pièces d'un ennemi avancé : le moins de pièces possible, en or, en argent puis en bronze
-function lacher(x,y,total){const L=[];for(const[q,k]of monnaie(total))if(total>0)for(let i=0;i<q;i++)L.push(k);
- for(const k of L)S.coinsOnFloor.push({x:clamp(x+(L.length>1?Math.random()*36-18:0),FL.x0+4,FL.x1-4),y:clamp(y+(L.length>1?Math.random()*22-11:0),FL.y0+4,FL.y1-4),t:0,vz:60+Math.random()*50,z:0,k,val:{coin:1,coinArg:10,coinOr:100}[k]})}
+// pièces d'un ennemi avancé : 8 pièces au sol au plus, qui se partagent la somme
+function lacher(x,y,total){const n=Math.min(8,Math.round(total));for(let i=0;i<n;i++)S.coinsOnFloor.push({x:clamp(x+(n>1?Math.random()*36-18:0),FL.x0+4,FL.x1-4),y:clamp(y+(n>1?Math.random()*22-11:0),FL.y0+4,FL.y1-4),t:0,vz:60+Math.random()*50,z:0,val:Math.floor(total/n)+(i<total%n?1:0)})}
 // ===================== DESSINS =====================
 // Tenue par époque : [tunique, coiffe, sorte de coiffe, peau]. Coiffes : rien, bandeau, casque, plumes, turban, chapeau, tricorne, robot, alien
 const PEAU='#e9a877',HABITS={paleo:['#b0702c','#3b2414','rien'],meso:['#8a6a3a','#3b2414','bandeau'],neo:['#c09a5a','#3b2414','bandeau'],chalco:['#9a8a5a','#6a4a2a','bandeau'],bronze:['#a8622a','#d8923a','casque'],egypte:['#f0ead0','#2f6fb0','turban','#b9724a'],

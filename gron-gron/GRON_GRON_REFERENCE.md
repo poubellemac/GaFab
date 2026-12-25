@@ -1,6 +1,6 @@
 # Gron Gron : cahier des charges complet (document de référence)
 
-Version du document : 12 (24/12/2026), état du jeu : **v13.3**.
+Version du document : 13 (25/12/2026), état du jeu : **v14.0**.
 Ce fichier est **la référence unique** pour refaire le jeu, par exemple sous Godot. Il se met à jour au fil de l'eau : on ne le duplique pas. Une ancienne version se renomme en `old_…`.
 Copies : Google Doc « Gron Gron — cahier des charges complet (référence) » (Drive, dossier gafab) et dépôt GitHub `poubellemac/GaFab`, fichier `gron-gron/GRON_GRON_REFERENCE.md`.
 Le détail technique de la version HTML est dans `gron-gron/cahier/*.md`. Les valeurs chiffrées des ennemis et des armes sont dans `gron-gron/bestiaire/donnees.js`, réglables dans la page développeur du bestiaire.
@@ -53,6 +53,8 @@ Titre (touches affichées) → histoire animée → prologue → résumé du cha
 Clairière paisible, la famille cueille des baies. Un vaisseau enlève la femme et les 2 enfants. Gron Gron lance sa lance : le vaisseau fume et s'écrase au loin. Il part à sa poursuite.
 
 ### Règles du prologue
+- **Visée** [FAIT v14.0, Gaël 25/12] : on démarre avec le tir en croix (4 directions), falaise comprise. Juste après la clairière, un écran propose le tir à 360° pour 1 pièce, actif tout de suite (« Plus tard » : bouton Upgrade). La 1re pièce du prologue reste au sol jusqu'à ce qu'on la ramasse. Un départ direct au chapitre 1, sans prologue, donne le 360° d'office.
+- Tout achat est actif tout de suite, même au prologue [v14.0, choix de Claude].
 1 seul saut, 1 seul caillou en l'air à la fois, pas de roulade (option de test pour l'activer). Tous les ennemis font perdre 1 cœur.
 
 ### Les stages
@@ -121,7 +123,16 @@ Carte en P de 7 salles, une par animal de l'époque : loups, scorpions, cobras, 
 
 ## 9. Arbre d'évolution
 Règles d'affichage :
-- Écran principal = **arbre des armes** autour de GG. Clic sur GG = **arbre du personnage** (bouton Sortie pour revenir).
+- Écran principal = **petit arbre progressif** des armes, GG au milieu [FAIT v14.0]. Règles de Gaël (25/12) :
+  - Sur chaque branche : ce qu'on a, et seulement la prochaine compétence à acheter. Le reste est caché. À une division, toutes les suites se voient.
+  - Au départ : bras alien, torche, bâton, 2e caillou, lance. La lance acquise fait apparaître le propulseur (il demande un os).
+  - **Compilation** : à chaque changement de style d'arme, les anciennes armes entrent dans une seule case. Clic sur la case : elle se redéveloppe ; « X fermer » ou clic à côté : elle se referme.
+  - Points de compilation validés par Gaël : cailloux, couteaux, fronde (une case par famille), puis sarbacane (tout ce qui précède), arbalète (sarbacane et arcs, à la 1re arme à poudre), cocktail Molotov (armes à rafale), armes à plasma et laser (armes à poudre de leur ligne), disque laser (armes de jet), carquois (une case) ; arbalète lourde (lances), arquebuse à croc, railgun ; massue (bâton), épée de bronze (poignards), taser (épées), lame laser (électricité et ondes), fouet, marteau à énergie, tronçonneuse ; fusée chinoise, missile (fusées), bombe atomique (missiles), grenade à plasma ; lampes (une case). Bras alien : pas de compilation.
+  - Une arme sautée (ex. bolas) reste visible, accrochée à la case compilée. Tout acheté : 29 cases au lieu de 110.
+  - Cases carrées, icônes et traits comme le grand arbre. Clic sur une case : prix en bas, puis bouton ACHETER, ou EN MAIN pour une arme acquise.
+  - Bouton **MES ARMES** : choisir l'arme du clic gauche et du clic droit. Bouton GRON GRON (ou clic sur lui) : arbre du personnage.
+- **Upgrade** [FAIT v14.0] : bouton sous le jeu, ouvre le petit arbre à tout moment. Le stage est en pause et reprend au même endroit. Une dépense est gardée même si GG meurt ensuite dans le stage.
+- Arbre du personnage et du compagnon (ronds) :
 - Chaque branche montre le rond en cours (achat suivant, prix sous le rond) et **un seul point grisé** pour la suite. À l'achat, le rond est absorbé et le point grisé devient le rond en cours. Branche qui se divise = 2 points. Le niveau de la branche (ex. 7/11) est affiché en petit. Survol du point grisé : ce qui vient ensuite. Zone de l'arbre resserrée. [FAIT]
 - Infobulle au survol : effet et **dégâts** (pas le prix, déjà sous le rond). [FAIT]
 - Titres sur deux lignes : « ARBRE DES COMPÉTENCES », puis « ARMES », « GRON GRON » ou « COMPAGNON ». Présentation plus soignée (alignements, espacements, cadre des armes portées). [FAIT]
@@ -129,7 +140,7 @@ Règles d'affichage :
 - Prix réglables dans l'armurerie (bouton de l'arbre des compétences).
 
 ### Arbre des armes [FAIT v12.4]
-- Le grand arbre des compétences (`arbre-competences/`, 5 branches, 103 armes, toutes jouables, + carquois + lampes) s'ouvre par-dessus le jeu : bouton « Arbre des compétences » sous le jeu, ou « ARBRE DES ARMES > » dans l'écran de l'arbre. On y achète ses armes ; le choix clic gauche / clic droit reste dans l'écran de l'arbre.
+- **Arbre des compétences de développement** (`arbre-competences/`, 110 cases, toutes jouables) : page de paramétrage, ouverte par le bouton du même nom sous le jeu [nom et rôle décidés par Gaël le 25/12, v14.0]. On y règle chaque arme (armurerie) et on peut aussi y acheter. « Retour au jeu » ou le bouton précédent du navigateur ramène au jeu, qui était en pause.
 - **Armurerie** : bouton dans l'arbre (liste de toutes les armes), ou clic sur une arme. On y change prix, dégâts, portée, vitesse, cadence, nombre, étourdissement (oui/non, force, durée, rayon), explosion, lumière. Le jeu en tient compte tout de suite.
 - **Prix (règle de Gaël)** : améliorer la même arme = 5 ; première nouvelle arme d'une branche = 40, puis ×1,5 à chaque nouvelle arme (arrondi à 5 au-dessus de 100). Bras alien : 3 améliorations très chères (100, 150 et 225 or, prix proposés).
 - Jouables aujourd'hui : cailloux 1-4, couteaux 1-4 (40), fronde 1-3 (60), sarbacane (90), arc (135), arc composite (205), arc long (305), arbalète (455) ; boomerang (135), hache de jet (205), tomahawk (305), shuriken (455), disque laser (685) ; massue (40), massue à dents (60), hache polie (90), gros marteau (135) et les 20 autres armes de contact (valeurs en section 10) ; lance (40), propulseur (60, il faut l'os) ; torche (40), lampes (60, 90, 135). Lance trouvée au nid et massue fabriquée au prologue = gratuites.
@@ -149,13 +160,15 @@ Règles d'affichage :
 ### Armures bonus [FAIT v13.0]
 Une armure par chapitre, au sol dans une salle tirée au hasard, une fois la salle vidée : cotte de mailles (1), armure de plaques (2), gilet pare-balles (1), exosquelette (2). Elle ajoute des **cœurs bleus temporaires**, qui partent en premier. Ils sont perdus à la mort et en fin de chapitre.
 
-### Monnaie [FAIT v12.4]
-10 bronze = 1 argent, 10 argent = 1 or (100 bronze). Tout est compté en bronze, le change est automatique. Dans les chapitres 1 et 2, les ennemis lâchent du bronze ; à partir du chapitre 3, de l'argent et du bronze. [FAIT v13.1] Il existe aussi des pièces d'argent (10) et d'or (100) à ramasser : un ennemi avancé lâche le moins de pièces possible (13 = 1 argent + 3 bronze). Pièces par niveau d'ennemi armé : 1, 2, 5, 10, 20, 50, 100, 200 ; machine × 3, boss × 5 (proposition de Claude). Le compagnon les rapporte à leur vraie valeur.
+### Monnaie [FAIT v14.0]
+Une seule sorte de pièce, seul le nombre compte (Gaël, 25/12). Affichage : 950, puis 1K à partir de 1000, 22,5K, puis M pour les millions (arrondi en dessous). L'argent et l'or sont supprimés ; valeurs gardées (1 or = 100 pièces : bombe atomique 10K, frappe orbitale 15K).
+Explication dans l'univers (Gaël) : une pièce représente la peau de l'animal, ou ce qu'on peut en vendre.
+Un ennemi avancé lâche 8 pièces au plus, qui se partagent sa valeur. Pièces par niveau d'ennemi armé : 1, 2, 5, 10, 20, 50, 100, 200 ; machine × 3, boss × 5 (proposition de Claude). Le compagnon les rapporte à leur vraie valeur.
 
 ### Arbre du personnage
 | Branche | Achats |
 |---|---|
-| Tir | Tir à 360° 10 ; tir en marchant 100 |
+| Tir | Tir à 360° 1 (Gaël, 25/12) ; tir en marchant 100 |
 | Vitesse | Diagonales 10 ; puis +1 % de vitesse par achat, 100 chacun (voulu faible : l'arbre dure tout le jeu) |
 | Saut | Double saut 100 |
 | Roulade | Roulade 50 → tir en roulade 100 → immortel en roulade 1 000 → double roulade 100 |
@@ -358,7 +371,7 @@ Tout est codé et réglable. Ces points n'ont pas encore été validés :
 7. Armures bonus : une par chapitre, dans une salle tirée au hasard.
 8. Chapitre 4 : le cœur du char dépasse le maximum de 3, la grotte s'ouvre à marée basse, PV et dégâts des animaux, objectif de 160 pièces. Le boss est peut-être trop court.
 
-Déjà validés le 24/12 : règle des prix (5, puis 40, puis ×1,5), monnaie, bombe atomique 100 or, frappe orbitale 150 or, bras alien de base faible, pièces du chapitre 3 (4, 12 et 40), 1 s de répit du boss du chapitre 3, plans des chapitres 3 et 4.
+Déjà validés le 24/12 : règle des prix (5, puis 40, puis ×1,5), monnaie, bombe atomique 10K, frappe orbitale 15K, bras alien de base faible, pièces du chapitre 3 (4, 12 et 40), 1 s de répit du boss du chapitre 3, plans des chapitres 3 et 4.
 
 ## 15. Historique des versions
 v1–v3 prototype (15/12) · v4–v9 prologue refait, falaise, nid, vaisseau (16–18/12) · v10 jeu découpé en modules (19/12) · v10.1 arbres séparés, chapitre 1 en 3 stages · v11 prologue à 2 chemins (marais, carrière) · v11.1 escaliers, volcan, frise v8 · v12 cœurs, progression, chapitre 1 en carte 3×3, chapitre 2, compagnon, bestiaire (21/12) · v12.1 bestiaire branché, nouvelles armes, ralenti, Frogger varié, ventre du T-rex, boutons groupés (21/12 soir) · **v12.2** règle d'apparition, arbre des compétences refait (titres, point grisé, infobulle avec dégâts, fronde 1-2-3), un seul os, G3 et grotte plus lisibles, rochers aléatoires, onglet Compagnon branché (21/12 nuit).
@@ -380,8 +393,9 @@ Jeu en ligne : https://poubellemac.github.io/GaFab/gron-gron/ (compte GitHub : p
 - [FAIT v12.8] (24/12) Armes de jet jouables (boomerang, hache de jet, tomahawk, shuriken, disque laser), choix de l'arme de loin.
 - [FAIT v13.0] (24/12) Toutes les armes de l'arbre jouables (54 de plus), 5 sortes d'armes portées, armures bonus (cœurs bleus), 7 compagnons de combat.
 - [FAIT v13.1] (24/12) 108 ennemis armés et leur arène, pièces d'argent et d'or, frise v11.
-- [FAIT v13.2] (24/12) Chapitre 3, le néolithique : carte en H, passage secret, 5 nouveaux ennemis, boss de trois guerriers empilés. Prix décidés par Gaël : bombe atomique 100 or, frappe orbitale 150 or.
+- [FAIT v13.2] (24/12) Chapitre 3, le néolithique : carte en H, passage secret, 5 nouveaux ennemis, boss de trois guerriers empilés. Prix décidés par Gaël : bombe atomique 10K, frappe orbitale 15K.
 - [FAIT v13.3] (24/12) Chapitre 4, l'âge du bronze : carte en P, bord de mer, 7 nouveaux ennemis, boss du char, bébé lion, cœur bonus.
+- [FAIT v14.0] (25/12) Petit arbre progressif qui se compile, bouton Upgrade et pause, « Mes armes », monnaie unique (K, M), prologue en tir en croix puis 360° à 1 pièce, version écrite sous les cœurs, « Nouvelle partie » ramène au titre.
 
 ## Annexe : chapitre 2 : hiver (codé en v12.3, 23/12)
 
@@ -477,7 +491,7 @@ Un rocher gravé d'une spirale. Une fois la salle vidée, rester appuyé contre 
 - Confirmé par Gaël le 24/12 : après une touche, 1 s de répit (il clignote). Sans lui, les couteaux tuaient la pile en 7 s, avant son premier tour. Avec, le combat dure environ 18 s au minimum.
 
 ### Pièces
-Règle du jeu : valeur du bestiaire × (chapitre + 1), donc ×4 ici. Petit ennemi 4, gros 12, boss 40 (chapitre 2 : 3, 9 et 30). Elles tombent en argent et en bronze.
+Règle du jeu : valeur du bestiaire × (chapitre + 1), donc ×4 ici. Petit ennemi 4, gros 12, boss 40 (chapitre 2 : 3, 9 et 30). Elles tombent en 8 pièces au plus.
 
 ### Code
 - `chapitre3.js` : tout le chapitre (carte `CARTE3`, IA, dessins, décors `fond3`, passage `TROU3`, zones, boss `trio`).
@@ -510,7 +524,7 @@ Trajet : G1, G2, G3, M3, D3, D2, M2. Une porte de bronze ferme le passage entre 
 On ne nage pas : ni dans la mer, ni dans le Nil. Une arme ou une pièce qui tombe à l'eau revient au bord.
 
 ### Grotte secrète (D1)
-Une fois D2 vidée, la marée monte et descend (9 s haute, 7 s basse). À marée basse, l'entrée d'une grotte se découvre en bas à droite de la plage. Dedans : 20 pièces de bronze et 3 d'argent, une seule fois par sauvegarde (marqueur « sec4 »).
+Une fois D2 vidée, la marée monte et descend (9 s haute, 7 s basse). À marée basse, l'entrée d'une grotte se découvre en bas à droite de la plage. Dedans : 20 pièces de 1 et 3 pièces de 10, une seule fois par sauvegarde (marqueur « sec4 »).
 
 ### Ennemis (valeurs réglables dans le bestiaire)
 | Ennemi | PV | Dégâts | Attaque |

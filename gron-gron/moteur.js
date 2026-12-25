@@ -1,5 +1,5 @@
 const cv=document.getElementById('c'),X=cv.getContext('2d');X.imageSmoothingEnabled=false;
-const W=384,H=288,VER='v13.3';
+const W=384,H=288,VER='v14.0';
 const FL={x0:32,x1:352,y0:66,y1:256};// zone où l'on marche
 const DOOR={x0:168,x1:216};
 // ---------- palettes ----------
@@ -51,7 +51,7 @@ function build(){Object.assign(P,PAL[palName],GREYS);for(const k in roomCache)de
  SPR.rock=[0,1].map(v=>{const g=grid(30,24);ell(g,15,13,13.5-v*2,10-v,['u','r','R']);for(let i=0;i<5;i++)dot(g,9+i+v*3,8+i*.6,'u');dot(g,19,15,'u');dot(g,20,16,'u');dot(g,11,6,'R');dot(g,12,6,'R');return spr(outline(g))});
  // pièces : bronze (celles qu'on ramasse), argent = 10 bronze, or = 10 argent
  const piece=R=>[6,4,2,4].map(w=>{const g=grid(8);ell(g,4,4,w/2+.01,3.2,R);if(w>3){dot(g,3,3,'w')}return spr(outline(g))});
- SPR.coin=piece(['s','t','f']);SPR.coinArg=piece(['b','c','d']);SPR.coinOr=piece(['O','Y','Y']);
+ SPR.coin=piece(['s','t','f']);
  SPR.stick=spr(outline((()=>{const g=grid(14);for(let i=0;i<11;i++){dot(g,1+i,12-i,'t');dot(g,2+i,12-i,'T')}dot(g,6,8,'T');dot(g,9,4,'t');return g})()));
  SPR.spit=spr(outline((()=>{const g=grid(8);ell(g,4,4,2.6,2.6,['y','z','Z']);return g})()));
  SPR.bush=spr(outline((()=>{const g=grid(34,26);ell(g,10,15,9,8,['1','v','V']);ell(g,24,15,9,8,['1','v','V']);ell(g,17,10,10,8,['1','v','V']);for(const[x,y]of[[8,12],[13,8],[20,11],[26,14],[16,17],[22,7],[10,18],[28,10]]){dot(g,x,y,'B');dot(g,x+1,y,'B');dot(g,x,y+1,'B')}return g})(),'0'));
@@ -131,8 +131,8 @@ function restartStage(){if(stageIn){coins=stageIn.coins;hearts=stageIn.hearts;ar
 document.getElementById('skip').onclick=()=>startChapter(0);
 document.getElementById('ch1').onclick=()=>startChapter(1);
 document.getElementById('ch2').onclick=()=>startChapter(2);
-document.getElementById('tree').onclick=()=>{state='tree';T=0;caption='';ouvrirArbre()};
-document.getElementById('reset').onclick=()=>{if(confirm('Remettre les pièces, l\'arbre et les records à zéro ?')){coins=0;bought.clear();equip=['pierre','lance'];mel=loin=lan=feu=brs=null;saveGame();try{localStorage.removeItem('gg_best')}catch(e){}}};
+document.getElementById('tree').onclick=()=>ouvrirArbre();
+document.getElementById('reset').onclick=()=>{if(confirm('Remettre les pièces, l\'arbre et les records à zéro ?')){coins=0;bought.clear();equip=['pierre','lance'];mel=loin=lan=feu=brs=null;saveGame();try{localStorage.removeItem('gg_best')}catch(e){}pause=null;S={};hasSpear=false;prMelee=null;CH=CHAPTERS[0];hearts=maxHearts();state='title';T=0;say('Nouvelle partie : tout est remis à zéro.',3)}};
 document.getElementById('prog').onclick=()=>{state='prog';T=0;caption=''};
 const rollBtn=document.getElementById('roll'),timerBtn=document.getElementById('timer');
 rollBtn.onclick=()=>{rollOpt=!rollOpt;localStorage.setItem('gg_roll',rollOpt?1:0);rollBtn.textContent='Roulade (test) : '+(rollOpt?'oui':'non')};
@@ -166,15 +166,18 @@ let stats={coins:0,kills:0,deaths:0,secret:false,comp:false,t0:0,time:0};
 let bought=new Set(),equip=['pierre','lance'],mel=null,loin=null,lan=null,feu=null,brs=null;
 function loadGame(){try{const s=JSON.parse(localStorage.getItem('gg_save')||'{}');coins=s.coins||0;bought=new Set(s.bought||[]);if(Array.isArray(s.equip))equip=s.equip;mel=s.mel||null;loin=s.loin||null;lan=s.lan||null;feu=s.feu||null;brs=s.brs||null}catch(e){}}
 function saveGame(){if(typeof AR!=='undefined'&&AR.on)return;try{localStorage.setItem('gg_save',JSON.stringify({coins,bought:[...bought],equip,mel,loin,lan,feu,brs}))}catch(e){}}
-function startChapter(id){CH=CHAPTERS[id];stats={coins:0,kills:0,deaths:0,secret:false,comp:false,t0:performance.now(),time:0};hearts=maxHearts();armure=0;caption='';applySkin();CH.begin()}
+function startChapter(id){pause=null;CH=CHAPTERS[id];if(id>=1&&!prologueReplay()&&!bought.has('tir360')){bought.add('tir360');saveGame()}/* départ direct, sans prologue ni argent : tir à 360° offert */stats={coins:0,kills:0,deaths:0,secret:false,comp:false,t0:performance.now(),time:0};hearts=maxHearts();armure=0;caption='';applySkin();CH.begin()}
 function goNext(from){(CH.next[from]||CH.next.default)()}
 function chapterDone(){stats.time=(performance.now()-stats.t0)/1000;hearts=maxHearts();armure=0;saveBest();saveGame();state='stats';T=0;caption=''}
-// ---------- monnaie : tout est compté en bronze ; 10 bronze = 1 argent, 10 argent = 1 or ----------
-function monnaie(n){n=Math.max(0,Math.round(n));const L=[[n/100|0,'coinOr','or'],[(n/10|0)%10,'coinArg','argent'],[n%10,'coin','bronze']].filter(p=>p[0]);return L.length?L:[[0,'coin','bronze']]}
-const prixTxt=n=>monnaie(n).map(p=>p[0]+' '+p[2]).join(', ');
-// dessine une somme avec ses pièces ; align 'left' ou 'center'. Rend la largeur.
-function drawCoins(n,x,y,c='w',align='left'){const L=monnaie(n),w=L.reduce((s,p)=>s+10+String(p[0]).length*8+3,-3);if(align==='center')x-=w/2;for(const[q,k]of L){X.drawImage(SPR[k][0],x|0,y-1);txt(String(q),(x|0)+10,y,c,8,'left');x+=13+String(q).length*8}return w}
-function gainCoin(v=1){coins+=v;stats.coins+=v}// v : bronze 1, argent 10, or 100
+// ---------- monnaie : une seule sorte de pièce, seul le nombre compte (Gaël, 25/12) ----------
+// Dans l'histoire, une pièce représente la peau de l'animal, ou ce qu'on peut en vendre. Affichage : 950, 1K, 22,5K, 3M (arrondi en dessous).
+function court(n){n=Math.max(0,Math.round(n));const f=(v,u)=>String(Math.floor(v*10+1e-6)/10).replace('.',',')+u;return n<1e3?String(n):n<1e6?f(n/1e3,'K'):f(n/1e6,'M')}
+const prixTxt=n=>court(n)+(n>1?' pièces':' pièce');
+// dessine une somme avec une pièce devant ; align 'left' ou 'center'. Rend la largeur.
+function drawCoins(n,x,y,c='w',align='left'){const t=court(n),w=10+t.length*8;if(align==='center')x-=w/2;X.drawImage(SPR.coin[0],x|0,y-1);txt(t,(x|0)+10,y,c,8,'left');return w}
+// prologue : la toute première pièce reste au sol jusqu'à ce qu'on la ramasse (elle paie le tir à 360°)
+function premierePiece(){const c=CH&&CH.id===0&&coins<1&&S.coinsOnFloor[0];if(c&&c.t>6.9)c.t-=1}
+function gainCoin(v=1){coins+=v;stats.coins+=v}
 function kill(id){stats.kills++;if(id)try{window.GGB&&GGB.tue(id)}catch(e){}}
 function seen(id){try{window.GGB&&GGB.vu(id)}catch(e){}}
 // réglage d'un ennemi lu dans le bestiaire (bestiaire/donnees.js), avec une valeur par défaut si le fichier manque
@@ -195,6 +198,8 @@ function enterStage(){stageIn={coins,hearts,armure,sc:stats.coins};if(S)S.inv=0;
 function hurtHero(d=1){const h=S.hero;if(state!=='play'||!h||S.inv>0)return;if(h.roll>0&&can('rimm'))return;if(armure>0){const a=Math.min(armure,d);armure-=a;d-=a;if(d<=0){S.inv=1.2;shake=.15;beep(320,.2,'square',.06,140);puff(h.x,h.y-8,'c',8);say(armure?'L\'armure tient encore : '+armure+' cœur bleu.':'L\'armure a cassé, mais elle a pris le coup !',2);return}}hearts-=d;if(hearts<=0){hearts=0;die();return}S.inv=1.2;shake=.2;beep(220,.25,'square',.06,90);puff(h.x,h.y-8,'B',6);say('Aïe ! Il reste '+hearts+' cœur'+(hearts>1?'s':'')+'.',1.2)}
 function heartAt(x,y,full){const c=full?P.B:P.u;X.fillStyle=P.o;X.fillRect(x,y+1,7,3);X.fillRect(x+1,y,2,6);X.fillRect(x+4,y,2,6);X.fillRect(x+2,y+5,3,2);
  X.fillStyle=c;X.fillRect(x+1,y+1,2,3);X.fillRect(x+4,y+1,2,3);X.fillRect(x+2,y+3,3,2);X.fillRect(x+3,y+5,1,1);if(full){X.fillStyle=P.w;X.fillRect(x+1,y+1,1,1)}}
+// numéro de version : juste sous les cœurs, pour ne plus être écrit par-dessus
+const drawVer=()=>txt(VER,W-4,13,'w',8,'right');
 function drawHearts(xr){const n=maxHearts();for(let i=0;i<n;i++)heartAt(xr-(n-i)*9,2,i<hearts);for(let i=0;i<armure;i++)armureCoeur(xr-(n+i+1)*9,2)}
 // ---------- records par chapitre (gardés dans le navigateur) ----------
 const OBJ={0:[['time','Finir en moins de 5 min',s=>s.time<=300],['coins','Ramasser 25 pièces',s=>s.coins>=25],['secret','Trouver le passage secret',s=>s.secret],['anach','Anachronie : arme d\'une autre époque',s=>false]],
@@ -202,12 +207,12 @@ const OBJ={0:[['time','Finir en moins de 5 min',s=>s.time<=300],['coins','Ramass
 function loadBest(){try{return JSON.parse(localStorage.getItem('gg_best')||'{}')}catch(e){return{}}}
 function saveBest(){const B=loadBest(),id=CH?CH.id:0,b=B[id]||{obj:{}};b.done=1;b.time=b.time?Math.min(b.time,stats.time):stats.time;b.coins=Math.max(b.coins||0,stats.coins);b.secret=b.secret||stats.secret;b.comp=b.comp||stats.comp;
  for(const[k,,f]of OBJ[id]||[])if(f(stats))b.obj[k]=1;B[id]=b;try{localStorage.setItem('gg_best',JSON.stringify(B))}catch(e){}}
-// capacités : au prologue Gron Gron a tout ce qu'il savait faire ; ensuite, seulement ce qui est acheté dans l'arbre
-// prologue : 1 seul saut, pas de roulade (sauf option de test), diagonales et tir à 360°
-const PROLOGUE_CAN=['diag','tir360'];
+// capacités : seulement ce qui est acheté dans l'arbre, tout de suite, même au prologue
+// prologue : 1 seul saut, pas de roulade (sauf option de test), diagonales prêtées, tir en croix (le 360° s'achète après la clairière)
+const PROLOGUE_CAN=['diag'];
 // rejouer le prologue une fois fini : Gron Gron garde ce qu'il a acheté (armes, bonus)
 const prologueReplay=()=>!!(loadBest()[0]||{}).done;
-function can(a){if(a==='roulade'&&rollOpt)return true;return CH&&CH.id===0?PROLOGUE_CAN.includes(a)||(prologueReplay()&&bought.has(a)):bought.has(a)}
+function can(a){if(a==='roulade'&&rollOpt)return true;return bought.has(a)||!!(CH&&CH.id===0)&&PROLOGUE_CAN.includes(a)}
 // cailloux en l'air en même temps : 1 au départ, +1 par achat (2, 3, 4 cailloux)
 const nb=L=>L.filter(b=>can(b)).length;
 const maxStones=()=>ARCS.includes(jetId())?quiver():Math.min(WP(jetId(),'nombre_max',4),WP(jetId(),'nombre',1)+nb(can('couteaux')?['k2','k3','k4']:['c2','c3','c4'])),stoneOk=()=>S.stones.length<maxStones();
@@ -273,7 +278,8 @@ const WNAME={pierre:()=>RNAME[speciale(loinId())?loinId():rangedId()],lance:()=>
 const owns=w=>w==='pierre'||(w==='feu'?!!feuId():w==='bras'?prologueReplay():bought.has(w));
 function slotW(i){const w=equip[i];if(owns(w))return w;if(!i)return 'pierre';return owns('lance')&&equip[0]!=='lance'?'lance':owns('massue')&&equip[0]!=='massue'?'massue':null}
 // visée : vers la souris (360°) si l'évolution est achetée, sinon 4 directions
-function aimDir(h){let dx=mouse.x-h.x,dy=mouse.y-(h.y-10),dl=Math.hypot(dx,dy);if(dl<4){[dx,dy]=DIRS[h.face];dl=1}let fx=dx/dl,fy=dy/dl;if(!can('tir360'))[fx,fy]=DIRS[dir4(fx,fy)];h.face=dir4(fx,fy);return[fx,fy]}
+const viser=(dx,dy)=>{if(!can('tir360'))return DIRS[dir4(dx,dy)];const l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]};
+function aimDir(h){let dx=mouse.x-h.x,dy=mouse.y-(h.y-10);if(Math.hypot(dx,dy)<4)[dx,dy]=DIRS[h.face];const[fx,fy]=viser(dx,dy);h.face=dir4(fx,fy);return[fx,fy]}
 const MASSUE_R=36;
 // l'ennemi est-il dans la largeur du coup ? (A en degrés ; collé à Gron Gron, il est toujours touché s'il est devant)
 function dansCoup(dx,dy,d,fx,fy,A,r){const s=dx*fx+dy*fy;if(A>=360)return true;if(A===180||d<r+12)return s>=-2;return s>=Math.cos(A*Math.PI/360)*d-r*.7}
@@ -386,7 +392,7 @@ function stoneDraw(s,yo){const k=s.k||rangedId(),f=(c,x,y,w,h)=>{X.fillStyle=P[c
   else{f('t',-9,-1,15,1);f('o',6,-2,4,4);f('u',6,-1,3,2);f('w',9,-1,1,1);f('B',-10,-3,3,2);f('B',-10,1,3,2)}X.restore();return}
  if(k==='fronde'){f('o',s.x-3|0,s.y-yo-3|0,6,6);f('u',s.x-2|0,s.y-yo-2|0,4,4);f('w',s.x-2|0,s.y-yo-2|0,1,1);return}
  X.fillStyle=P.o;X.fillRect(s.x-2|0,s.y-yo-2|0,4,4);X.fillStyle=P.r;X.fillRect(s.x-1|0,s.y-yo-1|0,2,2)}
-function chHud(t){txt(t,4,2,'3',8,'left');if(S.noShoot){txt('Pas de tir ici !',W/2,2,'w',8);drawCoins(coins,246,2);drawHearts(W-34);return}const s=n=>WNAME[slotW(n)]()+(slotW(n)==='lance'&&!tirId('lance')&&S.spearInHand===false?'(sol)':'');txt('G:'+s(0)+' D:'+s(1),56,2,'w',8,'left');drawCoins(coins,246,2);drawHearts(W-34);quiverHud();rechargeHud()}
+function chHud(t){txt(t,4,2,'3',8,'left');if(S.noShoot){txt('Pas de tir ici !',W/2,2,'w',8);drawCoins(coins,246,2);drawHearts(W-4);return}const s=n=>WNAME[slotW(n)]()+(slotW(n)==='lance'&&!tirId('lance')&&S.spearInHand===false?'(sol)':'');txt('G:'+s(0)+' D:'+s(1),56,2,'w',8,'left');drawCoins(coins,246,2);drawHearts(W-4);quiverHud();rechargeHud()}
 // carquois : une petite flèche par place, grise si elle est dehors
 function quiverHud(){if(!arcId()||speciale(loinId())||![slotW(0),slotW(1)].includes('pierre'))return;const n=quiver(),l=arrowsLeft();X.fillStyle=P['0'];X.fillRect(0,11,n*18+7,13);for(let i=0;i<n;i++){X.save();X.translate(16+i*18,18);X.globalAlpha=i<l?1:.25;arrowShape('hud');X.restore()}}
 function weaponHud(){return CH&&CH.id?WNAME[slotW(0)]()+' / '+WNAME[slotW(1)]()+(slotW(0)==='lance'||slotW(1)==='lance'?(S.spearInHand===false?' (au sol)':''):''):null}
@@ -409,7 +415,7 @@ function oldDoorSprite(){const o=canvasOf(64,56),g=o.getContext('2d');const px=(
  px('o',3,0,8,56);px('N',4,1,6,55);px('n',5,1,3,55);px('o',53,0,8,56);px('N',54,1,6,55);px('n',55,1,3,55);px('o',2,0,60,7);px('N',3,1,58,5);px('n',4,2,56,2);
  return o}
 // ---------- mise à jour ----------
-function update(dt){T+=dt;if(capT>0){capT-=dt;if(capT<=0)caption=''}shake=Math.max(0,shake-dt);
+function update(dt){if(arbreFrame)return;T+=dt;if(capT>0){capT-=dt;if(capT<=0)caption=''}shake=Math.max(0,shake-dt);
  if(state==='story'){story.update(dt);return}
  if(state==='cut'){updCut4(dt);return}
  if(SCREENS[state]){if(SCREENS[state].update)SCREENS[state].update(dt);return}
@@ -454,7 +460,7 @@ function draw(){X.save();if(shake>0)X.translate((Math.random()*4-2)|0,(Math.rand
  if(S.stageN===4){st4.draw();X.restore();st4.hud();drawCaption();return}
  jungle.draw();drawTimer()}
 function drawTimer(){if(!timerOpt||!S||!(S.tSt>210)||state!=='play')return;const r=Math.max(0,330-S.tSt|0);X.fillStyle=P['0'];X.fillRect(W/2-58,13,116,12);txt('Faim : '+(r/60|0)+':'+String(r%60).padStart(2,'0'),W/2,15,(T*2|0)%2?'B':'w',8)}
-function drawCaption(){if(!caption)return;const L=wrap(caption,46).slice(0,2);X.fillStyle=P['0'];X.fillRect(0,264,W,24);L.forEach((l,i)=>txt(l,W/2,267+i*10+(L.length===1?5:0),'w',8))}
+function drawCaption(){if(!caption||state==='tree')return;/* le petit arbre affiche ses messages lui-même */const L=wrap(caption,46).slice(0,2);X.fillStyle=P['0'];X.fillRect(0,264,W,24);L.forEach((l,i)=>txt(l,W/2,267+i*10+(L.length===1?5:0),'w',8))}
 // ---------- viseur (4 modèles au choix) ----------
 const AIMS=['croix','cercle','lunette','flèche'];let aimType=+(localStorage.getItem('gg_aim')||0)%4;
 function drawAim(){if(!mouse.in)return;const x=Math.round(mouse.x),y=Math.round(mouse.y);X.save();

@@ -1,6 +1,6 @@
 # Gron Gron : cahier des charges complet (document de référence)
 
-Version du document : 14 (25/12/2026), état du jeu : **v14.1**.
+Version du document : 14 (25/12/2026), état du jeu : **v14.2**.
 Ce fichier est **la référence unique** pour refaire le jeu, par exemple sous Godot. Il se met à jour au fil de l'eau : on ne le duplique pas. Une ancienne version se renomme en `old_…`.
 Copies : Google Doc « Gron Gron — cahier des charges complet (référence) » (Drive, dossier gafab) et dépôt GitHub `poubellemac/GaFab`, fichier `gron-gron/GRON_GRON_REFERENCE.md`.
 Le détail technique de la version HTML est dans `gron-gron/cahier/*.md`. Les valeurs chiffrées des ennemis et des armes sont dans `gron-gron/bestiaire/donnees.js`, réglables dans la page développeur du bestiaire.
@@ -401,6 +401,7 @@ Jeu en ligne : https://poubellemac.github.io/GaFab/gron-gron/ (compte GitHub : p
 - [FAIT v13.3] (24/12) Chapitre 4, l'âge du bronze : carte en P, bord de mer, 7 nouveaux ennemis, boss du char, bébé lion, cœur bonus.
 - [FAIT v14.0] (25/12) Petit arbre progressif qui se compile, bouton Upgrade et pause, « Mes armes », monnaie unique (K, M), prologue en tir en croix puis 360° à 1 pièce, version écrite sous les cœurs, « Nouvelle partie » ramène au titre.
 - [FAIT v14.1] (25/12) Tir à 360° d'office, PV par chapitre et ennemis plus solides aux chapitres 2, 3 et 4, aimant à pièces, arbre plus petit (vert, doré, gris), informations au survol, achat par double-clic.
+- [FAIT v14.2] (25/12) Nouveaux graphismes dans le style du pack Ninja Adventure (CC0), du prologue au chapitre 4, animaux absents du pack dessinés dans le même style (demande de Gaël). Bouton pour revenir aux anciens. Restent dans l’ancien dessin : armes tenues, projectiles, machines et montures, 7 compagnons de combat, cœurs et icônes de l’arbre.
 
 ## Annexe : chapitre 2 : hiver (codé en v12.3, 23/12)
 

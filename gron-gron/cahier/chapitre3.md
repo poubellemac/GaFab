@@ -42,7 +42,7 @@ Un rocher gravé d'une spirale. Une fois la salle vidée, rester appuyé contre 
 - Confirmé par Gaël le 24/12 : après une touche, 1 s de répit (il clignote). Sans lui, les couteaux tuaient la pile en 7 s, avant son premier tour. Avec, le combat dure environ 18 s au minimum.
 
 ## Pièces
-Règle du jeu : valeur du bestiaire × (chapitre + 1), donc ×4 ici. Petit ennemi 4, gros 12, boss 40 (chapitre 2 : 3, 9 et 30). Elles tombent en argent et en bronze.
+Règle du jeu : valeur du bestiaire × (chapitre + 1), donc ×4 ici. Petit ennemi 4, gros 12, boss 40 (chapitre 2 : 3, 9 et 30). Elles tombent en 8 pièces au plus (v14.0, une seule monnaie).
 
 ## Code
 - `chapitre3.js` : tout le chapitre (carte `CARTE3`, IA, dessins, décors `fond3`, passage `TROU3`, zones, boss `trio`).

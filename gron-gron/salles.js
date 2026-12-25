@@ -32,7 +32,7 @@ const st3={
   if(h.air){h.z+=h.vz*dt;h.vz-=512*dt;if(h.z<=0){h.z=0;h.air=false}}
   const atDoor=S.door&&Math.abs(h.x-192)<16;h.x=clamp(h.x,atDoor&&h.y<FL.y0?178:FL.x0,atDoor&&h.y<FL.y0?206:FL.x1);h.y=clamp(h.y,atDoor?24:FL.y0,FL.y1);
   if(atDoor&&h.y<34){beep(500,.3,'triangle',.05,900);goNext('nid');return}
-  if(btnL&&h.cd<=0&&h.roll<=0&&stoneOk()){let dx=mouse.x-h.x,dy=mouse.y-(h.y-10),dl=Math.hypot(dx,dy);if(dl<4){[dx,dy]=DIRS[h.face];dl=1}h.face=dir4(dx,dy);throwStone(h,{x:h.x,y:h.y-8,vx:dx/dl*stoneSpd(),vy:dy/dl*stoneSpd(),dist:0,b:0,k:rangedId()});h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
+  if(btnL&&h.cd<=0&&h.roll<=0&&stoneOk()){let dx=mouse.x-h.x,dy=mouse.y-(h.y-10),dl=Math.hypot(dx,dy);if(dl<4)[dx,dy]=DIRS[h.face];const[fx,fy]=viser(dx,dy);h.face=dir4(dx,dy);throwStone(h,{x:h.x,y:h.y-8,vx:fx*stoneSpd(),vy:fy*stoneSpd(),dist:0,b:0,k:rangedId()});h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
   const b=S.boss;
   for(const s of S.stones){s.x+=s.vx*dt;s.y+=s.vy*dt;s.dist+=Math.hypot(s.vx,s.vy)*dt;
    if(s.x<FL.x0-6||s.x>FL.x1+6){s.vx=-s.vx;s.x=clamp(s.x,FL.x0-6,FL.x1+6);s.b++}if(s.y<FL.y0-8||s.y>FL.y1+6){s.vy=-s.vy;s.y=clamp(s.y,FL.y0-8,FL.y1+6);s.b++}
@@ -55,7 +55,7 @@ const st3={
   for(const f of S.feathers){f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.x<FL.x0-10||f.x>FL.x1+10||f.y<FL.y0-10||f.y>FL.y1+10)f.dead=1;else if(Math.hypot(f.x-h.x,f.y-(h.y-6))<8&&h.z<6){f.dead=1;hurtHero(1)}}
   S.feathers=S.feathers.filter(f=>!f.dead);
   for(const c of S.coinsOnFloor){c.t+=dt;if(c.vz||c.z>0){c.z+=c.vz*dt;c.vz-=300*dt;if(c.z<0){c.z=0;c.vz=c.vz<-30?-c.vz*.4:0}}if(Math.hypot(c.x-h.x,c.y-h.y)<coinR()&&h.z<10){c.got=1;gainCoin();beep(988,.06,'square',.04)}}
-  S.coinsOnFloor=S.coinsOnFloor.filter(c=>!c.got&&c.t<10);
+  premierePiece();S.coinsOnFloor=S.coinsOnFloor.filter(c=>!c.got&&c.t<10);
   if(S.spear&&!S.door&&Math.hypot(h.x-192,h.y-166)<14){S.door=true;hasSpear=true;bought.add('lance');saveGame();beep(600,.1,'square',.05);setTimeout(()=>beep(900,.2,'square',.05),100);say('Gron Gron récupère sa lance ! Le passage du haut est ouvert.',4)}},
  draw(){X.drawImage(room(S.door?'open-ufo':'ufo'),0,0);X.drawImage(nestLayer,0,0);
   if(S.spear&&!S.door){X.save();X.translate(192,166);X.rotate(-.5);weapon(-14,24,true);X.restore();if((T*3|0)%2){X.fillStyle=P.w;X.fillRect(200,154,2,2)}}
@@ -69,7 +69,7 @@ const st3={
   swingDraw(h);for(const s of S.stones){shadow(s.x,s.y+5,8,.25);stoneDraw(s,0)}
   for(const p of S.parts){X.fillStyle=P[p.c];X.fillRect(p.x|0,p.y|0,2,2)}},
  hud(){X.fillStyle=P['0'];X.fillRect(0,0,W,11);txt(CH.id?'LE NID':'STAGE SECRET',4,2,'3',8,'left');txt(prW(),W/2-40,2,'w');
-  drawCoins(coins,W/2+20,2);drawHearts(W-34);txt(VER,W-4,2,'w',8,'right');
+  drawCoins(coins,W/2+20,2);drawHearts(W-4);drawVer();
   if(state==='intro'){X.globalAlpha=.88;X.fillStyle=P['0'];X.fillRect(0,96,W,92);X.globalAlpha=1;txt(CH.id?'LE NID':'STAGE SECRET',W/2,106,'3',16);txt(CH.id?'Le nid du ptérodactyle géant':'Le nid de l\'oiseau géant',W/2,128,'w');txt(CH.id?'Il garde son nid... et ses pièces !':'Par le trou du dino... un nid géant !',W/2,144,'2');txt('Bats l\'oiseau pour reprendre ta lance.',W/2,156,'2');if((T*2|0)%2)txt('Cliquer pour commencer',W/2,172,'3')}
   if(state==='dead'&&T>.6){X.globalAlpha=.9;X.fillStyle=P['0'];X.fillRect(0,110,W,56);X.globalAlpha=1;txt('Gron Gron est tombé !',W/2,122,'w');if(T>.8)txt('Cliquer pour recommencer (pièces du stage perdues)',W/2,144,'3')}}};
 // ---------- alien gris (boss) ----------
@@ -104,7 +104,7 @@ const st4={
   if(h.air){vx=h.jvx;vy=h.jvy}else if(h.roll>0){h.roll-=dt;vx=h.rvx;vy=h.rvy}else if(h.stop<=0){const m=moveVec();if(m){h.face=dir4(m[0],m[1]);vx=m[0]*spd();vy=m[1]*spd()}}
   if(vx||vy)h.walk+=dt;h.x=clamp(h.x+vx*dt,FL.x0,FL.x1);h.y=clamp(h.y+vy*dt,FL.y0,FL.y1);
   if(h.air){h.z+=h.vz*dt;h.vz-=512*dt;if(h.z<=0){h.z=0;h.air=false}}
-  const aim=()=>{let dx=mouse.x-h.x,dy=mouse.y-(h.y-10),dl=Math.hypot(dx,dy);if(dl<4){[dx,dy]=DIRS[h.face];dl=1}h.face=dir4(dx,dy);return[dx/dl,dy/dl]};
+  const aim=()=>{let dx=mouse.x-h.x,dy=mouse.y-(h.y-10),dl=Math.hypot(dx,dy);if(dl<4){[dx,dy]=DIRS[h.face];dl=1}h.face=dir4(dx,dy);return viser(dx,dy)};
   const tg4=()=>[...S.en.filter(e=>!e.emerge),...(S.boss&&S.boss.hp>0&&!S.boss.emerge?[S.boss]:[])],h4=(e,d,fx,fy)=>this.hitEnemy(e,d,fx,fy,false);
   if(CH.id){chFire(h,tg4,h4);spearStep(dt,h,tg4,h4)}
   else if(btnL&&h.cd<=0&&h.roll<=0&&stoneOk()){const[fx,fy]=aim();throwStone(h,{x:h.x,y:h.y-8,vx:fx*stoneSpd(),vy:fy*stoneSpd(),dist:0,b:0,k:rangedId()});h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
@@ -145,7 +145,7 @@ const st4={
     else if(b.ai==='charge'&&b.aiT<=0){laser(b.x+Math.cos(b.ang)*18,b.y-14+Math.sin(b.ang)*18,b.ang,500,10);shake=.3;b.ai='walk';b.aiT=1.6+Math.random();beep(1200,.35,'sawtooth',.06,100)}}}
   for(const l of S.lasers)l.t-=dt;S.lasers=S.lasers.filter(l=>l.t>0);
   for(const c of S.coinsOnFloor){c.t+=dt;if(c.vz||c.z>0){c.z+=c.vz*dt;c.vz-=300*dt;if(c.z<0){c.z=0;c.vz=c.vz<-30?-c.vz*.4:0}}if(Math.hypot(c.x-h.x,c.y-h.y)<coinR()&&h.z<10){c.got=1;gainCoin();beep(988,.06,'square',.04)}}
-  S.coinsOnFloor=S.coinsOnFloor.filter(c=>!c.got&&c.t<10)},
+  premierePiece();S.coinsOnFloor=S.coinsOnFloor.filter(c=>!c.got&&c.t<10)},
  draw(){X.drawImage(CH.room?CH.room(S.doorT>0):shipRoom(S.doorT>0?'open':'closed'),0,0);
   for(const c of S.coinsOnFloor){if(c.t>7&&(c.t*(c.t>9?16:8)|0)%2)continue;shadow(c.x,c.y+3,8,.25);X.drawImage(SPR.coin[(c.t*8|0)%4],c.x-4|0,c.y-6-c.z|0)}
   const sp=S.spearObj;if(sp&&!sp.fly&&!CH.id){X.save();X.translate(sp.x|0,sp.y|0);X.rotate(sp.ang);X.globalAlpha=.3;X.fillStyle='#000';X.fillRect(-16,2,24,2);X.globalAlpha=1;X.rotate(-.9*Math.sign(Math.cos(sp.ang)||1));weapon(-22,18,true);X.restore();if((T*3|0)%2){X.fillStyle=P.w;X.fillRect(sp.x+3|0,sp.y-14|0,1,1)}}
@@ -162,7 +162,7 @@ const st4={
   for(const p of S.parts){X.fillStyle=P[p.c];X.fillRect(p.x|0,p.y|0,2,2)}
   if(b&&b.hp>0&&S.phase==='boss'&&!b.emerge){X.fillStyle=P['0'];X.fillRect(142,14,100,6);X.fillStyle=P.d;X.fillRect(143,15,b.hp/b.max*98|0,4)}},
  hud(){X.fillStyle=P['0'];X.fillRect(0,0,W,11);if(CH.id)chHud('CH1-3');else{txt('LE VAISSEAU',4,2,'3',8,'left');txt(S.spearInHand?'Pierre+Lance':(S.spearObj?'Lance au sol':prW()),W/2-44,2,'w');
-  drawCoins(coins,W/2+20,2);drawHearts(W-34)}txt(VER,W-4,2,'w',8,'right');
+  drawCoins(coins,W/2+20,2);drawHearts(W-4)}drawVer();
   if(state==='intro'){X.globalAlpha=.88;X.fillStyle=P['0'];X.fillRect(0,96,W,92);X.globalAlpha=1;txt(CH.id?'CHAPITRE 1 – STAGE 3':'DEVANT LE VAISSEAU',W/2,106,'3',16);txt(CH.id?(CH.roomName||'Devant le vaisseau'):hasSpear?'Avec la lance':'Avec la massue',W/2,128,'w');txt(hasSpear?'Clic droit : lancer la lance (à ramasser ensuite).':'Petits gris, puis le grand gris !',W/2,146,'2');if((T*2|0)%2)txt('Cliquer pour commencer',W/2,170,'3')}
   if(state==='dead'&&T>.6){X.globalAlpha=.9;X.fillStyle=P['0'];X.fillRect(0,110,W,56);X.globalAlpha=1;txt('Gron Gron est tombé !',W/2,122,'w');if(T>.8)txt('Cliquer pour recommencer (pièces du stage perdues)',W/2,144,'3')}}};
 // ---------- VARIANTES DE LA JUNGLE : le marais (stage 3) et la carrière (stage 4) du prologue ----------
@@ -214,7 +214,7 @@ const jungle={
  const tg=()=>S.en.filter(e=>!e.emerge&&!e.dive);
  if(CH.id){chFire(h,tg,(e,d,fx,fy)=>hurt(e,fx,fy,d));spearStep(dt,h,tg,(e,d,fx,fy)=>hurt(e,fx,fy,d))}
  // tir : pierre, arrêt de 0,2 s
- else if(btnL&&h.cd<=0&&h.roll<=0&&stoneOk()){let dx=mouse.x-h.x,dy=mouse.y-(h.y-10),dl=Math.hypot(dx,dy);if(dl<4){[dx,dy]=DIRS[h.face];dl=1}const fx=dx/dl,fy=dy/dl;h.face=dir4(fx,fy);
+ else if(btnL&&h.cd<=0&&h.roll<=0&&stoneOk()){let dx=mouse.x-h.x,dy=mouse.y-(h.y-10),dl=Math.hypot(dx,dy);if(dl<4){[dx,dy]=DIRS[h.face];dl=1}const[fx,fy]=viser(dx,dy);h.face=dir4(fx,fy);
   throwStone(h,{x:h.x+fx*8,y:h.y+fy*6,z:Math.max(8,h.z+8),vx:fx*stoneSpd(),vy:fy*stoneSpd(),dist:0,b:0,k:rangedId()});h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
  if(!CH.id&&btnR&&h.cd<=0&&h.roll<=0&&prMelee)meleeHit(h,tg,(e,d,fx,fy)=>hurt(e,fx,fy,d),prDmg(),prMelee);
  for(const s of S.stones){const st=Math.hypot(s.vx,s.vy)*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.dist+=st;
@@ -241,7 +241,7 @@ const jungle={
  // pièces
  for(const c of S.coinsOnFloor){c.t+=dt;if(c.vz||c.z>0){c.z+=c.vz*dt;c.vz-=300*dt;if(c.z<0){c.z=0;c.vz=c.vz<-30?-c.vz*.4:0}}
   if(Math.hypot(c.x-h.x,c.y-h.y)<coinR()&&h.z<10){c.got=1;gainCoin();beep(988,.06,'square',.04);setTimeout(()=>beep(1318,.1,'square',.04),60)}}
- S.coinsOnFloor=S.coinsOnFloor.filter(c=>!c.got&&c.t<10);
+ premierePiece();S.coinsOnFloor=S.coinsOnFloor.filter(c=>!c.got&&c.t<10);
  for(const it of S.items){it.t+=dt;if(Math.hypot(it.x-h.x,it.y-h.y)<12){it.got=1;S.door=true;if(it.kind==='stick')prMelee=prMelee||'baton';if(it.kind==='pierre'){prMelee='massue';bought.add('massue');S.craftT=3.2}beep(600,.1,'square',.05);setTimeout(()=>beep(900,.15,'square',.05),100);if(it.kind==='pierre')setTimeout(()=>beep(1200,.3,'square',.05),250);say(ITEMS[it.kind].got,4)}}
  S.items=S.items.filter(i=>!i.got);
  },
@@ -264,7 +264,7 @@ const jungle={
  X.restore();
  // HUD
  X.fillStyle=P['0'];X.fillRect(0,0,W,11);if(CH.id)chHud('CH1-'+(CH.st||1));else{txt('PROLOGUE '+STG[S.kind][0],4,2,'3',8,'left');txt(prW(),W/2-40,2,'w');
- drawCoins(coins,W/2+20,2);drawHearts(W-34)}txt(VER,W-4,2,'w',8,'right');
+ drawCoins(coins,W/2+20,2);drawHearts(W-4)}drawVer();
  if(state==='intro'){X.globalAlpha=.88;X.fillStyle=P['0'];X.fillRect(0,100,W,76);X.globalAlpha=1;txt(CH.id?'CHAPITRE 1 – STAGE '+(CH.st||1):'PROLOGUE – STAGE '+STG[S.kind][0],W/2,112,'3',16);txt(CH.id&&CH.st===2?'Les raptors coriaces (3 PV)':STG[S.kind][1],W/2,136,'w');if((T*2|0)%2)txt('Cliquer pour commencer',W/2,156,'2')}
  if(state==='dead'&&T>.6){X.globalAlpha=.9;X.fillStyle=P['0'];X.fillRect(0,110,W,56);X.globalAlpha=1;txt('Gron Gron est tombé !',W/2,122,'w');if(T>.8)txt('Cliquer pour recommencer (pièces du stage perdues)',W/2,144,'3')}
  if(S.craftT>0)drawCraft(S.craftT);

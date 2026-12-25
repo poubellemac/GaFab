@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Arbre des compétences</title>
+<title>Arbre des compétences de développement</title>
 <meta name="claude:search" content="Arbre de compétences complet des armes d’un jeu pixel art, en étoile autour du caillou, de l’âge de pierre au futur. On zoome, on déplace, on survole une petite case pour lire le nom de l’arme et voir s’allumer son chemin, avec les objets à trouver en note. On y achète les armes du jeu avec ses pièces, on règle le prix, les dégâts et les options de chaque arme, et on marque « reste » ou « reste pas ». Fond sombre, icônes en pixels. Autres noms : skill tree, arbre d’évolution, arbre technologique.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
@@ -41,13 +41,13 @@ aside{border-left:2px solid var(--line);background:var(--pan);overflow-y:auto;pa
 aside h2{font-size:21px;line-height:1.15;margin:0}aside p{margin:4px 0 0}
 aside>*{flex:none}
 .sous{display:inline-flex;flex-wrap:wrap;gap:3px 9px;font-weight:600;white-space:nowrap}.sous i{font-style:normal;display:inline-flex;align-items:center;gap:4px}
-.sous i::before{content:"";width:11px;height:11px;border-radius:50%;border:2px solid #10200f;background:#c07a3a}.sous .argent::before{background:#d6dbe6}.sous .or::before{background:#ffd84a}
+.sous i::before{content:"";width:11px;height:11px;border-radius:50%;border:2px solid #10200f;background:#c07a3a}
 #achat button{width:100%;min-height:48px;background:#ffd84a;border-color:#ffd84a;color:#10200f}#achat button .sous{margin-left:8px}
 #achat p{margin:0;padding:8px 10px;background:var(--bg);border:2px solid var(--line)}
 .champs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.champs label{font-size:13px;line-height:1.2;display:flex;flex-direction:column;justify-content:space-between;gap:3px}
 #regl h3{font-size:16px;margin:0 0 6px}#regl .act{margin-top:8px}
 .modif{border-color:#ff9f3f!important;color:#ffc98a}
-#jouer{background:var(--acc);border-color:var(--acc);color:#10200f}
+#jouer{min-height:48px;font-size:18px;padding:6px 18px;background:var(--acc);border-color:var(--acc);color:#10200f}
 #armurerie{position:fixed;inset:0;z-index:5;background:var(--bg);display:grid;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}
 #armurerie[hidden]{display:none}#armurerie h2{font:700 24px/1.1 Silkscreen,monospace;color:var(--acc);margin:0}
 .haut{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 16px;border-bottom:2px solid var(--line)}.haut #a-ferme{margin-left:auto}.haut input,.haut select{width:auto;flex:1 1 180px;max-width:300px}
@@ -70,7 +70,7 @@ label{display:block;font-size:13px;color:var(--mut)}
 input,select{width:100%;min-height:44px;font-size:16px;padding:4px 10px;background:var(--bg);border:2px solid var(--line)}
 @media(max-width:800px){body{grid-template:auto minmax(0,1fr) minmax(0,46%)/minmax(0,1fr)}aside{border-left:0;border-top:3px solid var(--acc);padding:10px 14px}header{padding:8px 12px;gap:2px 12px}#etat{margin-left:0}}
 </style></head><body>
-<header><h1>Arbre des compétences <small>v10 · 24/12/2026</small></h1><span id="poche" title="Tes pièces dans le jeu. 10 bronze = 1 argent, 10 argent = 1 or."></span><button id="b-armurerie">Armurerie</button><button id="jouer">Tester le jeu</button><span id="bilan"></span><span id="etat" role="status">Chargement de ton tri…</span></header>
+<header><button id="jouer">Tester le jeu</button><h1>Arbre des compétences de développement <small>v11 · 25/12/2026</small></h1><span id="poche" title="Tes pièces dans le jeu. 1K = 1000 pièces, 1M = un million."></span><button id="b-armurerie">Armurerie</button><span id="bilan"></span><span id="etat" role="status">Chargement de ton tri…</span></header>
 <div id="carte"><svg id="a" role="group" aria-label="Arbre des armes autour du caillou"><defs id="d"></defs><g id="m"><g id="lien"></g><g id="noeud"></g></g></svg>
 <div class="zoom"><button id="z-plus" aria-label="Zoomer">+</button><button id="z-moins" aria-label="Dézoomer">−</button><button id="z-tout">Tout voir</button><button id="b-aide" aria-expanded="false" aria-controls="aide">Indications</button></div>
 <div id="aide" hidden><b>Indications</b><ul>
@@ -79,7 +79,7 @@ input,select{width:100%;min-height:44px;font-size:16px;padding:4px 10px;backgrou
 <li><b>Clic sur une case</b> : la garder à l’écran pour l’acheter, régler ses caractéristiques ou la trier.</li>
 <li><b>Rond blanc en bas d’une case</b> : un objet à trouver pour cette arme. C’est juste une idée, sans effet sur l’arbre.</li>
 <li><b>Bord jaune plein</b> : arme achetée. <b>Bord jaune en tirets</b> : tu peux l’acheter.</li>
-<li><b>« Prendre en main »</b> : il y a 5 genres d’armes (de loin, lances, de contact, explosifs, bras alien) et Gron Gron en porte 2 à la fois, une par clic. Ce bouton choisit l’arme de son genre. Si ce genre n’est sur aucun clic, l’arme de loin va à gauche et les autres à droite. Pour échanger les clics, va dans l’écran « Armes portées » du jeu.</li>
+<li><b>« Prendre en main »</b> : il y a 5 genres d’armes (de loin, lances, de contact, explosifs, bras alien) et Gron Gron en porte 2 à la fois, une par clic. Ce bouton choisit l’arme de son genre. Si ce genre n’est sur aucun clic, l’arme de loin va à gauche et les autres à droite. Pour échanger les clics, va dans l’écran « Mes armes » du jeu.</li>
 <li><b>Clavier</b> : R = reste, P = reste pas, V = à voir.</li></ul><details><summary>Armes sorties de l’arbre</summary><p id="sorties"></p></details><button id="aide-ferme">Fermer</button></div></div>
 <aside>
 <div id="fiche" aria-live="polite"></div>
@@ -200,7 +200,7 @@ const ecrit=()=>!!document.activeElement?.closest?.("#regl,#armurerie");
 const val=(f,k)=>{const r=R[f.id]?.[k];return r===undefined||r===""?f.v[k]:+r};
 const change=(f,k)=>R[f.id]?.[k]!==undefined;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
-const sous=b=>`<span class="sous">${monnaie(b).map(([q,m])=>`<i class="${m}" title="${m}">${q}</i>`).join("")}</span>`,enMots=b=>monnaie(b).map(([q,m])=>q+" "+m).join(", ");
+const sous=b=>`<span class="sous"><i>${court(b)}</i></span>`,enMots=b=>court(b)+(b>1?" pièces":" pièce");
 // en : "f" dans la fiche, "t" dans le tableau
 const champ=(f,k,en)=>{const i=`${en}-${f.id}-${k}`,c=change(f,k)?' class="modif"':"",t=`id="${i}" data-f="${f.id}" data-k="${k}"${c} title="${esc(CHAMPS[k][1])} Valeur d’origine : ${k=="etourdi"?(f.v[k]?"oui":"non"):f.v[k]}." aria-label="${esc(CHAMPS[k][0]+", "+f.nom)}"`;
  return k=="etourdi"?`<select ${t}><option value="0">Non</option><option value="1"${val(f,k)>0?" selected":""}>Oui</option></select>`:`<input ${t} type="number" min="0" step="any" inputmode="decimal" value="${val(f,k)}">`};
@@ -270,10 +270,12 @@ function achat(n){const p=prixDe(n,val),a=avant(n);
  const m=$("prendre");if(m)m.onclick=()=>{poche();prend(n);ecrire("gg_save",P);prevenir();montre(n)};
  const b=$("acheter");if(b)b.onclick=()=>{poche();if(!possible(n)){achat(n);return}P.coins-=prixDe(n,val);P.bought.push(n.achat);if(genre(n))P[genre(n)]=n.achat;if(!ecrire("gg_save",P))etat("Achat impossible : ce navigateur ne garde rien",true);prevenir();poche();montre(n);filtre()}}
 // ---------- 5 quater) aller et retour avec le jeu ----------
-const JEU="../index.html",DANS_JEU=location.hash=="#dans-jeu";
-if(DANS_JEU)$("jouer").textContent="Retour au jeu";
+const JEU="../index.html",DANS_JEU=location.hash=="#dans-jeu"&&parent!==window;
+// ouverte dans le jeu : le bouton la ferme ; ouverte seule sur le site (favori, F5, frise) : il ouvre le jeu ; page privée : le jeu s'essaie par-dessus
+const SEULE=!DANS_JEU&&JEU.startsWith("..");
+if(DANS_JEU||SEULE)$("jouer").textContent="< Retour au jeu";
 function prevenir(){$("partie")?.contentWindow.postMessage("gg-relire","*")}
-$("jouer").onclick=()=>{if(DANS_JEU){parent.postMessage("gg-jeu","*");return}if($("partie"))return;const f=document.createElement("iframe");f.id="partie";f.title="Gron Gron";f.src=JEU+"#dans-arbre";f.onload=()=>f.focus();document.body.append(f)};
+$("jouer").onclick=()=>{if(DANS_JEU){parent.postMessage("gg-jeu","*");return}if(SEULE){location.href=JEU;return}if($("partie"))return;const f=document.createElement("iframe");f.id="partie";f.title="Gron Gron";f.src=JEU+"#dans-arbre";f.onload=()=>f.focus();document.body.append(f)};
 addEventListener("message",e=>{const f=$("partie");if(e.data==="gg-arbre"&&f&&e.source===f.contentWindow){f.remove();R=lire("ggb_reglages");poche();montre(sel);filtre();$("jouer").focus()}});
 addEventListener("storage",e=>{if(e.key=="gg_save"){poche();if(!ecrit())montre(sel)}});
 // ---------- 6) le tri ----------

@@ -44,7 +44,7 @@ function salle4(id,rs){S.mer=MER[id]||0;
  if(id==='M2'&&rs.coeur)S.items.push({kind:'coeur4',x:rs.coeur.x,y:rs.coeur.y});
  if(id==='M2'&&rs.epave)S.deco.push({y:rs.epave.y,d:()=>charDraw(rs.epave.x,rs.epave.y,1,true)});
  if(id==='D1'){// 20 pièces de bronze et 3 d'argent, une seule fois par sauvegarde
-  if(!rs.or)rs.or=bought.has('sec4')?[]:Array.from({length:23},(_,i)=>({x:FL.x0+30+Math.random()*(FL.x1-FL.x0-60),y:FL.y0+30+Math.random()*(FL.y1-FL.y0-60),k:i<3?'coinArg':'coin',val:i<3?10:1}));
+  if(!rs.or)rs.or=bought.has('sec4')?[]:Array.from({length:23},(_,i)=>({x:FL.x0+30+Math.random()*(FL.x1-FL.x0-60),y:FL.y0+30+Math.random()*(FL.y1-FL.y0-60),val:i<3?10:1}));
   bought.add('sec4');saveGame();rs.done=true;for(const c of rs.or)S.coinsOnFloor.push({...c,t:0,z:0,vz:0,perm:1});say(rs.or.length?'Une grotte marine, et le trésor d\'un naufrage !':'La grotte marine est vide.',2.5)}}
 // apparitions propres au chapitre : crocodiles sous l'eau, pillards qui descendent du bateau
 function naitre4(type){
@@ -68,7 +68,7 @@ function bronzeStep(h,dt,rs){const id=C1.cur;
  const X1=S.mer?S.mer-6:1e9,Y1=id==='M3'?NIL_Y-4:1e9,sec=o=>{if(o.x>X1)o.x=X1;if(o.y>Y1)o.y=Y1};
  sec(h);for(const c of S.coinsOnFloor)sec(c);for(const c of S.items)sec(c);const sp=S.spearObj;if(sp&&!sp.fly&&!sp.stuck)sec(sp);for(const a of S.arrows||[])if(!a.fly&&!a.stuck)sec(a);
  if(S.pet)sec(S.pet);for(const e of S.en)if(e.type!=='croco'&&e.type!=='hippo'&&!e.parti&&!e.emerge)sec(e);
- if(id==='D1')rs.or=S.coinsOnFloor.map(({x,y,k,val})=>({x,y,k,val}));
+ if(id==='D1')rs.or=S.coinsOnFloor.map(({x,y,val})=>({x,y,val}));
  S.en=S.en.filter(e=>!e.gone)}
 for(const k in CARTE4)ROOM_UP[CARTE4[k].k]=bronzeStep;
 // plage : arrivée du bateau, cri du bébé lion, marée

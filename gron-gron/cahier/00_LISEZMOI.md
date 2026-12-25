@@ -12,7 +12,7 @@ Le jeu est découpé en modules. Chaque module a son cahier des charges. Il suff
 | `chapitre1.js` | Chapitre 1 : enchaînement et couleurs des créatures | `chapitre1.md` |
 
 ## Ordre de chargement (index.html)
-`moteur.js` → `salles.js` → `prologue.js` → `arbre.js` → `chapitre1.js` → petit script de démarrage :
+`moteur.js` → `salles.js` → `prologue.js` → `arbre.js` → `arbre-donnees.js` → `arbre-jeu.js` → `chapitre1.js` → petit script de démarrage :
 `loadGame(); CH = CHAPTERS[0]; build(); fit();` puis boucle `update(dt)` → `draw()` → `drawAim()` à chaque image.
 
 Tous les modules partagent les mêmes variables globales (pas de modules ES, pour que la page marche aussi en ouvrant le fichier en local).

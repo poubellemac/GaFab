@@ -27,9 +27,9 @@ const PRIX_FIXE={"Caillou":5,"Bâton":0,"Bras alien soudé":0,"Armes de cristal"
 
 // Les champs : [clé, nom, explication au survol]
 const CHAMPS={
-prix:["Prix","Prix de l’arme, en pièces de bronze. 10 bronze = 1 argent, 100 bronze = 1 or."],
-prix_plus:["Prix par amélioration","Prix de chaque amélioration de la même arme (2, 3 puis 4 couteaux…), en pièces de bronze."],
-prix_2:["Prix 2 flèches","Pour avoir 2 flèches, en pièces de bronze."],prix_3:["Prix 3 flèches","Pour avoir 3 flèches, en pièces de bronze."],prix_4:["Prix 4 flèches","Pour avoir 4 flèches, en pièces de bronze."],prix_5:["Prix 5 flèches","Pour avoir 5 flèches, en pièces de bronze."],
+prix:["Prix","Prix de l’arme, en pièces."],
+prix_plus:["Prix par amélioration","Prix de chaque amélioration de la même arme (2, 3 puis 4 couteaux…), en pièces."],
+prix_2:["Prix 2 flèches","Pour avoir 2 flèches, en pièces."],prix_3:["Prix 3 flèches","Pour avoir 3 flèches, en pièces."],prix_4:["Prix 4 flèches","Pour avoir 4 flèches, en pièces."],prix_5:["Prix 5 flèches","Pour avoir 5 flèches, en pièces."],
 degats:["Dégâts","Points de vie retirés à l’ennemi touché."],
 portee:["Portée (GG)","Distance maximale. 1 GG = la taille de Gron Gron. La salle fait 16 GG de large."],
 vitesse:["Vitesse du tir","Vitesse du projectile. 1 = la vitesse de marche de Gron Gron."],
@@ -85,5 +85,5 @@ function faireFiches(L,slug){
   if(n.donne)f.ks=f.ks.filter(k=>k!="prix")};
  L.forEach(suivre);return F}
 const prixDe=(n,val)=>n.donne?0:n.ligne.id=="carquois"?val(n.fiche,"prix_"+n.cle.match(/\d/)[0]):val(n.fiche,n.plus?"prix_plus":"prix");
-// Monnaie : tout est compté en bronze
-const monnaie=b=>{b=Math.max(0,Math.round(b));const r=[[Math.floor(b/100),"or"],[Math.floor(b/10)%10,"argent"],[b%10,"bronze"]].filter(p=>p[0]);return r.length?r:[[0,"bronze"]]};
+// Monnaie : une seule sorte de pièce ; 1K = 1000, puis M = un million (arrondi en dessous, comme dans le jeu)
+const court=n=>{n=Math.max(0,Math.round(n));const f=(v,u)=>String(Math.floor(v*10+1e-6)/10).replace(".",",")+u;return n<1e3?String(n):n<1e6?f(n/1e3,"K"):f(n/1e6,"M")};

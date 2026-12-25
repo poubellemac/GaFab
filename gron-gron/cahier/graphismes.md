@@ -1,11 +1,11 @@
 # Graphismes « Ninja Adventure »
 
-Tous les chapitres (prologue, 1 à 4) ont un second jeu de dessins, dans le style du pack Ninja Adventure
+Tous les chapitres (prologue, 1 à 5) ont un second jeu de dessins, dans le style du pack Ninja Adventure
 (Pixel-Boy et AAA, licence CC0). Le bouton « Graphismes » (réglages, sous le jeu) passe des nouveaux aux anciens.
 
 - `graphismes.js` : chargé en dernier, il remplace seulement les fonctions de dessin. Les règles, les tailles
   annoncées et les zones de contact ne changent pas. Si une image manque, l'ancien dessin reste.
-- `images/sprites.png` : personnages, animaux, objets. `images/decors_0.png` à `decors_4.png` : une salle
+- `images/sprites.png` : personnages, animaux, objets. `images/decors_0.png` à `decors_5.png` : une salle
   par bande de 256 × 192, un fichier par chapitre (0 = prologue).
 - `graphismes-donnees.js` : position de chaque image. Fichier fabriqué, ne pas le modifier à la main.
 - Échelle : 1 pixel du pack = 1,5 unité du jeu, soit 24 unités pour un personnage de 16 pixels.
@@ -25,3 +25,7 @@ Objets à casser (v14.3, règles dans `pots.js`) :
   propre posé dessus quand la fleur est cassée. Positions : table `fleurs` de `graphismes-donnees.js`.
 - En v14.3, le pack n'était pas disponible : les images ont été corrigées directement, et les outils adaptés sans
   pouvoir être relancés. À vérifier à la prochaine fabrication des images.
+
+Chapitre 5 (v14.4) : `python3 outils/chapitre5.py "/chemin/du/pack"` ajoute `images/decors_5.png` et `images/sprites_5.png`
+(tables `sprites5` et `sol_fleurs5`). À relancer après `outils/images.py`, qui refabrique `graphismes-donnees.js` en entier.
+Une salle sans image prend la clairière du prologue au lieu de bloquer le jeu.

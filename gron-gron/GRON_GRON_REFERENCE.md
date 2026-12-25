@@ -1,6 +1,6 @@
 # Gron Gron : cahier des charges complet (document de référence)
 
-Version du document : 15 (25/12/2026), état du jeu : **v14.3** (en ligne).
+Version du document : 16 (25/12/2026), état du jeu : **v14.4** (en ligne).
 Ce fichier est **la référence unique** pour refaire le jeu, par exemple sous Godot. Il se met à jour au fil de l'eau : on ne le duplique pas. Une ancienne version se renomme en `old_…`.
 Copies : Google Doc « Gron Gron — cahier des charges complet (référence) » (Drive, dossier gafab) et dépôt GitHub `poubellemac/GaFab`, fichier `gron-gron/GRON_GRON_REFERENCE.md`.
 Le détail technique de la version HTML est dans `gron-gron/cahier/*.md`. Les valeurs chiffrées des ennemis et des armes sont dans `gron-gron/bestiaire/donnees.js`, réglables dans la page développeur du bestiaire.
@@ -30,7 +30,7 @@ Légende : **[FAIT]** = codé. **[À FAIRE]** = décidé par Gaël, prévu pour 
 4. **Pièces à la mort** [FAIT] : les pièces gagnées dans un stage ne comptent qu'à la fin du stage. Si Gron Gron meurt, il repart avec les pièces et les cœurs qu'il avait en entrant dans le stage.
 5. **Cœurs** [FAIT] : 1 cœur au départ, 3 maximum, plus celui du char au chapitre 4 (donc 4). Les cœurs bleus des armures s'ajoutent, pour un chapitre. Touché avec des cœurs restants : clignote, invincible 1,2 s. À 0 : mort, le stage recommence. Tous les cœurs sont rendus à la fin de chaque chapitre.
 6. **Dégâts reçus** [FAIT] : prologue, tout ennemi = 1 cœur. À partir du chapitre 1 : ennemi plus petit que GG = 1 cœur, plus grand = 2 cœurs (sauf valeurs spéciales du bestiaire, ex. T-rex 5).
-7. **Pièces par chapitre** [FAIT] : valeur du bestiaire × multiplicateur du chapitre (prologue ×1, chapitre 1 ×2, chapitre 2 ×3, chapitre 3 ×4, chapitre 4 ×5). PV : un même animal peut être plus solide dans un chapitre suivant (réglage « PV au chapitre N » du bestiaire) [FAIT v14.1, Gaël 25/12, remplace la décision du 21/12].
+7. **Pièces par chapitre** [FAIT] : valeur du bestiaire × multiplicateur du chapitre (prologue ×1, chapitre 1 ×2, chapitre 2 ×3, chapitre 3 ×4, chapitre 4 ×5, chapitre 5 ×6). PV : un même animal peut être plus solide dans un chapitre suivant (réglage « PV au chapitre N » du bestiaire) [FAIT v14.1, Gaël 25/12, remplace la décision du 21/12].
 8. **Pièces au sol** [FAIT] : vivent 10 s, clignotent à partir de 7 s. Une pierre qui touche après un rebond sur un mur donne 1 pièce bonus.
 9. **Salles déjà faites** [FAIT] : une salle vidée reste vide quand on y revient (sortie ouverte). Refaire le chapitre remet tout à zéro.
 10. **Corps** [FAIT] : un ennemi plus grand que GG laisse son corps au sol ; en revenant dans la salle, c'est un squelette. Exception : l'oiseau du nid (on n'y retourne pas).
@@ -44,7 +44,7 @@ Légende : **[FAIT]** = codé. **[À FAIRE]** = décidé par Gaël, prévu pour 
 Titre (touches affichées) → histoire animée → prologue → résumé du chapitre → **Suivant** (un clic n'importe où) → écran de progression → Démarrer / Upgrades (arbre) / Rejouer.
 - **Résumé de fin de chapitre** [FAIT] : pièces ramassées, monstres tués, morts, passage secret trouvé ou non.
 - **Écran de progression** [FAIT] (modèle : *We March as One*) : à gauche la liste des chapitres ; à droite le détail (meilleur temps, record de pièces, secret, compagnon) et les objectifs. Objectif réussi = couronne ; pas encore réussi = grisé.
-- **Objectifs, identiques pour tous les chapitres** : temps (prologue 5 min, chapitres 12 min), pièces (prologue 25, chapitres 1 et 2 : 60, chapitre 3 : 100, chapitre 4 : 160), stage secret trouvé, anachronie (finir avec une arme d'une autre époque), compagnon trouvé (s'il y en a un).
+- **Objectifs, identiques pour tous les chapitres** : temps (prologue 5 min, chapitres 12 min, chapitre 5 : 15 min), pièces (prologue 25, chapitres 1 et 2 : 60, chapitre 3 : 100, chapitre 4 : 160, chapitre 5 : 200), stage secret trouvé, anachronie (finir avec une arme d'une autre époque), compagnon trouvé (s'il y en a un).
 - **Meilleurs scores** gardés par chapitre. En HTML : navigateur (localStorage). **Godot : vrai fichier de sauvegarde, puis sauvegarde en ligne (Supabase).**
 - **Minuteur de stage** [FAIT, option désactivée par défaut] : après 3 min 30 dans un stage, compte à rebours de 2 min, puis Gron Gron meurt de faim.
 
@@ -111,6 +111,9 @@ Carte en H de 7 salles, départ en bas à droite, boss en haut à gauche, passag
 ## 7 ter. Chapitre 4 (âge du bronze) [FAIT v13.3]
 Carte en P de 7 salles, une par animal de l'époque : loups, scorpions, cobras, crocodiles du Nil, hippopotames, lions (puis les Peuples de la mer en bateau). Bord de mer en D3 et D2, grotte secrète à marée basse. Boss : un cheval qui tire un char avec un archer ; battre l'archer d'abord donne un cœur définitif. Bébé lion à trouver. Pièces ×5. Détail dans l'annexe « chapitre 4 ».
 
+## 7 quater. Chapitre 5 (âge du fer) [FAIT v14.4]
+Carte en triskell : un village calme au centre et trois branches de deux salles, à faire dans l'ordre qu'on veut. Le forgeron a besoin du charbon, du minerai et du soufflet, un au bout de chaque branche ; il ouvre alors la grille du boss. Corbeaux voleurs de pièces, sanglier géant, clan rival, mine noire avec rats et pierres qui tombent, légionnaires et baliste. Boss : un druide qui change deux fois de forme. Source secrète dans le vieux chêne. Le bébé lion reste le compagnon. Pièces ×6. Détail dans l'annexe « chapitre 5 ».
+
 ## 8. Compagnon
 - **Bébé lion** [FAIT v13.3] : trouvé au chapitre 4, il remplace le bébé tigre à partir de là et garde tous les achats. Son rugissement fige les ennemis à moins de 4 GG pendant 1 s, toutes les 10 s.
 - Chapitre 1 : bébé tigre à dents de sabre. Il suit Gron Gron partout, à la vitesse de GG. Immortel pour l'instant.
@@ -165,7 +168,7 @@ Règles d'affichage :
 - Elle ajoute 1 ou 2 **cœurs bleus temporaires** (1, 1, 2, 2 du chapitre 1 au chapitre 4, puis 2, choix de Claude), qui partent en premier. Ils sont perdus à la mort et en fin de chapitre.
 - Les autres pots sont vides, sauf 1 ou 2 pièces en tout par chapitre.
 - Paniers et tas d'os aux chapitres 1 et 2, pots en terre à partir du néolithique. Ils se cassent avec toute arme, de près ou de loin, et bloquent le passage tant qu'ils sont entiers.
-- **Fleurs** : elles se cassent aussi, du prologue au chapitre 4, sans rien donner et sans arrêter les tirs. Les crânes du décor aussi (choix de Claude). Le chapitre 2 n'a pas de fleurs, c'est l'hiver. Avec les anciens graphismes, les fleurs ne se cassent pas.
+- **Fleurs** : elles se cassent aussi, du prologue au chapitre 5, sans rien donner et sans arrêter les tirs. Les crânes du décor aussi (choix de Claude). Le chapitre 2 n'a pas de fleurs, c'est l'hiver. Avec les anciens graphismes, les fleurs ne se cassent pas.
 - **Rochers** : indestructibles. Seuls certains ennemis les bougent (et Gron Gron pour le rocher du passage secret du chapitre 3).
 
 ### Mort et stage remis à zéro [décidé par Gaël le 25/12, FAIT v14.3]
@@ -332,6 +335,10 @@ Taille et vitesse en GG ; dégâts en cœurs ; attaque = secondes entre 2 attaqu
 | Peuple de la mer | Ch.4 D2 : débarquent après les lions (vagues 3-4) | 1 | 20 | 1 | 0,6 | 1,6 | 1 | 50 / 0,3 |
 | Cheval du char (boss) | Ch.4 M2 | 2,5 | 64 | 3 | 0,9 | 3 | 6 | 0 |
 | Archer du char (boss) | Ch.4 M2 | 1 | 32 | 1 | 0,7 | 0,6 | 4 | 0 |
+| Corbeau | Ch.5 G2 : forêt (vagues 3-4-5), M3 : appelés par le druide | 1 | 20 | 1 | 0,9 | 2 | 1 | 50 / 0,3 |
+| Rat de la mine | Ch.5 G1 : mine (vagues 3-4-5) | 0,6 | 14 | 1 | 0,95 | 1 | 1 | 50 / 0,3 |
+| Sanglier géant | Ch.5 G3 | 2,2 | 140 | 2 | 0,8 | 3 | 5 | 0 |
+| Druide aux trois visages (boss) | Ch.5 M3 | 1 | 240 (3 × 80) | 1 puis 2 | 0,8 | 2 | 10 | 0 |
 
 Pièces réelles = pièces de base × multiplicateur du chapitre. Champ « apparition » = 1 s pour tous. [FAIT]
 
@@ -361,7 +368,7 @@ Liste des 108 armes, par niveau :
 - **Page joueur** : liste des ennemis avec icône, nom et nombre de fois tués ; ceux jamais croisés sont grisés et cachés.
 
 ## 13. Boutons sous le jeu (version HTML)
-- **Jeu** : intro, stages du prologue, nid, vaisseau, chapitres 1 à 4, progression, arbre, nouvelle partie.
+- **Jeu** : intro, stages du prologue, nid, vaisseau, chapitres 1 à 5, progression, arbre, nouvelle partie.
 - **Arbre des compétences** (rangée Jeu) : ouvre le grand arbre.
 - **Paramétrage** : arène des ennemis, bestiaire joueur, bestiaire développeur, frise des âges.
 - **Réglages** : son, viseur (4 modèles), roulade (test), minuteur.
@@ -386,6 +393,7 @@ Tout est codé et réglable. Ces points n'ont pas encore été validés :
 7. Protections : 1, 1, 2, 2 cœurs bleus du chapitre 1 au chapitre 4, puis 2.
 8. Chapitre 4 : le cœur du char dépasse le maximum de 3, la grotte s'ouvre à marée basse, PV et dégâts des animaux, objectif de 160 pièces. PV du boss montés en v14.1.
 9. v14.1 : PV des chapitres 3 et 4, à ajuster après essai.
+10. Chapitre 5 (carte blanche de Gaël) : carte en triskell et quête du forgeron, PV et dégâts, druide en trois formes, source secrète, pas de nouveau compagnon, objectifs de 200 pièces et 15 min.
 
 Validés le 25/12 : prix de l'aimant (20, 30, 45, 70, 105), tigre du chapitre 2 à 18 PV.
 
@@ -417,6 +425,7 @@ Jeu en ligne : https://poubellemac.github.io/GaFab/gron-gron/ (compte GitHub : p
 - [FAIT v14.1] (25/12) Tir à 360° d'office, PV par chapitre et ennemis plus solides aux chapitres 2, 3 et 4, aimant à pièces, arbre plus petit (vert, doré, gris), informations au survol, achat par double-clic.
 - [FAIT v14.2] (25/12) Nouveaux graphismes dans le style du pack Ninja Adventure (CC0), du prologue au chapitre 4, animaux absents du pack dessinés dans le même style (demande de Gaël). Bouton pour revenir aux anciens. Restent dans l’ancien dessin : armes tenues, projectiles, machines et montures, 7 compagnons de combat, cœurs et icônes de l’arbre.
 - [FAIT v14.3] (25/12) Améliorations plus chères, un seul caillou à la fois dans tout le prologue même avec d'anciens achats, « Nouvelle partie » complète, pots, paniers, tas d'os et fleurs à casser, une protection par chapitre, stage remis à zéro à la mort, arène des ennemis réparée (elle plantait avec les nouveaux graphismes).
+- [FAIT v14.4] (25/12) Chapitre 5, l'âge du fer : carte en triskell, quête du forgeron, 4 nouveaux ennemis, premiers ennemis armés de l'arène dans un chapitre, boss en trois formes, source secrète, nouveaux et anciens graphismes. Une salle sans image ne bloque plus le jeu.
 
 ## Annexe : chapitre 2 : hiver (codé en v12.3, 23/12)
 
@@ -579,3 +588,68 @@ Valeur du bestiaire × 5. Petit ennemi 5, lion et hippopotame 15, cheval 30, arc
 - `chapitre1.js` : prises ajoutées : `MORT` (à la mort d'un ennemi), `PRISE` (objet ramassé), `DEPART`, `INTRO`, `BOSS_VAINCU`, `e.sous` (sous l'eau, intouchable), `e.parti` (il s'enfuit).
 - `arbre.js` : `petOn`, `petLion`, `A_COMPAGNON`. `moteur.js` : `coeursBase` (3 au maximum) et `maxHearts` (avec le cœur du char).
 - Charger après `chapitre3.js`.
+
+## Annexe : chapitre 5 : l'âge du fer (codé en v14.4, 25/12)
+
+Gaël a laissé carte blanche (« Je te laisse me surprendre pour ce stage »). Tout ce qui suit est un choix de Claude, à confirmer.
+
+### Carte en triskell : un village et trois branches
+```
+G3 sanglier    | M3 BOSS       | D3 source secrète
+   géant       |    (grille)   |
+G2 corbeaux    | M2 VILLAGE,   | D2 voie romaine
+               |    départ     |
+G1 mine (rats) | M1 clan rival | D1 camp romain
+```
+Les trois branches tournent dans le même sens autour du village : M2, G2, G3 ; M2, M1, G1 ; M2, D2, D1. On les fait dans l'ordre qu'on veut.
+
+### Le forgeron
+- Le forgeron de M2 demande trois choses : le charbon (G3), le minerai de fer (G1) et le soufflet (D1). La bulle au-dessus de lui coche ce qui est livré.
+- Une matière apparaît au milieu de la salle quand elle est vidée. Elle reste là tant qu'on ne l'a pas prise. Celles qu'on porte s'affichent en haut à droite.
+- Les trois livrées, il forge la clé (2,6 s) et la grille du nord s'ouvre sur le boss.
+- La marmite rend tous les cœurs, une fois. Elle se remplit à chaque livraison.
+- Le village est calme : aucun ennemi.
+
+| Salle | Décor | Ennemis |
+|---|---|---|
+| M2 | Village gaulois, forge, marmite | Aucun |
+| G2 | Forêt sombre, arbres morts | Corbeaux, vagues de 3, 4 et 5 |
+| G3 | Clairière des charbonniers | Un sanglier géant |
+| M1 | Lande, palissades | Guerriers du clan rival, vagues de 2, 3 et 3 : épée longue en fer ou bouclier cerclé (2 boucliers au plus) |
+| G1 | Mine, dans le noir tant qu'elle n'est pas vidée | Rats, vagues de 3, 4 et 5 ; des pierres tombent du plafond |
+| D2 | Voie romaine pavée | Légionnaires, vagues de 2, 3 et 4 : glaive ou pilum (2 pilums au plus) |
+| D1 | Camp romain | Une baliste et 2 boucliers, puis 3 légionnaires, puis une formation en tortue et un pilum |
+| M3 | Cercle de pierres, triskell au sol | Boss |
+
+### Ennemis (valeurs réglables dans le bestiaire)
+| Ennemi | PV | Dégâts | Attaque |
+|---|---|---|---|
+| Corbeau | 20 | 1 | Tourne en l'air au-dessus des rochers, croasse 0,6 s (trait rouge), plonge. Chipe jusqu'à 3 pièces au sol, les rend à sa mort |
+| Rat de la mine | 14 | 1 | Rapide, zigzague |
+| Sanglier géant | 140 | 2 | Vise 0,9 s, charge, rebondit une fois sur les bords. Sous la moitié de ses PV : deux rebonds et cinq mottes de boue. Un rocher l'assomme 2 s |
+| Druide | 240 | 1 puis 2 | Voir le boss |
+
+Les guerriers et les légionnaires sont les ennemis armés de l'arène (26, 34, 52 et 68 PV).
+Pierres de la mine : deux toutes les 2,3 s, dont une là où est Gron Gron, annoncées 1,15 s par un cercle rouge. 1 dégât à Gron Gron, 12 aux rats.
+
+### Boss : le druide aux trois visages
+Trois formes de 80 PV. Un coup ne peut pas sauter une forme. Entre deux formes, 1,3 s de fumée : il ne blesse pas et ne prend pas de dégâts.
+1. **L'homme** : serpe d'or qui revient vers lui, racines sous les pieds (3 cercles annoncés 0,95 s, 1 dégât et ralenti 1,2 s, on peut sauter), puis il disparaît et réapparaît ailleurs.
+2. **Le sanglier blanc** : charge avec deux rebonds (2 dégâts). Les menhirs l'assomment 2 s.
+3. **Le grand corbeau** : cinq plumes en éventail, piqué (2 dégâts), et il appelle des corbeaux (2 à la fois au plus). Ils partent avec lui.
+
+### Source sacrée (D3, secrète)
+Une fois le druide vaincu, le gui du vieux chêne brille, à droite du cercle. Trois coups, avec n'importe quelle arme, ouvrent le tronc. Dedans : 20 pièces de 1 et 4 pièces de 10, une seule fois par sauvegarde (marqueur « sec5 »), et une eau qui rend tous les cœurs.
+
+### Compagnon
+Pas de nouveau compagnon : le bébé lion du chapitre 4 reste, avec son rugissement et ses achats.
+
+### Pièces et protection
+- Animaux et druide : valeur du bestiaire × 6 (corbeau et rat 6, sanglier 30, druide 60). Ennemis armés : 5, baliste 15, comme dans l'arène.
+- En tout, environ 370 pièces, plus 60 dans la source. Objectif : 200 pièces. Temps : 15 min.
+- Protection cachée dans un pot : la cotte de mailles, 2 cœurs bleus.
+
+### Code
+- `chapitre5.js` : tout le chapitre (carte `CARTE5`, `salle5`, `ferStep`, `villageStep`, `eboulStep`, `druideStep`, IA, dessins, décors `fond5`). Charger après `chapitre4.js`, avant `pots.js`.
+- `chapitre1.js` : `e.vole` (passe au-dessus des rochers), `e.encaisse(e, d)` reçoit maintenant les dégâts, rocher `v:2` = menhir.
+- `outils/chapitre5.py` : fabrique `images/decors_5.png` et `images/sprites_5.png`.

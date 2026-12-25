@@ -2,6 +2,7 @@
 """Fabrique les images du nouveau style de Gron Gron.
 
 python3 outils/images.py "/chemin/Ninja Adventure - Asset Pack"
+Puis relancer outils/chapitre5.py : ce script refabrique graphismes-donnees.js en entier, sans le chapitre 5.
 Écrit images/sprites.png, images/decors_0.png à decors_4.png et graphismes-donnees.js.
 Le pack (Pixel-Boy et AAA, licence CC0) n'est pas dans le dépôt : seulement les morceaux utiles, assemblés ici.
 """

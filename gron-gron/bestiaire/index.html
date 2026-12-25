@@ -35,7 +35,7 @@ label.aide{cursor:help}.tabs{display:flex;gap:6px;margin:4px 0}.tabs button{font
 </head>
 <body>
 <main>
-<h1>Bestiaire développeur <small>v7 · Gron Gron</small></h1>
+<h1>Bestiaire développeur <small>v8 · Gron Gron</small></h1>
 <p class="aide">Trois onglets : Ennemis, Armes et Compagnon. Change une valeur : elle est enregistrée dans ce navigateur et le jeu la prend au prochain rechargement (même navigateur, même site). Une case orange = valeur changée par rapport au fichier. « Exporter » donne le texte à me coller pour rendre les changements définitifs dans le dépôt. Laisse la souris sur le nom d'un champ pour voir son explication. Unités : taille et vitesse en GG (1 GG = Gron Gron), dégâts en cœurs, attaque = secondes entre deux attaques.</p>
 <div class="bar">
  <a class="btn" href="../index.html">Ouvrir le jeu</a>
@@ -73,7 +73,7 @@ for(const ch of D.chapitres){
   const f=el('div','fiche'+(e.boss?' boss':''));const t=el('div','titre');
   t.append(el('span','ic',e.icone),el('b',null,e.nom+(e.boss?' (boss)':'')),el('span','lieu','📍 '+ch+' — '+e.lieux.join(' ; ')),el('span','id',e.id));f.appendChild(t);
   const c=el('div','champs');for(const k of D.champs)champ(c,e,k.k,k.n,e[k.k],k.a);
-  for(const k in e.extra||{})champ(c,e,k,k.replace(/_/g,' '),e.extra[k],'Réglage propre à cet ennemi (voir le texte en dessous).');
+  for(const k in e.extra||{})champ(c,e,k,k.replace(/^pv_chapitre_/,'PV au chapitre ').replace(/_/g,' '),e.extra[k],/^pv_chapitre_/.test(k)?'Points de vie de cet ennemi dans ce chapitre. Ailleurs, c\'est la valeur « PV » qui compte.':'Réglage propre à cet ennemi (voir le texte en dessous).');
   f.appendChild(c);f.appendChild(el('div','comp',e.comportement));liste.appendChild(f)}}
 liste.appendChild(el('h2',null,'Idées venues de la frise des âges ('+D.frise.length+', pas encore dans le jeu)'));
 const tb=el('table');const hr=el('tr');['','Nom','Époques / chapitres','Note'].forEach(x=>hr.appendChild(el('th',null,x)));tb.appendChild(hr);

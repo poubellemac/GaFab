@@ -1,4 +1,4 @@
-# Gron Gron – prototype (v14.0)
+# Gron Gron – prototype (v14.1)
 
 Jeu « room clear » vu du dessus, en pixel art façon Game Boy.
 Gron Gron, homme préhistorique, poursuit les aliens qui ont enlevé sa famille.
@@ -37,6 +37,7 @@ v1 à v3 :
 - v12.5 (24/12/2026) : lampe frontale à huile (halo 3,3 GG, vacille), lampe frontale électrique (4,5 GG, stable), lampe sur l'arme (faisceau vers la souris, 9 GG). v12.4 gardée dans `v12.4/`.
 - v12.6 (24/12/2026) : sarbacane (poison), arc composite, arc long et arbalète jouables ; carquois de 1 à 5 flèches à ramasser (sol ou ennemi mort), que le compagnon peut ramener. v12.5 gardée dans `v12.5/`.
 - v12.7 (24/12/2026) : 20 armes de contact jouables (tranchant, électricité, contondant), largeur du coup réglable, « Prendre en main » dans l'arbre pour choisir l'arme de contact portée, gros marteau à 12 dégâts. v12.6 gardée dans `v12.6/`.
+- v14.1 (25/12/2026) : tir à 360° d'office, PV par chapitre (`pv_chapitre_N` dans `bestiaire/donnees.js`), aimant à pièces, arbre plus petit avec informations au survol et achat par double-clic. v14.0 gardée dans `v14.0/`. Les versions gardées lisent `bestiaire/donnees-v14.0.js` : leurs valeurs ne bougent plus.
 - v14.0 (25/12/2026) : petit arbre des compétences dans le jeu (`arbre-jeu.js`, données `arbre-donnees.js` fabriquées par `node arbre-competences/genere-arbre-jeu.js`), qui se compile au fil des achats ; bouton Upgrade et pause ; une seule monnaie (1K, 1M) ; prologue en tir en croix puis tir à 360° pour 1 pièce ; page « Arbre des compétences de développement » (v11). v13.3 gardée dans `v13.3/`.
 - v13.3 (24/12/2026) : chapitre 4, l'âge du bronze (`chapitre4.js`, `cahier/chapitre4.md`) : carte en P, bord de mer, 7 nouveaux ennemis, boss du char, bébé lion à trouver. v13.2 gardée dans `v13.2/`.
 - v13.2 (24/12/2026) : chapitre 3, le néolithique (`chapitre3.js`, `cahier/chapitre3.md`) : carte en H, passage secret, 5 ennemis, boss de trois guerriers empilés.

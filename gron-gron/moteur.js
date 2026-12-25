@@ -1,5 +1,5 @@
 const cv=document.getElementById('c'),X=cv.getContext('2d');X.imageSmoothingEnabled=false;
-const W=384,H=288,VER='v14.0';
+const W=384,H=288,VER='v14.1';
 const FL={x0:32,x1:352,y0:66,y1:256};// zone où l'on marche
 const DOOR={x0:168,x1:216};
 // ---------- palettes ----------
@@ -166,7 +166,7 @@ let stats={coins:0,kills:0,deaths:0,secret:false,comp:false,t0:0,time:0};
 let bought=new Set(),equip=['pierre','lance'],mel=null,loin=null,lan=null,feu=null,brs=null;
 function loadGame(){try{const s=JSON.parse(localStorage.getItem('gg_save')||'{}');coins=s.coins||0;bought=new Set(s.bought||[]);if(Array.isArray(s.equip))equip=s.equip;mel=s.mel||null;loin=s.loin||null;lan=s.lan||null;feu=s.feu||null;brs=s.brs||null}catch(e){}}
 function saveGame(){if(typeof AR!=='undefined'&&AR.on)return;try{localStorage.setItem('gg_save',JSON.stringify({coins,bought:[...bought],equip,mel,loin,lan,feu,brs}))}catch(e){}}
-function startChapter(id){pause=null;CH=CHAPTERS[id];if(id>=1&&!prologueReplay()&&!bought.has('tir360')){bought.add('tir360');saveGame()}/* départ direct, sans prologue ni argent : tir à 360° offert */stats={coins:0,kills:0,deaths:0,secret:false,comp:false,t0:performance.now(),time:0};hearts=maxHearts();armure=0;caption='';applySkin();CH.begin()}
+function startChapter(id){pause=null;CH=CHAPTERS[id];stats={coins:0,kills:0,deaths:0,secret:false,comp:false,t0:performance.now(),time:0};hearts=maxHearts();armure=0;caption='';applySkin();CH.begin()}
 function goNext(from){(CH.next[from]||CH.next.default)()}
 function chapterDone(){stats.time=(performance.now()-stats.t0)/1000;hearts=maxHearts();armure=0;saveBest();saveGame();state='stats';T=0;caption=''}
 // ---------- monnaie : une seule sorte de pièce, seul le nombre compte (Gaël, 25/12) ----------
@@ -175,8 +175,6 @@ function court(n){n=Math.max(0,Math.round(n));const f=(v,u)=>String(Math.floor(v
 const prixTxt=n=>court(n)+(n>1?' pièces':' pièce');
 // dessine une somme avec une pièce devant ; align 'left' ou 'center'. Rend la largeur.
 function drawCoins(n,x,y,c='w',align='left'){const t=court(n),w=10+t.length*8;if(align==='center')x-=w/2;X.drawImage(SPR.coin[0],x|0,y-1);txt(t,(x|0)+10,y,c,8,'left');return w}
-// prologue : la toute première pièce reste au sol jusqu'à ce qu'on la ramasse (elle paie le tir à 360°)
-function premierePiece(){const c=CH&&CH.id===0&&coins<1&&S.coinsOnFloor[0];if(c&&c.t>6.9)c.t-=1}
 function gainCoin(v=1){coins+=v;stats.coins+=v}
 function kill(id){stats.kills++;if(id)try{window.GGB&&GGB.tue(id)}catch(e){}}
 function seen(id){try{window.GGB&&GGB.vu(id)}catch(e){}}
@@ -208,7 +206,7 @@ function loadBest(){try{return JSON.parse(localStorage.getItem('gg_best')||'{}')
 function saveBest(){const B=loadBest(),id=CH?CH.id:0,b=B[id]||{obj:{}};b.done=1;b.time=b.time?Math.min(b.time,stats.time):stats.time;b.coins=Math.max(b.coins||0,stats.coins);b.secret=b.secret||stats.secret;b.comp=b.comp||stats.comp;
  for(const[k,,f]of OBJ[id]||[])if(f(stats))b.obj[k]=1;B[id]=b;try{localStorage.setItem('gg_best',JSON.stringify(B))}catch(e){}}
 // capacités : seulement ce qui est acheté dans l'arbre, tout de suite, même au prologue
-// prologue : 1 seul saut, pas de roulade (sauf option de test), diagonales prêtées, tir en croix (le 360° s'achète après la clairière)
+// prologue : 1 seul saut, pas de roulade (sauf option de test), diagonales prêtées
 const PROLOGUE_CAN=['diag'];
 // rejouer le prologue une fois fini : Gron Gron garde ce qu'il a acheté (armes, bonus)
 const prologueReplay=()=>!!(loadBest()[0]||{}).done;
@@ -253,7 +251,11 @@ const arrowsLeft=()=>quiver()-(S.arrows||[]).length-(S.pet&&S.pet.fl||0);
 const meleeAchat=a=>a==='dents'?'massue_dents':a!=='baton'&&MW[a]?a:null;
 const meleeId=()=>{if(mel&&can(mel)&&meleeAchat(mel))return meleeAchat(mel);let r='massue';for(const a of bought)if(meleeAchat(a)&&can(a))r=meleeAchat(a);return r};
 const lanceId=()=>lan&&can(lan)&&LW[lan]?lan:lan&&can(lan)&&TIRS[lan]&&CH&&CH.id?lan:can('propulseur')?'propulseur':'lance';
-const spd=()=>70*(1+.01*nb(['v1','v2','v3','v4','v5'])),stoneRange=()=>wv(RW,jetId(),1)*24,stoneDmg=()=>wv(RW,jetId(),0),stoneCd=()=>wv(RW,jetId(),3),stoneSpd=()=>wv(RW,jetId(),2)*70,coinR=()=>can('aimant')?40:12;
+const spd=()=>70*(1+.01*nb(['v1','v2','v3','v4','v5'])),stoneRange=()=>wv(RW,jetId(),1)*24,stoneDmg=()=>wv(RW,jetId(),0),stoneCd=()=>wv(RW,jetId(),3),stoneSpd=()=>wv(RW,jetId(),2)*70,coinR=()=>12;
+// aimant (arbre de Gron Gron) : attire les pièces dans une zone autour de lui, 5 % de la largeur de l'écran par niveau
+const AIMANT_V=170,aimantR=()=>nb(['aim1','aim2','aim3','aim4','aim5'])*.05*W;
+function aimantPieces(h,dt,dy=0){const R=aimantR();if(!R)return;for(const c of S.coinsOnFloor){if(c.got)continue;const x=h.x-c.x,y=h.y-dy-c.y,d=Math.hypot(x,y);if(d<1||d>R+coinR())continue;
+ const p=Math.min(d,AIMANT_V*dt);c.x+=x/d*p;c.y+=y/d*p;if(dy){c.vy=0;c.rest=0}}}
 const lanceDmg=()=>wv(LW,lanceId(),0),lanceRange=()=>wv(LW,lanceId(),1)*24,lanceSpd=()=>wv(LW,lanceId(),2)*70;
 // ---------- stun dégâts : un ennemi touché est ralenti (réglage par ennemi dans le bestiaire ; 0 pour les boss) ----------
 // coupArme = l'arme qui frappe (lance ou arme de contact) ; vide = l'arme de jet. Elle peut étourdir (armurerie : etourdi, force, durée)
@@ -277,8 +279,8 @@ const RNAME={caillou:'Cailloux',couteaux:'Couteaux',fronde:'Fronde',sarbacane:'S
 const WNAME={pierre:()=>RNAME[speciale(loinId())?loinId():rangedId()],lance:()=>{const l=lanceId();return TIRS[l]?TIRS[l].n:JAVELOTS[l]?JAVELOTS[l][4]:l==='propulseur'?'Lance+prop.':'Lance'},feu:()=>feuId()?TIRS[feuId()].n:'Explosif',bras:()=>TIRS[brasId()].n,massue:()=>MNAME[meleeId()],null:()=>'-'};
 const owns=w=>w==='pierre'||(w==='feu'?!!feuId():w==='bras'?prologueReplay():bought.has(w));
 function slotW(i){const w=equip[i];if(owns(w))return w;if(!i)return 'pierre';return owns('lance')&&equip[0]!=='lance'?'lance':owns('massue')&&equip[0]!=='massue'?'massue':null}
-// visée : vers la souris (360°) si l'évolution est achetée, sinon 4 directions
-const viser=(dx,dy)=>{if(!can('tir360'))return DIRS[dir4(dx,dy)];const l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]};
+// visée : vers la souris, à 360°, dès le début du jeu
+const viser=(dx,dy)=>{const l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]};
 function aimDir(h){let dx=mouse.x-h.x,dy=mouse.y-(h.y-10);if(Math.hypot(dx,dy)<4)[dx,dy]=DIRS[h.face];const[fx,fy]=viser(dx,dy);h.face=dir4(fx,fy);return[fx,fy]}
 const MASSUE_R=36;
 // l'ennemi est-il dans la largeur du coup ? (A en degrés ; collé à Gron Gron, il est toujours touché s'il est devant)
@@ -460,10 +462,13 @@ function draw(){X.save();if(shake>0)X.translate((Math.random()*4-2)|0,(Math.rand
  if(S.stageN===4){st4.draw();X.restore();st4.hud();drawCaption();return}
  jungle.draw();drawTimer()}
 function drawTimer(){if(!timerOpt||!S||!(S.tSt>210)||state!=='play')return;const r=Math.max(0,330-S.tSt|0);X.fillStyle=P['0'];X.fillRect(W/2-58,13,116,12);txt('Faim : '+(r/60|0)+':'+String(r%60).padStart(2,'0'),W/2,15,(T*2|0)%2?'B':'w',8)}
-function drawCaption(){if(!caption||state==='tree')return;/* le petit arbre affiche ses messages lui-même */const L=wrap(caption,46).slice(0,2);X.fillStyle=P['0'];X.fillRect(0,264,W,24);L.forEach((l,i)=>txt(l,W/2,267+i*10+(L.length===1?5:0),'w',8))}
+function drawCaption(){if(!caption||state==='tree')return;/* le petit arbre affiche ses messages lui-même */const L=wrap(caption,46).slice(0,2),y=state==='treeP'||state==='treeC'?234:264;/* au-dessus des boutons */X.fillStyle=P['0'];X.fillRect(0,y,W,24);L.forEach((l,i)=>txt(l,W/2,y+3+i*10+(L.length===1?5:0),'w',8))}
 // ---------- viseur (4 modèles au choix) ----------
 const AIMS=['croix','cercle','lunette','flèche'];let aimType=+(localStorage.getItem('gg_aim')||0)%4;
-function drawAim(){if(!mouse.in)return;const x=Math.round(mouse.x),y=Math.round(mouse.y);X.save();
+function drawAim(){if(!mouse.in)return;const x=Math.round(mouse.x),y=Math.round(mouse.y);
+ // dans les arbres : une petite flèche, pour ne pas cacher les cases
+ if(state.startsWith('tree')){for(let i=0;i<9;i++){const l=i<7?i+1:9-i;X.fillStyle='#000';X.fillRect(x-1,y+i-1,l+2,3)}for(let i=0;i<8;i++){X.fillStyle='#fff';X.fillRect(x,y+i,i<6?i+1:8-i,1)}return}
+ X.save();
  const two=(f)=>{X.fillStyle='#000';f(1);X.fillStyle='#fff';f(0)};
  if(aimType===0)two(o=>{X.fillRect(x-7-o,y-1-o,5+2*o,3+2*o);X.fillRect(x+3-o,y-1-o,5+2*o,3+2*o);X.fillRect(x-1-o,y-7-o,3+2*o,5+2*o);X.fillRect(x-1-o,y+3-o,3+2*o,5+2*o)});
  else if(aimType===1){X.lineWidth=4;X.strokeStyle='#000';X.beginPath();X.arc(x+.5,y+.5,7,0,7);X.stroke();X.lineWidth=2;X.strokeStyle='#ff3';X.beginPath();X.arc(x+.5,y+.5,7,0,7);X.stroke();two(o=>X.fillRect(x-1-o,y-1-o,3+2*o,3+2*o))}

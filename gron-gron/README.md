@@ -1,4 +1,4 @@
-# Gron Gron – prototype (v14.2)
+# Gron Gron – prototype (v14.3)
 
 Jeu « room clear » vu du dessus, en pixel art façon Game Boy.
 Gron Gron, homme préhistorique, poursuit les aliens qui ont enlevé sa famille.
@@ -38,6 +38,7 @@ v1 à v3 :
 - v12.6 (24/12/2026) : sarbacane (poison), arc composite, arc long et arbalète jouables ; carquois de 1 à 5 flèches à ramasser (sol ou ennemi mort), que le compagnon peut ramener. v12.5 gardée dans `v12.5/`.
 - v12.7 (24/12/2026) : 20 armes de contact jouables (tranchant, électricité, contondant), largeur du coup réglable, « Prendre en main » dans l'arbre pour choisir l'arme de contact portée, gros marteau à 12 dégâts. v12.6 gardée dans `v12.6/`.
 - v14.1 (25/12/2026) : tir à 360° d'office, PV par chapitre (`pv_chapitre_N` dans `bestiaire/donnees.js`), aimant à pièces, arbre plus petit avec informations au survol et achat par double-clic. v14.0 gardée dans `v14.0/`. Les versions gardées lisent `bestiaire/donnees-v14.0.js` : leurs valeurs ne bougent plus.
+- v14.3 (25/12/2026) : améliorations plus chères (cailloux 5/10/15, couteaux 30/35/40, fronde 50/60, carquois 60 à 90), un seul caillou à la fois au prologue, « Nouvelle partie » remet tout à zéro, paniers, tas d'os, pots et fleurs à casser (`pots.js`), une protection cachée par chapitre, mourir remet tout le stage à zéro. v14.2 gardée dans `v14.2/`.
 - v14.2 (25/12/2026) : nouveaux graphismes dans le style Ninja Adventure, du prologue au chapitre 4 (`graphismes.js`, `images/`, détail dans `cahier/graphismes.md`), bouton « Graphismes » pour revenir aux anciens. Règles inchangées. v14.1 gardée dans `v14.1/`.
 - v14.0 (25/12/2026) : petit arbre des compétences dans le jeu (`arbre-jeu.js`, données `arbre-donnees.js` fabriquées par `node arbre-competences/genere-arbre-jeu.js`), qui se compile au fil des achats ; bouton Upgrade et pause ; une seule monnaie (1K, 1M) ; prologue en tir en croix puis tir à 360° pour 1 pièce ; page « Arbre des compétences de développement » (v11). v13.3 gardée dans `v13.3/`.
 - v13.3 (24/12/2026) : chapitre 4, l'âge du bronze (`chapitre4.js`, `cahier/chapitre4.md`) : carte en P, bord de mer, 7 nouveaux ennemis, boss du char, bébé lion à trouver. v13.2 gardée dans `v13.2/`.

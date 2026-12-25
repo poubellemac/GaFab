@@ -18,3 +18,10 @@ Le pack entier n'est pas dans le dépôt, seulement les morceaux utiles.
 
 Restent dans l'ancien dessin (avec les couleurs du pack) : armes tenues et projectiles, machines et montures
 des ennemis armés, 7 compagnons de combat, cœurs et icônes de l'arbre, rocher de la grotte à marée basse (plage).
+
+Objets à casser (v14.3, règles dans `pots.js`) :
+- pots, paniers et tas d'os : images `pot`, `panier`, `tas_os`. Ils ne sont plus peints dans les décors.
+- fleurs : elles restent peintes dans les décors. `outils/fleurs.py` les repère et prépare `sol_fleurs`, le morceau de sol
+  propre posé dessus quand la fleur est cassée. Positions : table `fleurs` de `graphismes-donnees.js`.
+- En v14.3, le pack n'était pas disponible : les images ont été corrigées directement, et les outils adaptés sans
+  pouvoir être relancés. À vérifier à la prochaine fabrication des images.

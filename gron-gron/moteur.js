@@ -1,5 +1,5 @@
 const cv=document.getElementById('c'),X=cv.getContext('2d');X.imageSmoothingEnabled=false;
-const W=384,H=288,VER='v14.2';
+const W=384,H=288,VER='v14.3';
 const FL={x0:32,x1:352,y0:66,y1:256};// zone où l'on marche
 const DOOR={x0:168,x1:216};
 // ---------- palettes ----------
@@ -132,7 +132,7 @@ document.getElementById('skip').onclick=()=>startChapter(0);
 document.getElementById('ch1').onclick=()=>startChapter(1);
 document.getElementById('ch2').onclick=()=>startChapter(2);
 document.getElementById('tree').onclick=()=>ouvrirArbre();
-document.getElementById('reset').onclick=()=>{if(confirm('Remettre les pièces, l\'arbre et les records à zéro ?')){coins=0;bought.clear();equip=['pierre','lance'];mel=loin=lan=feu=brs=null;saveGame();try{localStorage.removeItem('gg_best')}catch(e){}pause=null;S={};hasSpear=false;prMelee=null;CH=CHAPTERS[0];hearts=maxHearts();state='title';T=0;say('Nouvelle partie : tout est remis à zéro.',3)}};
+document.getElementById('reset').onclick=()=>{if(confirm('Tout remettre à zéro : pièces, achats, compagnon, cœurs, records et bestiaire ?')){if(typeof AR!=='undefined')AR.on=false;coins=0;bought.clear();equip=['pierre','lance'];mel=loin=lan=feu=brs=null;saveGame();try{localStorage.removeItem('gg_best')}catch(e){}if(window.GGB)GGB.raz();rollOpt=false;localStorage.setItem('gg_roll',0);rollBtn.textContent='Roulade (test) : non';choixGG=choixArbre=ouverte=null;stats={coins:0,kills:0,deaths:0,secret:false,comp:false,t0:0,time:0};stageIn=null;pause=null;S={};hasSpear=false;armure=0;prMelee=null;CH=CHAPTERS[0];hearts=maxHearts();state='title';T=0;say('Nouvelle partie : tout est remis à zéro.',3)}};
 document.getElementById('prog').onclick=()=>{state='prog';T=0;caption=''};
 const rollBtn=document.getElementById('roll'),timerBtn=document.getElementById('timer');
 rollBtn.onclick=()=>{rollOpt=!rollOpt;localStorage.setItem('gg_roll',rollOpt?1:0);rollBtn.textContent='Roulade (test) : '+(rollOpt?'oui':'non')};
@@ -193,7 +193,7 @@ const coeursBase=()=>Math.min(3,1+['coeur1','coeur2','coeurS'].filter(b=>bought.
 const maxHearts=()=>coeursBase()+(bought.has('coeurChar')?1:0);
 // début de stage : on note les pièces et les cœurs ; à la mort, on revient à ces valeurs
 function enterStage(){stageIn={coins,hearts,armure,sc:stats.coins};if(S)S.inv=0;saveGame()}
-function hurtHero(d=1){const h=S.hero;if(state!=='play'||!h||S.inv>0)return;if(h.roll>0&&can('rimm'))return;if(armure>0){const a=Math.min(armure,d);armure-=a;d-=a;if(d<=0){S.inv=1.2;shake=.15;beep(320,.2,'square',.06,140);puff(h.x,h.y-8,'c',8);say(armure?'L\'armure tient encore : '+armure+' cœur bleu.':'L\'armure a cassé, mais elle a pris le coup !',2);return}}hearts-=d;if(hearts<=0){hearts=0;die();return}S.inv=1.2;shake=.2;beep(220,.25,'square',.06,90);puff(h.x,h.y-8,'B',6);say('Aïe ! Il reste '+hearts+' cœur'+(hearts>1?'s':'')+'.',1.2)}
+function hurtHero(d=1){const h=S.hero;if(state!=='play'||!h||S.inv>0)return;if(h.roll>0&&can('rimm'))return;if(armure>0){const a=Math.min(armure,d);armure-=a;d-=a;if(d<=0){S.inv=1.2;shake=.15;beep(320,.2,'square',.06,140);puff(h.x,h.y-8,'c',8);say(armure?'La protection tient encore : '+armure+' cœur bleu.':'La protection a cassé, mais elle a pris le coup !',2);return}}hearts-=d;if(hearts<=0){hearts=0;die();return}S.inv=1.2;shake=.2;beep(220,.25,'square',.06,90);puff(h.x,h.y-8,'B',6);say('Aïe ! Il reste '+hearts+' cœur'+(hearts>1?'s':'')+'.',1.2)}
 function heartAt(x,y,full){const c=full?P.B:P.u;X.fillStyle=P.o;X.fillRect(x,y+1,7,3);X.fillRect(x+1,y,2,6);X.fillRect(x+4,y,2,6);X.fillRect(x+2,y+5,3,2);
  X.fillStyle=c;X.fillRect(x+1,y+1,2,3);X.fillRect(x+4,y+1,2,3);X.fillRect(x+2,y+3,3,2);X.fillRect(x+3,y+5,1,1);if(full){X.fillStyle=P.w;X.fillRect(x+1,y+1,1,1)}}
 // numéro de version : juste sous les cœurs, pour ne plus être écrit par-dessus
@@ -213,7 +213,8 @@ const prologueReplay=()=>!!(loadBest()[0]||{}).done;
 function can(a){if(a==='roulade'&&rollOpt)return true;return bought.has(a)||!!(CH&&CH.id===0)&&PROLOGUE_CAN.includes(a)}
 // cailloux en l'air en même temps : 1 au départ, +1 par achat (2, 3, 4 cailloux)
 const nb=L=>L.filter(b=>can(b)).length;
-const maxStones=()=>ARCS.includes(jetId())?quiver():Math.min(WP(jetId(),'nombre_max',4),WP(jetId(),'nombre',1)+nb(can('couteaux')?['k2','k3','k4']:['c2','c3','c4'])),stoneOk=()=>S.stones.length<maxStones();
+// prologue : toujours un seul projectile à la fois, même avec d'anciens achats (Gaël, 25/12)
+const maxStones=()=>CH&&CH.id===0?1:ARCS.includes(jetId())?quiver():Math.min(WP(jetId(),'nombre_max',4),WP(jetId(),'nombre',1)+nb(can('couteaux')?['k2','k3','k4']:['c2','c3','c4'])),stoneOk=()=>S.stones.length<maxStones();
 // ---------- réglages des armes : lus dans l'onglet Armes du bestiaire (BP('arme_…')), valeurs par défaut sinon ----------
 // [dégâts, portée (en GG = 24 px), vitesse (× 70 px/s), cadence (s)]
 const RW={caillou:[1,5.3,2.3,.35],couteaux:[3,7.2,2.3,.35],fronde:[4,8.5,3,.4],sarbacane:[4,9,4,.4],arc:[8,10,4,.45],arc_composite:[10,11.5,4.5,.4],arc_long_yumi:[13,15,5,.6],arbalete:[20,16,6,1],
@@ -424,6 +425,7 @@ function update(dt){if(arbreFrame)return;T+=dt;if(capT>0){capT-=dt;if(capT<=0)ca
  if(state!=='play'&&state!=='dead')return;
  if(S.inv>0)S.inv-=dt;
  if(state==='play'&&timerOpt){S.tSt=(S.tSt||0)+dt;if(S.tSt>330){say('Gron Gron est mort de faim !',3);hearts=0;die();return}}
+ if(state==='play')fleursStep();
  if(S.map){C1.update(dt);return}
  if(S.stageN===2){st2.update(dt);return}
  if(S.stageN===3){st3.update(dt);return}

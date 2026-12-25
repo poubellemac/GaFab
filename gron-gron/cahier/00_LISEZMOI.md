@@ -30,3 +30,4 @@ Rien d'autre à toucher.
 - chapitre2.md : chapitre 2 d'hiver (conception en cours).
 - chapitre3.md : chapitre 3, le néolithique (`chapitre3.js`, codé en v13.2).
 - chapitre4.md : chapitre 4, l'âge du bronze (`chapitre4.js`, codé en v13.3).
+- graphismes.md : nouveaux graphismes style Ninja Adventure (`graphismes.js`, `images/`, `outils/`).

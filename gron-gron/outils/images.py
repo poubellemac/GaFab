@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import betes  # noqa: E402
 import decors  # noqa: E402
 import gron  # noqa: E402
+import objets  # noqa: E402
 from crayon import recolore, rgb  # noqa: E402
 
 JEU = Path(__file__).resolve().parent.parent
@@ -84,6 +85,8 @@ def sprites():
     s["coin"] = gron.pieces()
     for nom in ("crachat", "baton", "lien", "caillou", "oeuf", "plume"):
         s[nom] = [getattr(gron, nom)()]
+    for nom in ("char", "bateau", "epave", "cage", "porte_bronze"):
+        s[nom] = getattr(objets, nom)()
     s["porte"] = [decors.porte()]
     s["barricade"] = [decors.barricade(False), decors.barricade(True)]
     s["couronne"] = [decors.couronne("herbe"), decors.couronne("neige")]

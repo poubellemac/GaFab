@@ -83,6 +83,13 @@ function installer(planche,decors){
   if(!o){if(ex.L)X.drawImage(bois[1],3,136);if(ex.R)X.drawImage(bois[1],W-30,136);if(ex.D)X.drawImage(bois[0],168,H-34);if(ex.U&&K(id)==='D2')X.drawImage(bois[0],168,34)}
   else if(ex.U&&K(id)!=='D2'&&(ex.U!=='END'||rs.done))X.drawImage(doorSprite(),DOOR.x0-8,8);
   if(o&&(T*2|0)%2)exitArrows()};
+ // chapitre 4 : char, bateau, épave, cage, porte de bronze
+ const roues=suite('char',30,31),nef=sprite('bateau',0,48,111),barque=sprite('epave',0,81,51),cage=suite('cage',28,27),bronze=sprite('porte_bronze',0,18,46);
+ charDraw=(x,y,face,chute,roule)=>{X.save();X.translate(x|0,y|0);if(face<0)X.scale(-1,1);if(chute){shadowLocal(40);X.translate(0,-6);X.rotate(-1.25)}X.drawImage(roues[(roule||0)*8&1],-14,-28);X.restore()};
+ bateauDraw=()=>{const k=S.bateau||0;if(k>0)X.drawImage(nef,W+22-k*58|0,95+Math.sin(T*2)|0)};
+ epaveDraw=()=>{shadow(EPAVE.x,EPAVE.y+8,74,.35);X.drawImage(barque,EPAVE.x-40,EPAVE.y-43)};
+ cageDraw=()=>{const x=CAGE.x+(S.criT>0?Math.sin(T*40):0)|0,y=CAGE.y;shadow(x,y+2,28,.3);X.drawImage(cage[0],x-14,y-25);X.drawImage(lionSpr()[(T*2|0)%2],x-8,y-12);X.drawImage(cage[1],x-14,y-25);if(S.criT>0)txt('miaou',x,y-46-(1.4-S.criT)*6,'Y',8)};
+ porte4=x=>X.drawImage(bronze,x-3,137);
  const eau=eau4;eau4=(x0,y0,x1,y1,bord,nil)=>eau(x0,y0,x1,y1,bord,nil?'#5fb0b4':'#71c9dc',nil?'#7cc7c4':'#8ddde9');
 }
 Promise.all(['sprites','decors_0','decors_1','decors_2','decors_3','decors_4'].map(n=>charge('images/'+n+'.png')))

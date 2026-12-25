@@ -1,0 +1,756 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://scripts/salle.gd" id="1_01yjr"]
+[ext_resource type="TileSet" path="res://decor/sol.tres" id="2_rdqhj"]
+[ext_resource type="Texture2D" path="res://pack_ninja/TilesetNature.png" id="3_fg82h"]
+[ext_resource type="PackedScene" path="res://scenes/rocher.tscn" id="4_ivar7"]
+[ext_resource type="PackedScene" path="res://scenes/heros.tscn" id="5_1827o"]
+[ext_resource type="Script" path="res://scripts/heros.gd" id="6_r31tt"]
+[ext_resource type="Texture2D" path="res://sprites/fleche.png" id="7_o0187"]
+[ext_resource type="Script" path="res://scripts/effets.gd" id="8_3pnjb"]
+[ext_resource type="SpriteFrames" path="res://decor/effets.tres" id="9_2advd"]
+[ext_resource type="AudioStream" path="res://pack_ninja/sons/lancer.wav" id="10_epdd6"]
+[ext_resource type="AudioStream" path="res://pack_ninja/sons/touche.wav" id="11_m5xw8"]
+[ext_resource type="AudioStream" path="res://pack_ninja/sons/vaincu.wav" id="12_mgfim"]
+[ext_resource type="AudioStream" path="res://pack_ninja/sons/piece.wav" id="13_5v0vl"]
+[ext_resource type="AudioStream" path="res://pack_ninja/sons/blesse.wav" id="14_fw2ju"]
+[ext_resource type="AudioStream" path="res://pack_ninja/sons/musique.ogg" id="15_t8w4w"]
+[ext_resource type="Script" path="res://scripts/interface.gd" id="16_xmp1v"]
+[ext_resource type="Texture2D" path="res://pack_ninja/coeur.png" id="17_i87kv"]
+[ext_resource type="Texture2D" path="res://sprites/piece.png" id="18_ecgqc"]
+[ext_resource type="LabelSettings" path="res://decor/texte.tres" id="19_k6upj"]
+[ext_resource type="Texture2D" path="res://sprites/viseur.png" id="20_q3lcu"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k8owm"]
+atlas = ExtResource("3_fg82h")
+region = Rect2(0, 176, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v62dr"]
+atlas = ExtResource("3_fg82h")
+region = Rect2(32, 176, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hu7xi"]
+atlas = ExtResource("3_fg82h")
+region = Rect2(48, 176, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rk6cw"]
+atlas = ExtResource("3_fg82h")
+region = Rect2(96, 176, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2w1m7"]
+atlas = ExtResource("3_fg82h")
+region = Rect2(96, 176, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5pidq"]
+atlas = ExtResource("3_fg82h")
+region = Rect2(32, 176, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_okovc"]
+atlas = ExtResource("3_fg82h")
+region = Rect2(0, 176, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8smkl"]
+atlas = ExtResource("3_fg82h")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8k2ey"]
+atlas = ExtResource("3_fg82h")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w234s"]
+atlas = ExtResource("3_fg82h")
+region = Rect2(16, 160, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rr1pe"]
+atlas = ExtResource("3_fg82h")
+region = Rect2(64, 160, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vbg37"]
+atlas = ExtResource("3_fg82h")
+region = Rect2(96, 160, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cqrt3"]
+atlas = ExtResource("3_fg82h")
+region = Rect2(32, 160, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yqeh0"]
+atlas = ExtResource("3_fg82h")
+region = Rect2(128, 160, 16, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_e17lf"]
+size = Vector2(28, 26)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2ghen"]
+size = Vector2(20, 28)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8ilpc"]
+size = Vector2(20, 28)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kocod"]
+atlas = ExtResource("3_fg82h")
+region = Rect2(80, 128, 16, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gmsr6"]
+size = Vector2(146, 46)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4wpgp"]
+size = Vector2(146, 46)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7soec"]
+size = Vector2(44, 88)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5eo3x"]
+size = Vector2(44, 70)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xxusy"]
+size = Vector2(44, 88)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lah32"]
+size = Vector2(44, 70)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gt0y0"]
+size = Vector2(320, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_10x17"]
+atlas = ExtResource("17_i87kv")
+region = Rect2(64, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_38kol"]
+atlas = ExtResource("17_i87kv")
+region = Rect2(64, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2o3rm"]
+atlas = ExtResource("17_i87kv")
+region = Rect2(64, 0, 16, 16)
+
+[node name="Salle" type="Node2D" unique_id=584212423]
+script = ExtResource("1_01yjr")
+
+[node name="Sol" type="TileMapLayer" parent="." unique_id=113896768]
+tile_map_data = PackedByteArray("AAAAAAAAAAAEAAwAAAABAAAAAAAAAAwAAAACAAAAAAAAAAwAAAADAAAAAAAAAAwAAAAEAAAAAAAAAAwAAAAFAAAAAAAAAAwAAAAGAAAAAAAAAAwAAAAHAAAAAAACAAwAAAAIAAAAAAAAAAwAAAAJAAAAAAAAAAwAAAAKAAAAAAAAAAwAAAALAAAAAAAAAAwAAAAMAAAAAAABAAwAAAANAAAAAAAAAAwAAAAOAAAAAAADAAwAAAAPAAAAAAAAAAwAAAAQAAAAAAAAAAwAAAARAAAAAAAAAAwAAAASAAAAAAAAAAwAAAATAAAAAAADAAwAAAAAAAEAAAABAAwAAAABAAEAAAAAAAwAAAACAAEAAAAEAAwAAAADAAEAAAAAAAwAAAAEAAEAAAADAAwAAAAFAAEAAAAAAAwAAAAGAAEAAAAAAAwAAAAHAAEAAAAAAAwAAAAIAAEAAAAAAAwAAAAJAAEAAAABAAwAAAAKAAEAAAAAAAwAAAALAAEAAAAEAAwAAAAMAAEAAAAAAAwAAAANAAEAAAABAAwAAAAOAAEAAAAAAAwAAAAPAAEAAAAAAAwAAAAQAAEAAAAAAAwAAAARAAEAAAAAAAwAAAASAAEAAAAAAAwAAAATAAEAAAAAAAwAAAAAAAIAAAAAAAwAAAABAAIAAAAEAAwAAAACAAIAAAAEAAwAAAADAAIAAAADAAwAAAAEAAIAAAAAAAwAAAAFAAIAAAACAAwAAAAGAAIAAAAAAAwAAAAHAAIAAAAAAAwAAAAIAAIAAAAAAAwAAAAJAAIAAAAAAAwAAAAKAAIAAAAAAAwAAAALAAIAAAAEAAwAAAAMAAIAAAABAAwAAAANAAIAAAAEAAwAAAAOAAIAAAAAAAwAAAAPAAIAAAAAAAwAAAAQAAIAAAAAAAwAAAARAAIAAAAAAAwAAAASAAIAAAACAAwAAAATAAIAAAAEAAwAAAAAAAMAAAADAAwAAAABAAMAAAAAAAwAAAACAAMAAAAAAAwAAAADAAMAAAABAAwAAAAEAAMAAAABAAwAAAAFAAMAAAAAAAwAAAAGAAMAAAABAAwAAAAHAAMAAAABAAwAAAAIAAMAAAAEAAwAAAAJAAMAAAAAAAwAAAAKAAMAAAAAAAwAAAALAAMAAAAAAAwAAAAMAAMAAAAAAAwAAAANAAMAAAAAAAwAAAAOAAMAAAABAAwAAAAPAAMAAAADAAwAAAAQAAMAAAAAAAwAAAARAAMAAAAAAAwAAAASAAMAAAAEAAwAAAATAAMAAAACAAwAAAAAAAQAAAACAAwAAAABAAQAAAAAAAwAAAACAAQAAAAAAAwAAAADAAQAAAAAAAwAAAAEAAQAAAAAAAwAAAAFAAQAAAAAAAwAAAAGAAQAAAACAAwAAAAHAAQAAAABAAwAAAAIAAQAAAACAAwAAAAJAAQAAAAAAAwAAAAKAAQAAAADAAwAAAALAAQAAAACAAwAAAAMAAQAAAAAAAwAAAANAAQAAAAAAAwAAAAOAAQAAAAAAAwAAAAPAAQAAAACAAwAAAAQAAQAAAACAAwAAAARAAQAAAADAAwAAAASAAQAAAAAAAwAAAATAAQAAAACAAwAAAAAAAUAAAABAAwAAAABAAUAAAAAAAwAAAACAAUAAAAAAAwAAAADAAUAAAAAAAwAAAAEAAUAAAACAAwAAAAFAAUAAAAAAAwAAAAGAAUAAAAAAAwAAAAHAAUAAAAAAAcAAAAIAAUAAAABAAcAAAAJAAUAAAABAAcAAAAKAAUAAAABAAcAAAALAAUAAAABAAcAAAAMAAUAAAACAAcAAAANAAUAAAAAAAwAAAAOAAUAAAAAAAwAAAAPAAUAAAADAAwAAAAQAAUAAAABAAwAAAARAAUAAAAAAAwAAAASAAUAAAAAAAwAAAATAAUAAAADAAwAAAAAAAYAAAAAAAwAAAABAAYAAAAAAAwAAAACAAYAAAAAAAwAAAADAAYAAAADAAwAAAAEAAYAAAAAAAwAAAAFAAYAAAADAAwAAAAGAAYAAAAAAAwAAAAHAAYAAAAAAAgAAAAIAAYAAAABAAgAAAAJAAYAAAABAAsAAAAKAAYAAAABAAgAAAALAAYAAAABAAgAAAAMAAYAAAACAAgAAAANAAYAAAAAAAwAAAAOAAYAAAAEAAwAAAAPAAYAAAAAAAwAAAAQAAYAAAAEAAwAAAARAAYAAAACAAwAAAASAAYAAAAAAAwAAAATAAYAAAAAAAwAAAAAAAcAAAAAAAwAAAABAAcAAAAAAAwAAAACAAcAAAAAAAwAAAADAAcAAAAAAAwAAAAEAAcAAAAEAAwAAAAFAAcAAAAEAAwAAAAGAAcAAAAAAAwAAAAHAAcAAAAAAAkAAAAIAAcAAAABAAkAAAAJAAcAAAABAAkAAAAKAAcAAAABAAkAAAALAAcAAAABAAkAAAAMAAcAAAACAAkAAAANAAcAAAAAAAwAAAAOAAcAAAACAAwAAAAPAAcAAAAAAAwAAAAQAAcAAAABAAwAAAARAAcAAAAAAAwAAAASAAcAAAAEAAwAAAATAAcAAAAAAAwAAAAAAAgAAAAAAAwAAAABAAgAAAAAAAwAAAACAAgAAAAAAAwAAAADAAgAAAAAAAwAAAAEAAgAAAAAAAcAAAAFAAgAAAABAAcAAAAGAAgAAAACAAcAAAAHAAgAAAAAAAwAAAAIAAgAAAAAAAwAAAAJAAgAAAAAAAwAAAAKAAgAAAAAAAwAAAALAAgAAAAAAAwAAAAMAAgAAAAAAAwAAAANAAgAAAAEAAwAAAAOAAgAAAAAAAwAAAAPAAgAAAACAAwAAAAQAAgAAAAAAAwAAAARAAgAAAAAAAwAAAASAAgAAAAAAAwAAAATAAgAAAADAAwAAAAAAAkAAAAAAAwAAAABAAkAAAAAAAwAAAACAAkAAAAAAAwAAAADAAkAAAAAAAwAAAAEAAkAAAAAAAkAAAAFAAkAAAABAAkAAAAGAAkAAAACAAkAAAAHAAkAAAAAAAwAAAAIAAkAAAADAAwAAAAJAAkAAAACAAwAAAAKAAkAAAADAAwAAAALAAkAAAACAAwAAAAMAAkAAAABAAwAAAANAAkAAAABAAwAAAAOAAkAAAAAAAwAAAAPAAkAAAAAAAwAAAAQAAkAAAAAAAwAAAARAAkAAAABAAwAAAASAAkAAAAAAAwAAAATAAkAAAAAAAwAAAAAAAoAAAAAAAwAAAABAAoAAAAAAAwAAAACAAoAAAAEAAwAAAADAAoAAAAAAAwAAAAEAAoAAAAAAAwAAAAFAAoAAAAEAAwAAAAGAAoAAAABAAwAAAAHAAoAAAADAAwAAAAIAAoAAAACAAwAAAAJAAoAAAAAAAwAAAAKAAoAAAAAAAwAAAALAAoAAAACAAwAAAAMAAoAAAAAAAwAAAANAAoAAAAAAAwAAAAOAAoAAAACAAwAAAAPAAoAAAAAAAwAAAAQAAoAAAAAAAwAAAARAAoAAAADAAwAAAASAAoAAAAAAAwAAAATAAoAAAAAAAwAAAAAAAsAAAADAAwAAAABAAsAAAAAAAwAAAACAAsAAAACAAwAAAADAAsAAAACAAwAAAAEAAsAAAADAAwAAAAFAAsAAAAAAAwAAAAGAAsAAAAAAAwAAAAHAAsAAAAAAAwAAAAIAAsAAAAAAAwAAAAJAAsAAAAAAAwAAAAKAAsAAAAAAAwAAAALAAsAAAACAAwAAAAMAAsAAAACAAwAAAANAAsAAAACAAwAAAAOAAsAAAAAAAwAAAAPAAsAAAADAAwAAAAQAAsAAAAAAAwAAAARAAsAAAAAAAwAAAASAAsAAAAAAAwAAAATAAsAAAACAAwAAAA=")
+tile_set = ExtResource("2_rdqhj")
+
+[node name="Fleurs" type="Node2D" parent="." unique_id=1390313518]
+
+[node name="Fleur" type="Sprite2D" parent="Fleurs" unique_id=1539326868]
+position = Vector2(66, 66)
+texture = SubResource("AtlasTexture_k8owm")
+centered = false
+offset = Vector2(-8, -16)
+
+[node name="Fleur2" type="Sprite2D" parent="Fleurs" unique_id=182754658]
+position = Vector2(236, 72)
+texture = SubResource("AtlasTexture_v62dr")
+centered = false
+offset = Vector2(-8, -16)
+
+[node name="Fleur3" type="Sprite2D" parent="Fleurs" unique_id=1254912366]
+position = Vector2(104, 160)
+texture = SubResource("AtlasTexture_hu7xi")
+centered = false
+offset = Vector2(-8, -16)
+
+[node name="Fleur4" type="Sprite2D" parent="Fleurs" unique_id=36792798]
+position = Vector2(258, 92)
+texture = SubResource("AtlasTexture_rk6cw")
+centered = false
+offset = Vector2(-8, -16)
+
+[node name="Fleur5" type="Sprite2D" parent="Fleurs" unique_id=1645044985]
+position = Vector2(74, 98)
+texture = SubResource("AtlasTexture_2w1m7")
+centered = false
+offset = Vector2(-8, -16)
+
+[node name="Fleur6" type="Sprite2D" parent="Fleurs" unique_id=1113159057]
+position = Vector2(188, 160)
+texture = SubResource("AtlasTexture_5pidq")
+centered = false
+offset = Vector2(-8, -16)
+
+[node name="Fleur7" type="Sprite2D" parent="Fleurs" unique_id=848410645]
+position = Vector2(206, 66)
+texture = SubResource("AtlasTexture_okovc")
+centered = false
+offset = Vector2(-8, -16)
+
+[node name="Monde" type="Node2D" parent="." unique_id=973264251]
+y_sort_enabled = true
+
+[node name="Foret" type="Node2D" parent="Monde" unique_id=380036495]
+y_sort_enabled = true
+
+[node name="Arbre" type="Sprite2D" parent="Monde/Foret" unique_id=111686609]
+position = Vector2(6, 26)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre2" type="Sprite2D" parent="Monde/Foret" unique_id=1221435159]
+position = Vector2(34, 26)
+texture = SubResource("AtlasTexture_8k2ey")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre3" type="Sprite2D" parent="Monde/Foret" unique_id=873407101]
+position = Vector2(62, 26)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre4" type="Sprite2D" parent="Monde/Foret" unique_id=1100082932]
+position = Vector2(90, 26)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre5" type="Sprite2D" parent="Monde/Foret" unique_id=674017547]
+position = Vector2(118, 26)
+texture = SubResource("AtlasTexture_8k2ey")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre6" type="Sprite2D" parent="Monde/Foret" unique_id=1445599120]
+position = Vector2(202, 26)
+texture = SubResource("AtlasTexture_8k2ey")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre7" type="Sprite2D" parent="Monde/Foret" unique_id=1752293561]
+position = Vector2(230, 26)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre8" type="Sprite2D" parent="Monde/Foret" unique_id=1254604926]
+position = Vector2(258, 26)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre9" type="Sprite2D" parent="Monde/Foret" unique_id=1008260548]
+position = Vector2(286, 26)
+texture = SubResource("AtlasTexture_8k2ey")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre10" type="Sprite2D" parent="Monde/Foret" unique_id=224850743]
+position = Vector2(314, 26)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre11" type="Sprite2D" parent="Monde/Foret" unique_id=55323619]
+position = Vector2(20, 44)
+texture = SubResource("AtlasTexture_8k2ey")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre12" type="Sprite2D" parent="Monde/Foret" unique_id=1786202575]
+position = Vector2(48, 44)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre13" type="Sprite2D" parent="Monde/Foret" unique_id=2097417060]
+position = Vector2(76, 44)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre14" type="Sprite2D" parent="Monde/Foret" unique_id=1444836368]
+position = Vector2(104, 44)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre15" type="Sprite2D" parent="Monde/Foret" unique_id=1059889947]
+position = Vector2(132, 44)
+texture = SubResource("AtlasTexture_8k2ey")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre16" type="Sprite2D" parent="Monde/Foret" unique_id=1560598622]
+position = Vector2(188, 44)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre17" type="Sprite2D" parent="Monde/Foret" unique_id=1624780382]
+position = Vector2(216, 44)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre18" type="Sprite2D" parent="Monde/Foret" unique_id=853504823]
+position = Vector2(244, 44)
+texture = SubResource("AtlasTexture_8k2ey")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre19" type="Sprite2D" parent="Monde/Foret" unique_id=385502963]
+position = Vector2(272, 44)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre20" type="Sprite2D" parent="Monde/Foret" unique_id=1325358806]
+position = Vector2(300, 44)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre21" type="Sprite2D" parent="Monde/Foret" unique_id=157790401]
+position = Vector2(130, 45)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre22" type="Sprite2D" parent="Monde/Foret" unique_id=500059539]
+position = Vector2(190, 45)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre23" type="Sprite2D" parent="Monde/Foret" unique_id=189701500]
+position = Vector2(12, 62)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre24" type="Sprite2D" parent="Monde/Foret" unique_id=225428297]
+position = Vector2(32, 67)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre25" type="Sprite2D" parent="Monde/Foret" unique_id=713690281]
+position = Vector2(12, 84)
+texture = SubResource("AtlasTexture_8k2ey")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre26" type="Sprite2D" parent="Monde/Foret" unique_id=1065813851]
+position = Vector2(32, 84)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre27" type="Sprite2D" parent="Monde/Foret" unique_id=31618716]
+position = Vector2(12, 146)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre28" type="Sprite2D" parent="Monde/Foret" unique_id=396168438]
+position = Vector2(32, 151)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre29" type="Sprite2D" parent="Monde/Foret" unique_id=1146223715]
+position = Vector2(12, 164)
+texture = SubResource("AtlasTexture_8k2ey")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre30" type="Sprite2D" parent="Monde/Foret" unique_id=1273202866]
+position = Vector2(32, 169)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre31" type="Sprite2D" parent="Monde/Foret" unique_id=457743393]
+position = Vector2(12, 184)
+texture = SubResource("AtlasTexture_8k2ey")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre32" type="Sprite2D" parent="Monde/Foret" unique_id=1966596261]
+position = Vector2(32, 189)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre33" type="Sprite2D" parent="Monde/Foret" unique_id=440624016]
+position = Vector2(308, 62)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre34" type="Sprite2D" parent="Monde/Foret" unique_id=324439145]
+position = Vector2(288, 67)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre35" type="Sprite2D" parent="Monde/Foret" unique_id=475308729]
+position = Vector2(308, 84)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre36" type="Sprite2D" parent="Monde/Foret" unique_id=1486972428]
+position = Vector2(288, 84)
+texture = SubResource("AtlasTexture_8k2ey")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre37" type="Sprite2D" parent="Monde/Foret" unique_id=1416406436]
+position = Vector2(308, 146)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre38" type="Sprite2D" parent="Monde/Foret" unique_id=1768748783]
+position = Vector2(288, 151)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre39" type="Sprite2D" parent="Monde/Foret" unique_id=1630694055]
+position = Vector2(308, 164)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre40" type="Sprite2D" parent="Monde/Foret" unique_id=1471998097]
+position = Vector2(288, 169)
+texture = SubResource("AtlasTexture_8k2ey")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre41" type="Sprite2D" parent="Monde/Foret" unique_id=1236211011]
+position = Vector2(308, 184)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre42" type="Sprite2D" parent="Monde/Foret" unique_id=202508418]
+position = Vector2(288, 189)
+texture = SubResource("AtlasTexture_8k2ey")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre43" type="Sprite2D" parent="Monde/Foret" unique_id=502735482]
+position = Vector2(6, 200)
+texture = SubResource("AtlasTexture_8k2ey")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre44" type="Sprite2D" parent="Monde/Foret" unique_id=274457753]
+position = Vector2(34, 200)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre45" type="Sprite2D" parent="Monde/Foret" unique_id=1504156783]
+position = Vector2(62, 200)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre46" type="Sprite2D" parent="Monde/Foret" unique_id=1632892544]
+position = Vector2(90, 200)
+texture = SubResource("AtlasTexture_8k2ey")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre47" type="Sprite2D" parent="Monde/Foret" unique_id=1715259284]
+position = Vector2(118, 200)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre48" type="Sprite2D" parent="Monde/Foret" unique_id=1449130753]
+position = Vector2(146, 200)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre49" type="Sprite2D" parent="Monde/Foret" unique_id=1525337545]
+position = Vector2(174, 200)
+texture = SubResource("AtlasTexture_8k2ey")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre50" type="Sprite2D" parent="Monde/Foret" unique_id=1726318212]
+position = Vector2(202, 200)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre51" type="Sprite2D" parent="Monde/Foret" unique_id=939654010]
+position = Vector2(230, 200)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre52" type="Sprite2D" parent="Monde/Foret" unique_id=1516483605]
+position = Vector2(258, 200)
+texture = SubResource("AtlasTexture_8k2ey")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre53" type="Sprite2D" parent="Monde/Foret" unique_id=759265231]
+position = Vector2(286, 200)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Arbre54" type="Sprite2D" parent="Monde/Foret" unique_id=1031384472]
+position = Vector2(314, 200)
+texture = SubResource("AtlasTexture_8smkl")
+centered = false
+offset = Vector2(-16, -32)
+
+[node name="Buisson" type="Sprite2D" parent="Monde/Foret" unique_id=519610808]
+position = Vector2(56, 56)
+texture = SubResource("AtlasTexture_w234s")
+centered = false
+offset = Vector2(-8, -16)
+
+[node name="Buisson2" type="Sprite2D" parent="Monde/Foret" unique_id=1492144108]
+position = Vector2(116, 56)
+texture = SubResource("AtlasTexture_rr1pe")
+centered = false
+offset = Vector2(-8, -16)
+
+[node name="Buisson3" type="Sprite2D" parent="Monde/Foret" unique_id=1525004225]
+position = Vector2(262, 60)
+texture = SubResource("AtlasTexture_vbg37")
+centered = false
+offset = Vector2(-8, -16)
+
+[node name="Buisson4" type="Sprite2D" parent="Monde/Foret" unique_id=863397421]
+position = Vector2(56, 124)
+texture = SubResource("AtlasTexture_cqrt3")
+centered = false
+offset = Vector2(-8, -16)
+
+[node name="Buisson5" type="Sprite2D" parent="Monde/Foret" unique_id=1329423594]
+position = Vector2(266, 82)
+texture = SubResource("AtlasTexture_yqeh0")
+centered = false
+offset = Vector2(-8, -16)
+
+[node name="Troncs" type="StaticBody2D" parent="Monde" unique_id=1302508018]
+y_sort_enabled = true
+
+[node name="FermeHaut" type="CollisionShape2D" parent="Monde/Troncs" unique_id=2075097667]
+position = Vector2(160, 33)
+shape = SubResource("RectangleShape2D_e17lf")
+
+[node name="FermeGauche" type="CollisionShape2D" parent="Monde/Troncs" unique_id=1990103317]
+position = Vector2(34, 102)
+shape = SubResource("RectangleShape2D_2ghen")
+
+[node name="FermeDroite" type="CollisionShape2D" parent="Monde/Troncs" unique_id=950681468]
+position = Vector2(286, 102)
+shape = SubResource("RectangleShape2D_8ilpc")
+
+[node name="Tronc" type="Sprite2D" parent="Monde/Troncs" unique_id=445201424]
+position = Vector2(152, 44)
+texture = SubResource("AtlasTexture_kocod")
+centered = false
+offset = Vector2(-8, -16)
+
+[node name="Tronc2" type="Sprite2D" parent="Monde/Troncs" unique_id=1499947497]
+position = Vector2(168, 44)
+texture = SubResource("AtlasTexture_kocod")
+centered = false
+offset = Vector2(-8, -16)
+
+[node name="Tronc3" type="Sprite2D" parent="Monde/Troncs" unique_id=1548834609]
+position = Vector2(38, 101)
+texture = SubResource("AtlasTexture_kocod")
+centered = false
+offset = Vector2(-8, -16)
+
+[node name="Tronc4" type="Sprite2D" parent="Monde/Troncs" unique_id=494924656]
+position = Vector2(38, 114)
+texture = SubResource("AtlasTexture_kocod")
+centered = false
+offset = Vector2(-8, -16)
+
+[node name="Tronc5" type="Sprite2D" parent="Monde/Troncs" unique_id=181217720]
+position = Vector2(282, 101)
+texture = SubResource("AtlasTexture_kocod")
+centered = false
+offset = Vector2(-8, -16)
+
+[node name="Tronc6" type="Sprite2D" parent="Monde/Troncs" unique_id=2035002449]
+position = Vector2(282, 114)
+texture = SubResource("AtlasTexture_kocod")
+centered = false
+offset = Vector2(-8, -16)
+
+[node name="Rocher" type="StaticBody2D" parent="Monde" unique_id=1438773913 groups=["rochers"] instance=ExtResource("4_ivar7")]
+position = Vector2(224, 161)
+
+[node name="Rocher2" type="StaticBody2D" parent="Monde" unique_id=1175260555 groups=["rochers"] instance=ExtResource("4_ivar7")]
+position = Vector2(224, 131)
+
+[node name="Rocher3" type="StaticBody2D" parent="Monde" unique_id=2124053081 groups=["rochers"] instance=ExtResource("4_ivar7")]
+position = Vector2(268, 131)
+
+[node name="Heros" type="CharacterBody2D" parent="Monde" unique_id=2035587216 instance=ExtResource("5_1827o")]
+position = Vector2(160, 148)
+collision_layer = 2
+motion_mode = 1
+script = ExtResource("6_r31tt")
+
+[node name="Murs" type="StaticBody2D" parent="." unique_id=31562708]
+
+[node name="HautGauche" type="CollisionShape2D" parent="Murs" unique_id=1647765559]
+position = Vector2(73, 23)
+shape = SubResource("RectangleShape2D_gmsr6")
+
+[node name="HautDroite" type="CollisionShape2D" parent="Murs" unique_id=936198299]
+position = Vector2(247, 23)
+shape = SubResource("RectangleShape2D_4wpgp")
+
+[node name="GaucheHaut" type="CollisionShape2D" parent="Murs" unique_id=1180355236]
+position = Vector2(22, 44)
+shape = SubResource("RectangleShape2D_7soec")
+
+[node name="GaucheBas" type="CollisionShape2D" parent="Murs" unique_id=186738758]
+position = Vector2(22, 151)
+shape = SubResource("RectangleShape2D_5eo3x")
+
+[node name="DroiteHaut" type="CollisionShape2D" parent="Murs" unique_id=487878614]
+position = Vector2(298, 44)
+shape = SubResource("RectangleShape2D_xxusy")
+
+[node name="DroiteBas" type="CollisionShape2D" parent="Murs" unique_id=1089971639]
+position = Vector2(298, 151)
+shape = SubResource("RectangleShape2D_lah32")
+
+[node name="Bas" type="CollisionShape2D" parent="Murs" unique_id=1479886352]
+position = Vector2(160, 176)
+shape = SubResource("RectangleShape2D_gt0y0")
+
+[node name="Fleches" type="Node2D" parent="." unique_id=1358062349]
+visible = false
+z_index = 5
+
+[node name="Fleche" type="Sprite2D" parent="Fleches" unique_id=1599452098]
+position = Vector2(160, 40)
+texture = ExtResource("7_o0187")
+
+[node name="Fleche2" type="Sprite2D" parent="Fleches" unique_id=297907684]
+position = Vector2(40, 102)
+rotation = -1.5707964
+texture = ExtResource("7_o0187")
+
+[node name="Fleche3" type="Sprite2D" parent="Fleches" unique_id=1072650643]
+position = Vector2(280, 102)
+rotation = 1.5707964
+texture = ExtResource("7_o0187")
+
+[node name="Effets" type="Node2D" parent="." unique_id=1950699887]
+z_index = 4
+script = ExtResource("8_3pnjb")
+animations = ExtResource("9_2advd")
+
+[node name="lancer" type="AudioStreamPlayer" parent="Effets" unique_id=777111121]
+stream = ExtResource("10_epdd6")
+volume_db = -8.0
+
+[node name="touche" type="AudioStreamPlayer" parent="Effets" unique_id=986310762]
+stream = ExtResource("11_m5xw8")
+volume_db = -8.0
+
+[node name="vaincu" type="AudioStreamPlayer" parent="Effets" unique_id=1515469651]
+stream = ExtResource("12_mgfim")
+volume_db = -8.0
+
+[node name="piece" type="AudioStreamPlayer" parent="Effets" unique_id=734056304]
+stream = ExtResource("13_5v0vl")
+volume_db = -8.0
+
+[node name="blesse" type="AudioStreamPlayer" parent="Effets" unique_id=812305333]
+stream = ExtResource("14_fw2ju")
+volume_db = -8.0
+
+[node name="Musique" type="AudioStreamPlayer" parent="." unique_id=1907652070]
+stream = ExtResource("15_t8w4w")
+volume_db = -16.0
+autoplay = true
+
+[node name="Interface" type="CanvasLayer" parent="." unique_id=1443058260]
+script = ExtResource("16_xmp1v")
+
+[node name="Coeurs" type="HBoxContainer" parent="Interface" unique_id=1451757733]
+offset_left = 4.0
+offset_top = 3.0
+offset_right = 4.0
+offset_bottom = 3.0
+theme_override_constants/separation = 1
+
+[node name="Coeur" type="TextureRect" parent="Interface/Coeurs" unique_id=1113465543]
+layout_mode = 2
+texture = SubResource("AtlasTexture_10x17")
+
+[node name="Coeur2" type="TextureRect" parent="Interface/Coeurs" unique_id=1698535518]
+layout_mode = 2
+texture = SubResource("AtlasTexture_38kol")
+
+[node name="Coeur3" type="TextureRect" parent="Interface/Coeurs" unique_id=173345681]
+layout_mode = 2
+texture = SubResource("AtlasTexture_2o3rm")
+
+[node name="IconePiece" type="Sprite2D" parent="Interface" unique_id=1753005001]
+position = Vector2(282, 11)
+texture = ExtResource("18_ecgqc")
+hframes = 4
+
+[node name="Pieces" type="Label" parent="Interface" unique_id=1676347779]
+offset_left = 290.0
+offset_top = 3.0
+offset_right = 318.0
+offset_bottom = 19.0
+label_settings = ExtResource("19_k6upj")
+vertical_alignment = 1
+uppercase = true
+
+[node name="Message" type="Label" parent="Interface" unique_id=1529491110]
+offset_top = 158.0
+offset_right = 320.0
+offset_bottom = 174.0
+label_settings = ExtResource("19_k6upj")
+horizontal_alignment = 1
+vertical_alignment = 1
+uppercase = true
+
+[node name="Panneau" type="ColorRect" parent="Interface" unique_id=10063108]
+visible = false
+offset_top = 66.0
+offset_right = 320.0
+offset_bottom = 114.0
+mouse_filter = 2
+color = Color(0.08, 0.1, 0.1, 0.8)
+
+[node name="Titre" type="Label" parent="Interface/Panneau" unique_id=1049725698]
+layout_mode = 0
+offset_top = 6.0
+offset_right = 320.0
+offset_bottom = 22.0
+label_settings = ExtResource("19_k6upj")
+horizontal_alignment = 1
+vertical_alignment = 1
+uppercase = true
+
+[node name="Suite" type="Label" parent="Interface/Panneau" unique_id=784729718]
+layout_mode = 0
+offset_top = 26.0
+offset_right = 320.0
+offset_bottom = 42.0
+label_settings = ExtResource("19_k6upj")
+horizontal_alignment = 1
+vertical_alignment = 1
+uppercase = true
+
+[node name="Viseur" type="Sprite2D" parent="Interface" unique_id=1556015987]
+z_index = 10
+texture = ExtResource("20_q3lcu")

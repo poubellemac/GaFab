@@ -48,7 +48,7 @@ const AY=133,HAUT=30,BAS=236;// milieu et limites de l'arbre sur l'écran
 function placeArbre(){const R=arbreVisible().sort((a,b)=>RANG.indexOf(branche(a))-RANG.indexOf(branche(b)));
  const bouts=c=>c.enf.length?c.enf.reduce((s,e)=>s+bouts(e),0):1,fond=c=>1+Math.max(0,...c.enf.map(fond)),cote=s=>R.filter(c=>COTE[branche(c)]===s);
  const lignes=Math.max(...[1,-1].map(s=>cote(s).reduce((n,c)=>n+bouts(c),0))),pasY=Math.min(44,(BAS-HAUT)/lignes);
- const pasX=c=>Math.min(42,(W/2-46)/Math.max(1,fond(c)-1)),large=Math.min(pasY,...R.map(pasX)),T=large>=34?28:large>=23?20:18,cases=[];
+ const pasX=c=>Math.min(42,(W/2-52)/Math.max(1,fond(c)-1)),large=Math.min(pasY,...R.map(pasX)),T=large>=34?28:large>=23?20:18,cases=[];
  for(const s of[1,-1]){const L=cote(s),n=L.reduce((t,c)=>t+bouts(c),0);let l=0;
   for(const r of L){const px=pasX(r),pose=(c,d,p)=>{c.p=p;c.x=Math.round(GX+s*(34+d*px));c.T=T;cases.push(c);
     if(!c.enf.length)c.y=AY+(l++-(n-1)/2)*pasY;else{c.enf.forEach(e=>pose(e,d+1,c));c.y=(c.enf[0].y+c.enf[c.enf.length-1].y)/2}

@@ -14,7 +14,6 @@ Object.assign(CARTE3,{
 Object.assign(ET,{chien:['chien_errant',7,6,3,.7,1],sanglier:['sanglier',9,7,8,.8,1],aurochs:['aurochs',18,14,25,.8,3,1],pillard:['pillard',9,11,6,.6,1],
  vipere:['vipere',6,3,2,.35,1],trio:['trio_neo',11,11,15,.6,2,1]});
 Object.assign(AVOID,{chien:1,pillard:1,vipere:1,trio:1});
-ARM_SALLES[3]=['D2','D3','G2','G1'];
 CHAPTERS[3]={id:3,name:'Chapitre 3',begin(){c1Begin(3)},next:{}};
 OBJ[3]=[['time','Finir en moins de 12 min',s=>s.time<=720],['coins','Ramasser 100 pièces',s=>s.coins>=100],['secret','Trouver le passage secret',s=>s.secret],['anach','Anachronie : arme d\'une autre époque',s=>false]];
 document.getElementById('ch3').onclick=()=>startChapter(3);

@@ -14,7 +14,7 @@ const calcul=()=>{
  const genre=n=>{if(!n.jouable||n.plus||!("degats" in n.fiche.v)||n.ligne.id=="carquois"||!n.achat)return null;if(n.fiche.contact)return"mel";
   return{"2 cailloux":"loin","Lance":"lan","Torche":"feu","Bras alien soudé":"brs"}[n.brs[0]&&n.brs[n.brs.length-1][0]]||null};
  const id=n=>n.achat||n.id;
- return{armes:L.map(n=>{const k=n.donne?null:n.ligne.id=="carquois"?"prix_"+n.cle.match(/\d/)[0]:n.plus?"prix_plus":"prix";
+ return{armes:L.map(n=>{const k=n.donne?null:champPrix(n);
   return{id:id(n),nom:n.nom,p:n===C?null:id(n.p),c:EP[n.ep][1],ep:EP[n.ep][0],ic:n.ic,b:n.brs[0]?n.brs[0][2]:"#4d8fc4",f:n.fiche.id,k,prix:k?n.fiche.v[k]:0,g:genre(n),...(n.objet?{objet:n.objet}:{}),...(n.donne?{donne:1}:{})}}),
   icones:Object.fromEntries([...new Set(L.map(n=>n.ic))].map(k=>[k,I[k]]))}};
 const ctx={};ctx.window=ctx;vm.createContext(ctx);

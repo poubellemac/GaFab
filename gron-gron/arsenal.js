@@ -100,7 +100,7 @@ function tirsStep(dt,h,targets,hit){const s0=S;S.tps=(S.tps||0)+dt;if(h.gun&&(h.
    if(q>=1&&!o.sol){o.sol=1;o.z=0;o.rot=0;if(t.vol==='pose'){o.pose=1;o.arme=S.tps+.15;say('C4 posé : clique encore pour le faire sauter.',2)}}
    if(o.boum||o.sol&&!o.pose&&o.t>=o.dur+(t.meche||0)){o.dead=1;boum(o.x,o.y,o.k,targets,hit)}continue}
   o.age+=dt;let sp=Math.hypot(o.vx,o.vy)||1;
-  if(t.vol==='guide'){let m=null,md=1e9;for(const e of targets()){const d=Math.hypot(e.x-o.x,e.y-6-o.y);if((e.ref||e).hp>0&&!o.hits.has(e.ref||e)&&d<md){md=d;m=e}}
+  if(t.vol==='guide'){let m=null,md=1e9;for(const e of targets()){if(e.pot)continue;const d=Math.hypot(e.x-o.x,e.y-6-o.y);if((e.ref||e).hp>0&&!o.hits.has(e.ref||e)&&d<md){md=d;m=e}}
    if(m){let da=Math.atan2(m.y-(m.cy||6)-o.y,m.x-o.x)-Math.atan2(o.vy,o.vx);while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;const a=Math.atan2(o.vy,o.vx)+clamp(da,-7*dt,7*dt);o.vx=Math.cos(a)*sp;o.vy=Math.sin(a)*sp}}
   if(t.zig){const a=Math.atan2(o.vy,o.vx)+Math.sin(o.age*22)*1.6*dt*4;o.vx=Math.cos(a)*sp;o.vy=Math.sin(a)*sp}
   if(t.vol!=='flamme')o.rot=t.d==='bolas'?o.rot+dt*14:Math.atan2(o.vy,o.vx);
@@ -167,9 +167,11 @@ function rechargeHud(){let n=0;for(const w of[slotW(0),slotW(1)]){if(w!=='feu'&&
  X.fillStyle=P['0'];X.fillRect(x,y,116,11);txt(w==='feu'?'Feu':'Bras',x+3,y+2,'w',8,'left');X.fillStyle=P.u;X.fillRect(x+42,y+3,70,5);X.fillStyle=r>=1?P['3']:P.f;X.fillRect(x+42,y+3,70*r,5)}}
 // ---------- ARMURES BONUS (idée de Gaël) : trouvées dans le jeu, 1 ou 2 cœurs temporaires en plus ----------
 // Une par chapitre, dans une salle tirée au sort. Les cœurs bleus prennent les coups en premier ; ils disparaissent à la mort et à la fin du chapitre.
-const ARMURES=[['Cotte de mailles',1],['Armure de plaques',2],['Gilet pare-balles',1],['Exosquelette',2]];
+// une par chapitre, avec un nom de l'époque (Gaël, 25/12), cachée dans un pot (pots.js) : [nom, cœurs bleus, ombre, couleur, clair]
+const ARMURES=[['Peau de bête',1,'#5a3a1c','#a8703a','#d8a868'],['Fourrure épaisse',1,'#8a8f98','#d5dbe2','#ffffff'],['Tunique de cuir',2,'#6a3a1c','#b8763c','#e0a868'],['Cuirasse de bronze',2,'#8a4a14','#d8923a','#ffd27a'],
+ ['Cotte de mailles',2,'#4b6b7e','#6f93a8','#b9d3e0'],['Armure de plaques',2,'#5a6a78','#a8b6c2','#eef4f8'],['Gilet pare-balles',2,'#2a3a2c','#4f6a4c','#86a07c'],['Exosquelette',2,'#2a4a6a','#4f9ad0','#aee6ff']];
 const armureDuChapitre=()=>ARMURES[Math.min(ARMURES.length,Math.max(1,CH&&CH.id||1))-1];
-function armureDraw(x,y){const f=(c,a,b,w,h)=>{X.fillStyle=P[c]||c;X.fillRect(x+a|0,y+b|0,w,h)};f('o',-8,-9,16,17);f('o',-11,-8,22,7);f('#6f93a8',-7,-8,14,15);f('#6f93a8',-10,-7,20,5);f('#b9d3e0',-7,-8,14,2);for(let i=0;i<3;i++)f('#4b6b7e',-6,-3+i*4,12,1);f('o',-2,-9,4,3)}
+function armureDraw(x,y){const f=(c,a,b,w,h)=>{X.fillStyle=P[c]||c;X.fillRect(x+a|0,y+b|0,w,h)},[,,s,m,l]=armureDuChapitre();f('o',-8,-9,16,17);f('o',-11,-8,22,7);f(m,-7,-8,14,15);f(m,-10,-7,20,5);f(l,-7,-8,14,2);for(let i=0;i<3;i++)f(s,-6,-3+i*4,12,1);f('o',-2,-9,4,3)}
 function armureCoeur(x,y){const f=(a,b,w,h)=>X.fillRect(x+a,y+b,w,h);X.fillStyle=P.o;f(0,1,7,3);f(1,0,2,6);f(4,0,2,6);f(2,5,3,2);X.fillStyle='#6fc3ff';f(1,1,2,3);f(4,1,2,3);f(2,2,3,4)}
 // ---------- COMPAGNONS DE COMBAT ----------
 // Achetés l'un après l'autre dans l'arbre du compagnon ; le dernier acheté suit Gron Gron. Tous ramassent les pièces, et en plus ils attaquent.
@@ -180,7 +182,7 @@ const COMPAGNONS={
 const petForme=()=>{let r=null;for(const k in COMPAGNONS)if(bought.has(k))r=k;return r};
 const petNom=()=>{const k=petForme();return k?COMPAGNONS[k].nom:petLion()?'Bébé lion':'Bébé tigre à dents de sabre'};
 function petAttaque(dt,h,targets,hit){const p=S.pet,k=petForme();if(!p||!k)return;const c=COMPAGNONS[k],C=(n,d)=>BP(k,n,d);p.at=(p.at||0)-dt;if(p.ko>0){p.ko-=dt;return}
- const sus=[...targets()].filter(e=>(e.ref||e).hp>0&&!((e.ref||e).calm>0));let m=null,md=C('vue',c.r/24)*24;for(const e of sus){const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<md){md=d;m=e}}
+ const sus=[...targets()].filter(e=>!e.pot&&(e.ref||e).hp>0&&!((e.ref||e).calm>0));let m=null,md=C('vue',c.r/24)*24;for(const e of sus){const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<md){md=d;m=e}}
  if(p.cible){// il court (ou vole) vers l'ennemi, frappe et revient
   const e=p.cible,b=e.ref||e,dx=e.x-p.x,dy=e.y-4-p.y,l=Math.hypot(dx,dy)||1;p.ct-=dt;if(b.hp<=0||p.ct<=0||!sus.some(q=>(q.ref||q)===b)){p.cible=null;return}
   const v=c.vol?230:170;p.x+=dx/l*Math.min(l,v*dt);p.y+=dy/l*Math.min(l,v*dt);p.face=dx<0?-1:1;p.walk=(p.walk||0)+dt;

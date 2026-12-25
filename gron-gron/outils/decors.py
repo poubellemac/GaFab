@@ -715,12 +715,10 @@ def foyer(vif):
 
 def chapitre3():
     out = {}
-    pot = lambda s, *p: [s.pied(tuile("TilesetElement", a, 0), x, y) for a, x, y in p]
     s = simple("ete", "U", 41, ((64, 84, 4, 3), (150, 120, 3, 2)))
     for x in (49, 198):
         s.pied(hutte(), x, 44)
     s.pied(foyer(0), 80, 112)
-    pot(s, (1, 100, 102), (4, 110, 108))
     out["D1"] = s
     s = Salle(THEMES["ete"], 42)
     s.chemins("DL")
@@ -739,7 +737,6 @@ def chapitre3():
     for x, f in ((38, 1), (98, 0), (162, 1), (222, 0)):
         s.pied(hutte(f), x, 43)
     s.pied(foyer(1), 128, 120)
-    pot(s, (1, 156, 74), (4, 168, 80), (3, 80, 146))
     for x, y in ((66, 80), (180, 130), (100, 152), (196, 88)):
         s.pied(tuile("tileset_camp", 13, 0), x, y)
     out["M2"] = s
@@ -807,8 +804,6 @@ def chapitre4():
             d.rect(x0 + r.randint(0, 5), 6 + i * 7, 1, 3, c)
             d.rect(x0 + 6, 7 + i * 7, 2, 2, r.choice("rDz"))
     s.im.alpha_composite(d.im)
-    for a, x, y in ((1, 36, 60), (5, 48, 56), (1, 216, 60), (4, 34, 166)):
-        s.pied(tuile("TilesetElement", a, 0), x, y)
     out["G3"] = s
     # Nil : herbe au bord de l'eau
     s = Salle(THEMES["nil"], 54)

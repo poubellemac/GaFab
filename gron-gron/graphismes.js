@@ -13,20 +13,24 @@ const charge=src=>new Promise((ok,non)=>{const i=new Image();i.onload=()=>ok(i);
 const dessine=CanvasRenderingContext2D.prototype.drawImage;
 CanvasRenderingContext2D.prototype.drawImage=function(im,...a){const q=im&&im.gfx;if(!q)return dessine.call(this,im,...a);
  const lisse=this.imageSmoothingEnabled;this.imageSmoothingEnabled=false;
- if(a.length<=4){const kx=a.length===4?a[2]/im.width:1,ky=a.length===4?a[3]/im.height:1;dessine.call(this,im,0,0,q.l,q.h,a[0]+q.dx*kx,a[1]+q.dy*ky,q.l*q.e*kx,q.h*q.e*ky)}
+ if(a.length<=4){const kx=a.length===4?a[2]/im.width:1,ky=a.length===4?a[3]/im.height:1;dessine.call(this,im,0,0,q.l,q.h,a[0]+q.dx*kx,a[1]+q.dy*ky,q.l*q.e*kx,q.h*q.e*ky);if(q.salle&&this===X)solFleurs(q.salle)}
  else dessine.call(this,im,(a[0]-q.dx)/q.e,(a[1]-q.dy)/q.e,a[2]/q.e,a[3]/q.e,...a.slice(4));
  this.imageSmoothingEnabled=lisse};
+// fleurs cassées (pots.js) : un morceau de sol propre les recouvre, juste après le dessin de la salle
+let planche0=null;
+function solFleurs(nom){S.salle=nom;const c=S.fcasse;if(!c||!c.size||!planche0)return;for(const[x,y,l,h,i,s]of D.fleurs[nom]||[])if(c.has(x+','+y)){const[a,b]=D.sprites.sol_fleurs[i];dessine.call(X,planche0,a,b,l,h,x*E,y*E,l*E,h*E);petalesDraw(x*E,(y+h)*E,s)}}
 // l, h : taille en pixels du pack ; L, H : taille annoncée au jeu ; o.e échelle, o.c centré en hauteur, o.dx et o.dy décalage
 function image(l,h,L,Ht,o={}){const c=document.createElement('canvas');c.width=l;c.height=h;const e=o.e||E;
  const r=v=>Math.round(v*2)/2;c.gfx={l,h,e,dx:o.dx!==undefined?o.dx:r((L-l*e)/2),dy:o.dy!==undefined?o.dy:r(o.c?(Ht-h*e)/2:Ht-h*e)};
  const g=c.getContext('2d');Object.defineProperty(c,'width',{value:L});Object.defineProperty(c,'height',{value:Ht});return[c,g]}
 
-function installer(planche,decors){
+function installer(planche,decors){planche0=planche;
+ for(const k in D.fleurs)FLEURS[k]=D.fleurs[k].map(([x,y,l,h,,s])=>({cle:x+','+y,x:(x+l/2)*E,y:(y+h/2)*E,sorte:s}));
  const sprite=(nom,i,L,Ht,o)=>{const[x,y,l,h]=D.sprites[nom][i],[c,g]=image(l,h,L,Ht,o);dessine.call(g,planche,x,y,l,h,0,0,l,h);return c};
  const suite=(nom,L,Ht,o,n)=>(n||D.sprites[nom].map((_,i)=>i)).map(i=>sprite(nom,i,L,Ht,o));
  // salle entière ; porte : passage ouvert en haut ; y0 : début de la partie gardée
  const salle=(nom,porte,y0=0)=>{const[n,i]=D.salles[nom],[c,g]=image(256,192,W,H,{dx:0,dy:0});dessine.call(g,decors[n],0,i*192+y0,256,192-y0,0,y0,256,192-y0);
-  if(porte){const[x,y,l,h]=D.sprites.porte[0];dessine.call(g,planche,x,y,l,h,104,0,l,h)}return c};
+  if(porte){const[x,y,l,h]=D.sprites.porte[0];dessine.call(g,planche,x,y,l,h,104,0,l,h)}if(!nom.startsWith('herbes'))c.gfx.salle=nom;return c};
  const cache={},garde=(k,f)=>cache[k]||(cache[k]=f());
 
  // toile deux fois plus fine : un pixel du pack y fait 3 pixels juste
@@ -47,6 +51,7 @@ function installer(planche,decors){
   dhead:suite('dhead',26,20,{c:1}),bird:suite('bird',18,14,{c:1}),gbird:suite('gbird',64,48,{c:1}),egg:sprite('oeuf',0,10,12),feather:sprite('plume',0,10,6,{c:1}),
   croc:suite('petitcroco',26,12),grey:sprite('grey',0,12,12),alien:sprite('alien',0,48,48),alienCut:sprite('alien',1,48,48),
   pet:suite('tigreau',16,12),bebeLion:suite('lionceau',16,12)});
+ SPR.pots={panier:sprite('panier',0,24,26),os:sprite('tas_os',0,26,20),pot0:sprite('pot',0,21,24),pot1:sprite('pot',1,17,20),pot2:sprite('pot',2,15,20)};
  applySkin=()=>{};
  const cote={up:'haut',down:'bas',left:'gauche',right:'droite'};
  drawHero=function(h,blink){shadow(h.x,h.y+7,h.z>0?Math.max(12,20-h.z/2|0):20,.3);if(blink||(S.inv>0&&(T*16|0)%2))return;
@@ -75,7 +80,8 @@ function installer(planche,decors){
  shipRoom=k=>garde('vol'+k,()=>salle(k==='sky'?'p_envol':k==='open'?'p_vaisseau_o':'p_vaisseau'));
  drawSideBg=()=>{sideBg=salle('p_falaise')};drawSideBg();
  buildNest=()=>{nestLayer=salle('p_nid',false,44)};buildNest();
- bgFor=id=>garde('c'+C1.ch+id,()=>salle('c'+C1.ch+'_'+id));
+ // l'arène des ennemis n'a pas de décor à elle : elle prend la clairière du prologue
+ bgFor=id=>garde('c'+C1.ch+id,()=>salle(C1.ch==='A'?'p_plain':'c'+C1.ch+'_'+id));
  grassC=salle('herbes');herbe3C=salle('herbes_ete');
  canopyC=sprite('couronne',0,160,110);snowCanC=sprite('couronne',1,160,110);
  const bois=[sprite('barricade',0,48,24),sprite('barricade',1,27,48)];

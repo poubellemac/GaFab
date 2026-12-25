@@ -149,7 +149,7 @@ Toutes les notes « Prochaine version » ci-dessus sont codées. Choix de Claude
 - `arsenal.js` (chargé après `moteur.js`) : `TIRS` (48 armes à tirer, lancer ou poser), `JAVELOTS` (6 lances à ramasser), `ARMURES`, `COMPAGNONS`. `tirer` crée les projectiles (`S.tirs`), `tirsStep` les fait avancer, `boum` = explosion, `brule` = ennemi en feu, `S.feux` = flaques. `S.pret` = recharge des explosifs et du bras, à part.
 - `gg_save` : `lan`, `feu`, `brs` en plus de `loin` et `mel` (arme portée de chaque sorte). `moteur.js` : `armure` (cœurs bleus, pas sauvegardés).
 - Fiches : 54 armes ajoutées dans `bestiaire/donnees.js` et `JOUABLE` ; champs `plombs`, `feu`, `feu_duree`.
-- `chapitre1.js` : `poseArmure` (salle tirée au hasard, `C1.armSalle`), dessin des compagnons. Arbre du compagnon : branche `cforme`.
+- `chapitre1.js` : `poseArmure` (protection sortie d'un pot, voir `pots.js`), dessin des compagnons. Arbre du compagnon : branche `cforme`.
 
 ## v14.0 (codé le 25/12, règles de Gaël du 25/12)
 - `arbre-jeu.js` : petit arbre progressif (`SCREENS.tree`), « Mes armes » (`treeM`), pause (`metEnPause`, `reprendre`, `SCREENS.pause`), achat du 360° (`achat360`).

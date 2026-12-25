@@ -1,6 +1,6 @@
 # Gron Gron : cahier des charges complet (document de référence)
 
-Version du document : 14 (25/12/2026), état du jeu : **v14.2**.
+Version du document : 15 (25/12/2026), état du jeu : **v14.3** (en ligne).
 Ce fichier est **la référence unique** pour refaire le jeu, par exemple sous Godot. Il se met à jour au fil de l'eau : on ne le duplique pas. Une ancienne version se renomme en `old_…`.
 Copies : Google Doc « Gron Gron — cahier des charges complet (référence) » (Drive, dossier gafab) et dépôt GitHub `poubellemac/GaFab`, fichier `gron-gron/GRON_GRON_REFERENCE.md`.
 Le détail technique de la version HTML est dans `gron-gron/cahier/*.md`. Les valeurs chiffrées des ennemis et des armes sont dans `gron-gron/bestiaire/donnees.js`, réglables dans la page développeur du bestiaire.
@@ -144,7 +144,7 @@ Règles d'affichage :
 ### Arbre des armes [FAIT v12.4]
 - **Arbre des compétences de développement** (`arbre-competences/`, 110 cases, toutes jouables) : page de paramétrage, ouverte par le bouton du même nom sous le jeu [nom et rôle décidés par Gaël le 25/12, v14.0]. On y règle chaque arme (armurerie) et on peut aussi y acheter. « Retour au jeu » ou le bouton précédent du navigateur ramène au jeu, qui était en pause.
 - **Armurerie** : bouton dans l'arbre (liste de toutes les armes), ou clic sur une arme. On y change prix, dégâts, portée, vitesse, cadence, nombre, étourdissement (oui/non, force, durée, rayon), explosion, lumière. Le jeu en tient compte tout de suite.
-- **Prix (règle de Gaël)** : améliorer la même arme = 5 ; première nouvelle arme d'une branche = 40, puis ×1,5 à chaque nouvelle arme (arrondi à 5 au-dessus de 100). Bras alien : 3 améliorations très chères (100, 150 et 225 or, prix proposés).
+- **Prix (règle de Gaël)** : améliorer la même arme coûte presque le prix de l'arme, et toujours moins que l'arme suivante [décidé le 25/12, v14.3] : cailloux 2, 3, 4 = 5, 10, 15 ; couteaux 2, 3, 4 = 30, 35, 40 ; fronde 2, 3 = 50, 60 ; carquois 2 à 5 = 60, 70, 80, 90. Il faut acheter toutes les améliorations d'une arme pour voir la suivante. Première nouvelle arme d'une branche = 40, puis ×1,5 à chaque nouvelle arme (arrondi à 5 au-dessus de 100). Bras alien : 3 améliorations très chères (100, 150 et 225 or, prix proposés).
 - Jouables aujourd'hui : cailloux 1-4, couteaux 1-4 (40), fronde 1-3 (60), sarbacane (90), arc (135), arc composite (205), arc long (305), arbalète (455) ; boomerang (135), hache de jet (205), tomahawk (305), shuriken (455), disque laser (685) ; massue (40), massue à dents (60), hache polie (90), gros marteau (135) et les 20 autres armes de contact (valeurs en section 10) ; lance (40), propulseur (60, il faut l'os) ; torche (40), lampes (60, 90, 135). Lance trouvée au nid et massue fabriquée au prologue = gratuites.
 - **Toutes les armes de l'arbre sont jouables** [FAIT v13.0] : 54 de plus (lances, armes à feu, explosifs, bras alien), valeurs en section 10. Valeurs proposées par Claude, à confirmer par Gaël.
 - **5 sortes d'armes portées** [FAIT v13.0] : de loin, lance, de contact, explosif, bras alien. On en porte 2 à la fois, une par clic ; « Prendre en main » dans l'arbre choisit laquelle de chaque sorte.
@@ -155,12 +155,24 @@ Règles d'affichage :
 - **Armes de jet** [FAIT v12.8] : elles ne se ramassent pas. Le boomerang traverse les ennemis et revient dans la main, il touche donc à l'aller et au retour. La hache de jet repousse l'ennemi. Le tomahawk traverse tous les ennemis. Le shuriken part par 3 en éventail (6 en l'air au plus). Le disque laser rebondit 4 fois et traverse les ennemis.
 - **Arme de loin portée** [FAIT v12.8] : « Prendre en main » choisit aussi l'arme de loin. Sinon, c'est la meilleure du tronc cailloux → arbalète. Acheter une arme de loin la met en main. Au prologue rejoué, les armes de jet ne servent pas : Gron Gron garde son arme du tronc.
 - **Sarbacane** : 4 dégâts, puis poison (1 dégât par seconde pendant 3 s ; ne se cumule pas). [FAIT v12.6]
-- **Carquois** [FAIT v12.6] : 1 flèche donnée avec l'arc, puis 2, 3, 4 et 5 flèches (20, 25, 30, 35). Il sert à tous les arcs et à l'arbalète. Une flèche reste dans l'ennemi touché jusqu'à sa mort, puis tombe près du corps ; ratée, elle se plante au sol. On la reprend en passant dessus. Le compagnon les ramène s'il a « Ramène les objets », autant que de pièces à la fois. Changer de salle remplit le carquois. Carquois vide : Gron Gron tire avec son arme de jet d'avant. En haut à gauche, une petite flèche par place, grise si elle est dehors.
+- **Carquois** [FAIT v12.6] : 1 flèche donnée avec l'arc, puis 2, 3, 4 et 5 flèches (60, 70, 80, 90). Il sert à tous les arcs et à l'arbalète. Une flèche reste dans l'ennemi touché jusqu'à sa mort, puis tombe près du corps ; ratée, elle se plante au sol. On la reprend en passant dessus. Le compagnon les ramène s'il a « Ramène les objets », autant que de pièces à la fois. Changer de salle remplit le carquois. Carquois vide : Gron Gron tire avec son arme de jet d'avant. En haut à gauche, une petite flèche par place, grise si elle est dehors.
 - Dégâts : arc 8, arc composite 10, arc long 13, arbalète 20 (1 s pour recharger). Comme la lance, ces armes sont plus fortes car il faut ramasser le projectile.
 - Au prologue rejoué, les flèches reviennent toutes seules et la sarbacane n'empoisonne pas.
 
-### Armures bonus [FAIT v13.0]
-Une armure par chapitre, au sol dans une salle tirée au hasard, une fois la salle vidée : cotte de mailles (1), armure de plaques (2), gilet pare-balles (1), exosquelette (2). Elle ajoute des **cœurs bleus temporaires**, qui partent en premier. Ils sont perdus à la mort et en fin de chapitre.
+### Protections et décors à casser [FAIT v14.3]
+- **Une protection par chapitre** [décidé par Gaël le 25/12], cachée dans un pot, un panier ou un tas d'os tiré au hasard à chaque partie. En cassant tout, on est sûr de la trouver.
+- Noms adaptés à l'époque : chapitre 1 peau de bête, chapitre 2 fourrure épaisse, chapitre 3 tunique de cuir, chapitre 4 cuirasse de bronze, âge du fer cotte de mailles, puis armure de plaques, gilet pare-balles, exosquelette.
+- Elle ajoute 1 ou 2 **cœurs bleus temporaires** (1, 1, 2, 2 du chapitre 1 au chapitre 4, puis 2, choix de Claude), qui partent en premier. Ils sont perdus à la mort et en fin de chapitre.
+- Les autres pots sont vides, sauf 1 ou 2 pièces en tout par chapitre.
+- Paniers et tas d'os aux chapitres 1 et 2, pots en terre à partir du néolithique. Ils se cassent avec toute arme, de près ou de loin, et bloquent le passage tant qu'ils sont entiers.
+- **Fleurs** : elles se cassent aussi, du prologue au chapitre 4, sans rien donner et sans arrêter les tirs. Les crânes du décor aussi (choix de Claude). Le chapitre 2 n'a pas de fleurs, c'est l'hiver. Avec les anciens graphismes, les fleurs ne se cassent pas.
+- **Rochers** : indestructibles. Seuls certains ennemis les bougent (et Gron Gron pour le rocher du passage secret du chapitre 3).
+
+### Mort et stage remis à zéro [décidé par Gaël le 25/12, FAIT v14.3]
+Mourir remet tout le stage à son état de départ : ennemis, cadavres, épave du char, rochers, pots, fleurs, protection, pièces. Les cadavres restent seulement quand le stage est gagné. Les achats, le compagnon et les cœurs définitifs sont gardés.
+
+### Nouvelle partie [FAIT v14.3]
+Elle efface tout : pièces, achats, armes portées, compagnon, cœurs, protection, records et bestiaire découvert. Les réglages de l'armurerie sont gardés.
 
 ### Monnaie [FAIT v14.0]
 Une seule sorte de pièce, seul le nombre compte (Gaël, 25/12). Affichage : 950, puis 1K à partir de 1000, 22,5K, puis M pour les millions (arrondi en dessous). L'argent et l'or sont supprimés ; valeurs gardées (1 or = 100 pièces : bombe atomique 10K, frappe orbitale 15K).
@@ -175,7 +187,7 @@ Un ennemi avancé lâche 8 pièces au plus, qui se partagent sa valeur. Pièces 
 | Saut | Double saut 100 |
 | Roulade | Roulade 50 → tir en roulade 100 → immortel en roulade 1 000 → double roulade 100 |
 | Cœurs | +1 cœur : 1 000 (3 cœurs max, plus celui du char au chapitre 4) |
-| Aimant [FAIT v14.1, Gaël] | Attire les pièces dans une zone autour de GG : 5 % de la largeur de l'écran par niveau, 5 niveaux (25 %). Prix 20, 30, 45, 70, 105 (proposition de Claude) |
+| Aimant [FAIT v14.1, Gaël] | Attire les pièces dans une zone autour de GG : 5 % de la largeur de l'écran par niveau, 5 niveaux (25 %). Prix 20, 30, 45, 70, 105 (validés par Gaël) |
 | Compagnon | voir section 8 |
 
 - Frise des âges [FAIT, frise v11] : l'arbre actuel (110 cases, 5 branches) et la liste des 108 armes des ennemis. L'ancienne frise est gardée dans frise-des-ages/v10/.
@@ -371,11 +383,13 @@ Tout est codé et réglable. Ces points n'ont pas encore été validés :
 4. Prix des 3 améliorations du bras alien : 100, 150 et 225 or.
 5. Ennemis armés : PV, dégâts et pièces.
 6. Compagnons de combat : prix (150 à 1 710) et dégâts.
-7. Armures bonus : une par chapitre, dans une salle tirée au hasard.
+7. Protections : 1, 1, 2, 2 cœurs bleus du chapitre 1 au chapitre 4, puis 2.
 8. Chapitre 4 : le cœur du char dépasse le maximum de 3, la grotte s'ouvre à marée basse, PV et dégâts des animaux, objectif de 160 pièces. PV du boss montés en v14.1.
-9. v14.1 : prix de l'aimant (20 à 105), PV des chapitres 3 et 4, tigre du chapitre 2 à 18 PV.
+9. v14.1 : PV des chapitres 3 et 4, à ajuster après essai.
 
-Déjà validés le 24/12 : règle des prix (5, puis 40, puis ×1,5), monnaie, bombe atomique 10K, frappe orbitale 15K, bras alien de base faible, pièces du chapitre 3 (4, 12 et 40), 1 s de répit du boss du chapitre 3, plans des chapitres 3 et 4.
+Validés le 25/12 : prix de l'aimant (20, 30, 45, 70, 105), tigre du chapitre 2 à 18 PV.
+
+Déjà validés le 24/12 : règle des prix (40, puis ×1,5 ; améliorations revues le 25/12), monnaie, bombe atomique 10K, frappe orbitale 15K, bras alien de base faible, pièces du chapitre 3 (4, 12 et 40), 1 s de répit du boss du chapitre 3, plans des chapitres 3 et 4.
 
 ## 15. Historique des versions
 v1–v3 prototype (15/12) · v4–v9 prologue refait, falaise, nid, vaisseau (16–18/12) · v10 jeu découpé en modules (19/12) · v10.1 arbres séparés, chapitre 1 en 3 stages · v11 prologue à 2 chemins (marais, carrière) · v11.1 escaliers, volcan, frise v8 · v12 cœurs, progression, chapitre 1 en carte 3×3, chapitre 2, compagnon, bestiaire (21/12) · v12.1 bestiaire branché, nouvelles armes, ralenti, Frogger varié, ventre du T-rex, boutons groupés (21/12 soir) · **v12.2** règle d'apparition, arbre des compétences refait (titres, point grisé, infobulle avec dégâts, fronde 1-2-3), un seul os, G3 et grotte plus lisibles, rochers aléatoires, onglet Compagnon branché (21/12 nuit).
@@ -402,6 +416,7 @@ Jeu en ligne : https://poubellemac.github.io/GaFab/gron-gron/ (compte GitHub : p
 - [FAIT v14.0] (25/12) Petit arbre progressif qui se compile, bouton Upgrade et pause, « Mes armes », monnaie unique (K, M), prologue en tir en croix puis 360° à 1 pièce, version écrite sous les cœurs, « Nouvelle partie » ramène au titre.
 - [FAIT v14.1] (25/12) Tir à 360° d'office, PV par chapitre et ennemis plus solides aux chapitres 2, 3 et 4, aimant à pièces, arbre plus petit (vert, doré, gris), informations au survol, achat par double-clic.
 - [FAIT v14.2] (25/12) Nouveaux graphismes dans le style du pack Ninja Adventure (CC0), du prologue au chapitre 4, animaux absents du pack dessinés dans le même style (demande de Gaël). Bouton pour revenir aux anciens. Restent dans l’ancien dessin : armes tenues, projectiles, machines et montures, 7 compagnons de combat, cœurs et icônes de l’arbre.
+- [FAIT v14.3] (25/12) Améliorations plus chères, un seul caillou à la fois dans tout le prologue même avec d'anciens achats, « Nouvelle partie » complète, pots, paniers, tas d'os et fleurs à casser, une protection par chapitre, stage remis à zéro à la mort, arène des ennemis réparée (elle plantait avec les nouveaux graphismes).
 
 ## Annexe : chapitre 2 : hiver (codé en v12.3, 23/12)
 

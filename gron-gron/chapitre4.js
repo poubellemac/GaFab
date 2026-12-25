@@ -15,7 +15,7 @@ Object.assign(CARTE4,{
 Object.assign(ET,{scorpion:['scorpion',7,4,4,.6,1],cobra:['cobra',6,7,5,.4,1],croco:['crocodile_nil',10,5,10,.9,2],hippo:['hippopotame',17,12,24,.7,3,1],
  lionne:['lionne',9,7,8,.8,1],lion:['lion',11,9,18,.7,2,1],marin:['marin',9,11,9,.6,1],cheval:['cheval_char',16,13,30,.9,3,1],archer4:['archer_char',9,14,15,.7,1]});
 Object.assign(AVOID,{scorpion:1,cobra:1,lionne:1,marin:1});
-ARM_SALLES[4]=['G2','G3','M3','D3'];DEPART[4]='G1';
+DEPART[4]='G1';
 INTRO[4]=['L\'âge du bronze','7 salles, la mer, et une grotte cachée.','Un bébé lion attend qu\'on le délivre...'];
 BOSS_VAINCU.BOSS4='Le char est vaincu !';
 CHAPTERS[4]={id:4,name:'Chapitre 4',begin(){c1Begin(4)},next:{}};

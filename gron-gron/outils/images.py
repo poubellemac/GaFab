@@ -15,6 +15,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import betes  # noqa: E402
 import decors  # noqa: E402
+import fleurs  # noqa: E402
 import gron  # noqa: E402
 import objets  # noqa: E402
 from crayon import recolore, rgb  # noqa: E402
@@ -85,7 +86,9 @@ def sprites():
     s["coin"] = gron.pieces()
     for nom in ("crachat", "baton", "lien", "caillou", "oeuf", "plume"):
         s[nom] = [getattr(gron, nom)()]
-    for nom in ("char", "bateau", "epave", "cage", "porte_bronze"):
+    # pots du pack (grand, petit, rouge) : plus dans les décors, le jeu les pose et on les casse
+    s["pot"] = [rogne(decors.tuile("TilesetElement", a, 0)) for a in (1, 4, 3)]
+    for nom in ("char", "bateau", "epave", "cage", "porte_bronze", "panier", "tas_os"):
         s[nom] = getattr(objets, nom)()
     s["porte"] = [decors.porte()]
     s["barricade"] = [decors.barricade(False), decors.barricade(True)]
@@ -125,9 +128,7 @@ def range_planche(s, largeur=512):
 def main():
     decors.prepare(PACK)
     (JEU / "images").mkdir(exist_ok=True)
-    planche, place = range_planche(sprites())
-    planche.save(JEU / "images/sprites.png", optimize=True)
-    salles = {}
+    salles, dessins = {}, {}
     for n in range(5):
         pieces = getattr(decors, "chapitre%d" % n if n else "prologue")()
         if n == 1:
@@ -138,8 +139,14 @@ def main():
         for i, (nom, im) in enumerate(pieces.items()):
             bande.paste(im, (0, i * decors.H))
             salles[nom] = [n, i]
+            if not nom.startswith("herbes"):
+                dessins[nom] = im
         bande.save(JEU / f"images/decors_{n}.png", optimize=True)
-    donnees = dict(sprites=place, salles=salles, epoques=EPOQUES)
+    s = sprites()
+    s["sol_fleurs"], places = fleurs.prepare(dessins)  # fleurs à casser : sol propre à poser dessus
+    planche, place = range_planche(s)
+    planche.save(JEU / "images/sprites.png", optimize=True)
+    donnees = dict(sprites=place, salles=salles, epoques=EPOQUES, fleurs=places)
     (JEU / "graphismes-donnees.js").write_text(
         "// fichier fabriqué par outils/images.py, ne pas modifier à la main\n"
         "const GFX_DONNEES=" + json.dumps(donnees, ensure_ascii=False, separators=(",", ":")) + ";\n")

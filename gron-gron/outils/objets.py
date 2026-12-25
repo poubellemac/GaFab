@@ -1,4 +1,4 @@
-"""Objets du chapitre 4 : char, bateau, épave, cage, porte de bronze."""
+"""Objets : char, bateau, épave, cage, porte de bronze (chapitre 4) ; panier et tas d'os à casser (chapitres 1 et 2)."""
 import math
 
 from crayon import Dessin
@@ -98,4 +98,33 @@ def porte_bronze():
         d.rect(1, y, 10, 3, "o")
         d.rect(1, y, 10, 2, "z")
         d.pts([(2, y), (8, y)], "w")
+    return [d.im]
+
+
+def panier():
+    """Panier d'osier à casser, avec une anse (16 x 17)."""
+    d = Dessin(16, 17)
+    d.boudin([(3, 8), (4, 3.5), (8, 1.8), (12, 3.5), (13, 8)], (1.6, 1.6), ("B", "j", "Y"))
+    d.poly([(1, 8), (15, 8), (13, 16), (3, 16)], ("j", "j", "Y"), coupe=(-2, 2))
+    for y in range(10, 16):  # tressage
+        for x in range(2, 14):
+            if d.im.getpixel((x, y))[:3] != (20, 27, 27) and d.im.getpixel((x, y))[3]:
+                d.pt(x, y, "yjB"[(x + (y // 2) * 2) % 4 // 2 + (y % 2)])
+    d.rect(1, 8, 14, 2, "Y")
+    d.rect(2, 8, 12, 1, "y")
+    return [d.im]
+
+
+def tas_os():
+    """Tas d'os à casser, avec un crâne (17 x 13)."""
+    d = Dessin(17, 13)
+    os_ = ("Y", "W", "w")
+    d.boudin([(2, 10), (14, 8)], (2.6, 2.6), os_)
+    d.boudin([(3, 7), (14, 11)], (2.6, 2.6), os_)
+    for x, y in ((2, 9), (14, 7), (3, 6), (14, 11)):
+        d.rond(x, y + 0.5, 1.6, 1.6, os_)
+    d.rond(8.5, 4.6, 4.2, 3.6, os_)
+    d.rect(6, 4, 2, 2, "o")
+    d.rect(10, 4, 2, 2, "o")
+    d.rect(8, 7, 1, 1, "o")
     return [d.im]

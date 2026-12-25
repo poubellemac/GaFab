@@ -225,11 +225,11 @@ function suivreReglages(db){const c=db.collection("reglages");let prem=true;c.on
  s.docs.forEach(d=>{const f=F[d.id],v=d.data().valeurs,o={};if(!f||!v)return;for(const k in f.v)if(typeof v[k]=="number"&&isFinite(v[k]))o[k]=v[k];if(Object.keys(o).length)R[d.id]=o});
  ecrire("ggb_reglages",R);prevenir();poche();if(!ecrit()){montre(sel);if(!$("armurerie").hidden)tableau()}},()=>{})}
 // --- la liste de toutes les armes ---
-const COLS=["prix","degats","portee","angle","vitesse","cadence","nombre","nombre_max","zone","etourdi","etourdi_force","etourdi_duree","etourdi_rayon","prix_plus","halo"];
+const COLS=["prix","prix_2","prix_3","prix_4","prix_5","degats","portee","angle","vitesse","cadence","nombre","nombre_max","zone","etourdi","etourdi_force","etourdi_duree","etourdi_rayon","halo"];
 const grande=f=>f.n.brs[f.n.brs.length-1];
 function tableau(){const q=slug($("a-cherche").value),g=$("a-filtre").value;let h="";
  for(const b of BRANCHES.filter(b=>!b[3])){const l=Object.values(F).filter(f=>(grande(f)||BRANCHES[0])===b&&(!q||slug(f.nom).includes(q))&&(!g||(g=="jeu"?f.jouable:g=="regle"?R[f.id]:g=="bientot"?!f.jouable:b[0]==g)));if(!l.length)continue;
-  h+=`<tr class="groupe" style="--b:${b[2]}"><td colspan="${COLS.length+1}"><span>${b[1]} (${l.length})</span></td></tr>`+l.map(f=>`<tr id="r-${f.id}"><td class="nm" style="--b:${b[2]}"><button data-voir="${f.n.i}" title="Voir dans l’arbre">${esc(f.nom)}<small>${f.jouable?"dans le jeu":"bientôt"}</small></button></td>${COLS.map(k=>{const kk=f.ks.includes(k);if(k=="prix"&&f.v.prix_2)return`<td title="Le prix de chaque flèche se règle dans sa fiche">dans sa fiche</td>`;return`<td class="${k}">${kk?champ(f,k,"t"):""}</td>`}).join("")}</tr>`).join("")}
+  h+=`<tr class="groupe" style="--b:${b[2]}"><td colspan="${COLS.length+1}"><span>${b[1]} (${l.length})</span></td></tr>`+l.map(f=>`<tr id="r-${f.id}"><td class="nm" style="--b:${b[2]}"><button data-voir="${f.n.i}" title="Voir dans l’arbre">${esc(f.nom)}<small>${f.jouable?"dans le jeu":"bientôt"}</small></button></td>${COLS.map(k=>{const kk=f.ks.includes(k);return`<td class="${k}">${kk?champ(f,k,"t"):""}</td>`}).join("")}</tr>`).join("")}
  $("a-table").innerHTML=h?`<table><thead><tr><th class="nm">Arme</th>${COLS.map(k=>`<th title="${esc(CHAMPS[k][1])}">${CHAMPS[k][0]} ⓘ</th>`).join("")}</tr></thead><tbody>${h}</tbody></table>`:'<p style="padding:16px">Aucune arme ne correspond.</p>';
  Object.values(F).forEach(ligneEtourdi)}
 const ligneEtourdi=f=>["force","duree","rayon"].forEach(k=>{const i=$(`t-${f.id}-etourdi_${k}`);if(i)i.style.visibility=val(f,"etourdi")>0?"":"hidden"});

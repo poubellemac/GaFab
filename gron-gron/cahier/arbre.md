@@ -158,3 +158,9 @@ Toutes les notes « Prochaine version » ci-dessus sont codées. Choix de Claude
 - `depense(n)` : toute dépense passe par là ; pendant un stage, elle baisse aussi les pièces rendues à la mort (`stageIn`).
 - Page `arbre-competences/` = « Arbre des compétences de développement » (v11) : « Retour au jeu » toujours actif ; le bouton précédent du navigateur la ferme (`popstate`).
 - Monnaie : `court` (950, 1K, 22,5K, 3M), `prixTxt`, `drawCoins` ; `monnaie`, argent et or supprimés.
+
+## v14.1 (codé le 25/12, demandes de Gaël du 25/12)
+- `tir360` et l'écran `achat360` sont supprimés : tir à 360° d'office. Une ancienne sauvegarde qui contient `tir360` marche toujours.
+- Branche « Aimant » dans `TREE_P` (`aim1` à `aim5`) ; attraction dans `aimantPieces()` (moteur.js), appelée par tous les stages.
+- `infoArme()` : informations au survol (prix du bestiaire, dégâts, portée, texte « effet »). `doubleClic(id)` : achat par double-clic, remis à zéro après chaque achat. Dans les arbres ronds, un clic choisit la branche (`choixGG`), le bouton ACHETER ou un double-clic achète.
+- Couleurs `VERT`, `OR`, `GRIS` ; cases de 14 px, zone de clic plus large que le dessin (`c.h`), la plus proche gagne (`caseSous`).

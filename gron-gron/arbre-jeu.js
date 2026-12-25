@@ -1,4 +1,5 @@
 // ===================== LE PETIT ARBRE DES COMPÉTENCES, DANS LE JEU (règles de Gaël, 25/12) =====================
+// Survol d'une case : ses informations. Double-clic : acheter (le bouton ACHETER fait la même chose).
 // Gron Gron au milieu. Sur chaque branche on voit ce qu'on a et SEULEMENT la prochaine compétence à acheter ; le reste est caché.
 // Quand on change de style d'arme, les anciennes armes se compilent dans une seule case (REGLES). Un clic sur cette case la
 // redéveloppe, un autre clic la referme. Les données viennent de arbre-donnees.js (fabriqué à partir du grand arbre).
@@ -47,26 +48,25 @@ const AY=133,HAUT=30,BAS=236;// milieu et limites de l'arbre sur l'écran
 // place chaque case : une ligne par bout de branche, une colonne par étape. Tout tient toujours à l'écran.
 function placeArbre(){const R=arbreVisible().sort((a,b)=>RANG.indexOf(branche(a))-RANG.indexOf(branche(b)));
  const bouts=c=>c.enf.length?c.enf.reduce((s,e)=>s+bouts(e),0):1,fond=c=>1+Math.max(0,...c.enf.map(fond)),cote=s=>R.filter(c=>COTE[branche(c)]===s);
- const lignes=Math.max(...[1,-1].map(s=>cote(s).reduce((n,c)=>n+bouts(c),0))),pasY=Math.min(44,(BAS-HAUT)/lignes);
- const pasX=c=>Math.min(42,(W/2-52)/Math.max(1,fond(c)-1)),large=Math.min(pasY,...R.map(pasX)),T=large>=34?28:large>=23?20:18,cases=[];
+ const lignes=Math.max(...[1,-1].map(s=>cote(s).reduce((n,c)=>n+bouts(c),0))),pasY=Math.min(32,(BAS-HAUT)/lignes);
+ const pasX=c=>Math.min(32,(W/2-52)/Math.max(1,fond(c)-1)),large=Math.min(pasY,...R.map(pasX)),T=large>=16?14:12,cases=[];// petites cases (Gaël, 25/12) ; la zone de clic h est plus large que le dessin
  for(const s of[1,-1]){const L=cote(s),n=L.reduce((t,c)=>t+bouts(c),0);let l=0;
-  for(const r of L){const px=pasX(r),pose=(c,d,p)=>{c.p=p;c.x=Math.round(GX+s*(34+d*px));c.T=T;cases.push(c);
+  for(const r of L){const px=pasX(r),pose=(c,d,p)=>{c.p=p;c.x=Math.round(GX+s*(34+d*px));c.T=T;c.h=Math.min(T/2+5,large/2);cases.push(c);
     if(!c.enf.length)c.y=AY+(l++-(n-1)/2)*pasY;else{c.enf.forEach(e=>pose(e,d+1,c));c.y=(c.enf[0].y+c.enf[c.enf.length-1].y)/2}
     c.y=Math.round(c.y)};pose(r,0,null)}}
  return cases}
-// ---------- dessin d'une case, comme dans le grand arbre ----------
+// ---------- dessin d'une case : verte = acquise, dorée = achetable maintenant, grise = pas encore ----------
 const ICONES_ARBRE={};
 function iconeArbre(k,c='#10200f'){const cle=k+c;if(ICONES_ARBRE[cle])return ICONES_ARBRE[cle];const o=document.createElement('canvas');o.width=o.height=8;const g=o.getContext('2d');g.fillStyle=c;
  ARBRE.icones[k].split(' ').forEach((r,y)=>[...r].forEach((p,x)=>{if(p==='#')g.fillRect(x,y,1,1)}));return ICONES_ARBRE[cle]=o}
 function etatArme(a){if(aLui(a.id))return'eu';if(a.id==='bras_alien_soude')return'histoire';if(a.objet&&!bought.has(a.objet))return'objet';return coins>=prixArme(a)?'possible':'cher'}
-function dessineCase(a,x,y,T,n,choisie){const e=etatArme(a),t=T/2,z=T>=28?24:16,b=n>1?2:0;
+function dessineCase(a,x,y,T,n,choisie){const e=etatArme(a),t=T/2,z=8,b=n>1?2:0,fond={eu:VERT,possible:OR}[e]||GRIS;
  // une case compilée a l'air d'un petit paquet : d'autres cases dépassent derrière
- if(b){X.fillStyle='#ffd84a';X.fillRect(x-t+b+1,y-t+b+1,T,T);X.fillStyle='#0a1c0c';X.fillRect(x-t+b,y-t+b,T,T)}
- X.fillStyle=e==='eu'?'#ffd84a':e==='possible'?P.w:'#0a1c0c';X.fillRect(x-t,y-t,T,T);
- X.fillStyle=e==='eu'||e==='possible'?a.c:'#4a5a48';X.fillRect(x-t+1,y-t+1,T-2,T-2);
+ if(b){X.fillStyle=VERT;X.fillRect(x-t+b+1,y-t+b+1,T,T);X.fillStyle='#0a1c0c';X.fillRect(x-t+b,y-t+b,T,T)}
+ X.fillStyle='#0a1c0c';X.fillRect(x-t,y-t,T,T);X.fillStyle=fond;X.fillRect(x-t+1,y-t+1,T-2,T-2);
  X.drawImage(iconeArbre(a.ic,e==='eu'||e==='possible'?'#10200f':'#a9b8a4'),x-z/2,y-z/2,z,z);
- if(e==='possible'&&(T_ARBRE*2|0)%2){X.strokeStyle='#ffd84a';X.lineWidth=1;X.strokeRect(x-t-1.5,y-t-1.5,T+3,T+3)}
- if(choisie||Math.abs(mouse.x-x)<=t&&Math.abs(mouse.y-y)<=t){X.strokeStyle=P.w;X.lineWidth=1;X.strokeRect(x-t-2.5,y-t-2.5,T+5,T+5)}}
+ if(e==='possible'&&(T_ARBRE*2|0)%2){X.strokeStyle=OR;X.lineWidth=1;X.strokeRect(x-t-.5,y-t-.5,T+1,T+1)}
+ if(choisie||Math.abs(mouse.x-x)<=t&&Math.abs(mouse.y-y)<=t){X.strokeStyle=P.w;X.lineWidth=1;X.strokeRect(x-t-1.5,y-t-1.5,T+3,T+3)}}
 let T_ARBRE=0;
 // ---------- armes en main ----------
 const G_ARME={loin:'pierre',mel:'massue',lan:'lance',feu:'feu',brs:'bras'},TRONC_LOIN=['couteaux','fronde','sarbacane','arc','arc_comp','arc_long','arbalete'];
@@ -77,10 +77,12 @@ function prendArme(a){choisitArme(a);const w=G_ARME[a.g];if(!surClic(a)){if(a.g=
 function acheteArme(a){const pr=prixArme(a);if(etatArme(a)!=='possible')return false;depense(pr);bought.add(a.id);choisitArme(a);saveGame();beep(700,.1,'square',.05,1200);return true}
 // ---------- l'écran ----------
 let choixArbre=null,ouverte=null;// arme choisie (son prix s'affiche en bas) ; case compilée redéveloppée
-const BT={retour:{x:8,y:262,w:120,h:20},armes:{x:132,y:262,w:120,h:20},gg:{x:256,y:262,w:120,h:20},agir:{x:262,y:240,w:114,h:18}},PANNEAU={x:22,y:0,w:340,h:0};
+const BT={retour:{x:8,y:262,w:120,h:20},armes:{x:132,y:262,w:120,h:20},gg:{x:256,y:262,w:120,h:20},agir:{x:262,y:240,w:114,h:18}},PANNEAU={x:56,y:0,w:272,h:0};
 // les cases d'une case compilée, redéveloppées sur des lignes de 8
-function placeOuverte(){const L=contenu(ouverte),k=8,h=Math.ceil(L.length/k)*40+32;PANNEAU.h=h;PANNEAU.y=Math.round(AY-h/2);return L.map((a,i)=>({a,x:PANNEAU.x+30+(i%k)*40,y:PANNEAU.y+44+(i/k|0)*40,T:28}))}
-const sous=c=>Math.abs(mouse.x-c.x)<=c.T/2+1&&Math.abs(mouse.y-c.y)<=c.T/2+1;
+function placeOuverte(){const L=contenu(ouverte),k=8,h=Math.ceil(L.length/k)*30+32;PANNEAU.h=h;PANNEAU.y=Math.round(AY-h/2);return L.map((a,i)=>({a,x:PANNEAU.x+24+(i%k)*32,y:PANNEAU.y+40+(i/k|0)*30,T:14,h:12}))}
+const sous=c=>Math.abs(mouse.x-c.x)<=c.h&&Math.abs(mouse.y-c.y)<=c.h;
+// la case sous la souris (la plus proche, si deux zones se touchent)
+const caseSous=L=>L.filter(sous).sort((a,b)=>Math.hypot(a.x-mouse.x,a.y-mouse.y)-Math.hypot(b.x-mouse.x,b.y-mouse.y))[0];
 const boutonAgir=a=>{const e=etatArme(a);return e==='possible'?'ACHETER':e==='eu'&&a.g&&!(enMain(a)&&surClic(a))?'EN MAIN':null};
 function ligneArme(a,n){const e=etatArme(a),nom=(n>1&&NOM_CASE[a.id]||a.nom);
  if(!ouverte&&n>1)return[nom+' : '+n+' en une case','Clic : ouvrir la case'];
@@ -88,6 +90,21 @@ function ligneArme(a,n){const e=etatArme(a),nom=(n>1&&NOM_CASE[a.id]||a.nom);
  if(e==='histoire')return[nom,'À la fin du prologue'];
  if(e==='objet')return[nom,'Il faut un os de squelette'];
  return[nom,'Prix : '+prixTxt(prixArme(a))+(e==='cher'?' (manque '+court(prixArme(a)-coins)+')':'')]}
+// les informations au survol : nom, prix, dégâts, portée, effet
+const FICHE_ARME={};((window.GGB_DATA||{}).armes||[]).forEach(f=>FICHE_ARME[f.id]=f);
+const nombreFr=v=>String(Math.round(v*100)/100).replace('.',','),couper=(t,n)=>{if(t.length<=n)return t;const p=t.lastIndexOf('. ',n);/* de préférence à la fin d'une phrase */return p>20?t.slice(0,p+1):t.slice(0,t.lastIndexOf(' ',n)).replace(/[,;:. ]+$/,'')+'...'};
+function infoArme(a,n){const e=etatArme(a),f=FICHE_ARME[a.f],d=BP(a.f,'degats',0),p=BP(a.f,'portee',0),I=[[n>1&&NOM_CASE[a.id]||a.nom,'3']];
+ I.push(e==='eu'?[a.g&&enMain(a)&&surClic(a)?'Acquis, en main':'Acquis','Q']:e==='histoire'?['À la fin du prologue','w']:e==='objet'?['Il faut un os de squelette','w']:['Prix : '+prixTxt(prixArme(a)),e==='cher'?'B':'w']);
+ if(e==='cher')I.push(['Il manque '+prixTxt(prixArme(a)-coins),'B']);
+ if(d)I.push(['Dégâts : '+nombreFr(d)+(p?' / Portée : '+nombreFr(p):''),'w']);
+ if(n>1)I.push(['Contient : '+couper(contenu(a.id).filter(x=>x!==a).map(x=>x.nom).join(', '),70),'2'],['Clic : ouvrir la case','2']);
+ else{if(f&&f.effet)I.push([couper(f.effet,100),'2']);if(e==='possible')I.push(['Double-clic : acheter','3'])}
+ return I}
+// double-clic : vrai si on vient déjà de cliquer sur la même chose. Un achat remet à zéro : jamais deux achats d'un coup.
+let dernierClic={id:null,t:0};
+function doubleClic(id){const t=performance.now(),ok=dernierClic.id===id&&t-dernierClic.t<450;dernierClic=ok?{id:null,t:0}:{id,t};return ok}
+function achatArbre(k){if(!acheteArme(k)){if(etatArme(k)!=='eu')beep(150,.15,'square',.04);return}
+ const c=caseDe(k.id);choixArbre=c===k.id?k.id:null;if(!choixArbre)say(k.nom+' : acquis !',2.5)}
 SCREENS.tree={
  update(dt){T_ARBRE+=dt},
  draw(){topBar('ARBRE DES COMPÉTENCES','GRON GRON ET SES ARMES');const L=placeArbre();
@@ -98,22 +115,24 @@ SCREENS.tree={
   let vu=null;
   if(ouverte){const O=placeOuverte();X.globalAlpha=.6;X.fillStyle='#0a1c0c';X.fillRect(0,27,W,210);X.globalAlpha=1;X.fillStyle='#22341a';X.fillRect(PANNEAU.x,PANNEAU.y,PANNEAU.w,PANNEAU.h);X.strokeStyle='#ffd84a';X.lineWidth=2;X.strokeRect(PANNEAU.x+1,PANNEAU.y+1,PANNEAU.w-2,PANNEAU.h-2);
    txt(NOM_CASE[ouverte]||ARMES[ouverte].nom,PANNEAU.x+10,PANNEAU.y+10,'3',8,'left');txt('X fermer',PANNEAU.x+PANNEAU.w-10,PANNEAU.y+10,'w',8,'right');
-   O.forEach((c,i)=>{if(i%8){X.fillStyle=c.a.b;X.fillRect(c.x-28,c.y-1,16,2)}});for(const c of O){dessineCase(c.a,c.x,c.y,c.T,1,choixArbre===c.a.id);if(sous(c))vu=[c.a,1]}}
-  else for(const c of L)if(sous(c))vu=[c.a,c.n];
+   O.forEach((c,i)=>{if(i%8){X.fillStyle=c.a.b;X.fillRect(c.x-24,c.y-1,16,2)}});for(const c of O){dessineCase(c.a,c.x,c.y,c.T,1,choixArbre===c.a.id)}const c=caseSous(O);if(c)vu=[c.a,1]}
+  else{const c=caseSous(L);if(c)vu=[c.a,c.n]}
   // en bas : l'arme sous la souris, sinon l'arme choisie
   const k=choixArbre&&ARMES[choixArbre],a=vu?vu[0]:k,n=vu?vu[1]:k&&!ouverte?(L.find(c=>c.a===k)||{n:1}).n:1;X.fillStyle='#0c160a';X.fillRect(0,237,W,24);
   if(a){const[t,d]=ligneArme(a,n);txt(t.slice(0,31),8,240,'3',8,'left');txt(d.slice(0,31),8,250,etatArme(a)==='cher'?'B':'w',8,'left');if(k&&(!vu||vu[0]===k)&&!(n>1)&&boutonAgir(k))button(BT.agir,boutonAgir(k))}
-  else txt(caption||'Clique sur une case pour voir son prix.',W/2,245,'w',8);
-  button(BT.retour,enPause()?'REPRENDRE':'< RETOUR');button(BT.armes,'MES ARMES');button(BT.gg,'GRON GRON')},
+  else if(caption)txt(caption,W/2,245,'w',8);
+  else{txt('Vert : acquis',8,240,'Q',8,'left');txt('Doré : achetable',W/2+2,240,'3',8);txt('Gris : cher',W-8,240,'w',8,'right');txt('Double-clic sur une case : acheter',W/2,250,'w',8)}
+  button(BT.retour,enPause()?'REPRENDRE':'< RETOUR');button(BT.armes,'MES ARMES');button(BT.gg,'GRON GRON');
+  if(vu){tip=infoArme(vu[0],ouverte?1:vu[1]);drawTip(236);tip=null}},
  click(){
   if(inBox(BT.retour)){choixArbre=ouverte=null;if(enPause())reprendre();else{state='prog';T=0}return}
   if(inBox(BT.armes)){state='treeM';T=0;beep(500,.08,'square',.04,800);return}
   if(inBox(BT.gg)){state='treeP';T=0;beep(500,.08,'square',.04,800);return}
   const L=placeArbre(),k=choixArbre&&ARMES[choixArbre];
-  if(k&&inBox(BT.agir)&&(ouverte||(L.find(c=>c.a===k)||{n:1}).n<2)){const b=boutonAgir(k);if(b==='ACHETER'){if(acheteArme(k)){const c=caseDe(k.id);choixArbre=c===k.id?k.id:null;if(!choixArbre)say(k.nom+' : acquis !',2.5)}return}if(b){prendArme(k);beep(800,.06,'square',.04);return}}
-  if(ouverte){const c=placeOuverte().find(sous);if(c){choixArbre=c.a.id;beep(600,.05,'square',.03);return}
+  if(k&&inBox(BT.agir)&&(ouverte||(L.find(c=>c.a===k)||{n:1}).n<2)){const b=boutonAgir(k);if(b==='ACHETER'){achatArbre(k);return}if(b){prendArme(k);beep(800,.06,'square',.04);return}}
+  if(ouverte){const c=caseSous(placeOuverte());if(c){choixArbre=c.a.id;if(doubleClic(c.a.id))achatArbre(c.a);else beep(600,.05,'square',.03);return}
    if(!inBox(PANNEAU)||mouse.y<PANNEAU.y+24&&mouse.x>PANNEAU.x+PANNEAU.w-90){ouverte=choixArbre=null;beep(400,.08,'square',.04,300)}return}
-  const c=L.find(sous);if(c){choixArbre=c.a.id;if(c.n>1){ouverte=c.a.id;beep(500,.08,'square',.04,800)}else beep(600,.05,'square',.03);return}
+  const c=caseSous(L);if(c){choixArbre=c.a.id;if(c.n>1){ouverte=c.a.id;beep(500,.08,'square',.04,800)}else if(doubleClic(c.a.id))achatArbre(c.a);else beep(600,.05,'square',.03);return}
   if(Math.hypot(mouse.x-GX,mouse.y-AY)<17){state='treeP';T=0;beep(500,.08,'square',.04,800);return}
   if(hasPet()&&Math.hypot(mouse.x-PET.x,mouse.y-(AY+42))<13){state='treeC';T=0;beep(500,.08,'square',.04,800);return}
   choixArbre=null}};
@@ -139,16 +158,3 @@ SCREENS.pause={
  draw(){state='play';draw();state='pause';X.globalAlpha=.75;X.fillStyle=P['0'];X.fillRect(0,112,W,56);X.globalAlpha=1;txt('PAUSE',W/2,122,'3',16);txt('Cliquer pour reprendre',W/2,148,'w')},
  click(){stats.t0+=performance.now()-pause.t;state='play';T=pause.T;pause=null;btnL=btnR=false}};
 document.getElementById('up').onclick=()=>{metEnPause();choixArbre=ouverte=null;state='tree';T=0;caption=''};
-// ---------- prologue : l'achat du tir à 360°, juste après la clairière ----------
-const A360={x:104,y:196,w:176,h:22},PLUS_TARD={x:104,y:224,w:176,h:20},PRIX360=()=>price(TREE_P[0].nodes[0]);
-let suite360=null;
-function achat360(suite){if(bought.has('tir360')){suite();return}suite360=suite;state='achat360';T=0;caption='';beep(600,.1,'square',.05)}
-SCREENS.achat360={
- draw(){topBar('PREMIÈRE AMÉLIORATION','LE TIR À 360°');const cx=W/2,cy=100;
-  // à gauche le tir en croix, à droite le tir à 360°
-  for(const[x,n,t]of[[104,4,'Maintenant'],[280,16,'Tir à 360°']]){X.strokeStyle=n>4?'#ffd84a':P['2'];X.lineWidth=2;for(let i=0;i<n;i++){const a=i*Math.PI*2/n,k=((T*.8+i/n)%1);X.beginPath();X.moveTo(x+Math.cos(a)*20,cy+Math.sin(a)*20);X.lineTo(x+Math.cos(a)*(26+k*16),cy+Math.sin(a)*(26+k*16));X.stroke()}
-   X.drawImage(SPR.hero[0],x-12,cy-13);txt(t,x,158,n>4?'3':'w',8)}
-  txt('Viser partout avec la souris',cx,176,'w',8);const ok=coins>=PRIX360();button(A360,'ACHETER : '+prixTxt(PRIX360()),ok&&T>.4);button(PLUS_TARD,'PLUS TARD',T>.4);
-  if(!ok)txt('Il manque '+prixTxt(PRIX360()-coins)+'.',cx,250,'B',8);else txt('Plus tard : bouton « Upgrade » sous le jeu',cx,250,'2',8)},
- update(dt){T_ARBRE+=dt},
- click(){if(T<.4)return;if(inBox(A360)){if(coins<PRIX360()){beep(150,.15,'square',.04);return}depense(PRIX360());bought.add('tir360');saveGame();beep(700,.1,'square',.05,1200);suite360();say('Gron Gron vise partout avec la souris !',3)}else if(inBox(PLUS_TARD))suite360()}};

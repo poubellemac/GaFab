@@ -5,11 +5,12 @@
 // Un nœud = [id, nom, prix, effet]. Une branche montre l'achat suivant, puis les suivants en grisé.
 // Le grand arbre (page arbre-competences/, « Arbre des compétences de développement ») sert au paramétrage. Il s'ouvre par-dessus le jeu : voir ouvrirArbre() plus bas.
 const TREE_P=[
- {id:'tir',name:'Tir',done:'Tireur d\'élite',nodes:[['tir360','Tir à 360°',1,'Viser partout (sinon 4 directions)'],['marche','Tir en marchant',100,'Plus d\'arrêt quand il tire']],x:192,y:62,gx:216,gy:42,side:1},
+ {id:'tir',name:'Tir',done:'Tireur d\'élite',nodes:[['marche','Tir en marchant',100,'Plus d\'arrêt quand il tire']],x:192,y:62,gx:216,gy:42,side:1},
  {id:'vite',name:'Vitesse',done:'Rapide',nodes:[['diag','Diagonales',10,'Marcher en diagonale'],['v1','Plus vite',100,'+1 % de vitesse'],['v2','Plus vite',100,'+1 % de vitesse'],['v3','Plus vite',100,'+1 % de vitesse'],['v4','Plus vite',100,'+1 % de vitesse'],['v5','Plus vite',100,'+1 % de vitesse']],x:122,y:118,gx:94,gy:118},
  {id:'saut',name:'Saut',done:'Double saut',nodes:[['dbl','Double saut',100,'Espace en l\'air']],x:262,y:118,gx:290,gy:118},
  {id:'roul',name:'Roulade',done:'Acrobate',nodes:[['roulade','Roulade',50,'Double appui sur une direction'],['rtir','Tir en roulade',100,'Tirer pendant la roulade'],['rimm','Immortel',1000,'Invincible pendant la roulade'],['rdbl','Double roulade',100,'Une 2e roulade enchaînée']],x:138,y:182,gx:110,gy:194},
- {id:'coeur',name:'Cœurs',done:'3 cœurs',nodes:[['coeur1','+1 cœur',1000,'Un cœur de plus (3 au maximum)'],['coeur2','+1 cœur',1000,'Un cœur de plus (3 au maximum)']],x:246,y:182,gx:274,gy:194}];
+ {id:'coeur',name:'Cœurs',done:'3 cœurs',nodes:[['coeur1','+1 cœur',1000,'Un cœur de plus (3 au maximum)'],['coeur2','+1 cœur',1000,'Un cœur de plus (3 au maximum)']],x:246,y:182,gx:274,gy:194},
+ {id:'aimant',name:'Aimant',done:'Aimant 25 %',nodes:[[1,20],[2,30],[3,45],[4,70],[5,105]].map(([n,p])=>['aim'+n,'Aimant '+n*5+' %',p,'Attire les pièces autour de Gron Gron, jusqu\'à '+n*5+' % de la largeur de l\'écran']),x:300,y:64,gx:330,gy:76}];
 const PC=()=>BP('bebe_tigre','prix',100);
 const TREE_C=[
  {id:'cpie',name:'Pièces',done:'3 pièces',nodes:[['cp2','2 pièces',PC,'Ramène 2 pièces à la fois'],['cp3','3 pièces',PC,'Ramène 3 pièces à la fois']],x:110,y:136,gx:82,gy:136},
@@ -39,8 +40,10 @@ function drawPetNode(GY=112){if(!hasPet())return;const PET={x:192,y:GY+42};const
  X.fillStyle=hov?P.w:P.f;X.beginPath();X.arc(PET.x,PET.y,13,0,7);X.fill();X.fillStyle=P['0'];X.beginPath();X.arc(PET.x,PET.y,11,0,7);X.fill();X.drawImage(petSpr()[0],PET.x-8,PET.y-7)}
 function nodeTip(n,c){return[[n[1],c],[n[3],c==='u'?'u':'2']]}
 let tip=null;
-function drawTip(){if(!tip)return;const L=[];for(const[t,c]of tip)wrap(t,26).forEach(l=>L.push([l,c]));const w=214,hh=L.length*10+8;let x=clamp(mouse.x+10,4,W-w-4),y=clamp(mouse.y+12,26,H-hh-4);
+function drawTip(bas=H-4){if(!tip)return;const L=[];for(const[t,c]of tip)wrap(t,25).forEach(l=>L.push([l,c]));const w=214,hh=L.length*10+8;const x=clamp(mouse.x+10,4,W-w-4),y=mouse.y+16+hh<=bas?mouse.y+16:Math.max(4,mouse.y-hh-14);
  X.globalAlpha=.94;X.fillStyle=P['0'];X.fillRect(x,y,w,hh);X.globalAlpha=1;X.strokeStyle=P['3'];X.lineWidth=1;X.strokeRect(x+.5,y+.5,w-1,hh-1);L.forEach(([l,c],i)=>txt(l,x+6,y+5+i*10,c,8,'left'))}
+// couleurs des deux arbres : acquis, achetable maintenant, pas encore
+const VERT='#5fd35a',OR='#ffd84a',GRIS='#4a5a48';
 function disc(x,y,r,ring,fill){X.fillStyle=ring;X.beginPath();X.arc(x,y,r,0,7);X.fill();X.fillStyle=fill;X.beginPath();X.arc(x,y,r-2,0,7);X.fill()}
 function drawBranches(list){
  for(const o of list){X.strokeStyle=P.n;X.lineWidth=3;X.beginPath();X.moveTo(GX,GY);X.lineTo(o.x,o.y);X.stroke();X.strokeStyle=P.N;X.lineWidth=1;X.beginPath();X.moveTo(GX,GY);X.lineTo(o.x,o.y);X.stroke()}
@@ -49,19 +52,28 @@ function drawBranches(list){
   if(after){X.strokeStyle=P.u;X.lineWidth=1;X.setLineDash([2,2]);X.beginPath();X.moveTo(o.x,o.y);X.lineTo(o.gx,o.gy);X.stroke();X.setLineDash([]);disc(o.gx,o.gy,5,P.u,'#2a3328');
    if(Math.hypot(mouse.x-o.gx,mouse.y-o.gy)<8)tip=[['Ensuite','u'],...nodeTip(after,'u'),[prixTxt(price(after)),'u']]}
   const lv=o.nodes.length>1?o.nodes.filter(n=>bought.has(n[0])).length+'/'+o.nodes.length:'';
-  disc(o.x,o.y,NR,done?P['3']:!ok?P.u:afford?P.v:P.N,P['0']);if(hov){X.strokeStyle=P.w;X.lineWidth=1;X.beginPath();X.arc(o.x,o.y,NR+2,0,7);X.stroke()}
+  disc(o.x,o.y,NR,done?VERT:afford?OR:GRIS,P['0']);if(hov||choixGG===o.id){X.strokeStyle=P.w;X.lineWidth=1;X.beginPath();X.arc(o.x,o.y,NR+2,0,7);X.stroke()}
   const name=done?o.done:nx[1];
   // branche verticale (side) : nom et niveau à gauche du rond, prix à droite ; sinon nom au-dessus, prix et niveau dessous
   if(o.side)txt(name,o.x-NR-5,o.y-9,done?'3':'2',8,'right');else txt(name,o.x,o.y-NR-11,done?'3':'2',8);
-  if(done){txt('OK',o.x,o.y-4,'3',8)}
+  if(done){txt('OK',o.x,o.y-4,'Q',8)}
   else{X.drawImage(SPR.coin[0],o.x-4,o.y-5);if(o.side)drawCoins(pr,o.x+NR+5,o.y-4,afford?'3':'w');else drawCoins(pr,o.x,o.y+NR+3,afford?'3':'w','center')}
   if(lv&&!done)txt(lv,o.side?o.x-NR-5:o.x,o.side?o.y+2:o.y+NR+13,'u',8,o.side?'right':'center');
-  if(hov){tip=done?[[o.name+' : '+o.done,'3'],['Branche terminée.','2']]:nodeTip(nx,'3');if(nx&&!ok)tip.push(['Il faut d\'abord ramasser un os sur un squelette.','B'])}}}
-function clickBranches(list){for(const o of list){if(Math.hypot(mouse.x-o.x,mouse.y-o.y)<NR+2){const nx=o.nodes.find(n=>!bought.has(n[0]));
- if(!nx){beep(200,.1);return true}if(!reqOk(nx)){say('Il faut d\'abord ramasser un os sur un squelette.',2);beep(150,.15,'square',.04);return true}
- if(nx[0].startsWith('coeur')&&coeursBase()>=3){say('Gron Gron a déjà 3 cœurs, le maximum.',2);beep(150,.15,'square',.04);return true}
- const pr=price(nx);if(coins<pr){say('Il manque '+prixTxt(pr-coins)+' pour '+nx[1]+'.',2);beep(150,.15,'square',.04);return true}
- depense(pr);bought.add(nx[0]);if(nx[0].startsWith('coeur')){hearts=maxHearts();if(enPause()&&stageIn)stageIn.hearts=hearts}saveGame();say(nx[1]+' acquis !'+(branchDone(o)?' Branche terminée : '+o.done+'.':''),2.5);beep(700,.1,'square',.05,1200);return true}}return false}
+  if(hov){tip=done?[[o.name+' : '+o.done,'3'],['Branche terminée.','2']]:[...nodeTip(nx,'3'),['Prix : '+prixTxt(pr),afford?'w':'B'],afford?['Double-clic : acheter','3']:ok?['Il manque '+prixTxt(pr-coins),'B']:['','u']];if(nx&&!ok)tip.push(['Il faut d\'abord ramasser un os sur un squelette.','B'])}}}
+// clic : choisir une compétence (bouton ACHETER en bas) ; double-clic : l'acheter
+let choixGG=null;
+const AGIR_GG={x:272,y:262,w:104,h:20};
+const choisieGG=list=>{const o=list.find(b=>b.id===choixGG),n=o&&o.nodes.find(n=>!bought.has(n[0]));return n?{o,n}:null};
+function boutonAcheter(list){const c=choisieGG(list);if(c)button(AGIR_GG,'ACHETER',reqOk(c.n)&&coins>=price(c.n))}
+function acheteBranche(o){const nx=o.nodes.find(n=>!bought.has(n[0])),non=t=>{say(t,2);beep(150,.15,'square',.04)};
+ if(!nx){beep(200,.1);return}
+ if(!reqOk(nx))return non('Il faut d\'abord ramasser un os sur un squelette.');
+ if(nx[0].startsWith('coeur')&&coeursBase()>=3)return non('Gron Gron a déjà 3 cœurs, le maximum.');
+ const pr=price(nx);if(coins<pr)return non('Il manque '+prixTxt(pr-coins)+' pour '+nx[1]+'.');
+ depense(pr);bought.add(nx[0]);if(nx[0].startsWith('coeur')){hearts=maxHearts();if(enPause()&&stageIn)stageIn.hearts=hearts}saveGame();say(nx[1]+' acquis !'+(branchDone(o)?' Branche terminée : '+o.done+'.':''),2.5);beep(700,.1,'square',.05,1200)}
+function clickBranches(list){const c=choisieGG(list);if(c&&inBox(AGIR_GG)){acheteBranche(c.o);return true}
+ for(const o of list)if(Math.hypot(mouse.x-o.x,mouse.y-o.y)<NR+2){choixGG=o.id;if(doubleClic(o.id))acheteBranche(o);else beep(600,.05,'square',.03);return true}
+ choixGG=null;return false}
 function topBar(title,sub){X.fillStyle='#14200f';X.fillRect(0,0,W,H);if(sub){X.fillStyle='#0c160a';X.fillRect(0,0,W,26);X.fillStyle=P.n;X.fillRect(0,26,W,1);txt(title,W/2,4,'3',8);txt(sub,W/2,15,'w',8)}else txt(title,W/2,6,'3',8);drawCoins(coins,8,6);txt(VER,W-4,6,'w',8,'right')}
 function button(b,label,on=true){const hs=on&&inBox(b);X.fillStyle=!on?P.u:hs?P['3']:P['2'];X.fillRect(b.x,b.y,b.w,b.h);txt(label,b.x+b.w/2,b.y+6,'0',8)}
 const mmss=s=>(s/60|0)+':'+String(s%60|0).padStart(2,'0');
@@ -116,11 +128,11 @@ addEventListener('message',e=>{if(e.data==='gg-jeu'&&arbreFrame&&e.source===arbr
  else if(e.data==='gg-relire'&&location.hash==='#dans-arbre')relireArbre()});
 // l'écran SCREENS.tree (le petit arbre) et « Mes armes » sont dans arbre-jeu.js
 SCREENS.treeP={
- draw(){tip=null;topBar('ARBRE DES COMPÉTENCES','GRON GRON');drawBranches(TREE_P);drawGG(false);drawPetNode();if(hasPet()&&Math.hypot(mouse.x-PET.x,mouse.y-PET.y)<13)txt('Clic : arbre du compagnon',W/2,250,'2',8);button(START,'< SORTIE');drawTip()},
+ draw(){tip=null;topBar('ARBRE DES COMPÉTENCES','GRON GRON');drawBranches(TREE_P);drawGG(false);drawPetNode();boutonAcheter(TREE_P);if(hasPet()&&Math.hypot(mouse.x-PET.x,mouse.y-PET.y)<13)txt('Clic : arbre du compagnon',W/2,238,'2',8);button(START,'< SORTIE');drawTip()},
  click(){if(inBox(START)){state='tree';T=0;beep(400,.08,'square',.04,300);return}
   if(hasPet()&&Math.hypot(mouse.x-PET.x,mouse.y-PET.y)<13){state='treeC';T=0;beep(500,.08,'square',.04,800);return}clickBranches(TREE_P)}};
 SCREENS.treeC={
  draw(){tip=null;topBar('ARBRE DES COMPÉTENCES','COMPAGNON');drawBranches(TREE_C);X.fillStyle=P.f;X.beginPath();X.arc(GX,GY,17,0,7);X.fill();X.fillStyle=P['0'];X.beginPath();X.arc(GX,GY,15,0,7);X.fill();X.save();X.translate(GX,GY);X.scale(1.5,1.5);X.drawImage(petSpr()[(T*3|0)%2],-8,-6);X.restore();
-  txt(petNom(),W/2,182,'w',8);txt('Il suit Gron Gron, ne peut pas mourir,',W/2,198,'2',8);txt('et rapporte les pièces : '+petCap()+' à la fois.',W/2,210,'2',8);button(START,'< SORTIE');drawTip()},
+  txt(petNom(),W/2,182,'w',8);txt('Il suit Gron Gron, ne peut pas mourir,',W/2,198,'2',8);txt('et rapporte les pièces : '+petCap()+' à la fois.',W/2,210,'2',8);button(START,'< SORTIE');boutonAcheter(TREE_C);drawTip()},
  click(){if(inBox(START)){state='treeP';T=0;beep(400,.08,'square',.04,300);return}clickBranches(TREE_C)}};
 const petCap=()=>Math.min(BP('bebe_tigre','pieces_max',3),BP('bebe_tigre','pieces',1)+(bought.has('cp2')?1:0)+(bought.has('cp3')?1:0))*(['p_pigeon','p_avion','p_drone','p_kamikaze','p_nano'].some(k=>bought.has(k))?2:1);

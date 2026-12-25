@@ -48,7 +48,8 @@ Pour chaque chapitre, `skin` donne, sprite par sprite (`dino`, `spit`, `dhead`, 
 
 ## Armes des chapitres (v10.1)
 - `equip=[gauche,droite]` est sauvegardé avec les pièces. Les armes sont `pierre` (cailloux, ou couteaux si acheté), `lance` (toujours possédée) et `massue` (si achetée). `slotW(i)` vérifie qu'on possède bien l'arme.
-- `aimDir(h)` : visée vers la souris si `tir360` est acquis, sinon arrondie à 4 directions. Depuis la v14.0, c'est vrai aussi au prologue : tir en croix, puis `tir360` à 1 pièce. `viser(dx,dy)` fait le calcul pour tous les stages.
+- `aimDir(h)` et `viser(dx,dy)` : visée à 360° vers la souris, dès le début, dans tous les stages (v14.1).
+- `aimantPieces(h,dt,dy)` : attire les pièces au sol selon le niveau d'aimant ; `pvDe(id,d)` (chapitre1.js) : PV du chapitre en cours, sinon PV de base.
 - `chFire(h,cibles,toucher)` gère les 2 clics :
   - cailloux : vitesse 160, portée `stoneRange()`, arrêt de 0,2 s sauf avec « tir en marchant » ;
   - lance : vitesse 230, portée de la moitié de la salle, `LANCE_DMG`=5. Elle se plante, et on la ramasse en passant dessus (`spearStep`, `spearDraw`) ;

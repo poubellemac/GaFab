@@ -29,16 +29,16 @@ Une fois D2 vidée, la marée monte et descend (9 s haute, 7 s basse). À marée
 ## Ennemis (valeurs réglables dans le bestiaire)
 | Ennemi | PV | Dégâts | Attaque |
 |---|---|---|---|
-| Scorpion | 4 | 1 | Avance de côté, lève la queue 0,55 s, pique ; venin : ralenti 2 s |
-| Cobra | 5 | 1 | Se dresse 0,6 s, crache du venin tout droit ; mord de près |
-| Crocodile du Nil | 10 | 2 | Nage caché (bulles), sort la tête 1 s, bondit sur la rive, reste 1,3 s à terre |
-| Hippopotame | 24 | 3 | Charge jusqu'au mur ; onde au sol de 2,3 GG à sauter (1 dégât) ; un rocher l'assomme 2 s |
-| Lionne | 8 | 1 | Tourne autour de Gron Gron, puis bondit |
-| Lion | 18 | 2 | Bondit de loin ; rugit (cercle de 3 GG annoncé 0,9 s) : ralenti 1,5 s |
-| Peuple de la mer | 9 | 1 | Un sur deux à l'épée, l'autre à l'arc |
+| Scorpion | 12 | 1 | Avance de côté, lève la queue 0,55 s, pique ; venin : ralenti 2 s |
+| Cobra | 14 | 1 | Se dresse 0,6 s, crache du venin tout droit ; mord de près |
+| Crocodile du Nil | 24 | 2 | Nage caché (bulles), sort la tête 1 s, bondit sur la rive, reste 1,3 s à terre |
+| Hippopotame | 48 | 3 | Charge jusqu'au mur ; onde au sol de 2,3 GG à sauter (1 dégât) ; un rocher l'assomme 2 s |
+| Lionne | 20 | 1 | Tourne autour de Gron Gron, puis bondit |
+| Lion | 40 | 2 | Bondit de loin ; rugit (cercle de 3 GG annoncé 0,9 s) : ralenti 1,5 s |
+| Peuple de la mer | 20 | 1 | Un sur deux à l'épée, l'autre à l'arc |
 
 ## Boss : le char
-- Deux ennemis séparés : le cheval (30 PV) et l'archer (15 PV, sur le char).
+- Deux ennemis séparés : le cheval (64 PV) et l'archer (32 PV, sur le char).
 - Le cheval vise 1 s, fonce jusqu'au mur (3 dégâts), souffle 1,6 s. Un rocher coince le char 2,5 s. Sous la moitié de ses PV, il charge deux fois de suite.
 - L'archer tire pendant la course (1 dégât par flèche), jamais à l'arrêt.
 - **L'archer meurt d'abord** : le cheval s'enfuit et l'archer laisse un cœur. Il est définitif, une seule fois par sauvegarde, et s'ajoute au maximum de 3 (donc 4 cœurs). Les fois suivantes : les pièces du cheval à la place.
@@ -58,3 +58,6 @@ Valeur du bestiaire × 5. Petit ennemi 5, lion et hippopotame 15, cheval 30, arc
 - `chapitre1.js` : prises ajoutées : `MORT` (à la mort d'un ennemi), `PRISE` (objet ramassé), `DEPART`, `INTRO`, `BOSS_VAINCU`, `e.sous` (sous l'eau, intouchable), `e.parti` (il s'enfuit).
 - `arbre.js` : `petOn`, `petLion`, `A_COMPAGNON`. `moteur.js` : `coeursBase` (3 au maximum) et `maxHearts` (avec le cœur du char).
 - Charger après `chapitre3.js`.
+
+## v14.1 (25/12/2026)
+PV relevés à la demande de Gaël, pour suivre les armes du joueur (réglage « PV » ou « PV au chapitre N » du bestiaire). Comptés pour l'arc (8 dégâts). Loup 12.

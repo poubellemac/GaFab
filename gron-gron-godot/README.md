@@ -26,3 +26,6 @@ Ouvrir une scène de `scenes/`, cliquer sur le nœud du haut et changer les vale
 ## Images et sons
 - `sprites/` : Gron Gron, vélociraptor, pièce, viseur, dessinés pour le jeu par `outils/dessine_sprites.py`.
 - `pack_ninja/` : décors, effets, police, sons et musique du pack Ninja Adventure (pixel-boy, licence CC0). Seuls les fichiers utiles sont ici, pas les 90 Mo.
+
+## Fabriquer le .exe Windows
+Dans Godot : Projet, « Exporter », préréglage « Windows ». Godot propose de télécharger les modèles d'export la première fois (environ 1,3 Go).

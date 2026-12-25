@@ -1,6 +1,6 @@
 # Gron Gron : cahier des charges complet (document de référence)
 
-Version du document : 15 (25/12/2026), état du jeu : **v14.3** (prête, en attente de mise en ligne).
+Version du document : 15 (25/12/2026), état du jeu : **v14.3** (en ligne).
 Ce fichier est **la référence unique** pour refaire le jeu, par exemple sous Godot. Il se met à jour au fil de l'eau : on ne le duplique pas. Une ancienne version se renomme en `old_…`.
 Copies : Google Doc « Gron Gron — cahier des charges complet (référence) » (Drive, dossier gafab) et dépôt GitHub `poubellemac/GaFab`, fichier `gron-gron/GRON_GRON_REFERENCE.md`.
 Le détail technique de la version HTML est dans `gron-gron/cahier/*.md`. Les valeurs chiffrées des ennemis et des armes sont dans `gron-gron/bestiaire/donnees.js`, réglables dans la page développeur du bestiaire.
@@ -162,7 +162,7 @@ Règles d'affichage :
 ### Protections et décors à casser [FAIT v14.3]
 - **Une protection par chapitre** [décidé par Gaël le 25/12], cachée dans un pot, un panier ou un tas d'os tiré au hasard à chaque partie. En cassant tout, on est sûr de la trouver.
 - Noms adaptés à l'époque : chapitre 1 peau de bête, chapitre 2 fourrure épaisse, chapitre 3 tunique de cuir, chapitre 4 cuirasse de bronze, âge du fer cotte de mailles, puis armure de plaques, gilet pare-balles, exosquelette.
-- Elle ajoute 1 ou 2 **cœurs bleus temporaires** (1, 2, 1, 2 du chapitre 1 au chapitre 4, choix de Claude), qui partent en premier. Ils sont perdus à la mort et en fin de chapitre.
+- Elle ajoute 1 ou 2 **cœurs bleus temporaires** (1, 1, 2, 2 du chapitre 1 au chapitre 4, puis 2, choix de Claude), qui partent en premier. Ils sont perdus à la mort et en fin de chapitre.
 - Les autres pots sont vides, sauf 1 ou 2 pièces en tout par chapitre.
 - Paniers et tas d'os aux chapitres 1 et 2, pots en terre à partir du néolithique. Ils se cassent avec toute arme, de près ou de loin, et bloquent le passage tant qu'ils sont entiers.
 - **Fleurs** : elles se cassent aussi, du prologue au chapitre 4, sans rien donner et sans arrêter les tirs. Les crânes du décor aussi (choix de Claude). Le chapitre 2 n'a pas de fleurs, c'est l'hiver. Avec les anciens graphismes, les fleurs ne se cassent pas.
@@ -383,7 +383,7 @@ Tout est codé et réglable. Ces points n'ont pas encore été validés :
 4. Prix des 3 améliorations du bras alien : 100, 150 et 225 or.
 5. Ennemis armés : PV, dégâts et pièces.
 6. Compagnons de combat : prix (150 à 1 710) et dégâts.
-7. Protections : 1 ou 2 cœurs bleus selon le chapitre.
+7. Protections : 1, 1, 2, 2 cœurs bleus du chapitre 1 au chapitre 4, puis 2.
 8. Chapitre 4 : le cœur du char dépasse le maximum de 3, la grotte s'ouvre à marée basse, PV et dégâts des animaux, objectif de 160 pièces. PV du boss montés en v14.1.
 9. v14.1 : PV des chapitres 3 et 4, à ajuster après essai.
 

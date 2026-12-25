@@ -168,8 +168,8 @@ function rechargeHud(){let n=0;for(const w of[slotW(0),slotW(1)]){if(w!=='feu'&&
 // ---------- ARMURES BONUS (idée de Gaël) : trouvées dans le jeu, 1 ou 2 cœurs temporaires en plus ----------
 // Une par chapitre, dans une salle tirée au sort. Les cœurs bleus prennent les coups en premier ; ils disparaissent à la mort et à la fin du chapitre.
 // une par chapitre, avec un nom de l'époque (Gaël, 25/12), cachée dans un pot (pots.js) : [nom, cœurs bleus, ombre, couleur, clair]
-const ARMURES=[['Peau de bête',1,'#5a3a1c','#a8703a','#d8a868'],['Fourrure épaisse',2,'#8a8f98','#d5dbe2','#ffffff'],['Tunique de cuir',1,'#6a3a1c','#b8763c','#e0a868'],['Cuirasse de bronze',2,'#8a4a14','#d8923a','#ffd27a'],
- ['Cotte de mailles',1,'#4b6b7e','#6f93a8','#b9d3e0'],['Armure de plaques',2,'#5a6a78','#a8b6c2','#eef4f8'],['Gilet pare-balles',1,'#2a3a2c','#4f6a4c','#86a07c'],['Exosquelette',2,'#2a4a6a','#4f9ad0','#aee6ff']];
+const ARMURES=[['Peau de bête',1,'#5a3a1c','#a8703a','#d8a868'],['Fourrure épaisse',1,'#8a8f98','#d5dbe2','#ffffff'],['Tunique de cuir',2,'#6a3a1c','#b8763c','#e0a868'],['Cuirasse de bronze',2,'#8a4a14','#d8923a','#ffd27a'],
+ ['Cotte de mailles',2,'#4b6b7e','#6f93a8','#b9d3e0'],['Armure de plaques',2,'#5a6a78','#a8b6c2','#eef4f8'],['Gilet pare-balles',2,'#2a3a2c','#4f6a4c','#86a07c'],['Exosquelette',2,'#2a4a6a','#4f9ad0','#aee6ff']];
 const armureDuChapitre=()=>ARMURES[Math.min(ARMURES.length,Math.max(1,CH&&CH.id||1))-1];
 function armureDraw(x,y){const f=(c,a,b,w,h)=>{X.fillStyle=P[c]||c;X.fillRect(x+a|0,y+b|0,w,h)},[,,s,m,l]=armureDuChapitre();f('o',-8,-9,16,17);f('o',-11,-8,22,7);f(m,-7,-8,14,15);f(m,-10,-7,20,5);f(l,-7,-8,14,2);for(let i=0;i<3;i++)f(s,-6,-3+i*4,12,1);f('o',-2,-9,4,3)}
 function armureCoeur(x,y){const f=(a,b,w,h)=>X.fillRect(x+a,y+b,w,h);X.fillStyle=P.o;f(0,1,7,3);f(1,0,2,6);f(4,0,2,6);f(2,5,3,2);X.fillStyle='#6fc3ff';f(1,1,2,3);f(4,1,2,3);f(2,2,3,4)}

@@ -49,4 +49,4 @@ Aujourd'hui (v12.2), le chapitre 2 est une copie exacte du chapitre 1. Gaël veu
 - Ennemis : loup (règles de l'insecte), rhino, mblanc (IA dans AI) ; valeurs dans le bestiaire (loup, rhinoceros, mammouth_blanc).
 
 ## v14.1 (25/12/2026)
-PV relevés à la demande de Gaël, pour suivre les armes du joueur (réglage « PV » ou « PV au chapitre N » du bestiaire). Loup 6, ours 18, rhinocéros 24, mammouth 30, mammouth blanc 60 (validés par Gaël, à ajuster après essai) ; tigre 18 (proposition de Claude).
+PV relevés à la demande de Gaël, pour suivre les armes du joueur (réglage « PV » ou « PV au chapitre N » du bestiaire). Loup 6, ours 18, rhinocéros 24, mammouth 30, mammouth blanc 60 (validés par Gaël, à ajuster après essai) ; tigre 18 (validé par Gaël).

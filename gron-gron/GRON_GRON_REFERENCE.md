@@ -175,7 +175,7 @@ Un ennemi avancé lâche 8 pièces au plus, qui se partagent sa valeur. Pièces 
 | Saut | Double saut 100 |
 | Roulade | Roulade 50 → tir en roulade 100 → immortel en roulade 1 000 → double roulade 100 |
 | Cœurs | +1 cœur : 1 000 (3 cœurs max, plus celui du char au chapitre 4) |
-| Aimant [FAIT v14.1, Gaël] | Attire les pièces dans une zone autour de GG : 5 % de la largeur de l'écran par niveau, 5 niveaux (25 %). Prix 20, 30, 45, 70, 105 (proposition de Claude) |
+| Aimant [FAIT v14.1, Gaël] | Attire les pièces dans une zone autour de GG : 5 % de la largeur de l'écran par niveau, 5 niveaux (25 %). Prix 20, 30, 45, 70, 105 (validés par Gaël) |
 | Compagnon | voir section 8 |
 
 - Frise des âges [FAIT, frise v11] : l'arbre actuel (110 cases, 5 branches) et la liste des 108 armes des ennemis. L'ancienne frise est gardée dans frise-des-ages/v10/.
@@ -373,7 +373,9 @@ Tout est codé et réglable. Ces points n'ont pas encore été validés :
 6. Compagnons de combat : prix (150 à 1 710) et dégâts.
 7. Armures bonus : une par chapitre, dans une salle tirée au hasard.
 8. Chapitre 4 : le cœur du char dépasse le maximum de 3, la grotte s'ouvre à marée basse, PV et dégâts des animaux, objectif de 160 pièces. PV du boss montés en v14.1.
-9. v14.1 : prix de l'aimant (20 à 105), PV des chapitres 3 et 4, tigre du chapitre 2 à 18 PV.
+9. v14.1 : PV des chapitres 3 et 4, à ajuster après essai.
+
+Validés le 25/12 : prix de l'aimant (20, 30, 45, 70, 105), tigre du chapitre 2 à 18 PV.
 
 Déjà validés le 24/12 : règle des prix (5, puis 40, puis ×1,5), monnaie, bombe atomique 10K, frappe orbitale 15K, bras alien de base faible, pièces du chapitre 3 (4, 12 et 40), 1 s de répit du boss du chapitre 3, plans des chapitres 3 et 4.
 

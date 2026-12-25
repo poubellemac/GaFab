@@ -17,14 +17,14 @@ CanvasRenderingContext2D.prototype.drawImage=function(im,...a){const q=im&&im.gf
  else dessine.call(this,im,(a[0]-q.dx)/q.e,(a[1]-q.dy)/q.e,a[2]/q.e,a[3]/q.e,...a.slice(4));
  this.imageSmoothingEnabled=lisse};
 // fleurs cassées (pots.js) : un morceau de sol propre les recouvre, juste après le dessin de la salle
-let planche0=null;
-function solFleurs(nom){S.salle=nom;const c=S.fcasse;if(!c||!c.size||!planche0)return;for(const[x,y,l,h,i,s]of D.fleurs[nom]||[])if(c.has(x+','+y)){const[a,b]=D.sprites.sol_fleurs[i];dessine.call(X,planche0,a,b,l,h,x*E,y*E,l*E,h*E);petalesDraw(x*E,(y+h)*E,s)}}
+let planche0=null,planche5=null;
+function solFleurs(nom){S.salle=nom;const c=S.fcasse;if(!c||!c.size||!planche0)return;for(const[x,y,l,h,i,s]of D.fleurs[nom]||[])if(c.has(x+','+y)){const c5=nom.startsWith('c5_'),[a,b]=(c5?D.sprites5.sol_fleurs5:D.sprites.sol_fleurs)[i];dessine.call(X,c5?planche5:planche0,a,b,l,h,x*E,y*E,l*E,h*E);petalesDraw(x*E,(y+h)*E,s)}}
 // l, h : taille en pixels du pack ; L, H : taille annoncée au jeu ; o.e échelle, o.c centré en hauteur, o.dx et o.dy décalage
 function image(l,h,L,Ht,o={}){const c=document.createElement('canvas');c.width=l;c.height=h;const e=o.e||E;
  const r=v=>Math.round(v*2)/2;c.gfx={l,h,e,dx:o.dx!==undefined?o.dx:r((L-l*e)/2),dy:o.dy!==undefined?o.dy:r(o.c?(Ht-h*e)/2:Ht-h*e)};
  const g=c.getContext('2d');Object.defineProperty(c,'width',{value:L});Object.defineProperty(c,'height',{value:Ht});return[c,g]}
 
-function installer(planche,decors){planche0=planche;
+function installer(planche,decors,p5){planche0=planche;planche5=p5;
  for(const k in D.fleurs)FLEURS[k]=D.fleurs[k].map(([x,y,l,h,,s])=>({cle:x+','+y,x:(x+l/2)*E,y:(y+h/2)*E,sorte:s}));
  const sprite=(nom,i,L,Ht,o)=>{const[x,y,l,h]=D.sprites[nom][i],[c,g]=image(l,h,L,Ht,o);dessine.call(g,planche,x,y,l,h,0,0,l,h);return c};
  const suite=(nom,L,Ht,o,n)=>(n||D.sprites[nom].map((_,i)=>i)).map(i=>sprite(nom,i,L,Ht,o));
@@ -73,6 +73,11 @@ function installer(planche,decors){planche0=planche;
  const epoque=ep=>garde('ep'+ep,()=>suite('ep_'+(D.epoques[ep]||D.epoques.ma),24,24));
  porteur=(g,ep,pas,dos)=>g.drawImage(epoque(ep)[(dos?2:0)+(pas?1:0)],-12,-22);
 
+ // chapitre 5 : ses images sont dans une planche à part (outils/chapitre5.py), taille annoncée = taille réelle
+ const cinq=(nom,x,y,l,h)=>{const[c,g]=image(l,h,l*E,h*E,{dx:0,dy:0});dessine.call(g,planche5,x,y,l,h,0,0,l,h);return c};
+ SPR.c5={};for(const k in D.sprites5)if(k!=='sol_fleurs5')SPR.c5[k]=D.sprites5[k].map(b=>cinq(k,...b));
+ for(const k of['corbeau','rat','sanglier_geant','druide'])art1(k,{value:SPR.c5[k]});
+
  // ---------- décors ----------
  doorCache=sprite('porte',0,64,56,{dx:-4,dy:-8});doorSprite=()=>doorCache;
  room=k=>garde('room'+k,()=>salle(k.includes('ufo')?'p_ufo':'p_plain',k.includes('open')));
@@ -81,7 +86,8 @@ function installer(planche,decors){planche0=planche;
  drawSideBg=()=>{sideBg=salle('p_falaise')};drawSideBg();
  buildNest=()=>{nestLayer=salle('p_nid',false,44)};buildNest();
  // l'arène des ennemis n'a pas de décor à elle : elle prend la clairière du prologue
- bgFor=id=>garde('c'+C1.ch+id,()=>salle(C1.ch==='A'?'p_plain':'c'+C1.ch+'_'+id));
+ // une salle qui n'a pas encore d'image prend aussi cette clairière, au lieu de bloquer le jeu
+ bgFor=id=>garde('c'+C1.ch+id,()=>{const n='c'+C1.ch+'_'+id;return salle(D.salles[n]?n:'p_plain')});
  grassC=salle('herbes');herbe3C=salle('herbes_ete');
  canopyC=sprite('couronne',0,160,110);snowCanC=sprite('couronne',1,160,110);
  const bois=[sprite('barricade',0,48,24),sprite('barricade',1,27,48)];
@@ -98,6 +104,6 @@ function installer(planche,decors){planche0=planche;
  porte4=x=>X.drawImage(bronze,x-3,137);
  const eau=eau4;eau4=(x0,y0,x1,y1,bord,nil)=>eau(x0,y0,x1,y1,bord,nil?'#5fb0b4':'#71c9dc',nil?'#7cc7c4':'#8ddde9');
 }
-Promise.all(['sprites','decors_0','decors_1','decors_2','decors_3','decors_4'].map(n=>charge('images/'+n+'.png')))
- .then(([p,...d])=>{installer(p,d);window.__gfx=true},e=>console.warn('Graphismes : images absentes, anciens dessins gardés.',e.message));
+Promise.all(['sprites','decors_0','decors_1','decors_2','decors_3','decors_4','decors_5','sprites_5'].map(n=>charge('images/'+n+'.png')))
+ .then(([p,...d])=>{const p5=d.pop();installer(p,d,p5);window.__gfx=true},e=>console.warn('Graphismes : images absentes, anciens dessins gardés.',e.message));
 })();

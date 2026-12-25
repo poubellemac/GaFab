@@ -1,6 +1,6 @@
 # Gron Gron : cahier des charges complet (document de référence)
 
-Version du document : 13 (25/12/2026), état du jeu : **v14.0**.
+Version du document : 14 (25/12/2026), état du jeu : **v14.1**.
 Ce fichier est **la référence unique** pour refaire le jeu, par exemple sous Godot. Il se met à jour au fil de l'eau : on ne le duplique pas. Une ancienne version se renomme en `old_…`.
 Copies : Google Doc « Gron Gron — cahier des charges complet (référence) » (Drive, dossier gafab) et dépôt GitHub `poubellemac/GaFab`, fichier `gron-gron/GRON_GRON_REFERENCE.md`.
 Le détail technique de la version HTML est dans `gron-gron/cahier/*.md`. Les valeurs chiffrées des ennemis et des armes sont dans `gron-gron/bestiaire/donnees.js`, réglables dans la page développeur du bestiaire.
@@ -30,7 +30,7 @@ Légende : **[FAIT]** = codé. **[À FAIRE]** = décidé par Gaël, prévu pour 
 4. **Pièces à la mort** [FAIT] : les pièces gagnées dans un stage ne comptent qu'à la fin du stage. Si Gron Gron meurt, il repart avec les pièces et les cœurs qu'il avait en entrant dans le stage.
 5. **Cœurs** [FAIT] : 1 cœur au départ, 3 maximum, plus celui du char au chapitre 4 (donc 4). Les cœurs bleus des armures s'ajoutent, pour un chapitre. Touché avec des cœurs restants : clignote, invincible 1,2 s. À 0 : mort, le stage recommence. Tous les cœurs sont rendus à la fin de chaque chapitre.
 6. **Dégâts reçus** [FAIT] : prologue, tout ennemi = 1 cœur. À partir du chapitre 1 : ennemi plus petit que GG = 1 cœur, plus grand = 2 cœurs (sauf valeurs spéciales du bestiaire, ex. T-rex 5).
-7. **Pièces par chapitre** [FAIT] : valeur du bestiaire × multiplicateur du chapitre (prologue ×1, chapitre 1 ×2, chapitre 2 ×3, chapitre 3 ×4, chapitre 4 ×5). Les PV, eux, ne changent pas d'un chapitre à l'autre : une seule valeur par ennemi (décision du 21/12).
+7. **Pièces par chapitre** [FAIT] : valeur du bestiaire × multiplicateur du chapitre (prologue ×1, chapitre 1 ×2, chapitre 2 ×3, chapitre 3 ×4, chapitre 4 ×5). PV : un même animal peut être plus solide dans un chapitre suivant (réglage « PV au chapitre N » du bestiaire) [FAIT v14.1, Gaël 25/12, remplace la décision du 21/12].
 8. **Pièces au sol** [FAIT] : vivent 10 s, clignotent à partir de 7 s. Une pierre qui touche après un rebond sur un mur donne 1 pièce bonus.
 9. **Salles déjà faites** [FAIT] : une salle vidée reste vide quand on y revient (sortie ouverte). Refaire le chapitre remet tout à zéro.
 10. **Corps** [FAIT] : un ennemi plus grand que GG laisse son corps au sol ; en revenant dans la salle, c'est un squelette. Exception : l'oiseau du nid (on n'y retourne pas).
@@ -53,7 +53,7 @@ Titre (touches affichées) → histoire animée → prologue → résumé du cha
 Clairière paisible, la famille cueille des baies. Un vaisseau enlève la femme et les 2 enfants. Gron Gron lance sa lance : le vaisseau fume et s'écrase au loin. Il part à sa poursuite.
 
 ### Règles du prologue
-- **Visée** [FAIT v14.0, Gaël 25/12] : on démarre avec le tir en croix (4 directions), falaise comprise. Juste après la clairière, un écran propose le tir à 360° pour 1 pièce, actif tout de suite (« Plus tard » : bouton Upgrade). La 1re pièce du prologue reste au sol jusqu'à ce qu'on la ramasse. Un départ direct au chapitre 1, sans prologue, donne le 360° d'office.
+- **De base, dès le début et partout** [FAIT v14.1, Gaël 25/12] : tir à 360° vers la souris, un seul caillou à la fois (pas de 2e tir tant que le caillou n'a pas fini sa course ou touché un ennemi) et un saut. Le reste (roulade, double saut, tir en marchant...) s'achète dans l'arbre de Gron Gron. Le tir en croix et l'achat du 360° de la v14.0 sont supprimés.
 - Tout achat est actif tout de suite, même au prologue [v14.0, choix de Claude].
 1 seul saut, 1 seul caillou en l'air à la fois, pas de roulade (option de test pour l'activer). Tous les ennemis font perdre 1 cœur.
 
@@ -129,12 +129,14 @@ Règles d'affichage :
   - **Compilation** : à chaque changement de style d'arme, les anciennes armes entrent dans une seule case. Clic sur la case : elle se redéveloppe ; « X fermer » ou clic à côté : elle se referme.
   - Points de compilation validés par Gaël : cailloux, couteaux, fronde (une case par famille), puis sarbacane (tout ce qui précède), arbalète (sarbacane et arcs, à la 1re arme à poudre), cocktail Molotov (armes à rafale), armes à plasma et laser (armes à poudre de leur ligne), disque laser (armes de jet), carquois (une case) ; arbalète lourde (lances), arquebuse à croc, railgun ; massue (bâton), épée de bronze (poignards), taser (épées), lame laser (électricité et ondes), fouet, marteau à énergie, tronçonneuse ; fusée chinoise, missile (fusées), bombe atomique (missiles), grenade à plasma ; lampes (une case). Bras alien : pas de compilation.
   - Une arme sautée (ex. bolas) reste visible, accrochée à la case compilée. Tout acheté : 29 cases au lieu de 110.
+  - Couleurs [FAIT v14.1, Gaël 25/12] : vert = acquis, doré = achetable maintenant, gris = pas assez de pièces ou pas encore possible. Cases deux fois plus petites, GG garde sa taille.
   - Cases carrées, icônes et traits comme le grand arbre. Clic sur une case : prix en bas, puis bouton ACHETER, ou EN MAIN pour une arme acquise.
   - Bouton **MES ARMES** : choisir l'arme du clic gauche et du clic droit. Bouton GRON GRON (ou clic sur lui) : arbre du personnage.
 - **Upgrade** [FAIT v14.0] : bouton sous le jeu, ouvre le petit arbre à tout moment. Le stage est en pause et reprend au même endroit. Une dépense est gardée même si GG meurt ensuite dans le stage.
 - Arbre du personnage et du compagnon (ronds) :
 - Chaque branche montre le rond en cours (achat suivant, prix sous le rond) et **un seul point grisé** pour la suite. À l'achat, le rond est absorbé et le point grisé devient le rond en cours. Branche qui se divise = 2 points. Le niveau de la branche (ex. 7/11) est affiché en petit. Survol du point grisé : ce qui vient ensuite. Zone de l'arbre resserrée. [FAIT]
-- Infobulle au survol : effet et **dégâts** (pas le prix, déjà sous le rond). [FAIT]
+- **Survol** [FAIT v14.1, Gaël 25/12] : passer la souris sur une compétence montre son nom, son prix (et ce qu'il manque), ses dégâts, sa portée et son effet. Une case compilée montre aussi ce qu'elle contient. Vaut pour les arbres des armes, de Gron Gron et du compagnon.
+- **Achat** [FAIT v14.1, Gaël 25/12] : un double-clic achète, un clic simple choisit et montre le bouton ACHETER. Jamais deux achats pour un double-clic.
 - Titres sur deux lignes : « ARBRE DES COMPÉTENCES », puis « ARMES », « GRON GRON » ou « COMPAGNON ». Présentation plus soignée (alignements, espacements, cadre des armes portées). [FAIT]
 - Bouton par arme pour la mettre sur le clic gauche ou droit.
 - Prix réglables dans l'armurerie (bouton de l'arbre des compétences).
@@ -168,11 +170,12 @@ Un ennemi avancé lâche 8 pièces au plus, qui se partagent sa valeur. Pièces 
 ### Arbre du personnage
 | Branche | Achats |
 |---|---|
-| Tir | Tir à 360° 1 (Gaël, 25/12) ; tir en marchant 100 |
+| Tir | Tir en marchant 100 (le tir à 360° est donné dès le début) |
 | Vitesse | Diagonales 10 ; puis +1 % de vitesse par achat, 100 chacun (voulu faible : l'arbre dure tout le jeu) |
 | Saut | Double saut 100 |
 | Roulade | Roulade 50 → tir en roulade 100 → immortel en roulade 1 000 → double roulade 100 |
 | Cœurs | +1 cœur : 1 000 (3 cœurs max, plus celui du char au chapitre 4) |
+| Aimant [FAIT v14.1, Gaël] | Attire les pièces dans une zone autour de GG : 5 % de la largeur de l'écran par niveau, 5 niveaux (25 %). Prix 20, 30, 45, 70, 105 (proposition de Claude) |
 | Compagnon | voir section 8 |
 
 - Frise des âges [FAIT, frise v11] : l'arbre actuel (110 cases, 5 branches) et la liste des 108 armes des ennemis. L'ancienne frise est gardée dans frise-des-ages/v10/.
@@ -292,31 +295,31 @@ Taille et vitesse en GG ; dégâts en cœurs ; attaque = secondes entre 2 attaqu
 | Petit gris | Prologue : vaisseau | 0,5 | 5 | 1 | 0,29 | 2,7 | 1 | 50 / 0,3 |
 | Grand gris (boss) | Prologue : vaisseau | 1,3 | 20 | 1 (laser : mort) | 0,2 | 2 | 5 | 0 |
 | Vélociraptor | Ch.1 M1 | 0,4 | 3 | 1 | 0,7 | 2,2 | 1 | 50 / 0,3 |
-| Mammouth | Ch.1 G1 (+ Frogger) | 2 | 20 | 2 | 0,75 | 1,5 | 3 | 50 / 0,3 |
+| Mammouth | Ch.1 G1 (+ Frogger) | 2 | 20 (ch.2 : 30) | 2 | 0,75 | 1,5 | 3 | 50 / 0,3 |
 | Insecte géant | Ch.1 G2 | 0,5 | 3 | 1 | 0,5 | 1,5 | 1 | 50 / 0,3 |
-| Tigre à dents de sabre | Ch.1 D2 | 1 | 10 | 2 | 1 | 2 | 3 | 50 / 0,3 |
-| Ours | Ch.1 G3 | 1,5 | 10 | 2 | 1 | 2 | 3 | 50 / 0,3 |
+| Tigre à dents de sabre | Ch.1 D2 | 1 | 10 (ch.2 : 18) | 2 | 1 | 2 | 3 | 50 / 0,3 |
+| Ours | Ch.1 G3 | 1,5 | 10 (ch.2 : 18, ch.3 : 24) | 2 | 1 | 2 | 3 | 50 / 0,3 |
 | Chauve-souris | Ch.1 D3 | 0,3 | 1 | 1 | 0,5 | 1 | 1 | 50 / 0,3 |
 | T-rex (boss) | Ch.1 M3 | 2 | 30 | 5 | 1,2 | 2 | 10 | 0 |
 | Tortue géante (boss) | Ch.1 secret | 2 | 10 | 3 | 0,5 | 3 | 5 | 0 |
-| Loup | Ch.2 D2 | 0,6 | 3 | 1 | 0,5 | 1 | 1 | 50 / 0,3 |
-| Rhinocéros laineux | Ch.2 D3 seul ; M2 avec l'ours et le mammouth | 1,5 | 15 | 3 | 1 | 0,8 | 3 | 50 / 0,3 |
-| Mammouth blanc (boss) | Ch.2 M3 | 3 | 40 | 5 | 0,75 | 1,2 | 10 | 0 |
-| Chien errant | Ch.3 D1 : départ (vagues 3-4-5) | 0,5 | 3 | 1 | 0,7 | 1,4 | 1 | 50 / 0,3 |
-| Sanglier | Ch.3 D2 : champs de blé (×3) | 0,8 | 8 | 1 | 0,8 | 2 | 1 | 50 / 0,3 |
-| Aurochs | Ch.3 D3 | 2 | 25 | 3 | 0,8 | 2 | 3 | 50 / 0,3 |
-| Pillard | Ch.3 M2 : village (vagues 2-3-4) | 1 | 6 | 1 | 0,6 | 1,6 | 1 | 50 / 0,3 |
-| Vipère | Ch.3 G1 : hautes herbes (vagues 3-4-5) | 0,4 | 2 | 1 | 0,35 | 1,6 | 1 | 50 / 0,3 |
+| Loup | Ch.2 D2 | 0,6 | 6 (ch.3 : 8, ch.4 : 12) | 1 | 0,5 | 1 | 1 | 50 / 0,3 |
+| Rhinocéros laineux | Ch.2 D3 seul ; M2 avec l'ours et le mammouth | 1,5 | 24 | 3 | 1 | 0,8 | 3 | 50 / 0,3 |
+| Mammouth blanc (boss) | Ch.2 M3 | 3 | 60 | 5 | 0,75 | 1,2 | 10 | 0 |
+| Chien errant | Ch.3 D1 : départ (vagues 3-4-5) | 0,5 | 8 | 1 | 0,7 | 1,4 | 1 | 50 / 0,3 |
+| Sanglier | Ch.3 D2 : champs de blé (×3) | 0,8 | 16 | 1 | 0,8 | 2 | 1 | 50 / 0,3 |
+| Aurochs | Ch.3 D3 | 2 | 36 | 3 | 0,8 | 2 | 3 | 50 / 0,3 |
+| Pillard | Ch.3 M2 : village (vagues 2-3-4) | 1 | 12 | 1 | 0,6 | 1,6 | 1 | 50 / 0,3 |
+| Vipère | Ch.3 G1 : hautes herbes (vagues 3-4-5) | 0,4 | 5 | 1 | 0,35 | 1,6 | 1 | 50 / 0,3 |
 | Les trois guerriers (boss) | Ch.3 G3 | 1 | 15 | 1 | 0,6 | 2 | 10 | 0 |
-| Scorpion | Ch.4 G2 : désert (vagues 3-4-5) | 0,6 | 4 | 1 | 0,6 | 1,6 | 1 | 50 / 0,3 |
-| Cobra | Ch.4 G3 : temple (vagues 2-3-4) | 0,7 | 5 | 1 | 0,4 | 2 | 1 | 50 / 0,3 |
-| Crocodile du Nil | Ch.4 M3 : le Nil (vagues 2-3-3) | 1,4 | 10 | 2 | 0,9 | 3 | 1 | 50 / 0,3 |
-| Hippopotame | Ch.4 D3 : estuaire (×2) | 2 | 24 | 3 | 0,7 | 2,5 | 3 | 50 / 0,3 |
-| Lionne | Ch.4 D2 : plage (×2) | 1,1 | 8 | 1 | 0,8 | 1,6 | 1 | 50 / 0,3 |
-| Lion | Ch.4 D2 : plage (×1) | 1,5 | 18 | 2 | 0,7 | 2 | 3 | 50 / 0,3 |
-| Peuple de la mer | Ch.4 D2 : débarquent après les lions (vagues 3-4) | 1 | 9 | 1 | 0,6 | 1,6 | 1 | 50 / 0,3 |
-| Cheval du char (boss) | Ch.4 M2 | 2,5 | 30 | 3 | 0,9 | 3 | 6 | 0 |
-| Archer du char (boss) | Ch.4 M2 | 1 | 15 | 1 | 0,7 | 0,6 | 4 | 0 |
+| Scorpion | Ch.4 G2 : désert (vagues 3-4-5) | 0,6 | 12 | 1 | 0,6 | 1,6 | 1 | 50 / 0,3 |
+| Cobra | Ch.4 G3 : temple (vagues 2-3-4) | 0,7 | 14 | 1 | 0,4 | 2 | 1 | 50 / 0,3 |
+| Crocodile du Nil | Ch.4 M3 : le Nil (vagues 2-3-3) | 1,4 | 24 | 2 | 0,9 | 3 | 1 | 50 / 0,3 |
+| Hippopotame | Ch.4 D3 : estuaire (×2) | 2 | 48 | 3 | 0,7 | 2,5 | 3 | 50 / 0,3 |
+| Lionne | Ch.4 D2 : plage (×2) | 1,1 | 20 | 1 | 0,8 | 1,6 | 1 | 50 / 0,3 |
+| Lion | Ch.4 D2 : plage (×1) | 1,5 | 40 | 2 | 0,7 | 2 | 3 | 50 / 0,3 |
+| Peuple de la mer | Ch.4 D2 : débarquent après les lions (vagues 3-4) | 1 | 20 | 1 | 0,6 | 1,6 | 1 | 50 / 0,3 |
+| Cheval du char (boss) | Ch.4 M2 | 2,5 | 64 | 3 | 0,9 | 3 | 6 | 0 |
+| Archer du char (boss) | Ch.4 M2 | 1 | 32 | 1 | 0,7 | 0,6 | 4 | 0 |
 
 Pièces réelles = pièces de base × multiplicateur du chapitre. Champ « apparition » = 1 s pour tous. [FAIT]
 
@@ -369,7 +372,8 @@ Tout est codé et réglable. Ces points n'ont pas encore été validés :
 5. Ennemis armés : PV, dégâts et pièces.
 6. Compagnons de combat : prix (150 à 1 710) et dégâts.
 7. Armures bonus : une par chapitre, dans une salle tirée au hasard.
-8. Chapitre 4 : le cœur du char dépasse le maximum de 3, la grotte s'ouvre à marée basse, PV et dégâts des animaux, objectif de 160 pièces. Le boss est peut-être trop court.
+8. Chapitre 4 : le cœur du char dépasse le maximum de 3, la grotte s'ouvre à marée basse, PV et dégâts des animaux, objectif de 160 pièces. PV du boss montés en v14.1.
+9. v14.1 : prix de l'aimant (20 à 105), PV des chapitres 3 et 4, tigre du chapitre 2 à 18 PV.
 
 Déjà validés le 24/12 : règle des prix (5, puis 40, puis ×1,5), monnaie, bombe atomique 10K, frappe orbitale 15K, bras alien de base faible, pièces du chapitre 3 (4, 12 et 40), 1 s de répit du boss du chapitre 3, plans des chapitres 3 et 4.
 
@@ -396,6 +400,7 @@ Jeu en ligne : https://poubellemac.github.io/GaFab/gron-gron/ (compte GitHub : p
 - [FAIT v13.2] (24/12) Chapitre 3, le néolithique : carte en H, passage secret, 5 nouveaux ennemis, boss de trois guerriers empilés. Prix décidés par Gaël : bombe atomique 10K, frappe orbitale 15K.
 - [FAIT v13.3] (24/12) Chapitre 4, l'âge du bronze : carte en P, bord de mer, 7 nouveaux ennemis, boss du char, bébé lion, cœur bonus.
 - [FAIT v14.0] (25/12) Petit arbre progressif qui se compile, bouton Upgrade et pause, « Mes armes », monnaie unique (K, M), prologue en tir en croix puis 360° à 1 pièce, version écrite sous les cœurs, « Nouvelle partie » ramène au titre.
+- [FAIT v14.1] (25/12) Tir à 360° d'office, PV par chapitre et ennemis plus solides aux chapitres 2, 3 et 4, aimant à pièces, arbre plus petit (vert, doré, gris), informations au survol, achat par double-clic.
 
 ## Annexe : chapitre 2 : hiver (codé en v12.3, 23/12)
 
@@ -421,7 +426,7 @@ Jusqu'à la v12.2, le chapitre 2 était une copie exacte du chapitre 1. Gaël en
 - Combat fini : les 4 côtés s'ouvrent (G2, D2, M1, M3).
 
 ## Rhinocéros (nouvel ennemi de combat)
-- 15 PV, 3 dégâts, charge en ligne droite.
+- 24 PV (15 avant la v14.1), 3 dégâts, charge en ligne droite.
 - Assommé 2 s s'il heurte un rocher.
 
 ## Boss M3 : le mammouth blanc (décision du 23/12, remplace les vagues)
@@ -437,10 +442,10 @@ Jusqu'à la v12.2, le chapitre 2 était une copie exacte du chapitre 1. Gaël en
 - Une grotte avec 20 pièces éparpillées, qui ne disparaissent pas.
 
 ## Valeurs validées (23/12, « oui pour tout »)
-- Mammouth blanc : 3 GG de large, 40 PV, piétinement 5, rocher qui roule 2, sonné 1,5 s après un mur, visée 1,2 s.
+- Mammouth blanc : 3 GG de large, 60 PV, piétinement 5, rocher qui roule 2, sonné 1,5 s après un mur, visée 1,2 s.
 - Le trou reste ouvert tant qu'on est dans la salle ; l'escalier du haut finit le chapitre.
 - Les 20 pièces de la grotte secrète : une seule fois par sauvegarde (marqueur « sec2 »).
-- D3 : un rhinocéros seul (15 PV, 3 dégâts, visée 0,8 s, assommé 2 s contre un rocher).
+- D3 : un rhinocéros seul (24 PV, 3 dégâts, visée 0,8 s, assommé 2 s contre un rocher).
 
 ## Code (v12.3)
 - chapitre1.js : table ROOMS2 (carte du chapitre 2) ; RM(id) donne la salle du chapitre en cours, K(id) son type (on réutilise les types du chapitre 1 : D1 arbre, D2 falaise + tigre, D3 grotte ; nouveaux types OURS, LOUPS, TRIO, RHINO, BOSS2, SEC2).
@@ -475,11 +480,11 @@ Un rocher gravé d'une spirale. Une fois la salle vidée, rester appuyé contre 
 ### Ennemis (valeurs réglables dans le bestiaire)
 | Ennemi | PV | Dégâts | Attaque |
 |---|---|---|---|
-| Chien errant | 3 | 1 | Tourne à 2,5 GG, puis bondit et recule |
-| Sanglier | 8 | 1 | Vise 0,7 s, charge jusqu'au mur ; un rocher l'assomme 1,2 s |
-| Aurochs | 25 | 3 | Deux charges de suite, puis souffle 1,4 s ; un rocher l'assomme 2 s |
-| Pillard | 6 | 1 | Un sur deux à la massue, l'autre à la fronde (contourne les rochers pour viser) |
-| Vipère | 2 | 1 | Lente, cachée dans l'herbe ; siffle 0,5 s, puis mord d'un bond |
+| Chien errant | 8 | 1 | Tourne à 2,5 GG, puis bondit et recule |
+| Sanglier | 16 | 1 | Vise 0,7 s, charge jusqu'au mur ; un rocher l'assomme 1,2 s |
+| Aurochs | 36 | 3 | Deux charges de suite, puis souffle 1,4 s ; un rocher l'assomme 2 s |
+| Pillard | 12 | 1 | Un sur deux à la massue, l'autre à la fronde (contourne les rochers pour viser) |
+| Vipère | 5 | 1 | Lente, cachée dans l'herbe ; siffle 0,5 s, puis mord d'un bond |
 
 ### Boss : les trois guerriers
 - Guerrier, lanceur et sorcier empilés, 5 PV chacun.
@@ -529,16 +534,16 @@ Une fois D2 vidée, la marée monte et descend (9 s haute, 7 s basse). À marée
 ### Ennemis (valeurs réglables dans le bestiaire)
 | Ennemi | PV | Dégâts | Attaque |
 |---|---|---|---|
-| Scorpion | 4 | 1 | Avance de côté, lève la queue 0,55 s, pique ; venin : ralenti 2 s |
-| Cobra | 5 | 1 | Se dresse 0,6 s, crache du venin tout droit ; mord de près |
-| Crocodile du Nil | 10 | 2 | Nage caché (bulles), sort la tête 1 s, bondit sur la rive, reste 1,3 s à terre |
-| Hippopotame | 24 | 3 | Charge jusqu'au mur ; onde au sol de 2,3 GG à sauter (1 dégât) ; un rocher l'assomme 2 s |
-| Lionne | 8 | 1 | Tourne autour de Gron Gron, puis bondit |
-| Lion | 18 | 2 | Bondit de loin ; rugit (cercle de 3 GG annoncé 0,9 s) : ralenti 1,5 s |
-| Peuple de la mer | 9 | 1 | Un sur deux à l'épée, l'autre à l'arc |
+| Scorpion | 12 | 1 | Avance de côté, lève la queue 0,55 s, pique ; venin : ralenti 2 s |
+| Cobra | 14 | 1 | Se dresse 0,6 s, crache du venin tout droit ; mord de près |
+| Crocodile du Nil | 24 | 2 | Nage caché (bulles), sort la tête 1 s, bondit sur la rive, reste 1,3 s à terre |
+| Hippopotame | 48 | 3 | Charge jusqu'au mur ; onde au sol de 2,3 GG à sauter (1 dégât) ; un rocher l'assomme 2 s |
+| Lionne | 20 | 1 | Tourne autour de Gron Gron, puis bondit |
+| Lion | 40 | 2 | Bondit de loin ; rugit (cercle de 3 GG annoncé 0,9 s) : ralenti 1,5 s |
+| Peuple de la mer | 20 | 1 | Un sur deux à l'épée, l'autre à l'arc |
 
 ### Boss : le char
-- Deux ennemis séparés : le cheval (30 PV) et l'archer (15 PV, sur le char).
+- Deux ennemis séparés : le cheval (64 PV) et l'archer (32 PV, sur le char).
 - Le cheval vise 1 s, fonce jusqu'au mur (3 dégâts), souffle 1,6 s. Un rocher coince le char 2,5 s. Sous la moitié de ses PV, il charge deux fois de suite.
 - L'archer tire pendant la course (1 dégât par flèche), jamais à l'arrêt.
 - **L'archer meurt d'abord** : le cheval s'enfuit et l'archer laisse un cœur. Il est définitif, une seule fois par sauvegarde, et s'ajoute au maximum de 3 (donc 4 cœurs). Les fois suivantes : les pièces du cheval à la place.

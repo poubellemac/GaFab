@@ -54,8 +54,8 @@ const st3={
    if(b.ai!=='enter'&&d<20&&h.z<8)hurtHero(1)}
   for(const f of S.feathers){f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.x<FL.x0-10||f.x>FL.x1+10||f.y<FL.y0-10||f.y>FL.y1+10)f.dead=1;else if(Math.hypot(f.x-h.x,f.y-(h.y-6))<8&&h.z<6){f.dead=1;hurtHero(1)}}
   S.feathers=S.feathers.filter(f=>!f.dead);
-  for(const c of S.coinsOnFloor){c.t+=dt;if(c.vz||c.z>0){c.z+=c.vz*dt;c.vz-=300*dt;if(c.z<0){c.z=0;c.vz=c.vz<-30?-c.vz*.4:0}}if(Math.hypot(c.x-h.x,c.y-h.y)<coinR()&&h.z<10){c.got=1;gainCoin();beep(988,.06,'square',.04)}}
-  premierePiece();S.coinsOnFloor=S.coinsOnFloor.filter(c=>!c.got&&c.t<10);
+  aimantPieces(h,dt);for(const c of S.coinsOnFloor){c.t+=dt;if(c.vz||c.z>0){c.z+=c.vz*dt;c.vz-=300*dt;if(c.z<0){c.z=0;c.vz=c.vz<-30?-c.vz*.4:0}}if(Math.hypot(c.x-h.x,c.y-h.y)<coinR()&&h.z<10){c.got=1;gainCoin();beep(988,.06,'square',.04)}}
+  S.coinsOnFloor=S.coinsOnFloor.filter(c=>!c.got&&c.t<10);
   if(S.spear&&!S.door&&Math.hypot(h.x-192,h.y-166)<14){S.door=true;hasSpear=true;bought.add('lance');saveGame();beep(600,.1,'square',.05);setTimeout(()=>beep(900,.2,'square',.05),100);say('Gron Gron récupère sa lance ! Le passage du haut est ouvert.',4)}},
  draw(){X.drawImage(room(S.door?'open-ufo':'ufo'),0,0);X.drawImage(nestLayer,0,0);
   if(S.spear&&!S.door){X.save();X.translate(192,166);X.rotate(-.5);weapon(-14,24,true);X.restore();if((T*3|0)%2){X.fillStyle=P.w;X.fillRect(200,154,2,2)}}
@@ -144,8 +144,8 @@ const st4={
      if(b.aiT<=0){b.ai='charge';b.aiT=1.5;b.ang=Math.atan2(h.y-8-(b.y-14),h.x-b.x);beep(200,1.5,'sine',.03,900)}}
     else if(b.ai==='charge'&&b.aiT<=0){laser(b.x+Math.cos(b.ang)*18,b.y-14+Math.sin(b.ang)*18,b.ang,500,10);shake=.3;b.ai='walk';b.aiT=1.6+Math.random();beep(1200,.35,'sawtooth',.06,100)}}}
   for(const l of S.lasers)l.t-=dt;S.lasers=S.lasers.filter(l=>l.t>0);
-  for(const c of S.coinsOnFloor){c.t+=dt;if(c.vz||c.z>0){c.z+=c.vz*dt;c.vz-=300*dt;if(c.z<0){c.z=0;c.vz=c.vz<-30?-c.vz*.4:0}}if(Math.hypot(c.x-h.x,c.y-h.y)<coinR()&&h.z<10){c.got=1;gainCoin();beep(988,.06,'square',.04)}}
-  premierePiece();S.coinsOnFloor=S.coinsOnFloor.filter(c=>!c.got&&c.t<10)},
+  aimantPieces(h,dt);for(const c of S.coinsOnFloor){c.t+=dt;if(c.vz||c.z>0){c.z+=c.vz*dt;c.vz-=300*dt;if(c.z<0){c.z=0;c.vz=c.vz<-30?-c.vz*.4:0}}if(Math.hypot(c.x-h.x,c.y-h.y)<coinR()&&h.z<10){c.got=1;gainCoin();beep(988,.06,'square',.04)}}
+  S.coinsOnFloor=S.coinsOnFloor.filter(c=>!c.got&&c.t<10)},
  draw(){X.drawImage(CH.room?CH.room(S.doorT>0):shipRoom(S.doorT>0?'open':'closed'),0,0);
   for(const c of S.coinsOnFloor){if(c.t>7&&(c.t*(c.t>9?16:8)|0)%2)continue;shadow(c.x,c.y+3,8,.25);X.drawImage(SPR.coin[(c.t*8|0)%4],c.x-4|0,c.y-6-c.z|0)}
   const sp=S.spearObj;if(sp&&!sp.fly&&!CH.id){X.save();X.translate(sp.x|0,sp.y|0);X.rotate(sp.ang);X.globalAlpha=.3;X.fillStyle='#000';X.fillRect(-16,2,24,2);X.globalAlpha=1;X.rotate(-.9*Math.sign(Math.cos(sp.ang)||1));weapon(-22,18,true);X.restore();if((T*3|0)%2){X.fillStyle=P.w;X.fillRect(sp.x+3|0,sp.y-14|0,1,1)}}
@@ -239,9 +239,9 @@ const jungle={
   if(Math.hypot(p.x-h.x,p.y-(h.y-8))<9&&h.z<6){p.dead=1;hurtHero(1)}}
  S.spits=S.spits.filter(p=>!p.dead);
  // pièces
- for(const c of S.coinsOnFloor){c.t+=dt;if(c.vz||c.z>0){c.z+=c.vz*dt;c.vz-=300*dt;if(c.z<0){c.z=0;c.vz=c.vz<-30?-c.vz*.4:0}}
+ aimantPieces(h,dt);for(const c of S.coinsOnFloor){c.t+=dt;if(c.vz||c.z>0){c.z+=c.vz*dt;c.vz-=300*dt;if(c.z<0){c.z=0;c.vz=c.vz<-30?-c.vz*.4:0}}
   if(Math.hypot(c.x-h.x,c.y-h.y)<coinR()&&h.z<10){c.got=1;gainCoin();beep(988,.06,'square',.04);setTimeout(()=>beep(1318,.1,'square',.04),60)}}
- premierePiece();S.coinsOnFloor=S.coinsOnFloor.filter(c=>!c.got&&c.t<10);
+ S.coinsOnFloor=S.coinsOnFloor.filter(c=>!c.got&&c.t<10);
  for(const it of S.items){it.t+=dt;if(Math.hypot(it.x-h.x,it.y-h.y)<12){it.got=1;S.door=true;if(it.kind==='stick')prMelee=prMelee||'baton';if(it.kind==='pierre'){prMelee='massue';bought.add('massue');S.craftT=3.2}beep(600,.1,'square',.05);setTimeout(()=>beep(900,.15,'square',.05),100);if(it.kind==='pierre')setTimeout(()=>beep(1200,.3,'square',.05),250);say(ITEMS[it.kind].got,4)}}
  S.items=S.items.filter(i=>!i.got);
  },

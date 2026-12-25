@@ -1,6 +1,6 @@
 // ---------- PROLOGUE : enchaînement des stages ----------
 CHAPTERS[0]={id:0,name:'Prologue',begin(){hasSpear=false;prMelee=null;state='story';T=0;caption='';story.init()},
- next:{jungle:()=>achat360(()=>st2.start()),falaise:()=>startStage('marais'),marais:()=>startStage('carriere'),carriere:()=>st4.start(),secret:()=>{stats.secret=true;st3.start()},nid:()=>st4.start()}};
+ next:{jungle:()=>st2.start(),falaise:()=>startStage('marais'),marais:()=>startStage('carriere'),carriere:()=>st4.start(),secret:()=>{stats.secret=true;st3.start()},nid:()=>st4.start()}};
 // ---------- l'histoire animée ----------
 const story={t:0,parts:[],
  init(){this.t=0;this.parts=[];const rn=Math.random;this.bflies=Array.from({length:7},(_,i)=>({x:60+rn()*260,y:90+rn()*150,p:rn()*6,c:['P','F','S','w'][i%4]}));this.birds=Array.from({length:4},(_,i)=>({x:-20-i*26,y:6+i*4+rn()*4}));this.flowers=Array.from({length:26},()=>({x:40+rn()*300|0,y:80+rn()*170|0,c:rn()<.5?'P':'F'}));this.fam=[{k:'woman',x:150,y:190},{k:'kid',x:122,y:206},{k:'kid',x:178,y:212}];this.gg={x:250,y:196};this.ship={x:440,y:-60,alt:120};this.spear=null},
@@ -100,7 +100,7 @@ const st2={
   if(h.y>H+20){die();return}
   // sortie tout en haut
   if(h.y<22){beep(500,.3,'triangle',.05,900);goNext('falaise');return}
-  // tir vers la souris (en croix tant que le 360° n'est pas acheté)
+  // tir vers la souris
   if(btnL&&h.cd<=0&&h.roll<=0&&stoneOk()){let dx=mouse.x-h.x,dy=mouse.y-(h.y-14),dl=Math.hypot(dx,dy);if(dl<4){dx=h.face;dy=0}const[fx,fy]=viser(dx,dy);h.face=dx<0?-1:1;throwStone(h,{x:h.x,y:h.y-14,vx:fx*stoneSpd(),vy:fy*stoneSpd(),dist:0,b:0,k:rangedId()});h.cd=stoneCd();h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
   for(const s of S.stones){const px=s.x,py=s.y;s.x+=s.vx*dt;s.y+=s.vy*dt;s.dist+=Math.hypot(s.vx,s.vy)*dt;
    if(s.x<6||s.x>378){s.vx=-s.vx;s.x=clamp(s.x,6,378);s.b++;beep(900,.03,'square',.02)}
@@ -127,9 +127,9 @@ const st2={
   // trous à dino : signal 2 s, puis croc à cet endroit
   for(const o of S.holes){o.t-=dt;if(o.dead&&o===S.holes[0]&&o.t>0&&h.ground&&Math.abs(h.y-o.y)<2&&Math.abs(h.x-o.x)<9){beep(200,.6,'sine',.05,60);goNext('secret');return}if(o.t<=0&&!o.bite){o.dead=false;o.bite=.6;beep(120,.25,'sawtooth',.06,60);shake=.15;seen('tete_dino')}if(o.bite>0){o.bite-=dt;if(Math.abs(h.x-o.x)<16&&h.y<=o.y+1&&h.y>o.y-30)hurtHero(1);if(o.bite<=0){o.bite=0;o.t=10}}}
   // pièces : tombent, se posent sur les rebords, 10 s de vie
-  for(const c of S.coinsOnFloor){c.t+=dt;if(!c.rest){const py=c.y;c.vy+=500*dt;c.y+=c.vy*dt;for(const[x0,x1,y]of PLAT)if(c.vy>0&&c.x>x0&&c.x<x1&&py<=y&&c.y>=y){c.y=y;c.vy=c.vy>60?-c.vy*.35:0;if(!c.vy)c.rest=1}}
+  aimantPieces(h,dt,10);for(const c of S.coinsOnFloor){c.t+=dt;if(!c.rest){const py=c.y;c.vy+=500*dt;c.y+=c.vy*dt;for(const[x0,x1,y]of PLAT)if(c.vy>0&&c.x>x0&&c.x<x1&&py<=y&&c.y>=y){c.y=y;c.vy=c.vy>60?-c.vy*.35:0;if(!c.vy)c.rest=1}}
    if(Math.hypot(c.x-h.x,c.y-(h.y-10))<coinR()+2){c.got=1;gainCoin();beep(988,.06,'square',.04);setTimeout(()=>beep(1318,.1,'square',.04),60)}}
-  premierePiece();S.coinsOnFloor=S.coinsOnFloor.filter(c=>!c.got&&c.t<10&&c.y<H+10)},
+  S.coinsOnFloor=S.coinsOnFloor.filter(c=>!c.got&&c.t<10&&c.y<H+10)},
  draw(){X.drawImage(sideBg,0,0);
   for(let i=0;i<6;i++){const k=((T*.25+i/6)%1);X.globalAlpha=.6*(1-k);X.fillStyle=P.c;X.fillRect(348+Math.sin(T+i)*3+k*8|0,14-k*14|0,3+k*4|0,3+k*3|0)}X.globalAlpha=1;
   if((T*2|0)%2)txt('SORTIE',27,14,'w',8);

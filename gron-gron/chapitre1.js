@@ -44,7 +44,9 @@ const RM=id=>(C1.ch==='A'?ROOMS3:CARTES[C1.ch])[id],K=id=>{const r=RM(id);return
 const ET={raptor:['raptor',6,6,3,.7,1],mammouth:['mammouth',20,16,20,.75,3,1],insecte:['insecte_geant',6,6,3,.5,1],tigre:['tigre_sabre',10,8,10,1.1,2],
  ours:['ours',13,12,10,1,2,1],trex:['trex',20,18,30,1,3,1],tortue:['tortue_geante',18,10,10,.5,3,1],chauve:['chauve_souris',4,10,1,.5,1],
  loup:['loup',7,6,3,.5,1],rhino:['rhinoceros',11,9,15,1,3,1],mblanc:['mammouth_blanc',26,20,40,.75,5,1]};
-function mk(type,x,y,o={}){if(typeof EA!=='undefined'&&EA[type])return mkArme(type,x,y,o);const B=ET[type],id=B[0];const e={type,id,x,y,tx:x,ty:y,r:B[1],cy:B[2],hp:BP(id,'pv',B[3]),sp:Math.min(1,BP(id,'vitesse',B[4]))*GGS,dmg:BP(id,'degats',B[5]),big:!!B[6],flash:0,face:1,ai:'walk',aiT:1+Math.random(),emerge:0,ph:Math.random()*6,...o};e.max=e.hp;seen(id);return e}
+// PV d'un ennemi : « pv_chapitre_N » du bestiaire s'il existe (un même animal est plus solide dans les chapitres suivants), sinon « pv »
+const pvDe=(id,d)=>BP(id,'pv_chapitre_'+C1.ch,BP(id,'pv',d));
+function mk(type,x,y,o={}){if(typeof EA!=='undefined'&&EA[type])return mkArme(type,x,y,o);const B=ET[type],id=B[0];const e={type,id,x,y,tx:x,ty:y,r:B[1],cy:B[2],hp:pvDe(id,B[3]),sp:Math.min(1,BP(id,'vitesse',B[4]))*GGS,dmg:BP(id,'degats',B[5]),big:!!B[6],flash:0,face:1,ai:'walk',aiT:1+Math.random(),emerge:0,ph:Math.random()*6,...o};e.max=e.hp;seen(id);return e}
 // ---------- dessins ----------
 function frames(n,f){return Array.from({length:n},(_,i)=>f(i))}
 function raptorFrames(){
@@ -274,7 +276,7 @@ C1.update=function(dt){for(const p of S.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.
  // salle vidée ?
  if(!rs.done&&S.wave>=S.waves.length&&S.en.length===0&&S.shots.length===0&&(S.waves.length||S.killed>0))roomCleared();
  // pièces
- for(const c of S.coinsOnFloor){if(!c.perm)c.t+=dt;if(c.vz||c.z>0){c.z+=c.vz*dt;c.vz-=300*dt;if(c.z<0){c.z=0;c.vz=c.vz<-30?-c.vz*.4:0}}
+ aimantPieces(h,dt);for(const c of S.coinsOnFloor){if(!c.perm)c.t+=dt;if(c.vz||c.z>0){c.z+=c.vz*dt;c.vz-=300*dt;if(c.z<0){c.z=0;c.vz=c.vz<-30?-c.vz*.4:0}}
   if(Math.hypot(c.x-h.x,c.y-h.y)<coinR()&&h.z<10){c.got=1;gainCoin(c.val);beep(988,.06,'square',.04);setTimeout(()=>beep(1318,.1,'square',.04),60)}}
  S.coinsOnFloor=S.coinsOnFloor.filter(c=>!c.got&&c.t<10);
  ROOM_UP[K(id)]&&ROOM_UP[K(id)](h,dt,rs);

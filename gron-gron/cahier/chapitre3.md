@@ -26,11 +26,11 @@ Un rocher gravé d'une spirale. Une fois la salle vidée, rester appuyé contre 
 ## Ennemis (valeurs réglables dans le bestiaire)
 | Ennemi | PV | Dégâts | Attaque |
 |---|---|---|---|
-| Chien errant | 3 | 1 | Tourne à 2,5 GG, puis bondit et recule |
-| Sanglier | 8 | 1 | Vise 0,7 s, charge jusqu'au mur ; un rocher l'assomme 1,2 s |
-| Aurochs | 25 | 3 | Deux charges de suite, puis souffle 1,4 s ; un rocher l'assomme 2 s |
-| Pillard | 6 | 1 | Un sur deux à la massue, l'autre à la fronde (contourne les rochers pour viser) |
-| Vipère | 2 | 1 | Lente, cachée dans l'herbe ; siffle 0,5 s, puis mord d'un bond |
+| Chien errant | 8 | 1 | Tourne à 2,5 GG, puis bondit et recule |
+| Sanglier | 16 | 1 | Vise 0,7 s, charge jusqu'au mur ; un rocher l'assomme 1,2 s |
+| Aurochs | 36 | 3 | Deux charges de suite, puis souffle 1,4 s ; un rocher l'assomme 2 s |
+| Pillard | 12 | 1 | Un sur deux à la massue, l'autre à la fronde (contourne les rochers pour viser) |
+| Vipère | 5 | 1 | Lente, cachée dans l'herbe ; siffle 0,5 s, puis mord d'un bond |
 
 ## Boss : les trois guerriers
 - Guerrier, lanceur et sorcier empilés, 5 PV chacun.
@@ -48,3 +48,6 @@ Règle du jeu : valeur du bestiaire × (chapitre + 1), donc ×4 ici. Petit ennem
 - `chapitre3.js` : tout le chapitre (carte `CARTE3`, IA, dessins, décors `fond3`, passage `TROU3`, zones, boss `trio`).
 - `chapitre1.js` : quelques prises ajoutées : `CARTES`, `SALLE_INIT` (ennemis d'une salle), `DESSIN_ENNEMI`, `C1.sous` et `C1.sur` (calques), `e.encaisse` (dégâts particuliers d'un ennemi).
 - Charger après `chapitre1.js` et `ennemis.js`.
+
+## v14.1 (25/12/2026)
+PV relevés à la demande de Gaël, pour suivre les armes du joueur (réglage « PV » ou « PV au chapitre N » du bestiaire). Comptés pour la fronde ou la sarbacane (4 dégâts). Loup 8, ours 24. Boss inchangé : une touche retire 1 PV, quelle que soit l'arme.

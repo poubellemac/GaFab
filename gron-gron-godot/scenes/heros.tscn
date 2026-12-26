@@ -7,7 +7,7 @@
 [sub_resource type="CircleShape2D" id="forme"]
 radius = 4.0
 
-[node name="Heros" type="CharacterBody2D"]
+[node name="Heros" type="CharacterBody2D" groups=["heros"]]
 collision_layer = 2
 motion_mode = 1
 script = ExtResource("1")

@@ -9,6 +9,7 @@ const ROCHER := preload("res://scenes/rocher.tscn")
 
 @export var vagues: Array[int] = [2, 3, 4]
 @export var distance_apparition := 40.0 ## jamais plus près de Gron Gron (2,5 GG)
+@export var attaquants_max := 0 ## raptors qui attaquent en même temps (0 : tous)
 @export var zone := Rect2(48, 50, 224, 112) ## là où l'on marche
 
 var vague := 0
@@ -29,6 +30,7 @@ func _ready() -> void:
 	_heros.tir.connect(_sur_tir)
 	_heros.touche.connect(_sur_blessure)
 	_heros.mort.connect(_sur_mort)
+	_heros.roulade.connect(func() -> void: _effets.son("roulade"))
 	_placer_rochers_au_hasard()
 	_hud.coeurs(_heros.coeurs)
 	_hud.pieces(Partie.pieces)
@@ -50,6 +52,25 @@ func _physics_process(delta: float) -> void:
 			_sortir()
 		return
 	_gerer_vagues(delta)
+	_choisir_attaquants()
+
+
+## Un raptor qui attaque garde sa place ; une place libre va au plus proche.
+func _choisir_attaquants() -> void:
+	if attaquants_max <= 0:
+		return
+	var en_attente: Array[Raptor] = []
+	var places := attaquants_max
+	for raptor: Raptor in get_tree().get_nodes_in_group("raptors"):
+		if raptor.attaque:
+			places -= 1
+		elif raptor.dangereux():
+			en_attente.append(raptor)
+	en_attente.sort_custom(func(a: Raptor, b: Raptor) -> bool:
+		return a.position.distance_to(_heros.position) < b.position.distance_to(_heros.position))
+	for raptor in en_attente.slice(0, maxi(0, places)):
+		raptor.attaque = true
+
 
 
 func _gerer_vagues(delta: float) -> void:
@@ -92,6 +113,7 @@ func _faire_entrer_raptor() -> void:
 	raptor.position = depart
 	raptor.arrivee = arrivee
 	raptor.cible = _heros
+	raptor.attaque = attaquants_max <= 0
 	raptor.vaincu.connect(_sur_raptor_vaincu)
 	_monde.add_child(raptor)
 	_effets.jouer("feuilles", arrivee)

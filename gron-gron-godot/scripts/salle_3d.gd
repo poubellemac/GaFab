@@ -27,6 +27,8 @@ const COULEURS_EFFETS := {
 @export var hauteur_yeux := 0.72
 @export var recul := 2.4 ## distance de la caméra derrière le dos
 @export var sensibilite := 0.0028 ## vitesse de la souris
+@export var vitesse_raptors := 0.7 ## en 3D, 30 % plus lents qu'en 2D
+@export var attaquants_max := 2 ## les autres raptors tournent autour en attendant
 @export var duree_plongee := 2.2 ## secondes : la caméra descend du ciel jusqu'aux yeux
 
 var _salle: Salle
@@ -52,6 +54,7 @@ func _ready() -> void:
 	_blanc.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_salle = salle_2d.instantiate()
 	_salle.visible = false
+	_salle.attaquants_max = attaquants_max
 	add_child(_salle)
 	_heros = _salle.get_node("Monde/Heros")
 	_heros.premiere_personne = true
@@ -137,6 +140,12 @@ func _placer_camera(delta: float) -> void:
 	else:
 		if _heros.velocity != Vector2.ZERO and not derriere_le_dos:
 			but.origin.y += absf(sin(_temps * 9.0)) * 0.035
+		if _heros.en_roulade() and not derriere_le_dos:
+			# la tête plonge et penche du côté de la roulade, sans faire le tour complet
+			var elan := sin(_heros.avance_roulade() * PI)
+			var cote := _heros.sens_roulade.dot(Vector2.from_angle(_heros.cap + PI / 2))
+			but.origin.y -= 0.3 * elan
+			but.basis = but.basis * Basis(Vector3.FORWARD, cote * 0.3 * elan)
 		_camera.transform = but
 	var dans_les_yeux := not derriere_le_dos and _temps >= duree_plongee and _heros.coeurs > 0
 	_main.visible = dans_les_yeux
@@ -223,6 +232,7 @@ func _montrer(objet: Node) -> void:
 		sorte = "gron_gron"
 	elif objet is Raptor:
 		sorte = "raptor"
+		objet.vitesse *= vitesse_raptors
 	elif objet is Pierre:
 		sorte = "pierre"
 	elif objet is Piece:
@@ -280,7 +290,7 @@ func _suivre(objet: Node2D, modele: Node3D, delta: float) -> void:
 		_animer(modele, vers, objet.velocity.length() > 3.0, 14.0, delta)
 		var image: Sprite2D = objet.get_node("Sprite")
 		modele.visible = image.modulate.a > 0.9
-		var touche: bool = image.material.get_shader_parameter("blanc") > 0.5
+		var touche: bool = image.material.get_shader_parameter("blanc") == 1.0
 		for partie: MeshInstance3D in modele.find_children("*", "MeshInstance3D", true, false):
 			partie.material_override = _blanc if touche else null
 	elif objet is Heros:
@@ -288,6 +298,14 @@ func _suivre(objet: Node2D, modele: Node3D, delta: float) -> void:
 		_animer(modele, Vector2.from_angle(_heros.cap), objet.velocity != Vector2.ZERO, 12.0, delta)
 		var bras: Node3D = modele.find_child("bras_d", true, false)
 		bras.rotation.x = -2.6 * sin(_lancer * PI)
+		if _heros.en_roulade():  # galipette, vue de dos
+			var sens := Vector3(_heros.sens_roulade.x, 0, _heros.sens_roulade.y)
+			var tour := Basis(Vector3.UP.cross(sens).normalized(), _heros.avance_roulade() * TAU)
+			var milieu := Vector3(0, 0.45, 0)
+			modele.basis = tour * Basis(Vector3.UP, modele.rotation.y)
+			modele.position += milieu - tour * milieu
+		else:
+			modele.basis = Basis(Vector3.UP, modele.rotation.y)
 	else:  # flèches de sortie
 		modele.position = vers_3d(objet.position, 0.9 + sin(_temps * 4.0) * 0.08)
 		modele.rotation = Vector3(0, -objet.rotation, 0) + Vector3(0, PI, 0)

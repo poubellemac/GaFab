@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://sprites/piece.png" id="2"]
 [ext_resource type="Texture2D" path="res://sprites/ombre.png" id="3"]
 
-[node name="Piece" type="Node2D"]
+[node name="Piece" type="Node2D" groups=["pieces"]]
 script = ExtResource("1")
 
 [node name="Ombre" type="Sprite2D" parent="."]

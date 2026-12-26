@@ -13,7 +13,10 @@ signal vaincu(raptor: Raptor)
 @export var ralenti := 0.5 ## vitesse gardée quand il vient d'être touché
 @export var duree_ralenti := 0.3 ## secondes
 
+@export var distance_attente := 58.0 ## pixels : il tourne à cette distance quand il attend son tour
+
 var cible: Heros
+var attaque := true ## faux : il tourne autour de Gron Gron en attendant son tour
 var arrivee := Vector2.ZERO ## l'endroit où il sort de la forêt
 var _entree := 0.0
 var _calme := 0.0
@@ -71,7 +74,11 @@ func recevoir(degats_recus: int, direction: Vector2) -> void:
 
 func _courir() -> void:
 	var direction := position.direction_to(cible.position)
-	if _contourne > 0.0:
+	if not attaque:
+		# il s'approche ou s'éloigne pour rester à bonne distance, tout en tournant
+		var ecart := (position.distance_to(cible.position) - distance_attente) / 20.0
+		direction = (direction * clampf(ecart, -1.0, 1.0) + direction.orthogonal() * _contour).normalized()
+	elif _contourne > 0.0:
 		direction = direction.rotated(_contour * 1.2)
 	velocity = direction * vitesse * (ralenti if _ralenti > 0.0 else 1.0)
 	velocity += _ecart_avec_les_autres()
@@ -79,6 +86,8 @@ func _courir() -> void:
 	for i in get_slide_collision_count():
 		if get_slide_collision(i).get_collider() is StaticBody2D and _contourne <= 0.0:
 			_contourne = 0.5
+			if not attaque:
+				_contour = -_contour
 	if position.distance_to(cible.position) < 9.0:
 		cible.blesser(degats)
 

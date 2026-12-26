@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/effets.gd" id="8_3pnjb"]
 [ext_resource type="SpriteFrames" path="res://decor/effets.tres" id="9_2advd"]
 [ext_resource type="AudioStream" path="res://pack_ninja/sons/lancer.wav" id="10_epdd6"]
+[ext_resource type="AudioStream" path="res://pack_ninja/sons/roulade.wav" id="roulade"]
 [ext_resource type="AudioStream" path="res://pack_ninja/sons/touche.wav" id="11_m5xw8"]
 [ext_resource type="AudioStream" path="res://pack_ninja/sons/vaincu.wav" id="12_mgfim"]
 [ext_resource type="AudioStream" path="res://pack_ninja/sons/piece.wav" id="13_5v0vl"]
@@ -655,6 +656,10 @@ animations = ExtResource("9_2advd")
 
 [node name="lancer" type="AudioStreamPlayer" parent="Effets" unique_id=777111121]
 stream = ExtResource("10_epdd6")
+volume_db = -8.0
+
+[node name="roulade" type="AudioStreamPlayer" parent="Effets"]
+stream = ExtResource("roulade")
 volume_db = -8.0
 
 [node name="touche" type="AudioStreamPlayer" parent="Effets" unique_id=986310762]

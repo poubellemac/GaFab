@@ -79,7 +79,7 @@ input,select{width:100%;min-height:44px;font-size:16px;padding:4px 10px;backgrou
 <li><b>Clic sur une case</b> : la garder à l’écran pour l’acheter, régler ses caractéristiques ou la trier.</li>
 <li><b>Rond blanc en bas d’une case</b> : un objet à trouver pour cette arme. C’est juste une idée, sans effet sur l’arbre.</li>
 <li><b>Bord jaune plein</b> : arme achetée. <b>Bord jaune en tirets</b> : tu peux l’acheter.</li>
-<li><b>« Prendre en main »</b> : il y a 5 genres d’armes (de loin, lances, de contact, explosifs, bras alien) et Gron Gron en porte 2 à la fois, une par clic. Ce bouton choisit l’arme de son genre. Si ce genre n’est sur aucun clic, l’arme de loin va à gauche et les autres à droite. Pour échanger les clics, va dans l’écran « Mes armes » du jeu.</li>
+<li><b>« Prendre en main »</b> : il y a 5 genres d’armes (de loin, lances, de contact, explosifs, bras alien) et Gron Gron en porte 2 à la fois, une par clic. Choisis le clic gauche ou le clic droit : tu peux porter les deux armes que tu veux, même du même genre.</li>
 <li><b>Clavier</b> : R = reste, P = reste pas, V = à voir.</li></ul><details><summary>Armes sorties de l’arbre</summary><p id="sorties"></p></details><button id="aide-ferme">Fermer</button></div></div>
 <aside>
 <div id="fiche" aria-live="polite"></div>
@@ -246,19 +246,21 @@ $("a-raz").onclick=()=>{const l=Object.keys(R).filter(i=>F[i]);if(!l.length){$("
 // ---------- 5 ter) les achats, avec la sauvegarde du jeu (gg_save) ----------
 let P={};const relitPartie=()=>{const s=lire("gg_save");P={...s,coins:+s.coins||0,bought:Array.isArray(s.bought)?s.bought:[]}};
 const acquis=n=>n.donne||P.bought.includes(n.achat);
-// arme en main : une par genre. Celle choisie ; sinon la même règle que dans le jeu (loinId, meleeId, lanceId, feuId, brasId).
-// genre (champ de gg_save) -> [arme portée dans equip, texte]
-const GENRES={loin:["pierre","de loin"],mel:["massue","de contact"],lan:["lance","de la branche lances"],feu:["feu","explosive"],brs:["bras","du bras alien"]};
-const genre=n=>{if(!n.jouable||n.plus||!("degats" in n.fiche.v)||n.ligne.id=="carquois"||n.donne&&n.achat!="bras_alien_soude")return null;if(n.fiche.contact)return"mel";
+// armes portées : P.mains = [clic gauche, clic droit], au choix parmi toutes les armes acquises. Même règle que dans le jeu (lesMains, porte et porteAchat, moteur.js).
+const genre=n=>{if(n.achat==="baton"||n.fiche.id=="arme_baton")return"mel";if(n.fiche.id=="arme_caillou")return"loin";if(!n.jouable||n.plus||!("degats" in n.fiche.v)||n.ligne.id=="carquois"||n.donne&&n.achat!="bras_alien_soude")return null;if(n.fiche.contact)return"mel";
  return{"2 cailloux":"loin","Lance":"lan","Torche":"feu","Bras alien soudé":"brs"}[n.brs[0][0]]||null};
-const PAR_GENRE={};L.forEach(n=>{const g=genre(n);if(g)(PAR_GENRE[g]=PAR_GENRE[g]||[]).push(n.achat)});
-const TRONC=["couteaux","fronde","sarbacane","arc","arc_comp","arc_long","arbalete"];
-const aLui=a=>a=="bras_alien_soude"||P.bought.includes(a),dernier=g=>P.bought.filter(a=>PAR_GENRE[g].includes(a)).pop();
-// sur un des deux clics (sans lance, l'arme de contact prend toute seule le clic droit)
-const portee=g=>(P.equip||["pierre","lance"]).includes(GENRES[g][0])||g=="mel"&&!P.bought.includes("lance");
-const enMain=g=>P[g]&&aLui(P[g])?P[g]:g=="loin"?TRONC.filter(aLui).pop():g=="lan"?["lance","propulseur"].filter(aLui).pop():dernier(g)||(g=="brs"?"bras_alien_soude":undefined);
-const prend=n=>{const g=genre(n);P[g]=n.achat;if(!portee(g)){const e=P.equip||["pierre","lance"];P.equip=g=="loin"?["pierre",e[1]]:[e[0],GENRES[g][0]]}};
-const boutonMain=n=>!genre(n)?"":enMain(genre(n))===n.achat&&portee(genre(n))?`<p><b>En main.</b> C’est l’arme ${GENRES[genre(n)][1]} que Gron Gron utilise.</p>`:'<button id="prendre">Prendre en main</button>';
+const idArme=n=>n.fiche.id=="arme_caillou"?"caillou":n.fiche.id=="arme_baton"?"baton":n.achat;
+const PAR_GENRE={};L.forEach(n=>{const g=genre(n);if(g)(PAR_GENRE[g]=PAR_GENRE[g]||[]).push(idArme(n))});
+const TRONC=["couteaux","fronde","sarbacane","arc","arc_comp","arc_long","arbalete"],DONNEES=["caillou","baton","bras_alien_soude"];
+const aLui=a=>DONNEES.includes(a)||P.bought.includes(a),genreId=a=>Object.keys(PAR_GENRE).find(g=>PAR_GENRE[g].includes(a)),dernier=g=>P.bought.filter(a=>PAR_GENRE[g].includes(a)).pop();
+const brutes=()=>Array.isArray(P.mains)?P.mains.slice(0,2):(P.equip||["pierre","lance"]).map(w=>({pierre:P.loin,lance:P.lan,massue:P.mel,feu:P.feu||dernier("feu"),bras:P.brs||"bras_alien_soude"})[w]||null);
+const mainsDe=()=>{const m=brutes(),M=[0,1].map(i=>m[i]&&aLui(m[i])&&genreId(m[i])?m[i]:null),G=[TRONC.filter(aLui).pop()||"caillou","caillou"],D=[aLui("propulseur")?"propulseur":"lance",dernier("mel"),"baton"];
+ if(M[1]&&M[1]===M[0])M[1]=null;for(const i of[0,1])if(!M[i])M[i]=(i?D:G).find(a=>a&&aLui(a)&&a!==M[1-i])||null;return M};
+const prend=(n,i)=>{const M=mainsDe(),m=brutes(),a=idArme(n);if(M[1-i]===a)m[1-i]=M[i];m[i]=a;P.mains=m};
+const achatEnMain=(n,M)=>{const g=genre(n),m=brutes();if(!g)return;const pere=[0,1].filter(i=>{for(let q=n.p;q;q=q.p)if(idArme(q)===M[i])return true;return false}),memes=[0,1].filter(i=>genreId(M[i])===g),i=[...pere.filter(i=>memes.includes(i)),...memes][0];
+ if(i!==undefined)m[i]=n.achat;else if(!M[1]||M[1]=="baton"||g=="lan"&&M[1]=="massue")m[1]=n.achat;P.mains=m};
+const CLIC=["clic gauche","clic droit"];
+const boutonMain=n=>{if(!genre(n))return"";const i=mainsDe().indexOf(idArme(n));return(i<0?"":`<p><b>Portée : ${CLIC[i]}.</b></p>`)+CLIC.map((c,k)=>k===i?"":`<button class="prendre" data-clic="${k}">Porter : ${c}</button>`).join(" ")};
 // l'arme à acheter avant : la plus proche sur le chemin qui existe déjà dans le jeu
 const avant=n=>{let q=n.p;while(q&&!q.jouable)q=q.p;return q&&!acquis(q)?q:null};
 const possible=n=>n.jouable&&!acquis(n)&&!avant(n)&&(!n.objet||P.bought.includes(n.objet))&&P.coins>=prixDe(n,val);
@@ -267,8 +269,8 @@ function achat(n){const p=prixDe(n,val),a=avant(n);
  $("achat").innerHTML=n.donne||!n.jouable&&n.fiche.v.prix===0?`<p>${n.jouable?(n.p?"Rien à payer : Gron Gron le trouve dans le prologue.":"Gron Gron l’a depuis le début."):"Bientôt dans le jeu. Donné par l’histoire, à la fin du prologue."}</p>${n.jouable?boutonMain(n):""}`:!n.jouable?`<p><b>Bientôt dans le jeu.</b> Prix prévu : ${sous(p)}</p>`:acquis(n)?`<p><b>Achetée.</b></p>${boutonMain(n)}`
  :a?`<p>Prix : ${sous(p)}<br>Il faut d’abord : <b>${esc(a.nom)}</b></p>`:n.objet&&!P.bought.includes(n.objet)?`<p>Prix : ${sous(p)}<br>Il faut d’abord ramasser un os sur un squelette, dans le jeu.</p>`
  :P.coins<p?`<p>Prix : ${sous(p)}<br>Il te manque ${sous(p-P.coins)}</p>`:`<button id="acheter">Acheter ${sous(p)}</button>`;
- const m=$("prendre");if(m)m.onclick=()=>{poche();prend(n);ecrire("gg_save",P);prevenir();montre(n)};
- const b=$("acheter");if(b)b.onclick=()=>{poche();if(!possible(n)){achat(n);return}P.coins-=prixDe(n,val);P.bought.push(n.achat);if(genre(n))P[genre(n)]=n.achat;if(!ecrire("gg_save",P))etat("Achat impossible : ce navigateur ne garde rien",true);prevenir();poche();montre(n);filtre()}}
+ $("achat").querySelectorAll(".prendre").forEach(m=>m.onclick=()=>{poche();prend(n,+m.dataset.clic);ecrire("gg_save",P);prevenir();montre(n)});
+ const b=$("acheter");if(b)b.onclick=()=>{poche();if(!possible(n)){achat(n);return}const M=mainsDe();P.coins-=prixDe(n,val);P.bought.push(n.achat);achatEnMain(n,M);if(!ecrire("gg_save",P))etat("Achat impossible : ce navigateur ne garde rien",true);prevenir();poche();montre(n);filtre()}}
 // ---------- 5 quater) aller et retour avec le jeu ----------
 const JEU="../index.html",DANS_JEU=location.hash=="#dans-jeu"&&parent!==window;
 // ouverte dans le jeu : le bouton la ferme ; ouverte seule sur le site (favori, F5, frise) : il ouvre le jeu ; page privée : le jeu s'essaie par-dessus

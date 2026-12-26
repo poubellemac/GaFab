@@ -164,3 +164,10 @@ Toutes les notes « Prochaine version » ci-dessus sont codées. Choix de Claude
 - Branche « Aimant » dans `TREE_P` (`aim1` à `aim5`) ; attraction dans `aimantPieces()` (moteur.js), appelée par tous les stages.
 - `infoArme()` : informations au survol (prix du bestiaire, dégâts, portée, texte « effet »). `doubleClic(id)` : achat par double-clic, remis à zéro après chaque achat. Dans les arbres ronds, un clic choisit la branche (`choixGG`), le bouton ACHETER ou un double-clic achète.
 - Couleurs `VERT`, `OR`, `GRIS` ; cases de 14 px, zone de clic plus large que le dessin (`c.h`), la plus proche gagne (`caseSous`).
+
+## v14.5 (codé le 26/12, retours de Gaël)
+- `mains` (moteur.js, dans `gg_save`) = les 2 armes portées [clic gauche, clic droit], noms de l'arbre. `lesMains()` donne les armes valables (et les choix par défaut), `porte(id, i)` en met une sur un clic, `porteAchat` place une arme achetée. `tenir(i)` (et `slotW(i)`) pose l'arme du clic i : ensuite `loinId`, `meleeId`, `lanceId`, `feuId` et `brasId` parlent d'elle. Toujours l'appeler juste avant de les lire.
+- `equip`, `loin`, `mel`, `lan`, `feu`, `brs` : encore écrits pour les anciennes versions, qui partagent la même sauvegarde. Sans `mains`, ils servent à le reconstruire.
+- Lances jetées : `S.lances` (liste, `k` = quelle lance) remplace `S.spearObj` dans les chapitres ; le vaisseau du prologue garde `S.spearObj`. Pierres : dégâts et portée lus avec `s.k`.
+- `touche()` : ramassage sur toute la longueur du dessin. `resoud()` : murs et rochers ensemble, avec `S.murs` (limites de la salle) et `S.durs` (obstacles du décor). `contourne()` : glisser autour d'un rocher.
+- La page `arbre-competences/` suit les mêmes règles (`mainsDe`, `prend`, `achatEnMain`).

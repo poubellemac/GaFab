@@ -48,7 +48,7 @@ const MENHIRS5=[[106,186],[278,186],[192,112]];
 function rochers5(id){if(id==='M3')return MENHIRS5.map(([x,y])=>({x,y,r:12,v:2}));
  const r=rng((C1.seed||0)+id.charCodeAt(0)*7+id.charCodeAt(1));return ROCHERS5[id].map(([x,y],i)=>({x:x+r()*16-8,y:y+r()*10-5,r:12,v:i%2}))}
 // obstacles du décor, qu'on ne bouge pas : [x, y, rayon]
-const FIXES5={M2:[[FORGE5.x,FORGE5.y-8,22],[FORGERON5.x,FORGERON5.y,7],[ENCLUME5.x,ENCLUME5.y-2,10],[MARMITE5.x,MARMITE5.y-6,14],[CUISINIER5.x,CUISINIER5.y,7]],G2:[[90,98,13],[267,110,13],[144,212,13]]};
+const FIXES5={M2:[[FORGE5.x,FORGE5.y-8,22],[FORGERON5.x,FORGERON5.y,7],[ENCLUME5.x,ENCLUME5.y-2,10],[MARMITE5.x,MARMITE5.y-6,14],[CUISINIER5.x,CUISINIER5.y,7],[300,228,17],[330,228,17],[315,222,18]],G2:[[90,98,13],[267,110,13],[144,212,13]],G3:[[78,64,24],[311,64,24]],G1:[[93,62,18],[294,62,18]],D2:[[86,124,9],[283,124,9]]};
 // appelée à chaque construction de salle, même vidée
 function salle5(id,rs){for(const[x,y,r]of FIXES5[id]||[])S.rocks.push({x,y,r,v:0,fixe:1});
  if(id==='M2'){rs.done=true;S.open=true;rs.livre=rs.livre||{};if(rs.soupe===undefined)rs.soupe=1;
@@ -82,9 +82,17 @@ function villageStep(h,rs){const pres=(p,d)=>Math.hypot(h.x-p.x,h.y-p.y)<d;
   else if(!S.bonjour&&!rs.porte){S.bonjour=1;say('« Charbon, minerai, soufflet : ramène-moi ça et j\'ouvre la grille. »',4)}}
  else S.bonjour=0;
  if(rs.soupe&&hearts<maxHearts()&&pres(MARMITE5,36)){hearts=maxHearts();rs.soupe=0;beep(600,.25,'triangle',.05,1100);puff(h.x,h.y-10,'B',12);say('Une bonne soupe ! Tous les cœurs sont revenus.',2.5)}}
-// mine : une pierre tombe là où est Gron Gron, une autre à côté. L'ombre l'annonce ; elle fait mal aussi aux rats.
+// ---------- ronds au sol : prévenir assez tôt, et laisser la place de rouler (Gaël, 26/12) ----------
+// Une roulade fait 190 px/s x 0,25 s = 48 px. Entre deux centres il y a ECART_RONDS = un rayon (20) + la roulade + un rayon + 6 px de marge :
+// de n'importe quel point d'un rond, une roulade dans n'importe quel sens ne finit jamais dans un autre rond.
+const ECART_RONDS=94,EBOUL_T=2.3,EBOUL_CD=7,RACINE_T=1.95;
+// n ronds : le premier sous Gron Gron, les autres autour. deja = ronds encore au sol. S'il n'y a pas la place, il y a un rond de moins.
+function ronds5(h,n,deja,mx,my0,my1){const L=[],loin=p=>[...deja,...L].every(q=>Math.hypot(p.x-q.x,p.y-q.y)>=ECART_RONDS);
+ for(let i=0;i<n;i++)for(let t=0;t<(i?80:1);t++){const a=Math.random()*6.28,q=i?ECART_RONDS+Math.random()*45:0,p={x:clamp(h.x+Math.cos(a)*q,FL.x0+mx,FL.x1-mx),y:clamp(h.y+Math.sin(a)*q,FL.y0+my0,FL.y1-my1)};if(loin(p)){L.push(p);break}}
+ return L}
+// mine : une pierre tombe là où est Gron Gron, une autre plus loin, toutes les 7 s. L'ombre l'annonce ; elle fait mal aussi aux rats.
 function eboulStep(h,dt){S.eboulT-=dt;const L=S.ebouls=S.ebouls||[];
- if(S.eboulT<=0){S.eboulT=2.3;for(const q of[0,1]){const a=Math.random()*6.28,d=q*(36+Math.random()*50);L.push({x:clamp(h.x+Math.cos(a)*d,FL.x0+10,FL.x1-10),y:clamp(h.y+Math.sin(a)*d,FL.y0+10,FL.y1-6),t:1.15+q*.25})}beep(120,.3,'sawtooth',.03,80)}
+ if(S.eboulT<=0){S.eboulT=EBOUL_CD;ronds5(h,2,L,10,10,6).forEach((p,q)=>L.push({...p,t:EBOUL_T+q*.25}));beep(120,.3,'sawtooth',.03,80)}
  for(const o of L){o.t-=dt;if(o.t>0)continue;shake=Math.max(shake,.12);beep(80,.2,'square',.05,40);puff(o.x,o.y,'r',10);
   for(const e of[...S.en])if(!e.emerge&&Math.hypot(e.x-o.x,e.y-o.y)<18+e.r)c1Hit(e,12,0,0);
   if(Math.hypot(h.x-o.x,h.y-o.y)<17)hurtHero(1);if(state!=='play')return}
@@ -101,6 +109,9 @@ function rebond5(e,dt,dx,dy,o){e.cdmg=e.ai==='charge'?e.dmg:0;
   const mx=e.x<=FL.x0+9&&e.vx<0||e.x>=FL.x1-9&&e.vx>0,my=e.y<=FL.y0+7&&e.vy<0||e.y>=FL.y1-1&&e.vy>0;
   if(mx||my||e.aiT<=0){shake=Math.max(shake,.12);beep(80,.2,'square',.05,40);if(--e.nb<0||e.aiT<=0){e.ai='souffle';e.aiT=o.repos;if(o.fin)o.fin(e)}else{if(mx)e.vx=-e.vx;if(my)e.vy=-e.vy}}}
  else if(e.aiT<=0){e.ai='walk';e.aiT=.5+Math.random()*.6}}
+// plume noire du grand corbeau, tuyau clair en avant, barbes derrière, avec des encoches (v14.5 : avant, on aurait dit des pierres)
+function plumeShape(){const h=[1,2,3,3,4,4,4,4,4,4,4,3,3,3,2,2,1],coupe=[4,9];X.fillStyle='#f4f0dc';X.fillRect(1,-.5,10,1);X.fillRect(1,-1,5,2);
+ for(let i=0;i<h.length;i++){const x=-15+i,y=Math.round(Math.sin(i/16*3)*-1.5),b=coupe.includes(i)?1:h[i],t=coupe.includes(i-3)?1:h[i];X.fillStyle='#10121f';X.fillRect(x,y-t-1,1,t+b+2);X.fillStyle='#39427a';X.fillRect(x,y-t,1,t);X.fillStyle='#232848';X.fillRect(x,y,1,b);if(i>2){X.fillStyle='#aeb8e6';X.fillRect(x,y-.5,1,1)}if(i%3===0&&t>2){X.fillStyle='#6a78c0';X.fillRect(x,y-t+.5,1,1.5)}}}
 const eventail5=(e,h,n,ecart,genre,v,dmg)=>{const a=Math.atan2(h.y-6-(e.y-9),h.x-e.x);for(let i=0;i<n;i++)trait(e,a+(i-(n-1)/2)*ecart,genre,v,dmg)};
 Object.assign(AI,{
  // corbeau : tourne en l'air, chipe les pièces au sol, croasse puis plonge ; tué, il rend tout. Il passe au-dessus des rochers.
@@ -141,14 +152,14 @@ const FORMES5={
   if(e.ai==='walk'){e.face=dx<0?-1:1;const R=100;e.x+=(-dy/d*e.sens+dx/d*(d-R)*.03)*e.sp*dt;e.y+=(dx/d*e.sens+dy/d*(d-R)*.03)*e.sp*dt;
    if(e.aiT<=0){const q=e.n++%3;if(q===2){beep(500,.4,'sawtooth',.05,900);for(let i=combien5('corbeau');i<2;i++)spawnEdge('corbeau');e.ai='repos';e.aiT=1}else{e.ai=q?'crouch':'leve';e.aiT=q?.75:.7;beep(q?600:900,.25,'sawtooth',.04,300)}}}
   else if(e.ai==='crouch'){e.face=dx<0?-1:1;if(e.aiT>.2)e.ang=Math.atan2(dy,dx);if(e.aiT<=0){e.ai='bond';e.aiT=.9}}
-  else if(e.ai==='leve'){e.face=dx<0?-1:1;if(e.aiT<=0){eventail5(e,h,5,.26,'plume',150,1);e.ai='repos';e.aiT=.9}}
+  else if(e.ai==='leve'){e.face=dx<0?-1:1;if(e.aiT<=0){eventail5(e,h,5,.26,'plume',120,1);e.ai='repos';e.aiT=.9}}
   else if(e.ai==='bond'){e.x+=Math.cos(e.ang)*235*dt;e.y+=Math.sin(e.ang)*235*dt;e.face=Math.cos(e.ang)<0?-1:1;if(e.aiT<=0){e.ai='repos';e.aiT=1.3}}
   else if(e.aiT<=0){e.ai='walk';e.aiT=.7+Math.random()*.5;e.sens=-e.sens}}};
-function racines5(h){S.racines=S.racines||[];for(let i=0;i<3;i++){const a=Math.random()*6.28,q=i?40+Math.random()*36:0;S.racines.push({x:clamp(h.x+Math.cos(a)*q,FL.x0+14,FL.x1-14),y:clamp(h.y+Math.sin(a)*q,FL.y0+14,FL.y1-6),t:0})}}
+function racines5(h){S.racines=S.racines||[];for(const p of ronds5(h,3,S.racines,14,14,6))S.racines.push({...p,t:0})}
 function druideStep(h,dt){const s=S.serpe,m=S.en.find(e=>e.change);if(m){m.change=0;mue5(m)}
  if(s){s.t+=dt;if(s.t>.75){const ux=s.e.x-s.x,uy=s.e.y-10-s.y,u=Math.hypot(ux,uy)||1;s.vx=ux/u*230;s.vy=uy/u*230;if(u<10||s.t>3||!S.en.includes(s.e))S.serpe=null}s.x+=s.vx*dt;s.y+=s.vy*dt;if(Math.hypot(h.x-s.x,h.y-7-s.y)<13&&h.z<12)hurtHero(1);if(state!=='play')return}
- for(const r of S.racines||[]){const av=r.t;r.t+=dt;if(av<.95&&r.t>=.95){beep(140,.2,'square',.04,70);puff(r.x,r.y,'j',6)}if(r.t>.95&&r.t<1.25&&!r.hit&&h.z<6&&Math.hypot(h.x-r.x,(h.y-r.y)*1.3)<20){r.hit=1;if(!(S.inv>0))S.venin=1.2;hurtHero(1);if(state!=='play')return}}
- if(S.racines)S.racines=S.racines.filter(r=>r.t<1.6)}
+ for(const r of S.racines||[]){const av=r.t;r.t+=dt;if(av<RACINE_T&&r.t>=RACINE_T){beep(140,.2,'square',.04,70);puff(r.x,r.y,'j',6)}if(r.t>RACINE_T&&r.t<RACINE_T+.3&&!r.hit&&h.z<6&&Math.hypot(h.x-r.x,(h.y-r.y)*1.3)<20){r.hit=1;if(!(S.inv>0))S.venin=1.2;hurtHero(1);if(state!=='play')return}}
+ if(S.racines)S.racines=S.racines.filter(r=>r.t<RACINE_T+.65)}
 MORT.druide=e=>{S.serpe=null;S.racines=[];S.traits=[];for(const q of S.en){puff(q.x,q.y-14,'n',10);q.gone=1}S.en.length=0;
  const p={x:clamp(e.x,FL.x0+40,FL.x1-60),y:clamp(e.y,FL.y0+30,FL.y1-10)};pushOut(p,14);C1.rs[C1.cur].corps=p;S.deco.push({y:p.y,d:()=>pose5('druide',3,p.x,p.y)});shake=.6;puff(e.x,e.y-14,'w',34);beep(70,1,'sawtooth',.06,30)};
 
@@ -208,14 +219,18 @@ Object.assign(DESSIN_ENNEMI,{
 const sous4=C1.sous,sur4=C1.sur,hud4=C1.hud;
 C1.sous=function(){sous4();if(C1.ch!==5)return;const id=C1.cur,rs=C1.rs[id];
  if(id==='M2'&&!rs.porte){X.drawImage(doorSprite(),DOOR.x0-8,8);const im=image5('grille');X.drawImage(im,GRILLE5.x-im.width/2|0,GRILLE5.y+2-im.height|0)}
- for(const r of S.racines||[]){const k=Math.min(1,r.t/.95);if(r.t<.95){X.globalAlpha=.25+.25*k;X.fillStyle='#4a7a2a';X.beginPath();X.ellipse(r.x,r.y,18*k,14*k,0,0,7);X.fill();X.globalAlpha=.9;X.strokeStyle=P.B;X.setLineDash([4,3]);X.beginPath();X.ellipse(r.x,r.y,18,14,0,0,7);X.stroke();X.setLineDash([]);X.globalAlpha=1}
-  else{const m=r.t<1.05?(r.t-.95)*10:Math.max(0,1-(r.t-1.25)*3);for(let i=0;i<6;i++){const a=i*1.05,x=r.x+Math.cos(a)*11,y=r.y+Math.sin(a)*8,H1=20*Math.min(1,m);F3('o',x-2,y-H1-1,5,H1+2);F3(i%2?'n':'v',x-1,y-H1,3,H1);F3('o',x+(i%2?-4:2),y-H1,3,3)}}}
+ for(const r of S.racines||[]){const k=Math.min(1,r.t/RACINE_T);if(r.t<RACINE_T){X.globalAlpha=.25+.25*k;X.fillStyle='#4a7a2a';X.beginPath();X.ellipse(r.x,r.y,18*k,14*k,0,0,7);X.fill();X.globalAlpha=.9;X.strokeStyle=P.B;X.setLineDash([4,3]);X.beginPath();X.ellipse(r.x,r.y,18,14,0,0,7);X.stroke();X.setLineDash([]);X.globalAlpha=1}
+  else{const m=r.t<RACINE_T+.1?(r.t-RACINE_T)*10:Math.max(0,1-(r.t-RACINE_T-.3)*3);for(let i=0;i<6;i++){const a=i*1.05,x=r.x+Math.cos(a)*11,y=r.y+Math.sin(a)*8,H1=20*Math.min(1,m);F3('o',x-2,y-H1-1,5,H1+2);F3(i%2?'n':'v',x-1,y-H1,3,H1);F3('o',x+(i%2?-4:2),y-H1,3,3)}}}
  if(id==='D3')for(let i=0;i<8;i++){const k=(T*.5+i*.37)%1,x=SOURCE5.x+Math.cos(i*2.4)*60,y=SOURCE5.y+Math.sin(i*2.4)*30;X.globalAlpha=1-k;F3(i%2?'w':'S',x,y-k*22,2,2);X.globalAlpha=1}
  for(const it of S.items)if(it.kind==='mat5'){const im=image5(it.m),y=it.y-4-Math.abs(Math.sin(T*3))*5;shadow(it.x,it.y+8,22);X.globalAlpha=.25+.15*Math.sin(T*4);X.fillStyle=P.Y;X.beginPath();X.arc(it.x,y,17,0,7);X.fill();X.globalAlpha=1;X.drawImage(im,it.x-im.width/2|0,y-im.height/2|0)}};
 C1.sur=function(){sur4();if(C1.ch!==5)return;const s=S.serpe;if(s){const im=image5('serpe');shadow(s.x,s.y+12,14,.25);X.save();X.translate(s.x|0,s.y|0);X.rotate(T*16);X.drawImage(im,-im.width/2|0,-im.height/2|0);X.restore()}};
 // pierres qui tombent dans la mine : dessinées par-dessus le noir, pour qu'on puisse les éviter
-function eboulDraw(){for(const o of S.ebouls||[]){const k=clamp(1-o.t/1.15,0,1);X.globalAlpha=.9;X.strokeStyle=P.B;X.lineWidth=2;X.setLineDash([4,3]);X.beginPath();X.ellipse(o.x,o.y,17,12,0,0,7);X.stroke();X.setLineDash([]);X.lineWidth=1;X.globalAlpha=.3+.4*k;X.fillStyle='#8a5a3a';X.beginPath();X.ellipse(o.x,o.y,17*k,12*k,0,0,7);X.fill();X.globalAlpha=1;if(o.t<.35)X.drawImage(SPR.rock[1],o.x-15|0,o.y-14-o.t*420|0)}}
-C1.hud=function(){if(C1.ch===5&&state!=='intro'&&!AR.on){let x=W-20;for(const m in MATIERES)if(porte5(m)){const im=image5(m);X.fillStyle=P['0'];X.fillRect(x-3,24,20,18);X.drawImage(im,x-1,25,16,16);x-=22}}hud4()};
+function eboulDraw(){for(const o of S.ebouls||[]){const k=clamp(1-o.t/EBOUL_T,0,1);X.globalAlpha=.9;X.strokeStyle=P.B;X.lineWidth=2;X.setLineDash([4,3]);X.beginPath();X.ellipse(o.x,o.y,17,12,0,0,7);X.stroke();X.setLineDash([]);X.lineWidth=1;X.globalAlpha=.3+.4*k;X.fillStyle='#8a5a3a';X.beginPath();X.ellipse(o.x,o.y,17*k,12*k,0,0,7);X.fill();X.globalAlpha=1;if(o.t<.35)X.drawImage(SPR.rock[1],o.x-15|0,o.y-14-o.t*420|0)}}
+// les trois matières du forgeron, toujours affichées (Gaël, 26/12) : grises tant qu'elles manquent, en couleur une fois trouvées,
+// avec une coche quand elles sont données. Elles partent quand la grille du boss est ouverte.
+function matieresHud(){if(rs5('M2').porte)return;Object.keys(MATIERES).forEach((m,i)=>{const im=image5(m),x=157+i*24,y=13,ok=livre5(m),pris=ok||porte5(m);X.fillStyle=pris?P.Y:P.u;X.fillRect(x,y,22,20);X.fillStyle=pris?'#2c4630':P['0'];X.fillRect(x+1,y+1,20,18);
+ X.save();if(!pris){X.globalAlpha=.35;X.filter='grayscale(1)'}X.drawImage(im,x+3,y+2,16,16);X.restore();if(ok)[[13,15,2],[15,16,2],[17,13,2],[18,11,2]].forEach(([a,b,w])=>{F3('o',x+a-1,y+b-1,w+2,4);F3('#7dff6a',x+a,y+b,w,2)})})}
+C1.hud=function(){hud4();if(C1.ch===5&&state!=='intro'&&!AR.on)matieresHud()};
 
 // ---------- décors (anciens graphismes) ----------
 function fond5(id){if(id==='G1')return mine5();const o=canvasOf(W,H),g=o.getContext('2d'),r=rng(id.charCodeAt(0)*19+id.charCodeAt(1)),f=(c,x,y,w=1,h=1)=>{g.fillStyle=P[c]||c;g.fillRect(x|0,y|0,w,h)};

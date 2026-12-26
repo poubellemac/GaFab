@@ -120,7 +120,7 @@ const st4={
   const sp=CH.id?null:S.spearObj;if(sp){if(sp.fly){sp.x+=sp.vx*dt;sp.y+=sp.vy*dt;sp.dist+=230*dt;let stop=sp.dist>=W/2||sp.x<FL.x0-4||sp.x>FL.x1+4||sp.y<FL.y0-6||sp.y>FL.y1+4;
     for(const e of targets())if(Math.hypot(e.x-sp.x,e.y-(e===S.boss?18:6)-sp.y)<e.r+4){coupArme=lanceId();this.hitEnemy(e,lanceDmg(),sp.vx,sp.vy,false);coupArme=null;stop=true;break}
     if(stop){sp.fly=false;sp.x=clamp(sp.x,FL.x0,FL.x1);sp.y=clamp(sp.y,FL.y0,FL.y1);puff(sp.x,sp.y,'j',5);beep(140,.1,'square',.05)}}
-   else if(Math.hypot(sp.x-h.x,sp.y-h.y)<14){S.spearObj=null;S.spearInHand=true;beep(600,.08,'square',.05)}}
+   else if(touche(h,sp.x,sp.y,angleSol(sp),-22,26)){S.spearObj=null;S.spearInHand=true;beep(600,.08,'square',.05)}}
   // vagues de petits gris (sortent par la porte)
   if(S.phase==='waves'){if(S.wave===0){S.spawnT-=dt;if(S.spawnT<=0){S.wave=1;this.spawnGreys(3)}}
    else if(S.wave===1&&S.killed>=2&&S.en.length<=1){S.wave=2;this.spawnGreys(3);say('D\'autres petits gris arrivent !',2)}
@@ -204,11 +204,11 @@ const jungle={
  else if(h.roll>0){h.roll-=dt;vx=h.rvx;vy=h.rvy}
  else if(h.stop<=0){const m=moveVec();if(m){h.face=dir4(m[0],m[1]);vx=m[0]*spd();vy=m[1]*spd()}}
  if(vx||vy)h.walk+=dt;
- h.x+=vx*dt;h.y+=vy*dt;
+ const x0=h.x,y0=h.y;h.x+=vx*dt;h.y+=vy*dt;
  if(h.air){h.z+=h.vz*dt;h.vz-=512*dt;if(h.z<=0){h.z=0;h.air=false;h.vz=0;puff(h.x,h.y,'q',4)}}
  const atDoor=S.door&&Math.abs(h.x-192)<16;
  h.x=clamp(h.x,atDoor&&h.y<FL.y0?178:FL.x0,atDoor&&h.y<FL.y0?206:FL.x1);h.y=clamp(h.y,atDoor?24:FL.y0,FL.y1);
- if(h.z<6)pushOut(h,7);
+ if(h.z<6){S.murs=o=>{const d=S.door&&Math.abs(o.x-192)<16;o.x=clamp(o.x,d&&o.y<FL.y0?178:FL.x0,d&&o.y<FL.y0?206:FL.x1);o.y=clamp(o.y,d?24:FL.y0,FL.y1)};resoud(h);contourne(h,vx,vy,x0,y0,dt)}
  if(atDoor&&h.y<34){beep(500,.3,'triangle',.05,900);goNext(S.kind);return}
  if(S.clearT){S.clearT-=dt;if(S.clearT<=0){beep(500,.3,'triangle',.05,900);goNext('jungle');return}}
  const tg=()=>S.en.filter(e=>!e.emerge&&!e.dive);

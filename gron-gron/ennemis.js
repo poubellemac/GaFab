@@ -68,7 +68,7 @@ function boumEnnemi(x,y,r,d,o={}){(S.booms=S.booms||[]).push({x,y,r,t:0,dur:.35,
 function prendre(e,t,tire){if(S.inv>0)return;S.pris={e,t,tire};S.hero.stop=Math.max(S.hero.stop,t);say('Attrapé ! La roulade (deux fois la même direction) libère.',1.6);beep(180,.25,'square',.05,90)}
 // ---------- une image : tout ce qui vole, tombe ou reste au sol ----------
 function ennemisStep(dt,h){
- if(S.pris){const p=S.pris;p.t-=dt;if(h.roll>0||p.t<=0||p.e.hp<=0){if(h.roll>0)h.stop=0;S.pris=null}else if(p.tire){const dx=p.e.x-h.x,dy=p.e.y-h.y,d=Math.hypot(dx,dy)||1;if(d>p.e.r+12){h.x+=dx/d*95*dt;h.y+=dy/d*95*dt;pushOut(h,7)}}}
+ if(S.pris){const p=S.pris;p.t-=dt;if(h.roll>0||p.t<=0||p.e.hp<=0){if(h.roll>0)h.stop=0;S.pris=null}else if(p.tire){const dx=p.e.x-h.x,dy=p.e.y-h.y,d=Math.hypot(dx,dy)||1;if(d>p.e.r+12){h.x+=dx/d*95*dt;h.y+=dy/d*95*dt;resoud(h)}}}
  for(const p of S.ep||[]){const v=Math.hypot(p.vx,p.vy);p.x+=p.vx*dt;p.y+=p.vy*dt;p.dist+=v*dt;p.rot=['hache','baton','disque','filet','rocher','caillou'].includes(p.k)?p.rot+dt*12:Math.atan2(p.vy,p.vx);
   const fin=()=>{p.dead=1;if(p.z)boumEnnemi(p.x,p.y+6,p.z,p.d,p.A.o);else puff(p.x,p.y,'r',3)};
   if(h.z<12&&Math.hypot(h.x-p.x,h.y-7-p.y)<p.r+7&&!(h.roll>0&&can('rimm'))){if(p.colle){p.dead=1;prendre(p.e,p.colle,p.A.o.tire)}else if(p.z)fin();else{p.dead=1;hurtHero(p.d)}if(p.A.o.sol)solEnnemi(h.x,h.y,14,p.A.o.sol);continue}
@@ -222,7 +222,7 @@ const ROOMS3={AR:{n:'L\'arène',k:'AR',ex:{}}};
 // armes prêtées, du niveau des ennemis : [arme de loin, arme de contact, achats en plus]
 const PRET={1:['couteaux','massue_dents'],2:['fronde','epee_de_bronze'],3:['arc','epee_viking'],4:['arbalete','epee_de_chevalier'],5:['mousquet','epee_de_chevalier'],6:['fusil_a_repetition','marteau_de_guerre'],7:['mitrailleuse_lourde','tronconneuse'],8:['fusil_a_plasma','lame_laser']};
 const TOUJOURS=['couteaux','k2','k3','k4','f2','f3','q2','q3','q4','q5','massue','diag','roulade','lance'];
-function armerArene(){loadGame();coins=0;if(!AR.pretees)return;const[l,m]=PRET[AR.niv];bought=new Set([...bought].filter(a=>['coeur1','coeur2','coeurS','coeurChar'].includes(a)||/^v\d$/.test(a)));for(const a of[...TOUJOURS,l,m==='massue_dents'?'dents':m])bought.add(a);equip=['pierre','massue'];loin=l;mel=m==='massue_dents'?'dents':m;lan=feu=brs=null}
+function armerArene(){loadGame();coins=0;if(!AR.pretees)return;const[l,m]=PRET[AR.niv];bought=new Set([...bought].filter(a=>['coeur1','coeur2','coeurS','coeurChar'].includes(a)||/^v\d$/.test(a)));for(const a of[...TOUJOURS,l,m==='massue_dents'?'dents':m])bought.add(a);lan=feu=brs=null;mains=[l,m==='massue_dents'?'dents':m]}
 function quitterArene(){if(!AR.on)return;AR.on=false;C1.ch=1;coins=0;loadGame();S={};armure=0}
 CHAPTERS.arene={id:'arene',name:'Arène',begin(){AR.on=true;state='arene'},next:{}};
 function lancerArene(cible){AR.cible=cible;if(cible)AR.niv=EA[cible].niv;CH=CHAPTERS.arene;AR.on=true;armerArene();stats={coins:0,kills:0,deaths:0,secret:false,comp:false,t0:performance.now(),time:0};C1.ch='A';C1.rs={};C1.potsDedans=null;C1.seed=Math.random()*1e6|0;hearts=maxHearts();armure=3;state='play';enterRoom('AR','S');say(cible?EA[cible].qui+' : '+EA[cible].arme:'Niveau '+AR.niv+' : '+GGB_DATA.niveaux[AR.niv-1],2.5)}

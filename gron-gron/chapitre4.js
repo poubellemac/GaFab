@@ -66,7 +66,7 @@ function bronzeStep(h,dt,rs){const id=C1.cur;
  if(id==='D2')plageStep(h,dt,rs);if(C1.cur!==id)return;
  // bord de l'eau : Gron Gron, ses affaires et les pièces restent au sec
  const X1=S.mer?S.mer-6:1e9,Y1=id==='M3'?NIL_Y-4:1e9,sec=o=>{if(o.x>X1)o.x=X1;if(o.y>Y1)o.y=Y1};
- sec(h);for(const c of S.coinsOnFloor)sec(c);for(const c of S.items)sec(c);const sp=S.spearObj;if(sp&&!sp.fly&&!sp.stuck)sec(sp);for(const a of S.arrows||[])if(!a.fly&&!a.stuck)sec(a);
+ sec(h);for(const c of S.coinsOnFloor)sec(c);for(const c of S.items)sec(c);for(const a of[...S.lances||[],...S.arrows||[]])if(!a.fly&&!a.stuck)sec(a);
  if(S.pet)sec(S.pet);for(const e of S.en)if(e.type!=='croco'&&e.type!=='hippo'&&!e.parti&&!e.emerge)sec(e);
  if(id==='D1')rs.or=S.coinsOnFloor.map(({x,y,val})=>({x,y,val}));
  S.en=S.en.filter(e=>!e.gone)}

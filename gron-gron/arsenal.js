@@ -151,19 +151,19 @@ function gunDraw(h){const u=h.gun;if(!u)return;const f=(c,x,y,w,hh)=>{X.fillStyl
  X.restore()}
 function tirsDraw(){const h=S.hero;
  // viseur des fusils à lunette et du railgun
- for(const w of[slotW(0),slotW(1)]){const k=tirId(w);if(k&&TIRS[k].visee&&state==='play'){const a=Math.atan2(mouse.y-(h.y-8),mouse.x-h.x);X.globalAlpha=.3;X.strokeStyle='#ff4040';X.lineWidth=1;X.beginPath();X.moveTo(h.x+Math.cos(a)*24,h.y-8+Math.sin(a)*24);X.lineTo(h.x+Math.cos(a)*400,h.y-8+Math.sin(a)*400);X.stroke();X.globalAlpha=1}}
+ if(CH&&CH.id)for(const i of[0,1]){const k=tirId(slotW(i));if(k&&TIRS[k].visee&&state==='play'){const a=Math.atan2(mouse.y-(h.y-8),mouse.x-h.x);X.globalAlpha=.3;X.strokeStyle='#ff4040';X.lineWidth=1;X.beginPath();X.moveTo(h.x+Math.cos(a)*24,h.y-8+Math.sin(a)*24);X.lineTo(h.x+Math.cos(a)*400,h.y-8+Math.sin(a)*400);X.stroke();X.globalAlpha=1}}
  for(const q of S.feux||[])for(let i=0;i<16;i++){const a=i*2.4,r=q.r*Math.sqrt((i+.5)/16),x=q.x+Math.cos(a)*r,y=q.y+Math.sin(a)*r*.7,j=Math.sin(T*14+i)*3+6;X.globalAlpha=Math.min(1,q.t*2)*.85;X.fillStyle=P.f;X.fillRect(x-3|0,y-j|0,6,j+2|0);X.fillStyle=P.Y;X.fillRect(x-1|0,y-j*.5|0,3,j*.5+2|0);X.globalAlpha=1}
  for(const e of S.en)if(e.brT>0){for(let i=0;i<3;i++){const j=Math.random()*5;X.fillStyle=i?P.f:P.Y;X.fillRect(e.x-6+i*5|0,e.y-(e.cy||6)-j-4|0,3,5)}}
  for(const o of S.tirs||[])tirDraw(o);gunDraw(h);
  for(const b of S.booms||[]){const q=b.t/b.dur;X.globalAlpha=.75*(1-q);X.fillStyle=b.c;X.beginPath();X.arc(b.x,b.y,b.r*(.4+q*.6),0,7);X.fill();X.fillStyle='#fff3b0';X.beginPath();X.arc(b.x,b.y,b.r*.5*(1-q*.5),0,7);X.fill();X.globalAlpha=1}
  if(S.eclair>0){X.globalAlpha=Math.min(1,S.eclair);X.fillStyle='#fff';X.fillRect(0,0,W,H);X.globalAlpha=1}}
 // lance jetée ou plantée : le fer change selon la lance
-function javelotDraw(x0,len){const k=lanceId(),j=JAVELOTS[k];weapon(x0,len,true);if(!j)return;const e=x0+len,f=(c,x,y,w,h)=>{X.fillStyle=P[c]||c;X.fillRect(x,y,w,h)};
+function javelotDraw(x0,len,k=lanceId()){const j=JAVELOTS[k];weapon(x0,len,true);if(!j)return;const e=x0+len,f=(c,x,y,w,h)=>{X.fillStyle=P[c]||c;X.fillRect(x,y,w,h)};
  if(k==='trident'){f('o',e-3,-7,3,14);for(const y of[-7,-1,5]){f('o',e-1,y-1,11,4);f(j[5],e,y,9,2)}}
  else if(k==='hallebarde'){f('o',e-5,-9,9,14);f(j[5],e-4,-8,7,9);f('o',e+2,-2,9,4);f(j[5],e+3,-1,7,2)}
  else{f('o',e-3,-4,12,8);f(j[5],e-2,-3,7,6);f(j[5],e+5,-1,3,2);if(k==='lance_a_feu'){const r=Math.random()*4;f('f',e+3,-5,5+r,9);f('Y',e+3,-2,4+r,4)}}}
 // recharge des explosifs et du bras alien : petite barre sous le nom des armes
-function rechargeHud(){let n=0;for(const w of[slotW(0),slotW(1)]){if(w!=='feu'&&w!=='bras')continue;const k=tirId(w);if(!k)continue;const cd=wv(RW,k,3),r=clamp(1-((S.pret&&S.pret[k]||0)-(S.tps||0))/cd,0,1),x=264,y=13+n*12;n++;
+function rechargeHud(){let n=0;for(const i of[0,1]){const w=slotW(i);if(w!=='feu'&&w!=='bras')continue;const k=tirId(w);if(!k)continue;const cd=wv(RW,k,3),r=clamp(1-((S.pret&&S.pret[k]||0)-(S.tps||0))/cd,0,1),x=264,y=13+n*12;n++;
  X.fillStyle=P['0'];X.fillRect(x,y,116,11);txt(w==='feu'?'Feu':'Bras',x+3,y+2,'w',8,'left');X.fillStyle=P.u;X.fillRect(x+42,y+3,70,5);X.fillStyle=r>=1?P['3']:P.f;X.fillRect(x+42,y+3,70*r,5)}}
 // ---------- ARMURES BONUS (idée de Gaël) : trouvées dans le jeu, 1 ou 2 cœurs temporaires en plus ----------
 // Une par chapitre, dans une salle tirée au sort. Les cœurs bleus prennent les coups en premier ; ils disparaissent à la mort et à la fin du chapitre.

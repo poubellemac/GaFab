@@ -14,7 +14,7 @@ Les trois branches tournent dans le même sens autour du village : M2, G2, G3 ; 
 
 ## Le forgeron
 - Le forgeron de M2 demande trois choses : le charbon (G3), le minerai de fer (G1) et le soufflet (D1). La bulle au-dessus de lui coche ce qui est livré.
-- Une matière apparaît au milieu de la salle quand elle est vidée. Elle reste là tant qu'on ne l'a pas prise. Celles qu'on porte s'affichent en haut à droite.
+- Une matière apparaît au milieu de la salle quand elle est vidée. Elle reste là tant qu'on ne l'a pas prise. Les trois sont toujours affichées en haut, au milieu : grises tant qu'elles manquent, en couleur une fois trouvées, cochées une fois données. Elles partent quand la grille est ouverte.
 - Les trois livrées, il forge la clé (2,6 s) et la grille du nord s'ouvre sur le boss.
 - La marmite rend tous les cœurs, une fois. Elle se remplit à chaque livraison.
 - Le village est calme : aucun ennemi.
@@ -39,13 +39,13 @@ Les trois branches tournent dans le même sens autour du village : M2, G2, G3 ; 
 | Druide | 240 | 1 puis 2 | Voir le boss |
 
 Les guerriers et les légionnaires sont les ennemis armés de l'arène (26, 34, 52 et 68 PV).
-Pierres de la mine : deux toutes les 2,3 s, dont une là où est Gron Gron, annoncées 1,15 s par un cercle rouge. 1 dégât à Gron Gron, 12 aux rats.
+Pierres de la mine : deux toutes les 7 s, dont une là où est Gron Gron, annoncées 2,3 s par un cercle rouge (Gaël 26/12, v14.5). Les cercles sont à 94 px au moins l'un de l'autre : une roulade (48 px) ne finit jamais dans le cercle d'à côté. 1 dégât à Gron Gron, 12 aux rats.
 
 ## Boss : le druide aux trois visages
 Trois formes de 80 PV. Un coup ne peut pas sauter une forme. Entre deux formes, 1,3 s de fumée : il ne blesse pas et ne prend pas de dégâts.
-1. **L'homme** : serpe d'or qui revient vers lui, racines sous les pieds (3 cercles annoncés 0,95 s, 1 dégât et ralenti 1,2 s, on peut sauter), puis il disparaît et réapparaît ailleurs.
+1. **L'homme** : serpe d'or qui revient vers lui, racines sous les pieds (3 cercles annoncés 1,95 s, écartés comme ceux de la mine, 1 dégât et ralenti 1,2 s, on peut sauter), puis il disparaît et réapparaît ailleurs.
 2. **Le sanglier blanc** : charge avec deux rebonds (2 dégâts). Les menhirs l'assomment 2 s.
-3. **Le grand corbeau** : cinq plumes en éventail, piqué (2 dégâts), et il appelle des corbeaux (2 à la fois au plus). Ils partent avec lui.
+3. **Le grand corbeau** : cinq plumes noires en éventail (vitesse 120 au lieu de 150 depuis la v14.5), piqué (2 dégâts), et il appelle des corbeaux (2 à la fois au plus). Ils partent avec lui.
 
 ## Source sacrée (D3, secrète)
 Une fois le druide vaincu, le gui du vieux chêne brille, à droite du cercle. Trois coups, avec n'importe quelle arme, ouvrent le tronc. Dedans : 20 pièces de 1 et 4 pièces de 10, une seule fois par sauvegarde (marqueur « sec5 »), et une eau qui rend tous les cœurs.

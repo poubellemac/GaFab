@@ -37,3 +37,6 @@ Ouvrir une scène de `scenes/`, cliquer sur le nœud du haut et changer les vale
 
 ## Fabriquer le .exe Windows
 Dans Godot : Projet, « Exporter », préréglage « Windows ». Godot propose de télécharger les modèles d'export la première fois (environ 1,3 Go).
+
+## Fabriquer l'installeur Windows
+`installeur/gron_gron.nsi` se compile avec NSIS (la commande est en haut du fichier). Il installe le jeu pour l'utilisateur, sans mot de passe administrateur, avec les raccourcis et un désinstalleur (Paramètres > Applications, ou menu Démarrer). Réinstaller par-dessus met le jeu à jour.

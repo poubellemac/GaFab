@@ -17,6 +17,9 @@ const IMAGE_LANCER := 4
 @export var invincible_apres_coup := 1.2 ## secondes
 
 var regard := BAS
+## Vue par les yeux de Gron Gron : on avance et on tire vers « cap » (angle en radians).
+var premiere_personne := false
+var cap := -PI / 2
 var _attente_tir := 0.0
 var _arret := 0.0
 var _invincible := 0.0
@@ -50,6 +53,8 @@ func lire_direction() -> Vector2:
 		d.y -= 1
 	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
 		d.y += 1
+	if premiere_personne:
+		d = d.rotated(cap + PI / 2)
 	return d.normalized()
 
 
@@ -75,6 +80,8 @@ static func vers_regard(d: Vector2) -> int:
 func _lancer() -> void:
 	var main := global_position + Vector2(0, -6)
 	var direction := main.direction_to(get_global_mouse_position())
+	if premiere_personne:
+		direction = Vector2.from_angle(cap)
 	if direction == Vector2.ZERO:
 		direction = Vector2.DOWN
 	regard = vers_regard(direction)

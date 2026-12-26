@@ -1,3 +1,4 @@
+class_name Salle
 extends Node2D
 ## La clairière (salle M1 du chapitre 1) : vagues de vélociraptors, puis les sorties s'ouvrent.
 
@@ -10,7 +11,6 @@ const ROCHER := preload("res://scenes/rocher.tscn")
 @export var distance_apparition := 40.0 ## jamais plus près de Gron Gron (2,5 GG)
 @export var zone := Rect2(48, 50, 224, 112) ## là où l'on marche
 
-var pieces := 0
 var vague := 0
 var ouverte := false
 var finie := false
@@ -31,20 +31,23 @@ func _ready() -> void:
 	_heros.mort.connect(_sur_mort)
 	_placer_rochers_au_hasard()
 	_hud.coeurs(_heros.coeurs)
-	_hud.pieces(pieces)
-	_hud.message("La clairière", 2.0)
+	_hud.pieces(Partie.pieces)
+	_hud.message("La clairière en 3D" if Partie.en_3d else "La clairière", 2.5)
 
 
 func _physics_process(delta: float) -> void:
 	if finie:
 		_temps_fin += delta
 		if _temps_fin > 0.8 and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-			get_tree().reload_current_scene()
+			if _heros.coeurs > 0:
+				Partie.recommencer()
+			else:
+				Partie.rejouer_la_salle()
 		return
 	if ouverte:
 		_fleches.visible = int(Time.get_ticks_msec() / 350.0) % 2 == 0
 		if not Rect2(28, 30, 264, 160).has_point(_heros.position):
-			_terminer("Bravo ! Fin de l'essai.", "Un clic pour rejouer")
+			_sortir()
 		return
 	_gerer_vagues(delta)
 
@@ -119,6 +122,17 @@ func _ouvrir() -> void:
 	_hud.message("Les sorties sont ouvertes !", 2.5)
 
 
+## Quelle que soit la sortie : la salle jouée en 2D se rejoue en 3D, puis l'essai est fini.
+func _sortir() -> void:
+	if Partie.en_3d:
+		_terminer("Bravo ! Fin de l'essai.", "Un clic pour rejouer")
+		return
+	finie = true
+	_temps_fin = -INF
+	_heros.set_physics_process(false)
+	Partie.passer_en_3d()
+
+
 func _terminer(titre: String, suite: String) -> void:
 	finie = true
 	_temps_fin = 0.0
@@ -158,8 +172,8 @@ func _sur_raptor_vaincu(raptor: Raptor) -> void:
 
 
 func _sur_piece(_endroit: Vector2) -> void:
-	pieces += 1
-	_hud.pieces(pieces)
+	Partie.pieces += 1
+	_hud.pieces(Partie.pieces)
 	_effets.son("piece")
 
 

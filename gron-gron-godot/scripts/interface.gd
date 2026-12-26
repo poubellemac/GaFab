@@ -2,6 +2,7 @@ class_name Interface
 extends CanvasLayer
 ## Affichage : cœurs, pièces, messages, viseur.
 
+var viseur_au_centre := false ## en vue première personne
 var _reste_message := 0.0
 
 @onready var _coeurs: HBoxContainer = $Coeurs
@@ -16,7 +17,10 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_viseur.position = _viseur.get_global_mouse_position().round()
+	if viseur_au_centre:
+		_viseur.position = Vector2(160, 90)
+	else:
+		_viseur.position = _viseur.get_global_mouse_position().round()
 	_reste_message -= delta
 	_message.visible = _reste_message > 0.0
 

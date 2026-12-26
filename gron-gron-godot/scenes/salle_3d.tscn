@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/salle_3d.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/salle.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://modeles/pierre.glb" id="3"]
+[ext_resource type="Script" path="res://scripts/alertes.gd" id="4"]
+
+[sub_resource type="ProceduralSkyMaterial" id="matiere_ciel"]
+sky_top_color = Color(0.36, 0.66, 0.86, 1)
+sky_horizon_color = Color(0.8, 0.92, 0.93, 1)
+ground_bottom_color = Color(0.3, 0.45, 0.25, 1)
+ground_horizon_color = Color(0.8, 0.92, 0.93, 1)
+
+[sub_resource type="Sky" id="ciel"]
+sky_material = SubResource("matiere_ciel")
+
+[sub_resource type="Environment" id="environnement"]
+background_mode = 2
+sky = SubResource("ciel")
+ambient_light_source = 2
+ambient_light_color = Color(0.85, 0.9, 1, 1)
+ambient_light_energy = 0.52
+
+[sub_resource type="PlaneMesh" id="plan"]
+size = Vector2(20, 12)
+
+[sub_resource type="StandardMaterial3D" id="matiere_sol"]
+texture_filter = 0
+
+[sub_resource type="PlaneMesh" id="grand_plan"]
+size = Vector2(80, 80)
+
+[sub_resource type="StandardMaterial3D" id="matiere_herbe"]
+albedo_color = Color(0.678, 0.737, 0.227, 1)
+
+[sub_resource type="BoxMesh" id="paume"]
+size = Vector3(0.12, 0.12, 0.34)
+
+[sub_resource type="StandardMaterial3D" id="peau"]
+albedo_color = Color(0.949, 0.722, 0.533, 1)
+
+[node name="Salle3D" type="Node3D"]
+script = ExtResource("1")
+salle_2d = ExtResource("2")
+
+[node name="Ciel" type="WorldEnvironment" parent="."]
+environment = SubResource("environnement")
+
+[node name="Soleil" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-52, -35, 0)
+light_color = Color(1, 0.96, 0.86, 1)
+light_energy = 0.33
+shadow_enabled = true
+directional_shadow_max_distance = 26.0
+
+[node name="Sol" type="MeshInstance3D" parent="."]
+position = Vector3(10, 0, 6)
+material_override = SubResource("matiere_sol")
+mesh = SubResource("plan")
+
+[node name="Herbe" type="MeshInstance3D" parent="."]
+position = Vector3(10, -0.02, 6)
+material_override = SubResource("matiere_herbe")
+mesh = SubResource("grand_plan")
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+fov = 68.0
+near = 0.05
+far = 60.0
+
+[node name="Main" type="Node3D" parent="Camera"]
+position = Vector3(0.34, -0.27, -0.55)
+
+[node name="Bras" type="MeshInstance3D" parent="Camera/Main"]
+position = Vector3(0, 0, 0.15)
+cast_shadow = 0
+material_override = SubResource("peau")
+mesh = SubResource("paume")
+
+[node name="Pierre" parent="Camera/Main" instance=ExtResource("3")]
+position = Vector3(0, 0.09, -0.02)
+scale = Vector3(0.3, 0.3, 0.3)
+
+[node name="Alertes" type="CanvasLayer" parent="."]
+
+[node name="Dessin" type="Control" parent="Alertes"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4")

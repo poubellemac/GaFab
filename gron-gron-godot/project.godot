@@ -8,6 +8,10 @@ run/main_scene="res://scenes/salle.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://sprites/icone.png"
 
+[autoload]
+
+Partie="*res://scripts/partie.gd"
+
 [display]
 
 window/size/viewport_width=320

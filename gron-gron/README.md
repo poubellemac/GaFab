@@ -1,4 +1,4 @@
-# Gron Gron – prototype (v14.4)
+# Gron Gron – prototype (v14.5)
 
 Jeu « room clear » vu du dessus, en pixel art façon Game Boy.
 Gron Gron, homme préhistorique, poursuit les aliens qui ont enlevé sa famille.
@@ -37,6 +37,7 @@ v1 à v3 :
 - v12.5 (24/12/2026) : lampe frontale à huile (halo 3,3 GG, vacille), lampe frontale électrique (4,5 GG, stable), lampe sur l'arme (faisceau vers la souris, 9 GG). v12.4 gardée dans `v12.4/`.
 - v12.6 (24/12/2026) : sarbacane (poison), arc composite, arc long et arbalète jouables ; carquois de 1 à 5 flèches à ramasser (sol ou ennemi mort), que le compagnon peut ramener. v12.5 gardée dans `v12.5/`.
 - v12.7 (24/12/2026) : 20 armes de contact jouables (tranchant, électricité, contondant), largeur du coup réglable, « Prendre en main » dans l'arbre pour choisir l'arme de contact portée, gros marteau à 12 dégâts. v12.6 gardée dans `v12.6/`.
+- v14.5 (26/12/2026) : retours de jeu de Gaël. Deux armes portées au choix (`mains`), visibles dans l'arbre ; sol pâli (`outils/sol_uni.py`) ; pots traversables ; lances et flèches ramassées sur toute leur longueur ; murs et rochers résolus ensemble (`resoud`) ; chapitre 5 : délais, ronds écartés, plumes, matières affichées. v14.4 gardée dans `v14.4/`.
 - v14.4 (25/12/2026) : chapitre 5, l'âge du fer (`chapitre5.js`, `cahier/chapitre5.md`, `outils/chapitre5.py`) : carte en triskell, forgeron et ses trois matières, corbeaux, rats, sanglier géant, clan rival, légionnaires, druide en trois formes, source secrète. v14.3 gardée dans `v14.3/`, avec ses valeurs dans `bestiaire/donnees-v14.3.js`.
 - v14.1 (25/12/2026) : tir à 360° d'office, PV par chapitre (`pv_chapitre_N` dans `bestiaire/donnees.js`), aimant à pièces, arbre plus petit avec informations au survol et achat par double-clic. v14.0 gardée dans `v14.0/`. Les versions gardées lisent `bestiaire/donnees-v14.0.js` : leurs valeurs ne bougent plus.
 - v14.3 (25/12/2026) : améliorations plus chères (cailloux 5/10/15, couteaux 30/35/40, fronde 50/60, carquois 60 à 90), un seul caillou à la fois au prologue, « Nouvelle partie » remet tout à zéro, paniers, tas d'os, pots et fleurs à casser (`pots.js`), une protection cachée par chapitre, mourir remet tout le stage à zéro. v14.2 gardée dans `v14.2/`.

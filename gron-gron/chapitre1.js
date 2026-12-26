@@ -164,7 +164,7 @@ function enterRoom(id,dir){C1.cur=id;C1.entry=dir;let rs=C1.rs[id];
 function heroAt(dir){const b={x:192,y:228,face:'up'};if(dir==='P')return{...TROU3[C1.cur],face:'down'};if(dir==='U')return{x:192,y:FL.y1-2,face:'up'};if(dir==='D')return{x:192,y:FL.y0+10,face:'down'};if(dir==='L')return{x:FL.x1-4,y:160,face:'left'};if(dir==='R')return{x:FL.x0+4,y:160,face:'right'};return b}
 function buildRoom(){const id=C1.cur,rs=C1.rs[id],a=heroAt(C1.entry);
  S={map:1,room:id,hero:{x:a.x,y:a.y,z:0,vz:0,face:a.face,walk:0,cd:0,stop:0,roll:0,rcd:0,air:false,dbl:false,jvx:0,jvy:0},stones:[],shots:[],en:[],coinsOnFloor:[],parts:[],items:[],deco:[],
-  rocks:rs.rocks.map(k=>({...k})),waves:[],wave:0,spawnT:1,killed:0,open:rs.done,spearInHand:true,spearObj:null,four:false,noJump:false,noShoot:false,mouth:null,anim:0};
+  rocks:rs.rocks.map(k=>({...k})),waves:[],wave:0,spawnT:1,killed:0,open:rs.done,lances:[],murs:mursC1,four:false,noJump:false,noShoot:false,mouth:null,anim:0};
  if(petOn())S.pet={x:a.x-18,y:a.y+4,carry:0,mode:'follow',face:1,t:null};
  const W3=(type,list)=>{S.waves=list;S.wtype=type};
  if(SALLE_INIT[K(id)]&&!rs.done)SALLE_INIT[K(id)](rs);
@@ -224,19 +224,21 @@ function c1Leave(dir){const rs=C1.rs[C1.cur];garderRochers();if(S.pet&&S.pet.car
  const to=RM(C1.cur).ex[dir];beep(500,.3,'triangle',.05,900);if(to==='END'){chapterDone();return}enterRoom(to,dir)}
 function spawnEdge(type){if(C1.ch===4&&naitre4(type))return;let x,y,tx,ty,n=0;do{const s=Math.random()*3|0;if(s===0){x=14;y=90+Math.random()*150;tx=44;ty=y}else if(s===1){x=370;y=90+Math.random()*150;tx=340;ty=y}else{x=50+Math.random()*284;y=50;tx=x;ty=82}}while(!farFrom(tx,ty)&&++n<15);
  const e=mk(typeof type==='function'?type():type,x,y,{tx,ty,emerge:.8,n:S.killed+S.en.length});if(e.A&&e.A.o.mv==='bord'){e.x=e.tx=S.hero.x>192?80:304;e.y=40;e.ty=FL.y0+12}S.en.push(e);puff(x,y,type==='chauve'?'b':'v',8)}
+// garde o dans la salle : les murs, sauf devant un passage ouvert, et le bord de l'eau (chapitre 4)
+function mursC1(o){const rs=C1.rs[C1.cur],ex=RM(C1.cur).ex,ou=S.open,cx=Math.abs(o.x-192)<16,cy=Math.abs(o.y-160)<14;
+ o.x=clamp(o.x,ou&&ex.L&&cy?4:FL.x0,ou&&ex.R&&cy?W-4:FL.x1);o.y=clamp(o.y,ou&&ex.U&&cx&&(ex.U!=='END'||rs.done)?24:FL.y0,ou&&ex.D&&cx?H-4:FL.y1);
+ if(o.y<FL.y0||o.y>FL.y1)o.x=clamp(o.x,178,206);if(o.x<FL.x0||o.x>FL.x1)o.y=clamp(o.y,148,172);
+ if(S.mer)o.x=Math.min(o.x,S.mer-6);if(C1.ch===4&&C1.cur==='M3')o.y=Math.min(o.y,NIL_Y-4)}
 C1.update=function(dt){for(const p of S.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.t-=dt}S.parts=S.parts.filter(p=>p.t>0);if(state!=='play')return;
  const h=S.hero,id=C1.cur,rs=C1.rs[id],ex=RM(id).ex;
  if(S.gagne>0){S.gagne-=dt;if(S.gagne<=0){state='arene';T=0;return}}
  if(S.anim>0){S.anim-=dt;if(S.anim<=0&&S.onAnim){S.onAnim();S.onAnim=null}return}
  h.cd-=dt;h.stop-=dt;h.rcd-=dt;let vx=0,vy=0;
  if(h.air){vx=h.jvx;vy=h.jvy}else if(h.roll>0){h.roll-=dt;vx=h.rvx;vy=h.rvy}else if(h.stop<=0){const m=moveVec();if(m){h.face=dir4(m[0],m[1]);vx=m[0]*spd();vy=m[1]*spd()}}
- if(vx||vy)h.walk+=dt;h.x+=vx*dt;h.y+=vy*dt;
+ if(vx||vy)h.walk+=dt;const x0=h.x,y0=h.y;h.x+=vx*dt;h.y+=vy*dt;
  if(h.air){h.z+=h.vz*dt;h.vz-=512*dt;if(h.z<=0){h.z=0;h.air=false;h.vz=0}}
- // murs et passages
- const o=S.open,cx=Math.abs(h.x-192)<16,cy=Math.abs(h.y-160)<14;
- h.x=clamp(h.x,o&&ex.L&&cy?4:FL.x0,o&&ex.R&&cy?W-4:FL.x1);h.y=clamp(h.y,o&&ex.U&&cx&&(ex.U!=='END'||rs.done)?24:FL.y0,o&&ex.D&&cx?H-4:FL.y1);
- if(h.y<FL.y0||h.y>FL.y1)h.x=clamp(h.x,178,206);if(h.x<FL.x0||h.x>FL.x1)h.y=clamp(h.y,148,172);
- if(h.z<6)pushOut(h,7);potsStep(h);
+ // murs, passages et rochers
+ if(h.z<6){resoud(h);contourne(h,vx,vy,x0,y0,dt)}else mursC1(h);potsStep();
  if(h.y<34){c1Leave('U');return}if(h.y>FL.y1+16){c1Leave('D');return}if(h.x<14){c1Leave('L');return}if(h.x>W-14){c1Leave('R');return}
  // rochers qui roulent (poussés par le T-rex)
  for(const k of S.rocks)if(k.rt>0){k.rt-=dt;const f=Math.max(0,k.rt/.55);k.x+=k.vx*f*dt;k.y+=k.vy*f*dt;{const nx=clamp(k.x,FL.x0+12,FL.x1-12),ny=clamp(k.y,FL.y0+12,FL.y1-10);if(nx!==k.x||ny!==k.y){k.rt=0;beep(80,.15,'square',.04)}k.x=nx;k.y=ny}
@@ -253,8 +255,8 @@ C1.update=function(dt){for(const p of S.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.
   if(s.y<FL.y0-8||s.y>FL.y1+6){s.vy=-s.vy;s.y=clamp(s.y,FL.y0-8,FL.y1+6);s.b++;beep(900,.03,'square',.02)}
   const bounce=(k,r)=>{const dx=s.x-k.x,dy=s.y-k.y,d=Math.hypot(dx,dy)||1;if(d<r+2){const nx=dx/d,ny=dy/d,dp=s.vx*nx+s.vy*ny;if(dp<0){s.vx-=2*dp*nx;s.vy-=2*dp*ny;s.b++;beep(900,.03,'square',.02)}s.x=k.x+nx*(r+2);s.y=k.y+ny*(r+2)}};
   for(const k of S.rocks)bounce(k,k.r);
-  if(s.dist>stoneRange()){s.dead=1;puff(s.x,s.y,'r',3);continue}
-  for(const e of tg())if(Math.hypot(e.x-s.x,e.y-(e.cy||6)-s.y)<e.r+3){s.dead=1;c1Hit(e,stoneDmg(),s.vx/stoneSpd(),s.vy/stoneSpd(),s.b>0);break}
+  if(s.dist>stoneRange(s.k)){s.dead=1;puff(s.x,s.y,'r',3);continue}
+  for(const e of tg())if(Math.hypot(e.x-s.x,e.y-(e.cy||6)-s.y)<e.r+3){s.dead=1;coupJet=s.k;c1Hit(e,stoneDmg(s.k),s.vx/stoneSpd(s.k),s.vy/stoneSpd(s.k),s.b>0);coupJet=null;break}
   if(!s.dead)for(const e of S.en)if(e.type==='tortue')bounce({x:e.x,y:e.y-4},e.r-2)}
  S.stones=S.stones.filter(s=>!s.dead);
  // vagues
@@ -266,7 +268,7 @@ C1.update=function(dt){for(const p of S.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.
   if(!e.big&&e.type!=='chauve'&&!e.vole)pushOut(e,e.r);
   for(const q of S.en)if(q!==e&&q.type===e.type&&!e.big){const ox=e.x-q.x,oy=e.y-q.y,od=Math.hypot(ox,oy)||1;if(od<e.r*2+2){e.x+=ox/od*20*dt;e.y+=oy/od*20*dt}}
   // contact avec Gron Gron
-  if(h.z<6&&d<e.r+7&&!e.alt){if(e.big||e.type==='tigre'){const k=(e.r+7)/d;h.x=e.x+dx*k;h.y=e.y+dy*k}const cd=e.cdmg!==undefined?e.cdmg:e.dmg;if(cd>0)hurtHero(cd)}}
+  if(h.z<6&&d<e.r+7&&!e.alt){if(e.big||e.type==='tigre'){const k=(e.r+7)/d;h.x=e.x+dx*k;h.y=e.y+dy*k;resoud(h)}const cd=e.cdmg!==undefined?e.cdmg:e.dmg;if(cd>0)hurtHero(cd)}}
  // rochers lancés par le mammouth
  for(const p of S.shots){p.k+=dt/p.dur;const x=lerp(p.x0,p.x1,p.k),y=lerp(p.y0,p.y1,p.k);p.x=x;p.y=y;p.z=Math.sin(Math.min(1,p.k)*Math.PI)*50+(1-p.k)*24;
   if(p.k>=.85&&!p.hit&&Math.hypot(h.x-x,h.y-y)<14&&h.z<10){p.hit=1;hurtHero(BP('mammouth','rocher',2))}
@@ -280,6 +282,7 @@ C1.update=function(dt){for(const p of S.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.
   if(Math.hypot(c.x-h.x,c.y-h.y)<coinR()&&h.z<10){c.got=1;gainCoin(c.val);beep(988,.06,'square',.04);setTimeout(()=>beep(1318,.1,'square',.04),60)}}
  S.coinsOnFloor=S.coinsOnFloor.filter(c=>!c.got&&c.t<10);
  ROOM_UP[K(id)]&&ROOM_UP[K(id)](h,dt,rs);
+ if(S.hero!==h)return;if(h.z<6)resoud(h);
  petStep(dt,h);lionStep(dt,h);
  // objets
  for(const it of S.items){if(Math.hypot(it.x-h.x,it.y-h.y)>12)continue;it.got=1;
@@ -364,7 +367,7 @@ const AI={
 // ---------- particularités des salles ----------
 const ROOM_UP={
  D1(h,dt,rs){const under=Math.hypot(h.x-192,h.y-160)<34;if(under&&!S.underTree&&rs.tree<4){rs.tree++;for(let i=0;i<3;i++)S.coinsOnFloor.push({x:h.x+(i-1)*12,y:h.y+4,t:0,z:60+i*10,vz:0});beep(700,.1,'triangle',.04,1100);say(rs.tree<4?'Des pièces tombent de l\'arbre ! ('+rs.tree+'/4)':'L\'arbre n\'a plus de pièces.',1.5)}S.underTree=under;
-  const dx=h.x-193,dy=h.y-178,d=Math.hypot(dx,dy)||1;if(d<14){h.x=193+dx/d*14;h.y=178+dy/d*14}},
+  S.durs=[{x:193,y:178,r:7}]},
  M2(h,dt){for(const L of S.lane){for(const a of L.an){a.x+=L.dir*L.sp*a.k*dt;if(a.x>-40&&a.x<W+40)for(const b of L.an)if(b!==a&&b.x>-40&&b.x<W+40){const ahead=(b.x-a.x)*L.dir;if(ahead>0&&ahead<L.gap)b.x=a.x+L.dir*L.gap}}}
   for(const L of S.lane)for(const a of L.an){if(L.dir>0&&a.x>W+40)a.x=-40;if(L.dir<0&&a.x<-40)a.x=W+40;const r=L.mam?20:14;
    if(L.mam)for(const c of S.coinsOnFloor)if(Math.abs(c.x-a.x)<r+4&&Math.abs(c.y-L.y)<10){c.x=a.x+L.dir*(r+5);if(c.x<FL.x0-10||c.x>FL.x1+10)c.got=1}
@@ -372,10 +375,11 @@ const ROOM_UP={
  D3(h,dt,rs){if(!rs.paint&&h.y<FL.y0+14&&Math.abs(h.x-118)<34){rs.paint=true;for(let i=0;i<5;i++)S.coinsOnFloor.push({x:100+i*9,y:FL.y0+10,t:0,z:0,vz:110+i*10});beep(900,.3,'triangle',.05,1400);say('Une peinture rupestre ! 5 pièces.',2.5)}}};
 // ---------- compagnon ----------
 function petStep(dt,h){const p=S.pet;if(!p||p.cible||p.ko>0)return;const sp=spd()*BP('bebe_tigre','vitesse',1)*(bought.has('cv')?BP('bebe_tigre','vitesse_achat',1.3):1),go=(x,y)=>{const ux=x-p.x,uy=y-p.y,ud=Math.hypot(ux,uy)||1;if(ud>1){p.x+=ux/ud*Math.min(ud,sp*dt);p.y+=uy/ud*Math.min(ud,sp*dt);p.face=ux<0?-1:1;p.walk=(p.walk||0)+dt}return ud},cap=petCap();
+ const lanceSol=()=>(S.lances||[]).find(s=>!s.fly&&!s.stuck);
  const landed=()=>(S.arrows||[]).filter(a=>!a.fly&&!a.stuck);
  const free=()=>S.coinsOnFloor.filter(c=>!c.got&&c.z<4&&!c.pet);
  if(p.mode==='follow'){const fx=h.x-18*(h.face==='left'?-1:1),d=go(fx,h.y+4);if(d<3)p.walk=0;
-  const sp0=S.spearObj;if(bought.has('cl')&&sp0&&!sp0.fly&&!sp0.stuck){p.mode='spear';return}
+  if(bought.has('cl')&&lanceSol()){p.mode='spear';return}
   const it=bought.has('cl')&&S.items.find(i=>i.kind.startsWith('coeur')&&!i.pet);if(it){it.pet=1;p.item=it;p.mode='item';return}
   if(bought.has('cl')&&landed().length){p.mode='arrow';return}
   const L=free();if(L.length){p.t=L.reduce((a,b)=>Math.hypot(b.x-p.x,b.y-p.y)<Math.hypot(a.x-p.x,a.y-p.y)?b:a);p.t.pet=1;p.mode='fetch'}}
@@ -384,13 +388,13 @@ function petStep(dt,h){const p=S.pet;if(!p||p.cible||p.ko>0)return;const sp=spd(
  else if(p.mode==='back'){if(go(h.x,h.y)<14){if(p.carry){gainCoin(p.val);beep(988,.08,'square',.04)}p.carry=p.val=0;p.mode='follow'}}
  else if(p.mode==='item'){const it=p.item;if(!it||it.got||!S.items.includes(it)){p.item=null;p.mode='follow';return}if(go(it.x,it.y)<8){it.x=p.x;it.y=p.y;p.mode='backI'}}
  else if(p.mode==='backI'){const it=p.item;if(!it||it.got){p.item=null;p.mode='follow';return}go(h.x,h.y);it.x=p.x;it.y=p.y-6}
- else if(p.mode==='spear'){const s=S.spearObj;if(!s||s.fly||s.stuck){p.mode='follow';return}if(go(s.x,s.y)<8){S.spearObj=null;p.spear=1;p.mode='backS'}}
+ else if(p.mode==='spear'){const s=lanceSol();if(!s){p.mode='follow';return}if(go(s.x,s.y)<8){S.lances=S.lances.filter(l=>l!==s);p.spear=s.k;p.mode='backS'}}
  // flèches : il en ramasse autant que de pièces à la fois, puis les rend
  else if(p.mode==='arrow'){const L=landed();if(!L.length||p.fl>=cap){p.mode=p.fl?'backA':'follow';return}const a=L.reduce((a,b)=>Math.hypot(b.x-p.x,b.y-p.y)<Math.hypot(a.x-p.x,a.y-p.y)?b:a);if(go(a.x,a.y)<8){S.arrows.splice(S.arrows.indexOf(a),1);p.fl=(p.fl||0)+1;beep(900,.05,'square',.03)}}
  else if(p.mode==='backA'){if(go(h.x,h.y)<14){p.fl=0;beep(700,.06,'square',.04);p.mode='follow'}}
- else if(p.mode==='backS'){if(go(h.x,h.y)<14){p.spear=0;S.spearInHand=true;beep(600,.08,'square',.05);p.mode='follow'}}}
+ else if(p.mode==='backS'){if(go(h.x,h.y)<14){p.spear=0;beep(600,.08,'square',.05);p.mode='follow'}}}
 function petDraw(p){shadow(p.x,p.y+2,12,.25);X.save();X.translate(p.x|0,p.y|0);if(p.face<0)X.scale(-1,1);const pf=petForme(),pv=pf&&COMPAGNONS[pf].vol;X.globalAlpha=p.ko>0?.25:1;X.drawImage(petSpr()[pv?(T*8|0)%2:p.walk&&(p.walk*8|0)%2?1:0],pf?-10:-8,pv?-24+Math.sin(T*5)*2|0:pf?-12:-10);X.globalAlpha=1;X.restore();
- for(let i=0;i<p.carry;i++)X.drawImage(SPR.coin[0],p.x-4+i*5-(p.carry-1)*2.5|0,p.y-18);if(p.spear){X.save();X.translate(p.x|0,p.y-8|0);weapon(-10,12,true);X.restore()}for(let i=0;i<(p.fl||0);i++){X.save();X.translate(p.x|0,p.y-10-i*3|0);arrowShape('arc');X.restore()}}
+ for(let i=0;i<p.carry;i++)X.drawImage(SPR.coin[0],p.x-4+i*5-(p.carry-1)*2.5|0,p.y-18);if(p.spear){X.save();X.translate(p.x|0,p.y-8|0);javelotDraw(-10,12,p.spear);X.restore()}for(let i=0;i<(p.fl||0);i++){X.save();X.translate(p.x|0,p.y-10-i*3|0);arrowShape('arc');X.restore()}}
 // ---------- dessin ----------
 function exitsDraw(){const id=C1.cur,ex=RM(id).ex,o=S.open,rs=C1.rs[id];const f=(c,x,y,w,h)=>{X.fillStyle=P[c]||c;X.fillRect(x,y,w,h)};
  const logs=(x,y,vert)=>{for(let i=0;i<3;i++){if(vert){f('o',x+i*9,y,8,34);f('n',x+1+i*9,y+1,6,32);f('j',x+2+i*9,y+1,2,32)}else{f('o',x,y+i*9,40,8);f('n',x+1,y+1+i*9,38,6);f('j',x+1,y+2+i*9,38,2)}}};

@@ -1,5 +1,5 @@
 const cv=document.getElementById('c'),X=cv.getContext('2d');X.imageSmoothingEnabled=false;
-const W=384,H=288,VER='v14.4';
+const W=384,H=288,VER='v14.5';
 const FL={x0:32,x1:352,y0:66,y1:256};// zone où l'on marche
 const DOOR={x0:168,x1:216};
 // ---------- palettes ----------
@@ -132,7 +132,7 @@ document.getElementById('skip').onclick=()=>startChapter(0);
 document.getElementById('ch1').onclick=()=>startChapter(1);
 document.getElementById('ch2').onclick=()=>startChapter(2);
 document.getElementById('tree').onclick=()=>ouvrirArbre();
-document.getElementById('reset').onclick=()=>{if(confirm('Tout remettre à zéro : pièces, achats, compagnon, cœurs, records et bestiaire ?')){if(typeof AR!=='undefined')AR.on=false;coins=0;bought.clear();equip=['pierre','lance'];mel=loin=lan=feu=brs=null;saveGame();try{localStorage.removeItem('gg_best')}catch(e){}if(window.GGB)GGB.raz();rollOpt=false;localStorage.setItem('gg_roll',0);rollBtn.textContent='Roulade (test) : non';choixGG=choixArbre=ouverte=null;stats={coins:0,kills:0,deaths:0,secret:false,comp:false,t0:0,time:0};stageIn=null;pause=null;S={};hasSpear=false;armure=0;prMelee=null;CH=CHAPTERS[0];hearts=maxHearts();state='title';T=0;say('Nouvelle partie : tout est remis à zéro.',3)}};
+document.getElementById('reset').onclick=()=>{if(confirm('Tout remettre à zéro : pièces, achats, compagnon, cœurs, records et bestiaire ?')){if(typeof AR!=='undefined')AR.on=false;coins=0;bought.clear();mains=null;equip=['pierre','lance'];mel=loin=lan=feu=brs=null;saveGame();try{localStorage.removeItem('gg_best')}catch(e){}if(window.GGB)GGB.raz();rollOpt=false;localStorage.setItem('gg_roll',0);rollBtn.textContent='Roulade (test) : non';choixGG=choixArbre=ouverte=null;stats={coins:0,kills:0,deaths:0,secret:false,comp:false,t0:0,time:0};stageIn=null;pause=null;S={};hasSpear=false;armure=0;prMelee=null;CH=CHAPTERS[0];hearts=maxHearts();state='title';T=0;say('Nouvelle partie : tout est remis à zéro.',3)}};
 document.getElementById('prog').onclick=()=>{state='prog';T=0;caption=''};
 const rollBtn=document.getElementById('roll'),timerBtn=document.getElementById('timer');
 rollBtn.onclick=()=>{rollOpt=!rollOpt;localStorage.setItem('gg_roll',rollOpt?1:0);rollBtn.textContent='Roulade (test) : '+(rollOpt?'oui':'non')};
@@ -152,7 +152,10 @@ document.getElementById('snd').onclick=e=>{sound=!sound;e.target.textContent='So
 const pl=()=>0;
 // ---------- actions de Gron Gron ----------
 function moveDir(){let best=null,bt=0;for(const k in keys)if(KEYDIR[k]&&keys[k]>bt){bt=keys[k];best=KEYDIR[k]}return best}
-function moveVec(){let x=0,y=0;for(const k in keys){const d=KEYDIR[k];if(d){x+=DIRS[d][0];y+=DIRS[d][1]}}x=clamp(x,-1,1);y=clamp(y,-1,1);if(x&&y&&(!can('diag')||S.four)){const d=moveDir();if(d)[x,y]=DIRS[d]}const l=Math.hypot(x,y);return l?[x/l,y/l]:null}
+// Sans l'achat « diagonale », deux touches = la dernière appuyée ; si un mur ou un rocher l'arrête, l'autre touche prend le relais (v14.5 : Gron Gron ne se fige plus)
+function moveVec(){let x=0,y=0;for(const k in keys){const d=KEYDIR[k];if(d){x+=DIRS[d][0];y+=DIRS[d][1]}}x=clamp(x,-1,1);y=clamp(y,-1,1);if(x&&y&&(!can('diag')||S.four)){const d=moveDir();if(d){const[a,b]=DIRS[d],autre=a?[0,y]:[x,0];[x,y]=S.hero&&bute(S.hero,a,b)?autre:[a,b]}}const l=Math.hypot(x,y);return l?[x/l,y/l]:null}
+// ce sens est-il bouché ? On essaie un petit pas. Le rocher qui cache un passage compte comme libre : il faut pouvoir le pousser.
+function bute(h,a,b){if(S.rocks&&S.rocks.some(k=>k.grave&&Math.hypot(k.x-h.x-a*4,k.y-h.y-b*4)<k.r+7))return false;const o={x:h.x+a*3,y:h.y+b*3};resoud(o);return(o.x-h.x)*a+(o.y-h.y)*b<1.2}
 function jump(){const h=S.hero;if(!h||h.roll>0||S.noJump)return;
  if(!h.air){const m=moveVec();[h.jvx,h.jvy]=m&&h.stop<=0?[m[0]*spd(),m[1]*spd()]:[0,0];h.air=true;h.dbl=false;h.vz=128;beep(330,.12,'square',.04,520)}
  else if(!h.dbl&&can('dbl')){h.dbl=true;h.vz=128;beep(440,.12,'square',.04,700);puff(h.x,h.y-h.z,'Q',4)}}
@@ -160,12 +163,26 @@ function roll(d){const h=S.hero;if(!h||h.air||S.noJump||!can('roulade'))return;c
 function puff(x,y,c,n=6){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=20+Math.random()*40;S.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.4,c})}}
 // collisions avec les rochers
 function pushOut(o,r){for(const k of S.rocks){const dx=o.x-k.x,dy=o.y-k.y,d=Math.hypot(dx,dy)||1;if(d<k.r+r){o.x=k.x+dx/d*(k.r+r);o.y=k.y+dy/d*(k.r+r)}}}
+// ---------- murs et rochers ensemble (v14.5) ----------
+// S.murs(o) remet o dans la salle (portes et bord de l'eau compris) ; S.durs = obstacles du décor qui n'arrêtent que Gron Gron.
+// On recommence jusqu'à ce que murs et rochers soient d'accord : avant, le mur poussait d'un côté, le rocher de l'autre, et Gron Gron restait coincé.
+const mursSalle=o=>{o.x=clamp(o.x,FL.x0,FL.x1);o.y=clamp(o.y,FL.y0,FL.y1)};
+const dursDe=()=>S.durs?[...S.rocks||[],...S.durs]:S.rocks||[];
+function resoud(o,r=7){const murs=S.murs||mursSalle,L=dursDe();murs(o);for(let i=0;i<10;i++){let touche=false;for(const k of L){let dx=o.x-k.x,dy=o.y-k.y,d=Math.hypot(dx,dy);if(d>=k.r+r-.01)continue;touche=true;if(d<.5){dx=o.x<192?1:-1;dy=.3;d=1.05}o.x=k.x+dx/d*(k.r+r);o.y=k.y+dy/d*(k.r+r)}murs(o);if(!touche)break}}
+// Gron Gron pousse droit sur un rocher : il glisse autour, du côté où il y a la place
+function contourne(h,vx,vy,x0,y0,dt){const v=Math.hypot(vx,vy);if(!v||h.air||h.roll>0)return;const a=vx/v,b=vy/v;if((h.x-x0)*a+(h.y-y0)*b>v*dt*.35)return;
+ const k=dursDe().find(k=>!k.grave&&Math.hypot(k.x-h.x,k.y-h.y)<k.r+8.5&&(k.x-h.x)*a+(k.y-h.y)*b>0);if(!k)return;
+ // deux côtés possibles : le plus court, sauf si un mur ou un autre rocher le bouche
+ const c=(h.x-k.x)*-b+(h.y-k.y)*a,s=c<0?-1:1,R=k.r+8,libre=s=>{const o={x:k.x-b*s*R,y:k.y+a*s*R},p={...o};resoud(o);return Math.hypot(o.x-p.x,o.y-p.y)<2},t=libre(s)?s:libre(-s)?-s:0;
+ if(t){h.x-=b*t*v*.7*dt;h.y+=a*t*v*.7*dt;resoud(h)}}
 // ---------- chapitres, capacités, statistiques, sauvegarde ----------
 const CHAPTERS={},SCREENS={};let CH=null;
 let stats={coins:0,kills:0,deaths:0,secret:false,comp:false,t0:0,time:0};
-let bought=new Set(),equip=['pierre','lance'],mel=null,loin=null,lan=null,feu=null,brs=null;
-function loadGame(){try{const s=JSON.parse(localStorage.getItem('gg_save')||'{}');coins=s.coins||0;bought=new Set(s.bought||[]);if(Array.isArray(s.equip))equip=s.equip;mel=s.mel||null;loin=s.loin||null;lan=s.lan||null;feu=s.feu||null;brs=s.brs||null}catch(e){}}
-function saveGame(){if(typeof AR!=='undefined'&&AR.on)return;try{localStorage.setItem('gg_save',JSON.stringify({coins,bought:[...bought],equip,mel,loin,lan,feu,brs}))}catch(e){}}
+// mains = les 2 armes portées [clic gauche, clic droit] (noms de l'arbre), au choix parmi toutes celles qui sont acquises (Gaël, 26/12).
+// equip, mel, loin, lan, feu, brs : ancien rangement, encore écrit dans la sauvegarde pour les vieilles versions ; tenir(i) y pose l'arme du clic i.
+let bought=new Set(),mains=null,equip=['pierre','lance'],mel=null,loin=null,lan=null,feu=null,brs=null;
+function loadGame(){try{const s=JSON.parse(localStorage.getItem('gg_save')||'{}');coins=s.coins||0;bought=new Set(s.bought||[]);if(Array.isArray(s.equip))equip=s.equip;mel=s.mel||null;loin=s.loin||null;lan=s.lan||null;feu=s.feu||null;brs=s.brs||null;mains=Array.isArray(s.mains)?s.mains.slice(0,2):null}catch(e){}}
+function saveGame(){if(typeof AR!=='undefined'&&AR.on)return;try{rangeMains();localStorage.setItem('gg_save',JSON.stringify({coins,bought:[...bought],mains,equip,mel,loin,lan,feu,brs}))}catch(e){}}
 function startChapter(id){pause=null;CH=CHAPTERS[id];stats={coins:0,kills:0,deaths:0,secret:false,comp:false,t0:performance.now(),time:0};hearts=maxHearts();armure=0;caption='';applySkin();CH.begin()}
 function goNext(from){(CH.next[from]||CH.next.default)()}
 function chapterDone(){stats.time=(performance.now()-stats.t0)/1000;hearts=maxHearts();armure=0;saveBest();saveGame();state='stats';T=0;caption=''}
@@ -192,7 +209,7 @@ function BP(id,k,d){try{if(window.GGB&&GGB.p){const v=GGB.p(id,k);if(v!==undefin
 const coeursBase=()=>Math.min(3,1+['coeur1','coeur2','coeurS'].filter(b=>bought.has(b)).length);
 const maxHearts=()=>coeursBase()+(bought.has('coeurChar')?1:0);
 // début de stage : on note les pièces et les cœurs ; à la mort, on revient à ces valeurs
-function enterStage(){stageIn={coins,hearts,armure,sc:stats.coins};if(S)S.inv=0;saveGame()}
+function enterStage(){stageIn={coins,hearts,armure,sc:stats.coins};if(S)S.inv=0;saveGame();rangeMains()}
 function hurtHero(d=1){const h=S.hero;if(state!=='play'||!h||S.inv>0)return;if(h.roll>0&&can('rimm'))return;if(armure>0){const a=Math.min(armure,d);armure-=a;d-=a;if(d<=0){S.inv=1.2;shake=.15;beep(320,.2,'square',.06,140);puff(h.x,h.y-8,'c',8);say(armure?'La protection tient encore : '+armure+' cœur bleu.':'La protection a cassé, mais elle a pris le coup !',2);return}}hearts-=d;if(hearts<=0){hearts=0;die();return}S.inv=1.2;shake=.2;beep(220,.25,'square',.06,90);puff(h.x,h.y-8,'B',6);say('Aïe ! Il reste '+hearts+' cœur'+(hearts>1?'s':'')+'.',1.2)}
 function heartAt(x,y,full){const c=full?P.B:P.u;X.fillStyle=P.o;X.fillRect(x,y+1,7,3);X.fillRect(x+1,y,2,6);X.fillRect(x+4,y,2,6);X.fillRect(x+2,y+5,3,2);
  X.fillStyle=c;X.fillRect(x+1,y+1,2,3);X.fillRect(x+4,y+1,2,3);X.fillRect(x+2,y+3,3,2);X.fillRect(x+3,y+5,1,1);if(full){X.fillStyle=P.w;X.fillRect(x+1,y+1,1,1)}}
@@ -214,7 +231,7 @@ function can(a){if(a==='roulade'&&rollOpt)return true;return bought.has(a)||!!(C
 // cailloux en l'air en même temps : 1 au départ, +1 par achat (2, 3, 4 cailloux)
 const nb=L=>L.filter(b=>can(b)).length;
 // prologue : toujours un seul projectile à la fois, même avec d'anciens achats (Gaël, 25/12)
-const maxStones=()=>CH&&CH.id===0?1:ARCS.includes(jetId())?quiver():Math.min(WP(jetId(),'nombre_max',4),WP(jetId(),'nombre',1)+nb(can('couteaux')?['k2','k3','k4']:['c2','c3','c4'])),stoneOk=()=>S.stones.length<maxStones();
+const maxStones=()=>CH&&CH.id===0?1:ARCS.includes(jetId())?quiver():Math.min(WP(jetId(),'nombre_max',4),WP(jetId(),'nombre',1)+nb(jetId()==='caillou'?['c2','c3','c4']:['k2','k3','k4'])),stoneOk=()=>S.stones.filter(s=>!CH.id||s.k===jetId()).length<maxStones();
 // ---------- réglages des armes : lus dans l'onglet Armes du bestiaire (BP('arme_…')), valeurs par défaut sinon ----------
 // [dégâts, portée (en GG = 24 px), vitesse (× 70 px/s), cadence (s)]
 const RW={caillou:[1,5.3,2.3,.35],couteaux:[3,7.2,2.3,.35],fronde:[4,8.5,3,.4],sarbacane:[4,9,4,.4],arc:[8,10,4,.45],arc_composite:[10,11.5,4.5,.4],arc_long_yumi:[13,15,5,.6],arbalete:[20,16,6,1],
@@ -223,7 +240,7 @@ const RW={caillou:[1,5.3,2.3,.35],couteaux:[3,7.2,2.3,.35],fronde:[4,8.5,3,.4],s
 const JN={boomerang:1,hache_de_jet:2,tomahawk:2,shuriken:6,disque_laser:2};
 // armes de loin qu'on peut « prendre en main » dans l'arbre : achat -> fiche
 const LOIN={couteaux:'couteaux',fronde:'fronde',sarbacane:'sarbacane',arc:'arc',arc_comp:'arc_composite',arc_long:'arc_long_yumi',arbalete:'arbalete',boomerang:'boomerang',hache_de_jet:'hache_de_jet',tomahawk:'tomahawk',shuriken:'shuriken',disque_laser:'disque_laser'};
-const loinId=()=>loin&&can(loin)?LOIN[loin]||null:null;
+const loinId=()=>loin==='caillou'?'caillou':loin&&can(loin)?LOIN[loin]||null:null;
 // arme de jet en main (chapitres seulement ; au prologue, Gron Gron garde ses cailloux, couteaux…)
 const jetMain=()=>{const l=loinId();return JN[l]&&CH&&CH.id?l:null};
 const MW={baton:[1,1.5,0,.36],massue:[3,1.5,0,.4],massue_dents:[5,1.5,0,.4],hache:[6,1.6,0,.3],marteau:[12,1.7,0,.45],
@@ -250,20 +267,20 @@ const quiver=()=>1+nb(['q2','q3','q4','q5']);
 const arrowsLeft=()=>quiver()-(S.arrows||[]).length-(S.pet&&S.pet.fl||0);
 // arme de contact portée : celle choisie dans l'arbre (« Prendre en main »), sinon la dernière achetée. Achat et fiche ont le même nom, sauf la massue à dents.
 const meleeAchat=a=>a==='dents'?'massue_dents':a!=='baton'&&MW[a]?a:null;
-const meleeId=()=>{if(mel&&can(mel)&&meleeAchat(mel))return meleeAchat(mel);let r='massue';for(const a of bought)if(meleeAchat(a)&&can(a))r=meleeAchat(a);return r};
+const meleeId=()=>{if(mel==='baton')return'baton';if(mel&&can(mel)&&meleeAchat(mel))return meleeAchat(mel);let r='massue';for(const a of bought)if(meleeAchat(a)&&can(a))r=meleeAchat(a);return r};
 const lanceId=()=>lan&&can(lan)&&LW[lan]?lan:lan&&can(lan)&&TIRS[lan]&&CH&&CH.id?lan:can('propulseur')?'propulseur':'lance';
-const spd=()=>70*(1+.01*nb(['v1','v2','v3','v4','v5'])),stoneRange=()=>wv(RW,jetId(),1)*24,stoneDmg=()=>wv(RW,jetId(),0),stoneCd=()=>wv(RW,jetId(),3),stoneSpd=()=>wv(RW,jetId(),2)*70,coinR=()=>12;
+const spd=()=>70*(1+.01*nb(['v1','v2','v3','v4','v5'])),stoneRange=(k=jetId())=>wv(RW,k,1)*24,stoneDmg=(k=jetId())=>wv(RW,k,0),stoneCd=()=>wv(RW,jetId(),3),stoneSpd=(k=jetId())=>wv(RW,k,2)*70,coinR=()=>12;
 // aimant (arbre de Gron Gron) : attire les pièces dans une zone autour de lui, 5 % de la largeur de l'écran par niveau
 const AIMANT_V=170,aimantR=()=>nb(['aim1','aim2','aim3','aim4','aim5'])*.05*W;
 function aimantPieces(h,dt,dy=0){const R=aimantR();if(!R)return;for(const c of S.coinsOnFloor){if(c.got)continue;const x=h.x-c.x,y=h.y-dy-c.y,d=Math.hypot(x,y);if(d<1||d>R+coinR())continue;
  const p=Math.min(d,AIMANT_V*dt);c.x+=x/d*p;c.y+=y/d*p;if(dy){c.vy=0;c.rest=0}}}
-const lanceDmg=()=>wv(LW,lanceId(),0),lanceRange=()=>wv(LW,lanceId(),1)*24,lanceSpd=()=>wv(LW,lanceId(),2)*70;
+const lanceDmg=(k=lanceId())=>wv(LW,k,0),lanceRange=(k=lanceId())=>wv(LW,k,1)*24,lanceSpd=()=>wv(LW,lanceId(),2)*70;
 // ---------- stun dégâts : un ennemi touché est ralenti (réglage par ennemi dans le bestiaire ; 0 pour les boss) ----------
 // coupArme = l'arme qui frappe (lance ou arme de contact) ; vide = l'arme de jet. Elle peut étourdir (armurerie : etourdi, force, durée)
-let coupArme=null;
+let coupArme=null,coupJet=null;// coupJet = la pierre, le couteau ou la fléchette qui touche
 function ralentir(e,k,t){e.slowK=e.slowT>0?Math.max(e.slowK||0,k):k;e.slowT=Math.max(e.slowT||0,t)}
 function etourdir(e,w){const d=WP(w,'etourdi_duree',ME[w]?ME[w][0]:1);ralentir(e,Math.min(1,WP(w,'etourdi_force',100)/100),d);e.dazed=d}
-function stun(e,id){if(coupArme==='poison')return;if((coupArme||jetId())==='sarbacane'){e.psn=WP('sarbacane','poison_duree',3);e.psnC=1}const k=BP(id,'stun',e.boss?0:50);if(k>0){ralentir(e,Math.min(1,k/100),BP(id,'stun_duree',.3));const w=coupArme||jetId();if(WP(w,'etourdi',ME[w]?1:0)>0)etourdir(e,w)}}
+function stun(e,id){if(coupArme==='poison')return;const w=coupArme||coupJet||jetId();if(w==='sarbacane'){e.psn=WP('sarbacane','poison_duree',3);e.psnC=1}const k=BP(id,'stun',e.boss?0:50);if(k>0){ralentir(e,Math.min(1,k/100),BP(id,'stun_duree',.3));if(WP(w,'etourdi',ME[w]?1:0)>0)etourdir(e,w)}}
 // à appeler après le déplacement d'un ennemi : réduit le chemin parcouru pendant le ralenti
 function slowFix(e,x0,y0,dt){if(e.slowT>0){e.slowT-=dt;const f=1-e.slowK;e.x=x0+(e.x-x0)*f;e.y=y0+(e.y-y0)*f}}
 // tir : la pierre part et le bras fait un petit geste
@@ -272,14 +289,38 @@ function drawArm(h,ox,oy,flip){if(!h.thr0)return;const k=(performance.now()-h.th
  const back=Math.cos(a)<0?-1:1,sw=(k<.35?-1.3*(k/.35):-1.3+1.7*((k-.35)/.65))*back;
  X.save();X.translate(ox,oy);X.rotate(a+sw);X.fillStyle=P.o;X.fillRect(0,-2,12,4);X.fillStyle=P.k;X.fillRect(1,-1,9,2);X.fillStyle=P.K;X.fillRect(9,-1,2,2);X.restore()}
 // ---------- ARMES DES CHAPITRES : 2 armes portées (clic gauche / clic droit), choisies dans l'arbre ----------
-const RNAME={caillou:'Cailloux',couteaux:'Couteaux',fronde:'Fronde',sarbacane:'Sarbacane',arc:'Arc',arc_composite:'Arc comp.',arc_long_yumi:'Arc long',arbalete:'Arbalète',boomerang:'Boomerang',hache_de_jet:'Hache jet',tomahawk:'Tomahawk',shuriken:'Shuriken',disque_laser:'Disque'},MNAME={massue:'Massue',massue_dents:'Massue dents',hache:'Hache polie',marteau:'Marteau',
+const RNAME={caillou:'Cailloux',couteaux:'Couteaux',fronde:'Fronde',sarbacane:'Sarbacane',arc:'Arc',arc_composite:'Arc comp.',arc_long_yumi:'Arc long',arbalete:'Arbalète',boomerang:'Boomerang',hache_de_jet:'Hache jet',tomahawk:'Tomahawk',shuriken:'Shuriken',disque_laser:'Disque'},MNAME={baton:'Bâton',massue:'Massue',massue_dents:'Massue dents',hache:'Hache polie',marteau:'Marteau',
  poignard_en_os:'Poign. os',poignard_de_bronze:'Poign. brz',epee_de_bronze:'Épée brz.',katana:'Katana',epee_viking:'Ép. viking',
  epee_de_chevalier:'Épée chev.',taser:'Taser',cyberattaque:'Cyberatt.',canon_a_micro_ondes:'Micro-onde',arme_sonique:'Sonique',
  lame_laser:'Lame laser',os_et_dents_de_dinos:'Gourdin os',masse_d_armes:'Masse',fleau_d_armes:'Fléau',fouet:'Fouet',
  fouet_electrique:'Fouet él.',hache_de_guerre:'H. guerre',tronconneuse:'Tronçonn.',marteau_de_guerre:'Mart. gu.',marteau_a_energie:'Mart. én.'};
 const WNAME={pierre:()=>RNAME[speciale(loinId())?loinId():rangedId()],lance:()=>{const l=lanceId();return TIRS[l]?TIRS[l].n:JAVELOTS[l]?JAVELOTS[l][4]:l==='propulseur'?'Lance+prop.':'Lance'},feu:()=>feuId()?TIRS[feuId()].n:'Explosif',bras:()=>TIRS[brasId()].n,massue:()=>MNAME[meleeId()],null:()=>'-'};
 const owns=w=>w==='pierre'||(w==='feu'?!!feuId():w==='bras'?prologueReplay():bought.has(w));
-function slotW(i){const w=equip[i];if(owns(w))return w;if(!i)return 'pierre';return owns('lance')&&equip[0]!=='lance'?'lance':owns('massue')&&equip[0]!=='massue'?'massue':null}
+// ----- les deux clics -----
+const GENRE_W={loin:'pierre',mel:'massue',lan:'lance',feu:'feu',brs:'bras'},TRONC_LOIN=['couteaux','fronde','sarbacane','arc','arc_comp','arc_long','arbalete'];
+// genre d'une arme de l'arbre : loin, mel (contact), lan (lances), feu (explosifs), brs (bras alien) ; null = pas une arme qu'on porte (lampe, carquois, amélioration)
+const genreDe=id=>id==='caillou'?'loin':id==='baton'?'mel':ARMES[id]&&ARMES[id].g||null;
+const portable=id=>!!id&&!!genreDe(id)&&aLui(id);
+// les armes des deux clics ; un clic sans arme valable prend la meilleure de base : à gauche l'arme de jet, à droite la lance, sinon la massue
+function lesMains(){if(!mains)mains=equip.map(w=>w==='pierre'?loin:w==='lance'?lan:w==='massue'?mel:w==='feu'?feuId():w==='bras'?brasId():null);
+ const M=[0,1].map(i=>portable(mains[i])?mains[i]:null),L=[TRONC_LOIN.filter(a=>bought.has(a)).pop()||'caillou','caillou'],D=[bought.has('propulseur')?'propulseur':'lance',[...bought].filter(a=>genreDe(a)==='mel').pop(),'baton'];
+ if(M[1]&&M[1]===M[0])M[1]=null;for(const i of[0,1])if(!M[i])M[i]=(i?D:L).find(a=>portable(a)&&a!==M[1-i])||null;return M}
+// pose l'arme du clic i : les fonctions loinId, meleeId, lanceId, feuId et brasId parlent alors de cette arme
+function tenir(i){const id=lesMains()[i],g=id&&genreDe(id);if(g==='loin')loin=id;else if(g==='mel')mel=id;else if(g==='lan')lan=id;else if(g==='feu')feu=id;else if(g==='brs')brs=id;return g?GENRE_W[g]:null}
+function rangeMains(){const M=lesMains();if(!M.some(a=>genreDe(a)==='loin'))loin=null;const d=tenir(1),g=tenir(0);equip=[g||'pierre',d||'lance']}
+// genre de l'arme du clic i, posée en main (voir tenir). Au prologue, Gron Gron n'a que ses armes de l'histoire.
+const slotW=i=>tenir(i);
+// met une arme acquise sur le clic i ; si elle était sur l'autre clic, les deux armes s'échangent
+function porte(id,i){if(!portable(id))return false;const M=lesMains();if(M[1-i]===id)mains[1-i]=M[i];mains[i]=id;saveGame();return true}
+// arme qu'on vient d'acheter : elle remplace celle du même genre déjà portée (d'abord celle dont elle descend dans l'arbre)
+function porteAchat(id,avant){const g=genreDe(id);if(!g)return;const pere=[0,1].filter(i=>{for(let p=ARMES[id].p;p;p=ARMES[p].p)if(p===avant[i])return true;return false}),i=[...pere.filter(i=>genreDe(avant[i])===g),...[0,1].filter(i=>genreDe(avant[i])===g)][0];
+ if(i!==undefined)mains[i]=id;else if(!avant[1]||avant[1]==='baton'||g==='lan'&&avant[1]==='massue')mains[1]=id}
+// ----- lances jetées : chacune la sienne, on peut en porter deux différentes ; S.lances = celles qui volent ou sont au sol -----
+const lanceEnMain=k=>!(S.lances||[]).some(s=>s.k===k)&&!(S.pet&&S.pet.spear===k);
+// ramasser (Gaël, 26/12) : on touche l'arme sur toute sa longueur, dès qu'on passe à côté. a = angle du dessin au sol, de x0 à x1.
+const RAMASSE=15;
+function touche(h,x,y,a,x0,x1){const c=Math.cos(a),s=Math.sin(a);return[h.y,h.y-8].some(hy=>{const t=clamp((h.x-x)*c+(hy-y)*s,x0,x1);return Math.hypot(h.x-x-c*t,hy-y-s*t)<RAMASSE})}
+const angleSol=sp=>sp.ang-.9*Math.sign(Math.cos(sp.ang)||1);
 // visée : vers la souris, à 360°, dès le début du jeu
 const viser=(dx,dy)=>{const l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]};
 function aimDir(h){let dx=mouse.x-h.x,dy=mouse.y-(h.y-10);if(Math.hypot(dx,dy)<4)[dx,dy]=DIRS[h.face];const[fx,fy]=viser(dx,dy);h.face=dir4(fx,fy);return[fx,fy]}
@@ -290,28 +331,30 @@ function dansCoup(dx,dy,d,fx,fy,A,r){const s=dx*fx+dy*fy;if(A>=360)return true;i
 const ONDES={cyberattaque:'3',canon_a_micro_ondes:'#ff8a3c',arme_sonique:'#8fd8ff'};
 function meleeSon(m){if(m==='tronconneuse')beep(95+Math.random()*25,.11,'sawtooth',.035,80);else if(m==='lame_laser')beep(320,.16,'sawtooth',.03,140);else if(ONDES[m])beep(m==='arme_sonique'?90:700,.3,'sine',.07,m==='arme_sonique'?400:200);
  else if(m==='taser'||m==='fouet_electrique')beep(1400,.09,'square',.03,500);else if(m==='fouet')beep(1100,.07,'square',.04,150);else beep(/marteau|masse|fleau/.test(m)?140:/poignard|katana|epee/.test(m)?420:200,.12,'triangle',.06,80)}
-function chFire(h,targets,hit){if(h.cd>0||(h.roll>0&&!can('rtir'))||S.noShoot)return;if(S.spearInHand===undefined)S.spearInHand=true;
- for(let i=0;i<2;i++){if(!(i?btnR:btnL))continue;const w=slotW(i);if(!w)continue;const tr=tirId(w);if(w==='lance'&&!tr&&!S.spearInHand)continue;const[fx,fy]=aimDir(h),ang=Math.atan2(fy,fx);h.thr0=performance.now();h.tang=ang;
+function chFire(h,targets,hit){if(h.cd>0||(h.roll>0&&!can('rtir'))||S.noShoot)return;
+ for(let i=0;i<2;i++){if(!(i?btnR:btnL))continue;const w=slotW(i);if(!w)continue;const tr=tirId(w);if(w==='lance'&&!tr&&!lanceEnMain(lanceId()))continue;const[fx,fy]=aimDir(h),ang=Math.atan2(fy,fx);h.thr0=performance.now();h.tang=ang;
   const arc=w==='pierre'&&arcId(),jm=w==='pierre'&&jetMain();
   if(tr){if(tirer(h,tr,fx,fy,ang))return;continue}
-  if(jm){S.jets=S.jets||[];if(S.jets.length>=WP(jm,'nombre',JN[jm]))continue;const v=wv(RW,jm,2)*70,nv=jm==='shuriken'?3:1;
+  if(jm){S.jets=S.jets||[];if(S.jets.filter(j=>j.k===jm).length>=WP(jm,'nombre',JN[jm]))continue;const v=wv(RW,jm,2)*70,nv=jm==='shuriken'?3:1;
    for(let j=0;j<nv;j++){const a=ang+(j-(nv-1)/2)*.22;S.jets.push({x:h.x+fx*8,y:h.y-6+fy*6,vx:Math.cos(a)*v,vy:Math.sin(a)*v,dist:0,b:0,rot:a,k:jm,hits:new Set()})}
    h.cd=wv(RW,jm,3);if(!h.air)h.stop=can('marche')?0:.2;if(jm==='disque_laser')beep(900,.15,'sawtooth',.03,300);else beep(jm==='shuriken'?1200:450,.1,'triangle',.05,jm==='shuriken'?700:250);return}
   if(arc&&arrowsLeft()>0){const v=wv(RW,arc,2)*70;(S.arrows=S.arrows||[]).push({x:h.x+fx*8,y:h.y-6+fy*6,vx:fx*v,vy:fy*v,dist:0,fly:true,ang,k:arc});h.cd=wv(RW,arc,3);if(!h.air)h.stop=can('marche')?0:.2;beep(arc==='arbalete'?220:500,.08,'triangle',.06,arc==='arbalete'?90:900)}
   else if(w==='pierre'){if(!stoneOk())continue;const v=stoneSpd();const k=jetId(),nv=k==='fronde'?1+(can('f2')?1:0)+(can('f3')?1:0):1;for(let j=0;j<nv;j++){const a=ang+(j-(nv-1)/2)*.2;S.stones.push({x:h.x+fx*8,y:h.y-4+fy*6,z:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v,dist:0,b:0,k})}/* fronde 2 et 3 : 2 ou 3 pierres d'un coup, en éventail */h.cd=stoneCd();if(!h.air)h.stop=can('marche')?0:.2;beep(700,.05,'square',.03,400)}
-  else if(w==='lance'){S.spearInHand=false;const v=lanceSpd();S.spearObj={x:h.x,y:h.y-8,vx:fx*v,vy:fy*v,dist:0,fly:true,ang};h.cd=wv(LW,lanceId(),3);if(!h.air)h.stop=can('marche')?0:.3;beep(300,.2,'sawtooth',.05,900)}
+  else if(w==='lance'){const v=lanceSpd();(S.lances=S.lances||[]).push({x:h.x,y:h.y-8,vx:fx*v,vy:fy*v,dist:0,fly:true,ang,k:lanceId()});h.cd=wv(LW,lanceId(),3);if(!h.air)h.stop=can('marche')?0:.3;beep(300,.2,'sawtooth',.05,900)}
   else{const m=meleeId(),R=wv(MW,m,1)*24;A=WP(m,'angle',MA[m]||180),cd=wv(MW,m,3),d=m==='tronconneuse'?cd+.05:ONDES[m]?.35:clamp(cd*.5,.12,.25);h.swing={t:d,d,ang,kind:m,R,A};h.cd=cd;if(!h.air&&m!=='tronconneuse')h.stop=can('marche')?0:Math.min(.2,cd);meleeSon(m);
    const hitL=[];coupArme=m;for(const e of targets()){const dx=e.x-h.x,dy=e.y-6-(h.y-8),d=Math.hypot(dx,dy);if(d<R+e.r&&dansCoup(dx,dy,d,fx,fy,A,e.r)){hitL.push(e);hit(e,wv(MW,m,0),fx,fy);const b=e.ref||e;if(m==='arme_sonique'&&!b.big&&!b.boss){b.x=clamp(b.x+fx*24,FL.x0,FL.x1);b.y=clamp(b.y+fy*24,FL.y0,FL.y1)}}}
    // arme qui étourdit en zone (gros marteau) : les ennemis autour aussi
    coupArme=null;const rr=WP(m,'etourdi_rayon',ME[m]?ME[m][1]:0)*24;if(hitL.length&&rr>0&&WP(m,'etourdi',ME[m]?1:0)>0){shake=.25;for(const e of targets()){const b=e.ref||e;if(Math.hypot(e.x-h.x,e.y-h.y)<rr+e.r&&BP(b.id,'stun',b.boss?0:50)>0)etourdir(b,m)}}}
   return}}
-// lance-javelot : portée 1/2 salle, se plante, se ramasse en passant dessus
-function spearStep(dt,h,targets,hit){arrowStep(dt,h,targets,hit);jetStep(dt,h,targets,hit);tirsStep(dt,h,targets,hit);poisonStep(dt,hit);const sp=S.spearObj;if(!sp)return;
- if(sp.fly){sp.x+=sp.vx*dt;sp.y+=sp.vy*dt;sp.dist+=Math.hypot(sp.vx,sp.vy)*dt;let stop=sp.dist>=lanceRange()||sp.x<FL.x0-4||sp.x>FL.x1+4||sp.y<FL.y0-6||sp.y>FL.y1+4;
-  for(const e of targets())if(Math.hypot(e.x-sp.x,e.y-(e.cy||6)-sp.y)<e.r+4){const v=Math.hypot(sp.vx,sp.vy)||1;coupArme=lanceId();if(lanceId()==='lance_a_feu')feuDe(e,'lance_a_feu');hit(e,lanceDmg(),sp.vx/v,sp.vy/v);coupArme=null;stop=true;const b=e.ref||e;if(b.big&&b.hp>0){sp.fly=false;sp.stuck=b;sp.ox=sp.x-b.x;sp.oy=sp.y-b.y;beep(140,.1,'square',.05);return}break}
-  if(stop){sp.fly=false;sp.x=clamp(sp.x,FL.x0,FL.x1);sp.y=clamp(sp.y,FL.y0,FL.y1);puff(sp.x,sp.y,'j',5);beep(140,.1,'square',.05)}}
- else if(sp.stuck){const b=sp.stuck;if(b.hp>0&&!b.gone){sp.x=b.x+sp.ox;sp.y=b.y+sp.oy}else{sp.stuck=null;sp.x=clamp(b.x,FL.x0,FL.x1);sp.y=clamp(b.y+4,FL.y0,FL.y1);say('La lance est tombée : va la ramasser.',1.5)}}
- else{pushOut(sp,8);if(Math.hypot(sp.x-h.x,sp.y-h.y)<14){S.spearObj=null;S.spearInHand=true;beep(600,.08,'square',.05)}}}
+// lance-javelot : se plante, se ramasse en passant à côté
+function spearStep(dt,h,targets,hit){arrowStep(dt,h,targets,hit);jetStep(dt,h,targets,hit);tirsStep(dt,h,targets,hit);poisonStep(dt,hit);
+ for(const sp of S.lances||[]){
+  if(sp.fly){sp.x+=sp.vx*dt;sp.y+=sp.vy*dt;sp.dist+=Math.hypot(sp.vx,sp.vy)*dt;let stop=sp.dist>=lanceRange(sp.k)||sp.x<FL.x0-4||sp.x>FL.x1+4||sp.y<FL.y0-6||sp.y>FL.y1+4;
+   for(const e of targets())if(Math.hypot(e.x-sp.x,e.y-(e.cy||6)-sp.y)<e.r+4){const v=Math.hypot(sp.vx,sp.vy)||1;coupArme=sp.k;if(sp.k==='lance_a_feu')feuDe(e,'lance_a_feu');hit(e,lanceDmg(sp.k),sp.vx/v,sp.vy/v);coupArme=null;stop=true;const b=e.ref||e;if(b.big&&b.hp>0){sp.fly=false;sp.stuck=b;sp.ox=sp.x-b.x;sp.oy=sp.y-b.y;beep(140,.1,'square',.05)}break}
+   if(stop&&sp.fly){sp.fly=false;sp.x=clamp(sp.x,FL.x0,FL.x1);sp.y=clamp(sp.y,FL.y0,FL.y1);puff(sp.x,sp.y,'j',5);beep(140,.1,'square',.05)}}
+  else if(sp.stuck){const b=sp.stuck;if(b.hp>0&&!b.gone){sp.x=b.x+sp.ox;sp.y=b.y+sp.oy}else{sp.stuck=null;sp.x=clamp(b.x,FL.x0,FL.x1);sp.y=clamp(b.y+4,FL.y0,FL.y1);say('La lance est tombée : va la ramasser.',1.5)}}
+  else{pushOut(sp,8);if(touche(h,sp.x,sp.y,angleSol(sp),-22,26)){sp.got=1;beep(600,.08,'square',.05)}}}
+ if(S.lances)S.lances=S.lances.filter(s=>!s.got)}
 // flèches : elles restent dans l'ennemi touché jusqu'à sa mort, ou se plantent au sol ; on les ramasse en passant dessus
 function arrowStep(dt,h,targets,hit){if(!S.arrows)return;const sol=(a,x,y)=>{a.fly=false;a.stuck=null;a.x=clamp(x,FL.x0,FL.x1);a.y=clamp(y,FL.y0,FL.y1)};
  for(const a of S.arrows){
@@ -319,7 +362,7 @@ function arrowStep(dt,h,targets,hit){if(!S.arrows)return;const sol=(a,x,y)=>{a.f
    for(const e of targets())if(Math.hypot(e.x-a.x,e.y-(e.cy||6)-a.y)<e.r+4){const b=e.ref||e;coupArme=a.k;hit(e,wv(RW,a.k,0),a.vx/v,a.vy/v);coupArme=null;a.fly=false;if(b.hp>0){a.stuck=b;a.ox=a.x-b.x;a.oy=a.y-b.y}else sol(a,b.x+Math.random()*16-8,b.y+4);break}
    if(a.fly&&(a.dist>=wv(RW,a.k,1)*24||a.x<FL.x0-4||a.x>FL.x1+4||a.y<FL.y0-6||a.y>FL.y1+4)){sol(a,a.x,a.y);puff(a.x,a.y,'j',3)}}
   else if(a.stuck){const b=a.stuck;if(b.hp>0&&(b===S.boss||S.en.includes(b))){a.x=b.x+a.ox;a.y=b.y+a.oy}else sol(a,b.x+Math.random()*16-8,b.y+4)}
-  else{pushOut(a,8);if(Math.hypot(a.x-h.x,a.y-h.y)<14){a.got=1;beep(700,.06,'square',.04)}}}
+  else{pushOut(a,8);if(touche(h,a.x,a.y-5,1.2,-9,8)){a.got=1;beep(700,.06,'square',.04)}}}
  S.arrows=S.arrows.filter(a=>!a.got)}
 // armes de jet : le boomerang revient, la hache repousse, le tomahawk traverse, le disque rebondit et traverse
 const TRAVERSE=['boomerang','tomahawk','disque_laser'],REBONDS=4;
@@ -350,9 +393,9 @@ function poisonStep(dt,hit){for(const e of [...S.en,...(S.boss?[S.boss]:[])])if(
 function arrowShape(k){const f=(c,x,y,w,h)=>{X.fillStyle=P[c];X.fillRect(x,y,w,h)},L=k==='arbalete'||k==='hud'?9:13;f(k==='hud'?'w':'t',4-L,-1,L,1);f('o',4,-2,4,4);f('u',4,-1,3,2);f('w',7,-1,1,1);f('B',3-L,-3,3,2);f('B',3-L,1,3,2)}
 function arrowsDraw(){for(const a of S.arrows||[]){const sol=!a.fly&&!a.stuck;X.save();X.translate(a.x|0,a.y|0);if(sol){X.globalAlpha=.3;X.fillStyle='#000';X.fillRect(-6,1,12,2);X.globalAlpha=1;X.translate(0,-5);X.rotate(1.2)}else X.rotate(a.ang);arrowShape(a.k);X.restore();
  if(sol&&(T*3|0)%2){X.fillStyle=P.w;X.fillRect(a.x+3|0,a.y-14|0,1,1)}}}
-function spearDraw(){arrowsDraw();jetsDraw();tirsDraw();ptirsDraw();const sp=S.spearObj;if(!sp)return;X.save();X.translate(sp.x|0,sp.y|0);X.rotate(sp.ang);
- if(sp.fly)javelotDraw(-20,20);else{X.globalAlpha=.3;X.fillStyle='#000';X.fillRect(-16,2,24,2);X.globalAlpha=1;X.rotate(-.9*Math.sign(Math.cos(sp.ang)||1));javelotDraw(-22,18)}X.restore();
- if(!sp.fly&&(T*3|0)%2){X.fillStyle=P.w;X.fillRect(sp.x+3|0,sp.y-14|0,1,1)}}
+function spearDraw(){arrowsDraw();jetsDraw();tirsDraw();ptirsDraw();for(const sp of S.lances||[]){X.save();X.translate(sp.x|0,sp.y|0);X.rotate(sp.ang);
+ if(sp.fly)javelotDraw(-20,20,sp.k);else{X.globalAlpha=.3;X.fillStyle='#000';X.fillRect(-16,2,24,2);X.globalAlpha=1;X.rotate(angleSol(sp)-sp.ang);javelotDraw(-22,18,sp.k)}X.restore();
+ if(!sp.fly&&(T*3|0)%2){X.fillStyle=P.w;X.fillRect(sp.x+3|0,sp.y-14|0,1,1)}}}
 // prologue : coup de bâton (1 dégât) puis de massue (3 dégâts), clic droit, arc de 180°
 function meleeHit(h,targets,hit,dmg,kind){const[fx,fy]=aimDir(h),ang=Math.atan2(fy,fx);const w=kind==='baton'?'baton':'massue',R=wv(MW,w,1)*24;h.swing={t:.2,d:.2,ang,kind,R};h.cd=wv(MW,w,3);h.thr0=performance.now();h.tang=ang;if(!h.air)h.stop=.2;beep(200,.12,'triangle',.06,80);
  coupArme=w;for(const e of targets()){const dx=e.x-h.x,dy=e.y-(e.cy||6)-(h.y-8),d=Math.hypot(dx,dy);if(d<R+e.r&&dx*fx+dy*fy>=-2)hit(e,dmg,fx,fy)}coupArme=null}
@@ -395,10 +438,9 @@ function stoneDraw(s,yo){const k=s.k||rangedId(),f=(c,x,y,w,h)=>{X.fillStyle=P[c
   else{f('t',-9,-1,15,1);f('o',6,-2,4,4);f('u',6,-1,3,2);f('w',9,-1,1,1);f('B',-10,-3,3,2);f('B',-10,1,3,2)}X.restore();return}
  if(k==='fronde'){f('o',s.x-3|0,s.y-yo-3|0,6,6);f('u',s.x-2|0,s.y-yo-2|0,4,4);f('w',s.x-2|0,s.y-yo-2|0,1,1);return}
  X.fillStyle=P.o;X.fillRect(s.x-2|0,s.y-yo-2|0,4,4);X.fillStyle=P.r;X.fillRect(s.x-1|0,s.y-yo-1|0,2,2)}
-function chHud(t){txt(t,4,2,'3',8,'left');if(S.noShoot){txt('Pas de tir ici !',W/2,2,'w',8);drawCoins(coins,246,2);drawHearts(W-4);return}const s=n=>WNAME[slotW(n)]()+(slotW(n)==='lance'&&!tirId('lance')&&S.spearInHand===false?'(sol)':'');txt('G:'+s(0)+' D:'+s(1),56,2,'w',8,'left');drawCoins(coins,246,2);drawHearts(W-4);quiverHud();rechargeHud()}
+function chHud(t){txt(t,4,2,'3',8,'left');if(S.noShoot){txt('Pas de tir ici !',W/2,2,'w',8);drawCoins(coins,246,2);drawHearts(W-4);return}const s=n=>{const w=slotW(n);return WNAME[w]()+(w==='lance'&&!tirId('lance')&&!lanceEnMain(lanceId())?'(sol)':'')};txt('G:'+s(0)+' D:'+s(1),56,2,'w',8,'left');drawCoins(coins,246,2);drawHearts(W-4);quiverHud();rechargeHud()}
 // carquois : une petite flèche par place, grise si elle est dehors
-function quiverHud(){if(!arcId()||speciale(loinId())||![slotW(0),slotW(1)].includes('pierre'))return;const n=quiver(),l=arrowsLeft();X.fillStyle=P['0'];X.fillRect(0,11,n*18+7,13);for(let i=0;i<n;i++){X.save();X.translate(16+i*18,18);X.globalAlpha=i<l?1:.25;arrowShape('hud');X.restore()}}
-function weaponHud(){return CH&&CH.id?WNAME[slotW(0)]()+' / '+WNAME[slotW(1)]()+(slotW(0)==='lance'||slotW(1)==='lance'?(S.spearInHand===false?' (au sol)':''):''):null}
+function quiverHud(){if(![0,1].some(i=>slotW(i)==='pierre'&&arcId()&&!speciale(loinId())))return;const n=quiver(),l=arrowsLeft();X.fillStyle=P['0'];X.fillRect(0,11,n*18+7,13);for(let i=0;i<n;i++){X.save();X.translate(16+i*18,18);X.globalAlpha=i<l?1:.25;arrowShape('hud');X.restore()}}
 // couleurs des créatures selon le chapitre (même dessin, autres couleurs)
 const SPR0={},SKC={};
 function hexInt(h){return parseInt(h.slice(1),16)}

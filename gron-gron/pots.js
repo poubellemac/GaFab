@@ -28,9 +28,8 @@ const potsCibles=()=>(S.pots||[]).filter(p=>!p.casse).map(p=>({x:p.x,y:p.y,r:POT
 function cassePot(p){if(p.casse)return;p.casse=1;const c=POT_COUL[p.sorte];beep(p.sorte==='os'?520:360,.09,'square',.05,120);setTimeout(()=>beep(240,.08,'triangle',.05,90),50);puff(p.x,p.y-7,c[2],5);puff(p.x,p.y-7,c[3],5);
  if(p.dedans==='piece')S.coinsOnFloor.push({x:p.x,y:p.y,t:0,vz:80,z:0});
  if(p.dedans==='armure'){C1.rs[C1.cur].arm={x:p.x,y:p.y};poseArmure();beep(700,.12,'square',.05,1100);say('Une protection était cachée dedans : '+armureDuChapitre()[0].toLowerCase()+' !',2.5)}}
-// Gron Gron ne passe pas à travers ; un rocher qui tombe ou roule dessus casse aussi
-function potsStep(h){for(const p of S.pots||[]){if(p.casse)continue;if(S.rocks.some(k=>Math.hypot(k.x-p.x,k.y-p.y)<k.r+3)){cassePot(p);continue}
- if(h.z<6){const dx=h.x-p.x,dy=h.y-p.y,d=Math.hypot(dx,dy)||1;if(d<POT_R+6){h.x=clamp(p.x+dx/d*(POT_R+6),FL.x0,FL.x1);h.y=clamp(p.y+dy/d*(POT_R+6),FL.y0,FL.y1)}}}}
+// Gron Gron passe à travers sans les casser (Gaël, 26/12) : il faut une arme. Un rocher qui tombe ou roule dessus les casse aussi.
+function potsStep(){for(const p of S.pots||[])if(!p.casse&&S.rocks.some(k=>Math.hypot(k.x-p.x,k.y-p.y)<k.r+3))cassePot(p)}
 // ---------- dessins (graphismes.js met ceux du pack dans SPR.pots) ----------
 const POT_COUL={panier:['#5a3a1c','#a87c3c','j','n'],os:['#8a8272','#efe6cf','w','R'],pot0:['#7a3a1c','#d2722e','f','s'],pot1:['#7a3a1c','#d2722e','f','s'],pot2:['#6a1a1c','#c0392b','B','s']};
 function potAncien(k){const[o,c]=POT_COUL[k],g=canvasOf(20,20),x=g.getContext('2d'),f=(a,X0,Y0,w,h)=>{x.fillStyle=a;x.fillRect(X0,Y0,w,h)};
@@ -45,7 +44,7 @@ function debrisDraw(){for(const p of S.pots||[])if(p.casse){const[o,c]=POT_COUL[
 // Avec les anciens graphismes, FLEURS reste vide : rien à casser. FLEURS = {salle: [{cle, x, y, sorte}]}, rempli par graphismes.js.
 const FLEURS={},FLEUR_COUL=[['B','R','g'],['Y','f','g'],['w','L','g'],['w','R','w']];// tulipe, tournesol, fleur blanche, crâne
 function fleursStep(){const L=FLEURS[S.salle];if(!L||!S.hero)return;const c=S.fcasse=S.fcasse||new Set(),h=S.hero,s=h.swing;if(c.size>=L.length)return;
- const vol=[...S.stones||[],...S.jets||[],...(S.arrows||[]).filter(a=>a.fly),...(S.tirs||[]).filter(o=>!o.ciel&&!o.lob)];if(S.spearObj&&S.spearObj.fly)vol.push(S.spearObj);
+ const vol=[...S.stones||[],...S.jets||[],...(S.arrows||[]).filter(a=>a.fly),...(S.tirs||[]).filter(o=>!o.ciel&&!o.lob)];vol.push(...(S.lances||[]).filter(l=>l.fly));if(S.spearObj&&S.spearObj.fly)vol.push(S.spearObj);
  for(const f of L){if(c.has(f.cle))continue;let ok=vol.some(o=>Math.hypot(o.x-f.x,o.y-f.y)<11)||(S.booms||[]).some(b=>Math.hypot(b.x-f.x,b.y-f.y)<b.r+4);
   if(!ok&&s&&s.t>0){const dx=f.x-h.x,dy=f.y-(h.y-8),d=Math.hypot(dx,dy)||1;ok=d<s.R+6&&(s.A>=360||d<14||(dx*Math.cos(s.ang)+dy*Math.sin(s.ang))/d>Math.cos((s.A||180)*Math.PI/360)-.05)}
   if(ok){c.add(f.cle);const q=FLEUR_COUL[f.sorte];puff(f.x,f.y,q[0],5);puff(f.x,f.y,q[2],3);beep(f.sorte===3?520:760,.05,'triangle',.03,300)}}}

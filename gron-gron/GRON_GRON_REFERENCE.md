@@ -1,6 +1,6 @@
 # Gron Gron : cahier des charges complet (document de référence)
 
-Version du document : 16 (25/12/2026), état du jeu : **v14.4** (en ligne).
+Version du document : 17 (26/12/2026), état du jeu : **v14.5** (en ligne).
 Ce fichier est **la référence unique** pour refaire le jeu, par exemple sous Godot. Il se met à jour au fil de l'eau : on ne le duplique pas. Une ancienne version se renomme en `old_…`.
 Copies : Google Doc « Gron Gron — cahier des charges complet (référence) » (Drive, dossier gafab) et dépôt GitHub `poubellemac/GaFab`, fichier `gron-gron/GRON_GRON_REFERENCE.md`.
 Le détail technique de la version HTML est dans `gron-gron/cahier/*.md`. Les valeurs chiffrées des ennemis et des armes sont dans `gron-gron/bestiaire/donnees.js`, réglables dans la page développeur du bestiaire.
@@ -133,8 +133,8 @@ Règles d'affichage :
   - Points de compilation validés par Gaël : cailloux, couteaux, fronde (une case par famille), puis sarbacane (tout ce qui précède), arbalète (sarbacane et arcs, à la 1re arme à poudre), cocktail Molotov (armes à rafale), armes à plasma et laser (armes à poudre de leur ligne), disque laser (armes de jet), carquois (une case) ; arbalète lourde (lances), arquebuse à croc, railgun ; massue (bâton), épée de bronze (poignards), taser (épées), lame laser (électricité et ondes), fouet, marteau à énergie, tronçonneuse ; fusée chinoise, missile (fusées), bombe atomique (missiles), grenade à plasma ; lampes (une case). Bras alien : pas de compilation.
   - Une arme sautée (ex. bolas) reste visible, accrochée à la case compilée. Tout acheté : 29 cases au lieu de 110.
   - Couleurs [FAIT v14.1, Gaël 25/12] : vert = acquis, doré = achetable maintenant, gris = pas assez de pièces ou pas encore possible. Cases deux fois plus petites, GG garde sa taille.
-  - Cases carrées, icônes et traits comme le grand arbre. Clic sur une case : prix en bas, puis bouton ACHETER, ou EN MAIN pour une arme acquise.
-  - Bouton **MES ARMES** : choisir l'arme du clic gauche et du clic droit. Bouton GRON GRON (ou clic sur lui) : arbre du personnage.
+  - Cases carrées, icônes et traits comme le grand arbre. Clic sur une case : prix en bas, puis bouton ACHETER, pour une arme pas encore acquise.
+  - **Armes portées** [FAIT v14.5, Gaël 26/12] : toujours affichées en bas de l'arbre (GAUCHE et DROIT), avec une étiquette G ou D sur leur case. Clic gauche ou clic droit sur une arme acquise = elle passe sur ce clic. Si elle était sur l'autre, les deux s'échangent. L'écran « Mes armes » n'existe plus. Bouton GRON GRON (ou clic sur lui) : arbre du personnage.
 - **Upgrade** [FAIT v14.0] : bouton sous le jeu, ouvre le petit arbre à tout moment. Le stage est en pause et reprend au même endroit. Une dépense est gardée même si GG meurt ensuite dans le stage.
 - Arbre du personnage et du compagnon (ronds) :
 - Chaque branche montre le rond en cours (achat suivant, prix sous le rond) et **un seul point grisé** pour la suite. À l'achat, le rond est absorbé et le point grisé devient le rond en cours. Branche qui se divise = 2 points. Le niveau de la branche (ex. 7/11) est affiché en petit. Survol du point grisé : ce qui vient ensuite. Zone de l'arbre resserrée. [FAIT]
@@ -150,15 +150,15 @@ Règles d'affichage :
 - **Prix (règle de Gaël)** : améliorer la même arme coûte presque le prix de l'arme, et toujours moins que l'arme suivante [décidé le 25/12, v14.3] : cailloux 2, 3, 4 = 5, 10, 15 ; couteaux 2, 3, 4 = 30, 35, 40 ; fronde 2, 3 = 50, 60 ; carquois 2 à 5 = 60, 70, 80, 90. Il faut acheter toutes les améliorations d'une arme pour voir la suivante. Première nouvelle arme d'une branche = 40, puis ×1,5 à chaque nouvelle arme (arrondi à 5 au-dessus de 100). Bras alien : 3 améliorations très chères (100, 150 et 225 or, prix proposés).
 - Jouables aujourd'hui : cailloux 1-4, couteaux 1-4 (40), fronde 1-3 (60), sarbacane (90), arc (135), arc composite (205), arc long (305), arbalète (455) ; boomerang (135), hache de jet (205), tomahawk (305), shuriken (455), disque laser (685) ; massue (40), massue à dents (60), hache polie (90), gros marteau (135) et les 20 autres armes de contact (valeurs en section 10) ; lance (40), propulseur (60, il faut l'os) ; torche (40), lampes (60, 90, 135). Lance trouvée au nid et massue fabriquée au prologue = gratuites.
 - **Toutes les armes de l'arbre sont jouables** [FAIT v13.0] : 54 de plus (lances, armes à feu, explosifs, bras alien), valeurs en section 10. Valeurs proposées par Claude, à confirmer par Gaël.
-- **5 sortes d'armes portées** [FAIT v13.0] : de loin, lance, de contact, explosif, bras alien. On en porte 2 à la fois, une par clic ; « Prendre en main » dans l'arbre choisit laquelle de chaque sorte.
+- **5 sortes d'armes portées** [FAIT v13.0] : de loin, lance, de contact, explosif, bras alien. On en porte 2 à la fois, une par clic, **au choix parmi toutes les armes acquises** [Gaël 26/12, v14.5] : deux armes de loin, deux lances différentes, etc. Une arme achetée prend la place de celle de la même sorte.
 - **Lances** [FAIT v13.0] : les 6 premières (sagaie à hallebarde) se lancent et se ramassent. À partir de l'arbalète lourde, on tire sans ramasser.
 - **Explosifs** [FAIT v13.0] : ils rechargent à part, l'autre arme reste utilisable. Ils ne blessent pas Gron Gron. C4 : 1er clic pour poser, 2e clic pour faire sauter. Missile guidé : suit l'ennemi. Bombe atomique et frappe orbitale : touchent très large, boss compris.
 - **Bras alien** [FAIT v13.0] : le bras soudé est donné à la fin du prologue (4 dégâts, un tir toutes les 3 s), puis 3 améliorations très chères.
-- **Armes de contact** [FAIT v12.7] : Gron Gron en utilise une à la fois, celle choisie avec « Prendre en main » dans l'arbre, sinon la dernière achetée. Chaque arme a une largeur de coup (180° = tout ce qui est devant, 360° = tout autour). Exception à la règle 14 : le fouet, moins fort car il touche de loin.
+- **Armes de contact** [FAIT v12.7] : Chaque arme a une largeur de coup (180° = tout ce qui est devant, 360° = tout autour). Exception à la règle 14 : le fouet, moins fort car il touche de loin.
 - **Armes de jet** [FAIT v12.8] : elles ne se ramassent pas. Le boomerang traverse les ennemis et revient dans la main, il touche donc à l'aller et au retour. La hache de jet repousse l'ennemi. Le tomahawk traverse tous les ennemis. Le shuriken part par 3 en éventail (6 en l'air au plus). Le disque laser rebondit 4 fois et traverse les ennemis.
-- **Arme de loin portée** [FAIT v12.8] : « Prendre en main » choisit aussi l'arme de loin. Sinon, c'est la meilleure du tronc cailloux → arbalète. Acheter une arme de loin la met en main. Au prologue rejoué, les armes de jet ne servent pas : Gron Gron garde son arme du tronc.
+- **Arme de loin portée** [FAIT v12.8] : sans choix du joueur, c'est la meilleure du tronc cailloux → arbalète. Au prologue rejoué, les armes de jet ne servent pas : Gron Gron garde son arme du tronc.
 - **Sarbacane** : 4 dégâts, puis poison (1 dégât par seconde pendant 3 s ; ne se cumule pas). [FAIT v12.6]
-- **Carquois** [FAIT v12.6] : 1 flèche donnée avec l'arc, puis 2, 3, 4 et 5 flèches (60, 70, 80, 90). Il sert à tous les arcs et à l'arbalète. Une flèche reste dans l'ennemi touché jusqu'à sa mort, puis tombe près du corps ; ratée, elle se plante au sol. On la reprend en passant dessus. Le compagnon les ramène s'il a « Ramène les objets », autant que de pièces à la fois. Changer de salle remplit le carquois. Carquois vide : Gron Gron tire avec son arme de jet d'avant. En haut à gauche, une petite flèche par place, grise si elle est dehors.
+- **Carquois** [FAIT v12.6] : 1 flèche donnée avec l'arc, puis 2, 3, 4 et 5 flèches (60, 70, 80, 90). Il sert à tous les arcs et à l'arbalète. Une flèche reste dans l'ennemi touché jusqu'à sa mort, puis tombe près du corps ; ratée, elle se plante au sol. On la reprend en passant à côté. Le compagnon les ramène s'il a « Ramène les objets », autant que de pièces à la fois. Changer de salle remplit le carquois. Carquois vide : Gron Gron tire avec son arme de jet d'avant. En haut à gauche, une petite flèche par place, grise si elle est dehors.
 - Dégâts : arc 8, arc composite 10, arc long 13, arbalète 20 (1 s pour recharger). Comme la lance, ces armes sont plus fortes car il faut ramasser le projectile.
 - Au prologue rejoué, les flèches reviennent toutes seules et la sarbacane n'empoisonne pas.
 
@@ -167,7 +167,10 @@ Règles d'affichage :
 - Noms adaptés à l'époque : chapitre 1 peau de bête, chapitre 2 fourrure épaisse, chapitre 3 tunique de cuir, chapitre 4 cuirasse de bronze, âge du fer cotte de mailles, puis armure de plaques, gilet pare-balles, exosquelette.
 - Elle ajoute 1 ou 2 **cœurs bleus temporaires** (1, 1, 2, 2 du chapitre 1 au chapitre 4, puis 2, choix de Claude), qui partent en premier. Ils sont perdus à la mort et en fin de chapitre.
 - Les autres pots sont vides, sauf 1 ou 2 pièces en tout par chapitre.
-- Paniers et tas d'os aux chapitres 1 et 2, pots en terre à partir du néolithique. Ils se cassent avec toute arme, de près ou de loin, et bloquent le passage tant qu'ils sont entiers.
+- Paniers et tas d'os aux chapitres 1 et 2, pots en terre à partir du néolithique. Ils se cassent avec toute arme, de près ou de loin. Gron Gron **passe à travers sans les casser** [Gaël 26/12, v14.5].
+- **Ce qui bloque** [Gaël 26/12, v14.5] : rochers, arbres, murs, maisons, eau de la mer et du Nil. Tout le reste se traverse. Au dessin : contour noir net = ça bloque ou ça se casse ; pâle et plat = on passe.
+- **Ramassage** [Gaël 26/12, v14.5] : lances et flèches au sol se ramassent sur toute leur longueur, dès qu'on passe à côté (15 px).
+- **Murs** [v14.5] : Gron Gron glisse le long des murs et contourne les rochers, il ne reste jamais coincé. Sans l'achat des diagonales, si la dernière touche pousse vers un mur, l'autre touche tenue prend le relais.
 - **Fleurs** : elles se cassent aussi, du prologue au chapitre 5, sans rien donner et sans arrêter les tirs. Les crânes du décor aussi (choix de Claude). Le chapitre 2 n'a pas de fleurs, c'est l'hiver. Avec les anciens graphismes, les fleurs ne se cassent pas.
 - **Rochers** : indestructibles. Seuls certains ennemis les bougent (et Gron Gron pour le rocher du passage secret du chapitre 3).
 
@@ -426,6 +429,7 @@ Jeu en ligne : https://poubellemac.github.io/GaFab/gron-gron/ (compte GitHub : p
 - [FAIT v14.2] (25/12) Nouveaux graphismes dans le style du pack Ninja Adventure (CC0), du prologue au chapitre 4, animaux absents du pack dessinés dans le même style (demande de Gaël). Bouton pour revenir aux anciens. Restent dans l’ancien dessin : armes tenues, projectiles, machines et montures, 7 compagnons de combat, cœurs et icônes de l’arbre.
 - [FAIT v14.3] (25/12) Améliorations plus chères, un seul caillou à la fois dans tout le prologue même avec d'anciens achats, « Nouvelle partie » complète, pots, paniers, tas d'os et fleurs à casser, une protection par chapitre, stage remis à zéro à la mort, arène des ennemis réparée (elle plantait avec les nouveaux graphismes).
 - [FAIT v14.4] (25/12) Chapitre 5, l'âge du fer : carte en triskell, quête du forgeron, 4 nouveaux ennemis, premiers ennemis armés de l'arène dans un chapitre, boss en trois formes, source secrète, nouveaux et anciens graphismes. Une salle sans image ne bloque plus le jeu.
+- [FAIT v14.5] (26/12) Retours de jeu de Gaël : deux armes portées au choix et visibles dans l'arbre, sol plus uniforme, pots traversables, ramassage sur toute la longueur, blocage près des murs corrigé, chapitre 5 (pierres de la mine, racines et plumes du druide, trois matières toujours affichées).
 
 ## Annexe : chapitre 2 : hiver (codé en v12.3, 23/12)
 
@@ -605,7 +609,7 @@ Les trois branches tournent dans le même sens autour du village : M2, G2, G3 ; 
 
 ### Le forgeron
 - Le forgeron de M2 demande trois choses : le charbon (G3), le minerai de fer (G1) et le soufflet (D1). La bulle au-dessus de lui coche ce qui est livré.
-- Une matière apparaît au milieu de la salle quand elle est vidée. Elle reste là tant qu'on ne l'a pas prise. Celles qu'on porte s'affichent en haut à droite.
+- Une matière apparaît au milieu de la salle quand elle est vidée. Elle reste là tant qu'on ne l'a pas prise. Les trois sont toujours affichées en haut, au milieu : grises tant qu'elles manquent, en couleur une fois trouvées, cochées une fois données. Elles partent quand la grille est ouverte.
 - Les trois livrées, il forge la clé (2,6 s) et la grille du nord s'ouvre sur le boss.
 - La marmite rend tous les cœurs, une fois. Elle se remplit à chaque livraison.
 - Le village est calme : aucun ennemi.
@@ -630,13 +634,13 @@ Les trois branches tournent dans le même sens autour du village : M2, G2, G3 ; 
 | Druide | 240 | 1 puis 2 | Voir le boss |
 
 Les guerriers et les légionnaires sont les ennemis armés de l'arène (26, 34, 52 et 68 PV).
-Pierres de la mine : deux toutes les 2,3 s, dont une là où est Gron Gron, annoncées 1,15 s par un cercle rouge. 1 dégât à Gron Gron, 12 aux rats.
+Pierres de la mine : deux toutes les 7 s, dont une là où est Gron Gron, annoncées 2,3 s par un cercle rouge (Gaël 26/12, v14.5). Les cercles sont à 94 px au moins l'un de l'autre : une roulade (48 px) ne finit jamais dans le cercle d'à côté. 1 dégât à Gron Gron, 12 aux rats.
 
 ### Boss : le druide aux trois visages
 Trois formes de 80 PV. Un coup ne peut pas sauter une forme. Entre deux formes, 1,3 s de fumée : il ne blesse pas et ne prend pas de dégâts.
-1. **L'homme** : serpe d'or qui revient vers lui, racines sous les pieds (3 cercles annoncés 0,95 s, 1 dégât et ralenti 1,2 s, on peut sauter), puis il disparaît et réapparaît ailleurs.
+1. **L'homme** : serpe d'or qui revient vers lui, racines sous les pieds (3 cercles annoncés 1,95 s, écartés comme ceux de la mine, 1 dégât et ralenti 1,2 s, on peut sauter), puis il disparaît et réapparaît ailleurs.
 2. **Le sanglier blanc** : charge avec deux rebonds (2 dégâts). Les menhirs l'assomment 2 s.
-3. **Le grand corbeau** : cinq plumes en éventail, piqué (2 dégâts), et il appelle des corbeaux (2 à la fois au plus). Ils partent avec lui.
+3. **Le grand corbeau** : cinq plumes noires en éventail (vitesse 120 au lieu de 150 depuis la v14.5), piqué (2 dégâts), et il appelle des corbeaux (2 à la fois au plus). Ils partent avec lui.
 
 ### Source sacrée (D3, secrète)
 Une fois le druide vaincu, le gui du vieux chêne brille, à droite du cercle. Trois coups, avec n'importe quelle arme, ouvrent le tronc. Dedans : 20 pièces de 1 et 4 pièces de 10, une seule fois par sauvegarde (marqueur « sec5 »), et une eau qui rend tous les cœurs.

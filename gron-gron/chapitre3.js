@@ -113,7 +113,7 @@ function trioAgit(e,b,h,dx,dy,d){
   if(bl&&e.m.length>1&&!e.dejaSoin){e.dejaSoin=true;const n=Math.min(BP('trio_neo','soin',1),bl.max-bl.hp);bl.hp+=n;e.hp+=n;(S.soins=S.soins||[]).push({x:e.x,y:e.y-20-e.m.indexOf(bl)*18,t:1});beep(700,.3,'sine',.05,1300);say('Le sorcier soigne les siens !',1.5)}
   else{e.dejaSoin=false;(S.zones=S.zones||[]).push({x:h.x,y:h.y,r:BP('trio_neo','zone',2)*24,t:0,dur:BP('trio_neo','zone_duree',6)});beep(180,.5,'sine',.06,90)}}}
 // ce qui est planté dans celui qui grimpe ou qui tombe retombe au sol : lance et flèches se ramassent
-function trioLache(e){const x=clamp(e.x-e.face*16,FL.x0,FL.x1),y=clamp(e.y+4,FL.y0,FL.y1),sp=S.spearObj;if(sp&&sp.stuck===e){sp.stuck=null;sp.x=x;sp.y=y}for(const a of S.arrows||[])if(a.stuck===e){a.stuck=null;a.fly=false;a.x=x;a.y=y}}
+function trioLache(e){const x=clamp(e.x-e.face*16,FL.x0,FL.x1),y=clamp(e.y+4,FL.y0,FL.y1),L=S.lances||[];for(const sp of L)if(sp.stuck===e){sp.stuck=null;sp.x=x;sp.y=y}for(const a of S.arrows||[])if(a.stuck===e){a.stuck=null;a.fly=false;a.x=x;a.y=y}}
 // chaque touche retire 1 PV à celui du bas, quelle que soit l'arme (décision de Gaël) ; puis 1 s de répit (il clignote) :
 // sans ce répit, une arme rapide tue la pile avant qu'elle ait joué un seul tour
 function trioTouche(e){if(!e.m.length)return 0;if(e.inv>0){beep(900,.04,'square',.02,600);return 0}e.inv=BP('trio_neo','repit',1);const b=e.m[0];b.hp--;
@@ -186,7 +186,7 @@ C1.sous=function(){if(C1.ch!==3)return;const t=TROU3[C1.cur];
  for(const z of S.zones||[]){const on=z.t>.7,fin=Math.min(1,(z.dur-z.t)*2),q=Math.min(1,z.t/.7);X.globalAlpha=(on?.38:.18)*fin;X.fillStyle='#6a4ad8';X.beginPath();X.ellipse(z.x,z.y,z.r*q,z.r*q/1.4,0,0,7);X.fill();X.globalAlpha=.8*fin;X.strokeStyle=on?'#c9a8ff':'#8fe8ff';X.lineWidth=2;X.setLineDash(on?[]:[4,4]);X.beginPath();X.ellipse(z.x,z.y,z.r*q,z.r*q/1.4,0,0,7);X.stroke();X.setLineDash([]);X.lineWidth=1;
   if(on)for(let i=0;i<6;i++){const a=T*.8+i*1.05;F3('#e8d8ff',z.x+Math.cos(a)*z.r*.65,z.y+Math.sin(a)*z.r*.46,2,2)}X.globalAlpha=1}};
 C1.sur=function(){if(!(C1.ch>=3))return;for(const e of S.en)visee3(e);
- for(const s of S.traits||[]){shadow(s.x,s.y+10,10,.25);if(s.genre==='sagaie'){X.save();X.translate(s.x|0,s.y|0);X.rotate(s.ang);weapon(-14,20,true);X.restore()}else if(s.genre==='fleche'){X.save();X.translate(s.x|0,s.y|0);X.rotate(s.ang);arrowShape('arc');X.restore()}else if(s.genre==='venin'){F3('o',s.x-3,s.y-3,7,7);F3('#7dff6a',s.x-2,s.y-2,5,5);F3('w',s.x-1,s.y-2,2,1);F3('#4fae3a',s.x-2-s.vx*.04,s.y-1-s.vy*.04,3,3)}else{F3('o',s.x-3,s.y-3,6,6);F3('r',s.x-2,s.y-2,4,4);F3('w',s.x-2,s.y-2,1,1)}}
+ for(const s of S.traits||[]){shadow(s.x,s.y+10,10,.25);if(s.genre==='sagaie'){X.save();X.translate(s.x|0,s.y|0);X.rotate(s.ang);weapon(-14,20,true);X.restore()}else if(s.genre==='fleche'){X.save();X.translate(s.x|0,s.y|0);X.rotate(s.ang);arrowShape('arc');X.restore()}else if(s.genre==='venin'){F3('o',s.x-3,s.y-3,7,7);F3('#7dff6a',s.x-2,s.y-2,5,5);F3('w',s.x-1,s.y-2,2,1);F3('#4fae3a',s.x-2-s.vx*.04,s.y-1-s.vy*.04,3,3)}else if(s.genre==='plume'){X.save();X.translate(s.x|0,s.y|0);X.rotate(s.ang);plumeShape();X.restore()}else{F3('o',s.x-3,s.y-3,6,6);F3('r',s.x-2,s.y-2,4,4);F3('w',s.x-2,s.y-2,1,1)}}
  for(const p of S.soins||[]){X.globalAlpha=Math.min(1,p.t*2);F3('o',p.x-5,p.y-2,11,5);F3('o',p.x-2,p.y-5,5,11);F3('#7dff6a',p.x-4,p.y-1,9,3);F3('#7dff6a',p.x-1,p.y-4,3,9);X.globalAlpha=1}
  if(S.lent&&state==='play')txt('ralenti',S.hero.x,S.hero.y-30,'S',8)};
 

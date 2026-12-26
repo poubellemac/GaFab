@@ -29,3 +29,8 @@ Objets à casser (v14.3, règles dans `pots.js`) :
 Chapitre 5 (v14.4) : `python3 outils/chapitre5.py "/chemin/du/pack"` ajoute `images/decors_5.png` et `images/sprites_5.png`
 (tables `sprites5` et `sol_fleurs5`). À relancer après `outils/images.py`, qui refabrique `graphismes-donnees.js` en entier.
 Une salle sans image prend la clairière du prologue au lieu de bloquer le jeu.
+
+Sol plus uniforme (v14.5, demande de Gaël) : `python3 outils/sol_uni.py [dossier]` pâlit dans les décors tout ce qui n'arrête pas
+Gron Gron. Il part des images d'origine (`v14.4/images`). Après une nouvelle fabrication avec le pack, copier les images neuves dans
+un dossier et le lui donner. Exceptions par salle : table `BOITES`. Une chose solide du décor doit avoir sa zone de contact
+(`FIXES5` au chapitre 5), sinon la rendre pâle. Les anciens graphismes ne changent pas.

@@ -14,6 +14,7 @@ Grille de 10 × 10, 12 × 12 ou 15 × 15 fabriquée à chaque partie, jouable su
 
 ## Versions
 
+- v8.2 (26/12/2026) : bouton « Jouer » dans chaque tableau du Hall of Fame.
 - v8.1 (23/12/2026) : mots trouvés rayés en rouge dans le menu « Enfant ».
 - v8 (23/12/2026) : menu « Enfant » (7 × 7, liste des réponses à rayer, dessins, définitions en français, sans classement). La v7.1 est gardée dans `v7/`.
 - v7.1 (23/12/2026) : seules les mauvaises lettres passent en rouge, pas le mot entier.

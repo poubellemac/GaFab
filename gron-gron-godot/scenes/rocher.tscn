@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://pack_ninja/TilesetNature.png" id="1"]
+
+[sub_resource type="AtlasTexture" id="image"]
+atlas = ExtResource("1")
+region = Rect2(272, 272, 16, 16)
+
+[sub_resource type="CircleShape2D" id="forme"]
+radius = 7.5
+
+[node name="Rocher" type="StaticBody2D" groups=["rochers"]]
+
+[node name="Sprite" type="Sprite2D" parent="."]
+position = Vector2(0, -7)
+texture = SubResource("image")
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+position = Vector2(0, -5)
+shape = SubResource("forme")

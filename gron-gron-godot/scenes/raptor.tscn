@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/raptor.gd" id="1"]
+[ext_resource type="Texture2D" path="res://sprites/raptor.png" id="2"]
+[ext_resource type="Texture2D" path="res://sprites/ombre.png" id="3"]
+[ext_resource type="Shader" path="res://scripts/flash.gdshader" id="4"]
+
+[sub_resource type="CircleShape2D" id="forme"]
+radius = 5.0
+
+[sub_resource type="ShaderMaterial" id="flash"]
+resource_local_to_scene = true
+shader = ExtResource("4")
+
+[node name="Raptor" type="CharacterBody2D" groups=["raptors"]]
+collision_layer = 4
+motion_mode = 1
+script = ExtResource("1")
+
+[node name="Ombre" type="Sprite2D" parent="."]
+texture = ExtResource("3")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+material = SubResource("flash")
+position = Vector2(0, -7)
+texture = ExtResource("2")
+hframes = 4
+vframes = 4
+
+[node name="Collision" type="CollisionShape2D" parent="."]
+position = Vector2(0, -5)
+shape = SubResource("forme")

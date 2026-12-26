@@ -1,0 +1,13 @@
+[gd_resource type="LabelSettings" format=3]
+
+[ext_resource type="FontFile" path="res://pack_ninja/police.ttf" id="1_6vyqk"]
+
+[sub_resource type="FontVariation" id="FontVariation_p4d08"]
+base_font = ExtResource("1_6vyqk")
+spacing_space = 4
+
+[resource]
+font = SubResource("FontVariation_p4d08")
+font_size = 8
+outline_size = 4
+outline_color = Color(0.078431375, 0.105882354, 0.105882354, 1)

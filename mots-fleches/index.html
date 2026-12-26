@@ -123,7 +123,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     <div class="lancer"><button class="action p" id="reprendre">Continuer</button>
     <button class="action" id="nouvelle">Nouvelle grille</button></div>
     <div class="deux"><button class="action" id="voirFame">🏆 Hall of Fame</button><button class="action court" id="menuRegles">Règles</button></div>
-    <p class="version">Version 8.1 · réponses en majuscules, sans accents</p>
+    <p class="version">Version 8.2 · réponses en majuscules, sans accents</p>
   </div>
 </div>
 <div id="attente" class="voile" hidden><div class="carte"><h2 style="margin:0;text-align:center">Préparation de la grille…</h2></div></div>
@@ -144,7 +144,8 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     <div class="choix" id="fameNiveau"><button data-v="debut">Début</button><button data-v="moyen">Moyen</button><button data-v="bon">Bon</button></div>
     <div class="choix" id="fameTaille"><button data-v="10">10 × 10</button><button data-v="12">12 × 12</button><button data-v="15">15 × 15</button></div>
     <ol id="tableau" aria-live="polite"></ol>
-    <div class="deux"><button class="action p" id="fermerFame">Fermer</button><button class="action court" id="fameRegles">Règles</button></div></div>
+    <div class="lancer"><button class="action p" id="fameReprendre">Continuer</button><button class="action" id="fameJouer">Jouer</button></div>
+    <div class="deux"><button class="action" id="fermerFame">Fermer</button><button class="action court" id="fameRegles">Règles</button></div></div>
 </div>
 <div id="regles" class="voile" role="dialog" aria-modal="true" aria-labelledby="titreRegles" hidden>
   <div class="carte"><h2 id="titreRegles">Les règles</h2>
@@ -170,6 +171,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     <h3>Le Hall of Fame</h3>
     <ul>
       <li>Un tableau pour chaque langue, chaque sens, chaque niveau et chaque taille de grille.</li>
+      <li>« Jouer » lance une grille avec la langue, le sens, le niveau et la taille du tableau affiché.</li>
       <li>Les <b>10 meilleurs temps</b> de chaque tableau sont gardés.</li>
       <li>Le même nom peut y être <b>3 fois au maximum</b>, avec ses 3 meilleurs temps. « Papa » et « PAPA » comptent comme le même nom.</li>
       <li>À temps égal, le premier inscrit reste devant.</li>
@@ -204,7 +206,8 @@ const cleMots = () => etat.sens + '/' + etat.niveau;
 // Le 10 × 10 garde la clé des versions précédentes, pour retrouver les parties et les records.
 const enfant = () => etat.niveau === 'enfant';
 const tailleGrille = () => enfant() ? 7 : etat.taille;
-const cle = () => cleMots() + (tailleGrille() === 10 ? '' : '/' + tailleGrille());
+const cleDe = (sens, niveau, taille) => sens + '/' + niveau + (taille === 10 ? '' : '/' + taille);
+const cle = () => cleDe(etat.sens, etat.niveau, tailleGrille());
 
 // Le niveau enfant pioche ses mots dans les autres listes ; il ajoute un dessin et une définition toujours en français.
 const enfants = new Map(ENFANT.trim().split('\n').map(x => { const [fr, dessin, phrase] = x.split('|'); return [fr, { dessin, phrase }]; }));
@@ -595,6 +598,11 @@ function dessinerFame() {
   dessinerSens('fameSens', vueFame.sens, NOM_COURT);
   for (const [zone, val] of [['fameLangue', langueDe(vueFame.sens)], ['fameSens', vueFame.sens], ['fameNiveau', vueFame.niveau], ['fameTaille', String(vueFame.taille)]])
     for (const b of $(zone).children) b.setAttribute('aria-pressed', b.dataset.v === val);
+  // Une grille déjà commencée dans ce réglage n'est pas remplacée sans le dire.
+  const p = etat.parties[cleDe(vueFame.sens, vueFame.niveau, vueFame.taille)], enCours = !!p && !p.finie;
+  $('fameReprendre').hidden = !enCours;
+  $('fameJouer').textContent = enCours ? 'Nouvelle grille' : 'Jouer';
+  $('fameJouer').classList.toggle('p', !enCours);
   const lignes = (vueFame.scores || []).filter(x => x.sens === vueFame.sens && x.niveau === vueFame.niveau && x.taille === vueFame.taille);
   if (!lignes.length) {
     $('tableau').textContent = vueFame.erreur || (vueFame.ancien && vueFame.taille !== 10 ? 'Ce tableau n\'est pas encore ouvert.' : vueFame.scores ? 'Personne pour l\'instant : la première place est à prendre.' : 'Chargement…');
@@ -640,6 +648,15 @@ $('fameRegles').onclick = () => ouvrirRegles('fame');
 $('fermerRegles').onclick = () => { $('regles').hidden = true; $(retourRegles).hidden = false; };
 $('voirFame').onclick = () => ouvrirFame('menu');
 $('bravoFame').onclick = () => ouvrirFame('bravo');
+// Lance une partie avec le réglage du tableau affiché.
+function jouerFame(lancer) {
+  Object.assign(etat, { sens: vueFame.sens, niveau: vueFame.niveau, taille: vueFame.taille });
+  sauver();
+  $('fame').hidden = true;
+  lancer();
+}
+$('fameJouer').onclick = () => jouerFame(nouvelleGrille);
+$('fameReprendre').onclick = () => jouerFame(ouvrirPartie);
 $('fermerFame').onclick = () => { $('fame').hidden = true; $(retourFame).hidden = false; };
 
 // Charge la langue choisie en affichant l'attente. Renvoie faux si ce n'est pas possible.

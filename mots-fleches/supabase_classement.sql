@@ -1,5 +1,5 @@
 -- ============================================================
--- Mots fléchés : Hall of Fame dans Supabase (version 9 du jeu)
+-- Mots fléchés : Hall of Fame dans Supabase (version 9.1 du jeu)
 -- Projet : BAC À SABLE (hepwtaxbnxnpmancrrxe)
 --
 -- À coller en entier dans Supabase > SQL Editor > New query, puis « Run ».
@@ -10,8 +10,8 @@
 -- - La table est fermée : la clé publique ne peut ni la lire ni y écrire.
 -- - Le jeu passe par 2 fonctions : lire le classement, proposer un score.
 -- - Un même nom a 3 places au plus dans chaque tableau.
--- - Un score hors des 10 premiers n'est pas écrit. Il y a 120 tableaux
---   (5 langues x 2 sens x 4 niveaux x 3 tailles) de 10 lignes, donc 1200 lignes
+-- - Un score hors des 10 premiers n'est pas écrit. Il y a 200 tableaux
+--   (5 langues x 2 sens x 4 niveaux x 5 tailles) de 10 lignes, donc 2000 lignes
 --   au maximum.
 -- - Nom de 12 caractères au plus, temps entre 30 secondes et 24 heures.
 -- - 10 nouveaux scores au plus par minute, tous joueurs confondus.
@@ -34,6 +34,12 @@ drop index if exists public.gafab_mots_scores_joueur;
 -- Taille de la grille : les scores déjà inscrits sont des grilles 10 x 10.
 alter table public.gafab_mots_scores
   add column if not exists taille integer not null default 10 check (taille in (10, 12, 15));
+
+-- Grandes grilles : 1520 veut dire 15 x 20, et 20 veut dire 20 x 20. Elles ont plus de lettres, donc plus d'indices possibles.
+alter table public.gafab_mots_scores drop constraint if exists gafab_mots_scores_taille_check;
+alter table public.gafab_mots_scores add constraint gafab_mots_scores_taille_check check (taille in (10, 12, 15, 1520, 20));
+alter table public.gafab_mots_scores drop constraint if exists gafab_mots_scores_indices_check;
+alter table public.gafab_mots_scores add constraint gafab_mots_scores_indices_check check (indices between 0 and 400);
 
 -- Langues : anglais, espagnol, italien, portugais, allemand, chacune face au français.
 alter table public.gafab_mots_scores drop constraint if exists gafab_mots_scores_sens_check;
@@ -93,7 +99,7 @@ begin
      or p_niveau is null or p_niveau not in ('debut', 'moyen', 'bon', 'expert') then
     raise exception 'Tableau inconnu';
   end if;
-  if p_taille is null or p_taille not in (10, 12, 15) then
+  if p_taille is null or p_taille not in (10, 12, 15, 1520, 20) then
     raise exception 'Taille inconnue';
   end if;
   if p_nom is null or char_length(p_nom) > 40 then raise exception 'Nom incorrect'; end if;
@@ -102,7 +108,7 @@ begin
     raise exception 'Nom incorrect';
   end if;
   -- Chaque indice ajoute 15 secondes : le temps ne peut pas être plus petit que ce malus.
-  if p_indices is null or p_indices not between 0 and 100
+  if p_indices is null or p_indices not between 0 and 400
      or p_temps_ms is null or p_temps_ms not between 30000 and 86400000
      or p_temps_ms < p_indices * 15000 then
     raise exception 'Temps incorrect';
@@ -186,7 +192,7 @@ grant execute on function public.gafab_mots_ajouter(text, text, text, integer, i
 
 notify pgrst, 'reload schema';
 
-select 'Hall of Fame prêt (version 9)' as resultat, count(*) as scores from public.gafab_mots_scores;
+select 'Hall of Fame prêt (version 9.1)' as resultat, count(*) as scores from public.gafab_mots_scores;
 
 -- Pour retirer plus tard un nom gênant, lancer seulement cette ligne, sans les tirets :
 -- delete from public.gafab_mots_scores where lower(nom) = lower('LE NOM');

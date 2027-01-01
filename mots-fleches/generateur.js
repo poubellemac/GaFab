@@ -1,4 +1,5 @@
-// Fabrique une grille de mots fléchés carrée (7, 10, 12 ou 15 cases de côté).
+// Fabrique une grille de mots fléchés. Une taille est un nombre de cases (10 = 10 × 10) ou largeur + hauteur (1520 = 15 × 20).
+const dimensions = t => t > 99 ? [Math.floor(t / 100), t % 100] : [t, t];
 // Chaque case est vide, une lettre, ou une définition (2 au maximum, une vers la droite, une vers le bas).
 const sansPrecision = t => t.replace(/\s*\(.*?\)/g, '').trim();
 const enReponse = t => sansPrecision(t).replace(/^to /, '').replace(/œ/g, 'oe').replace(/ß/g, 'ss')
@@ -20,7 +21,7 @@ function preparerMots(MOTS, sens, niveau, taille = 10) {
       const [def, rep] = sens.endsWith('-fr') ? [en, fr] : [fr, en];
       const reponse = enReponse(rep);
       // Il faut garder une case pour la définition.
-      if (!/^[A-Z]{2,}$/.test(reponse) || reponse.length >= taille) continue;
+      if (!/^[A-Z]{2,}$/.test(reponse) || reponse.length >= Math.max(...dimensions(taille))) continue;
       if (parReponse.has(reponse)) continue;
       parReponse.set(reponse, { reponse, def, poids: n === rang ? (niveau === 'expert' ? 10 : 3) : 0 });
     }
@@ -34,12 +35,12 @@ function preparerMots(MOTS, sens, niveau, taille = 10) {
 
 // Un essai complet : pose les mots un par un en les croisant, jusqu'à ne plus pouvoir.
 function essayerGrille(mots, recents, taille = 10, alea = Math.random) {
-  const N = taille;
-  const lettres = Array(N * N).fill(null);
-  const defs = Array(N * N).fill(null);              // { droite: mot, bas: mot }
-  const occupe = { H: Array(N * N).fill(false), V: Array(N * N).fill(false) };
+  const [N, H] = dimensions(taille), total = N * H;   // N : largeur, H : hauteur
+  const lettres = Array(total).fill(null);
+  const defs = Array(total).fill(null);              // { droite: mot, bas: mot }
+  const occupe = { H: Array(total).fill(false), V: Array(total).fill(false) };
   const poses = [], utilises = new Set(), defsUtilisees = new Set();
-  const dedans = (l, c) => l >= 0 && c >= 0 && l < N && c < N;
+  const dedans = (l, c) => l >= 0 && c >= 0 && l < H && c < N;
   const lettre = (l, c) => dedans(l, c) ? lettres[l * N + c] : null;
 
   // Où écrire la définition d'un mot qui commence en (l, c) : [case, côté de sortie de la flèche]
@@ -117,7 +118,7 @@ function essayerGrille(mots, recents, taille = 10, alea = Math.random) {
 
   for (;;) {
     let mieux = null;
-    for (let i = 0; i < N * N; i++) {
+    for (let i = 0; i < total; i++) {
       if (!lettres[i]) continue;
       const l = Math.floor(i / N), c = i % N;
       for (const sens of ['H', 'V']) {
@@ -136,7 +137,7 @@ function essayerGrille(mots, recents, taille = 10, alea = Math.random) {
   const nbLettres = lettres.filter(Boolean).length, nbDefs = defs.filter(Boolean).length;
   const croisees = lettres.filter((x, i) => x && occupe.H[i] && occupe.V[i]).length;
   const repetes = poses.filter(p => recents.has(p.reponse)).length;
-  return { taille: N, lettres, defs, mots: poses, vides: N * N - nbLettres - nbDefs,
+  return { taille, lettres, defs, mots: poses, vides: total - nbLettres - nbDefs,
     note: nbLettres + nbDefs * .4 + croisees * .5 - repetes * 3 };
 }
 
@@ -152,4 +153,4 @@ async function genererGrille(mots, recents, taille = 10, dureeMs = 1500) {
   return mieux;
 }
 
-if (typeof module !== 'undefined') module.exports = { enReponse, sansPrecision, preparerMots, essayerGrille, genererGrille };
+if (typeof module !== 'undefined') module.exports = { dimensions, enReponse, sansPrecision, preparerMots, essayerGrille, genererGrille };

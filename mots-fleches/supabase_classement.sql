@@ -1,5 +1,5 @@
 -- ============================================================
--- Mots fléchés : Hall of Fame dans Supabase (version 6 du jeu)
+-- Mots fléchés : Hall of Fame dans Supabase (version 9 du jeu)
 -- Projet : BAC À SABLE (hepwtaxbnxnpmancrrxe)
 --
 -- À coller en entier dans Supabase > SQL Editor > New query, puis « Run ».
@@ -10,8 +10,8 @@
 -- - La table est fermée : la clé publique ne peut ni la lire ni y écrire.
 -- - Le jeu passe par 2 fonctions : lire le classement, proposer un score.
 -- - Un même nom a 3 places au plus dans chaque tableau.
--- - Un score hors des 10 premiers n'est pas écrit. Il y a 90 tableaux
---   (5 langues x 2 sens x 3 niveaux x 3 tailles) de 10 lignes, donc 900 lignes
+-- - Un score hors des 10 premiers n'est pas écrit. Il y a 120 tableaux
+--   (5 langues x 2 sens x 4 niveaux x 3 tailles) de 10 lignes, donc 1200 lignes
 --   au maximum.
 -- - Nom de 12 caractères au plus, temps entre 30 secondes et 24 heures.
 -- - 10 nouveaux scores au plus par minute, tous joueurs confondus.
@@ -20,7 +20,7 @@
 create table if not exists public.gafab_mots_scores (
   id       bigint generated always as identity primary key,
   sens     text not null,
-  niveau   text not null check (niveau in ('debut', 'moyen', 'bon')),
+  niveau   text not null check (niveau in ('debut', 'moyen', 'bon', 'expert')),
   nom      text not null check (char_length(nom) between 1 and 12),
   temps_ms integer not null check (temps_ms between 30000 and 86400000),
   indices  integer not null check (indices between 0 and 100),
@@ -39,6 +39,11 @@ alter table public.gafab_mots_scores
 alter table public.gafab_mots_scores drop constraint if exists gafab_mots_scores_sens_check;
 alter table public.gafab_mots_scores add constraint gafab_mots_scores_sens_check check (sens in (
   'en-fr', 'fr-en', 'es-fr', 'fr-es', 'it-fr', 'fr-it', 'pt-fr', 'fr-pt', 'de-fr', 'fr-de'));
+
+-- Niveau Expert.
+alter table public.gafab_mots_scores drop constraint if exists gafab_mots_scores_niveau_check;
+alter table public.gafab_mots_scores add constraint gafab_mots_scores_niveau_check
+  check (niveau in ('debut', 'moyen', 'bon', 'expert'));
 
 alter table public.gafab_mots_scores enable row level security;
 revoke all on table public.gafab_mots_scores from public, anon, authenticated;
@@ -85,7 +90,7 @@ declare
 begin
   if p_sens is null or p_sens not in (
        'en-fr', 'fr-en', 'es-fr', 'fr-es', 'it-fr', 'fr-it', 'pt-fr', 'fr-pt', 'de-fr', 'fr-de')
-     or p_niveau is null or p_niveau not in ('debut', 'moyen', 'bon') then
+     or p_niveau is null or p_niveau not in ('debut', 'moyen', 'bon', 'expert') then
     raise exception 'Tableau inconnu';
   end if;
   if p_taille is null or p_taille not in (10, 12, 15) then
@@ -181,7 +186,7 @@ grant execute on function public.gafab_mots_ajouter(text, text, text, integer, i
 
 notify pgrst, 'reload schema';
 
-select 'Hall of Fame prêt (version 6)' as resultat, count(*) as scores from public.gafab_mots_scores;
+select 'Hall of Fame prêt (version 9)' as resultat, count(*) as scores from public.gafab_mots_scores;
 
 -- Pour retirer plus tard un nom gênant, lancer seulement cette ligne, sans les tirets :
 -- delete from public.gafab_mots_scores where lower(nom) = lower('LE NOM');

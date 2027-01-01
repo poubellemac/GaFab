@@ -1180,5 +1180,268 @@ ode|Un poème solennel.|
 olive|Un petit fruit vert ou noir de Provence.|
 poison|Il tue celui qui l'avale.|
 vice|Une mauvaise habitude, le contraire de la vertu.|
+aléa|Le joueur de dés vit avec, l'assureur le calcule.|An insurer puts a price on it.
+âtre|Le cœur de la maison, quand il fait froid.|The warm heart of an old house.
+auge|Le porc y trouve table mise.|A table laid for pigs.
+aulne|Il aime avoir les pieds dans l'eau, au bord des rivières.|This tree likes to keep its feet wet.
+amont|Le saumon s'y rend pour finir ses jours.|Where the salmon is heading.
+apogée|Après lui, on ne peut que redescendre.|The glory time, before the decline.
+aïeul|Il figure tout en haut de l'arbre, sans y grimper.|High up in the family tree.
+amarre|Le bateau la largue avant de partir.|A ship slips it before leaving.
+astuce|Le renard des fables n'en manque jamais.|The fox in the fable has plenty.
+badaud|Un accident l'arrête, sans qu'il y soit pour rien.|He stops, stares and does nothing.
+balafre|Le sabre la signe sur une joue.|A blade's long signature.
+barde|Chez Astérix, on le fait taire avant le banquet.|Shakespeare, to his admirers.
+bélier|Il a des cornes, défonce les portes et ouvre le zodiaque.|It has horns, breaks doors and opens the zodiac.
+blaireau|Il creuse la nuit, ou fait mousser le savon le matin.|A striped face that digs at night.
+bobine|Le fil y tourne en rond.|Thread goes round in circles on it.
+bouleau|Il porte une écorce blanche qui pèle.|It wears white and peels.
+bourreau|Personne ne voulait de lui comme voisin, encore moins comme client.|He had the last word on your neck.
+bourrasque|Elle retourne les parapluies sans prévenir.|It turns umbrellas inside out.
+braise|Elle rougit encore quand la fête est finie.|It still glows when the party is over.
+brebis|Elle peut être égarée, galeuse, ou donner du roquefort.|Her milk makes Roquefort.
+bribe|C'est tout ce qu'on attrape d'une conversation lointaine.|All you catch of a distant talk.
+burin|Le marteau lui tape dessus, et la pierre cède.|It gets hit, and the stone gives way.
+cachot|On y était au frais, mais sans vue.|Cool rooms, no view, no key.
+cafard|On peut l'avoir dans la cuisine, ou dans le cœur.|Turn on the light, and it runs.
+caille|Petite, ronde, et pourtant on la dit chaude.|Its eggs are tiny and speckled.
+carquois|Cupidon le porte sur l'épaule.|Cupid wears it over his shoulder.
+chaume|Il coiffe les vieilles maisons normandes.|A haircut for a country cottage.
+chenil|On y dort mal : tout le monde aboie.|A noisy hotel: every guest barks.
+chope|Elle mousse à Munich.|It foams in Munich.
+cime|L'alpiniste y plante son drapeau.|Climbers plant a flag there.
+ciguë|La dernière tisane de Socrate.|The last drink of Socrates.
+cigogne|On lui prête beaucoup de naissances.|It gets the credit for many babies.
+cire|Icare aurait dû s'en méfier.|Icarus should not have trusted it.
+clairière|Un trou de lumière dans la forêt.|A hole of light in the forest.
+colporteur|Son magasin tenait sur son dos.|He carried his shop on his back.
+corvée|Personne ne se bat pour elle.|Nobody fights to do it.
+coucou|Locataire sans scrupules, il sort aussi des horloges suisses.|A bad tenant that lives in clocks too.
+courroux|La mauvaise humeur des dieux.|Grapes may have it, says Steinbeck.
+crinière|Le lion la porte sans jamais la coiffer.|A lion never combs it.
+dague|Une épée qui n'a pas grandi.|Macbeth saw one floating before him.
+dédale|Sans le fil d'Ariane, on y reste.|Take a thread if you want to get out.
+dédain|On le montre de haut, du bout des lèvres.|It looks down its nose at you.
+dîme|Un dixième pour le curé.|One tenth for the Church.
+douve|Le château s'y mire, l'ennemi s'y mouille.|The castle's wet belt.
+ébène|Sur le piano, elle fait les dièses.|On a piano, it does the sharps.
+échasse|Le berger landais y prenait de la hauteur.|It makes any clown tall.
+écluse|Les bateaux y prennent l'ascenseur.|A lift for boats.
+écueil|Sous l'eau ou dans un projet, mieux vaut le voir venir.|A trap waiting in every good plan.
+effroi|Il dresse les cheveux et coupe les jambes.|Fear of what is still to come.
+encens|Un des trois cadeaux des Rois mages.|It smokes, but nobody calls the firemen.
+énigme|Le Sphinx en posait, et mangeait les perdants.|The Sphinx asked one, and ate the losers.
+ermite|Il fuit la foule, comme un certain bernard.|A crab who loves borrowed shells, or a lonely saint.
+essaim|Un seul nuage, mille dards.|One cloud, a thousand stings.
+étal|Le poissonnier y couche ses soles.|The fishmonger's bed of ice.
+étrier|Le cavalier y met le pied, et l'oreille en cache un.|A rider's foothold, and a tiny ear bone.
+faille|San Francisco vit dessus.|A crack between friends or continents.
+fange|Le cochon s'y vautre, la réputation s'y perd.|Good for pigs, bad for reputations.
+faon|Bambi, avant les bois.|Bambi, before the antlers.
+faucille|Elle accompagnait le marteau sur un drapeau.|It shared a flag with a hammer.
+faux (outil)|L'outil préféré de la Mort.|Death never goes out without it.
+festin|Obélix n'en laisse pas une miette.|Obelix leaves no crumbs after it.
+fiel|Certains trempent leur plume dedans.|Bitter stuff, or sheer nerve.
+fléau|Attila était celui de Dieu.|Attila was God's own.
+fougère|Elle déroule sa crosse à l'ombre.|It unrolls in the shade, never flowers.
+fourreau|L'épée y dort en temps de paix.|Where the sword sleeps in peacetime.
+fronde|David l'a rendue célèbre aux dépens d'un géant.|David used it to cut a giant short.
+fumier|Il sent mauvais, mais les roses l'adorent.|It stinks, but roses love it.
+furet|Il court, il court, du bois joli.|A long thin hunter for narrow holes.
+gerbe|De blé aux champs, de fleurs au cimetière.|Wheat tied at the waist.
+geôlier|Il a toutes les clés, mais reste enfermé la journée.|He has all the keys, yet spends his days inside.
+glaive|Le gladiateur lui doit son nom.|A heavy blade for a strong Scot.
+gland|Le chêne commence petit, avec lui.|Every mighty oak starts as one.
+glas|On ne sonne pas lui pour un mariage.|This bell never rings for a wedding.
+gouffre|Il attire le spéléologue et l'argent des mauvais comptes.|Stare long enough, and it stares back.
+gousse|Celle d'ail fait fuir les vampires.|Peas, whales and music can share one.
+griffe|Le chat la rentre, le couturier la signe.|A cat hides it until it is needed.
+grès|Les Vosges en rougissent.|Petra was carved in it.
+grive|Faute d'elle, on mange des merles.|A speckled singer that loves snails.
+guet|Le complice le fait pendant que l'autre vole.|The thief's friend who stays outside.
+gui|On s'embrasse dessous au Nouvel An.|An excuse for a Christmas kiss.
+hêtre|À l'oreille, il existe vraiment.|By the sound of it, sand and sea.
+houe|Le jardinier s'y courbe sur ses rangs.|Bad news for weeds.
+houle|Elle berce les marins et vide les estomacs.|It rocks sailors and empties stomachs.
+huée|Le contraire d'un bis, pour un acteur.|The opposite of an encore.
+if|Un conifère des cimetières, qui pose ses conditions en anglais.|Said aloud, it points at you. Archers loved its wood.
+intrus|Cherchez-le : il n'a rien à faire là.|The guest nobody invited.
+jachère|Le champ s'y repose un an.|A field on holiday.
+jante|Le pneu s'y accroche.|The tyre hangs on to it.
+jars|Le mari de l'oie.|What's good for the goose is good for him.
+javelot|On le lance loin, sans espérer qu'il revienne.|An Olympic spear.
+jonc|Il plie comme le roseau, et finit en corde ou en bague.|A water plant always in a hurry.
+joug|Les bœufs le portent, les peuples le secouent.|Oxen bear it, peoples throw it off.
+jument|La mère du poulain.|She gives you dreams at night, they say.
+labeur|Le pain quotidien se gagne avec lui.|Double, double, and trouble, say the witches.
+lacune|L'élève la comble, avec un peu de chance.|London asks you to mind it.
+larcin|Un petit vol, sans avion.|Property, according to Proudhon.
+lichen|Ni mousse ni champignon, il habille les pierres.|Half alga, half fungus, all patience.
+lie|Le fond du tonneau, ou de la société.|The bottom of the barrel.
+limace|Un escargot sans domicile fixe.|A homeless snail.
+limon|Le Nil en faisait cadeau à l'Égypte.|The Nile's yearly gift to Egypt.
+linceul|Le dernier vêtement, sans poches.|The last garment, without pockets.
+litige|Le juge en vit.|What keeps judges busy.
+loir|Il dort comme lui-même.|Alice met it asleep in a teapot.
+loquet|Il ferme la porte sans clé.|It shuts the gate without a key.
+lueur|Un reste d'espoir au fond du tunnel.|A little hope in someone's eye.
+mâchoire|Samson se battit avec celle d'un âne.|It drops when you are amazed.
+maillet|Le croquet et le juge en ont besoin.|Croquet needs it, and so do judges.
+manoir|Les fantômes écossais y logent volontiers.|Scottish ghosts like to stay there.
+massue|Hercule ne sortait pas sans elle.|Hercules carried it, and never paid to join.
+meule|Elle écrase le blé, ou c'est un gros fromage.|A heavy thing to wear around your neck.
+moyeu|Il reste au centre pendant que la roue tourne.|The wheel turns, it stays in the middle.
+mufle|Le nez du bœuf, ou un homme sans manières.|A dog's nose, or what keeps it from biting.
+natte|Tressée, sur le sol ou dans le dos.|The cat sat on it.
+nectar|La boisson des dieux et des colibris.|Gods and hummingbirds drink it.
+novice|Il débute, au couvent ou ailleurs.|The monastery's beginner.
+ogre|Il sentait la chair fraîche avant le Petit Poucet.|Shrek is a friendly one.
+orée|Le promeneur y quitte le soleil pour les arbres.|The city gives up there.
+orfèvre|Il connaît le poids de l'or, en la matière.|He beats the precious metal for a living.
+orme|Attendre sous lui, c'est attendre pour rien.|Freddy's nightmare street.
+ouïe|Beethoven l'a perdue, pas la musique.|Beethoven lost it, and kept composing.
+outre|Ulysse y transporta les vents.|Ulysses kept the winds in something like it.
+oubli|Le fleuve Léthé en offrait.|The river Lethe offered it.
+pacte|Faust en a signé un mauvais.|An ark was built to hold it.
+pagaie|Sans elle, le canoë décide tout seul.|Without it, the canoe decides.
+pavot|Il a endormi Dorothée sur la route d'Oz.|It sent Dorothy to sleep near Oz.
+peuplier|Il monte droit en files au bord des routes.|A tall tree that stands in line.
+pie|Bavarde, voleuse, et fan de ce qui brille.|One for sorrow, two for joy.
+pilori|On y exposait les tricheurs aux tomates.|Head and hands out, tomatoes in.
+poix|Elle colle aux doigts et aux assiégeants.|As black as it can be.
+potence|Le pendu du jeu de lettres la dessine.|Every wrong letter builds it.
+prêche|Le dimanche, il endort parfois.|Some sleep through it on Sundays.
+proue|Jack et Rose y jouent les oiseaux.|Jack and Rose played birds there.
+poupe|Le vent y pousse quand tout va bien.|The back of a ship, or a strict face.
+quille|Elle stabilise le bateau, ou tombe au bowling.|It keeps the ship upright.
+radeau|Celui de la Méduse est au Louvre.|Huck Finn's home on the river.
+ragot|Il court plus vite que la vérité.|It runs faster than the truth.
+rapace|Il a l'œil perçant et le bec crochu.|Hooked beak, or Jurassic star.
+renne|Le moteur du Père Noël.|Santa's engine.
+rictus|Un sourire qui n'a rien de gai.|The Cheshire cat leaves it behind.
+rixe|Elle commence au bar et finit au poste.|It starts in a bar and ends in a cell.
+ronce|Elle griffe d'abord, elle offre des mûres ensuite.|First it scratches, then it gives you jam.
+rustre|Il mange avec les doigts et ne dit pas merci.|He eats with his fingers and never says thanks.
+sabot|Le cheval le ferre, le paysan le chaussait.|A horse's shoe goes under it.
+sablier|On le retourne pour recommencer.|Time runs out of its thin waist.
+salve|Plusieurs coups d'un coup.|Many shots at once, or a tennis stroke.
+sangsue|Le médecin d'autrefois la collait au malade.|The old doctor's hungry assistant.
+scarabée|Sacré en Égypte, batteur à Liverpool.|Change one letter, and it plays in Liverpool.
+sceau|À l'oreille, il porte l'eau ; en vrai, il porte la cire.|Wax that keeps a secret.
+sceptre|Le roi le tient quand il a les mains libres.|A king's stick.
+serf|Il appartenait à la terre du seigneur.|He belonged to his lord's land.
+serre (oiseau)|L'aigle la referme sur le lièvre.|The eagle closes it on the hare.
+sillon|La charrue le trace, le disque aussi.|A plough's line, or a worried brow's.
+sobriquet|« Le Bref » pour Pépin.|"The Conqueror" for William.
+socle|La statue s'y tient debout.|Statues and idols stand on it.
+sosie|Un autre vous-même, sans lien de famille.|Your face, on someone else.
+soufre|L'odeur du diable.|The devil's perfume.
+sournois|Il sourit par-devant et frappe par-derrière.|Like a fox.
+stupeur|Elle laisse bouche bée.|It leaves your mouth open.
+taon|Il pique les vaches, et Io s'enfuit.|It bites cattle, and hurts.
+tertre|Trop petit pour être une colline.|Too small to be a hill.
+tique|Elle attend sa proie dans l'herbe haute.|It waits in the grass, or says tock next.
+torpeur|Elle tombe sur la ville à l'heure de la sieste.|Winter state of the hedgehog.
+toupie|Elle danse sur la pointe, puis tombe.|It spins until it drops, or sits on a mountain.
+trappe|Le magicien et le moine y disparaissent.|Magicians love to vanish through it.
+trêve|Les armes s'y taisent, surtout à Noël.|Guns fall silent, as at Christmas 1914.
+treuil|Il sort le 4 × 4 de la boue.|It pulls the jeep out of the mud.
+trac|Il monte avant que le rideau se lève.|Actors have them before the curtain.
+usure|Le temps en est l'artisan, le banquier aussi.|And tear comes with it.
+vacarme|Ce que les voisins reprochent à la fête.|What the neighbours hate about your party.
+verglas|La chaussée devient patinoire.|Cars dance on it in winter.
+vertige|Hitchcock en a fait un film.|Hitchcock made a film about it.
+vestige|Il reste quand la ville a disparu.|What stays when the rest is gone.
+yack|Il porte du poil long et les bagages des Tibétains.|Hairy porter of Tibet.
+zeste|Un peu de citron, sans le jus.|Lemon skin, or joy of living.
+bagout|Le camelot en vit.|The salesman's music, or the rain's.
+cagnotte|Le loto la fait grossir chaque semaine.|Three cherries in a row.
+chimère|Lion, chèvre et serpent, ou rêve impossible.|Lion, goat and snake in one.
+cloison|On entend le voisin à travers.|A thin wall, or a country cut in two.
+crépuscule|Le soleil y fait ses adieux.|When the sun says goodbye.
+écho|Il a toujours le dernier mot en montagne.|It always has the last word.
+éloge|On le fait souvent quand l'intéressé n'entend plus.|Everyone likes to hear it.
+embûche|Elle attend le héros à chaque chapitre.|A small problem, or torn tights.
+égarement|Un faux pas de la raison.|Erasmus wrote in praise of it.
+fiasco|Le contraire d'un triomphe.|A failure, or an old computer disk.
+friche|Les herbes folles y sont chez elles.|T. S. Eliot wrote a poem about one.
+heurt|Deux choses s'y rencontrent trop vite.|Cymbals, colours or a punk band.
+hoquet|Une bonne frayeur le fait passer.|A good fright may cure it.
+idylle|L'amour avant la première dispute.|Love before the first quarrel.
+indice (enquête)|Sherlock le ramasse avec une loupe.|You are reading one now.
+ivraie|On la sépare du bon grain.|It is parted from the wheat.
+jalousie|Othello en est mort, Desdémone aussi.|The green-eyed monster.
+ardu|Comme une pente raide ou un problème de maths.|Like climbing Everest without shoes.
+aride|Le désert, ou un livre sans images.|Like the Sahara, or a dull lecture.
+blême|La couleur de la peur sur un visage.|The face of someone who saw a ghost.
+câlin|L'enfant en réclame un avant de dormir.|A child asks for one at bedtime.
+cupide|Midas l'était, et l'a regretté.|King Midas was, and regretted it.
+désuet|Comme une lettre à la machine.|Like a fax machine.
+épars|Comme des cheveux au vent ou des maisons au loin.|Like toys on a child's floor.
+exigu|Comme un studio parisien.|Like a cheap seat on a plane.
+fourbe|Il vous serre la main et vous fait les poches.|Shakes your hand and picks your pocket.
+frêle|Un coup de vent pourrait l'emporter.|A breeze could carry them off.
+hautain|Il regarde les autres depuis son nuage.|Nose in the air.
+hirsute|Le peigne a renoncé.|Scooby-Doo's hungry friend.
+indemne|La voiture est morte, pas lui.|The car is dead, the driver is fine.
+las|Il a trop marché, ou trop attendu.|Ready to drop.
+lugubre|Comme un cimetière sous la pluie.|Like a graveyard in the rain.
+morne|Waterloo, selon Victor Hugo.|Like a wet Sunday with nothing on.
+oisif|Il est assez riche pour ne rien faire.|Running, but going nowhere.
+pieux|Il connaît le chemin de l'église, ou se plante en terre.|On their knees every evening.
+rauque|Une voix de fumeur.|After the match, the fans are.
+rêche|La barbe de trois jours au toucher.|Like sandpaper, or a bad joke.
+sagace|Comme le nez de Sherlock.|Hard to fool in business.
+svelte|La taille de guêpe lui va bien.|The opposite of stout.
+tacite|Personne n'a rien dit, tout le monde a compris.|Nobody said it, everybody knew.
+ténu|Comme un fil d'araignée.|Hanging by a thread.
+terne|Ni brillant, ni drôle.|All work and no play makes Jack so.
+vil|Le plomb, pour l'alchimiste.|Like a villain's heart.
+vorace|Rien ne reste dans son assiette.|Like a shark, or a great reader.
+abdiquer|Édouard VIII l'a fait par amour.|Edward VIII did it for love.
+abolir|Faire à l'esclavage ce que fit Schœlcher.|What Lincoln did to slavery.
+abattre|Le bûcheron le fait au chêne.|What a lumberjack does to trees.
+affûter|Le boucher le fait avant de couper.|To give an edge to a blade or a skill.
+amadouer|Obtenir par la douceur ce que la force n'a pas eu.|To win over with honey.
+apaiser|La musique le fait aux mœurs, le lait au bébé.|What music does to a savage beast.
+apprivoiser|Le renard le demande au Petit Prince.|The fox asks the Little Prince to do it.
+bafouer|Traiter la loi comme un paillasson.|To treat the law like a doormat.
+bannir|Ce que Vérone fit à Roméo.|What Verona did to Romeo.
+bercer|La mère le fait au bébé, la mer au bateau.|Babies like it, and so did Elvis.
+bouder|Bras croisés, lèvre en avant, plus un mot.|Arms crossed, lip out, not a word.
+braire|L'âne n'a pas d'autre chanson.|The donkey's only song.
+broder|Ajouter du fil au tissu, ou du faux au vrai.|To add thread to cloth, or lies to a story.
+brouter|Déjeuner sur l'herbe, version vache.|A cow's picnic, or a scratched knee.
+châtier|Qui aime bien le fait bien, dit-on.|What strict masters loved to do.
+chérir|Jusqu'à ce que la mort nous sépare.|To love and... until death us do part.
+couver|La poule le fait, la grippe aussi.|What hens and worried people do.
+duper|Le renard l'a fait au corbeau.|What the fox did to the crow.
+éclore|Le poussin et la rose le font au printemps.|A chick does it, and so does a plot.
+élaguer|Le jardinier le fait à l'arbre, l'éditeur au roman.|The gardener does it, and it's a dried fruit.
+enfreindre|Passer au rouge, par exemple.|To drive through a red light, in legal terms.
+épier|La concierge le fait derrière son rideau.|What Bond does for a living.
+esquiver|Le boxeur le fait au coup, le lâche à la question.|Boxers do it, and it's an American car.
+évincer|Prendre la place de l'autre sans dire pardon.|To push a leader out of his chair.
+flétrir|Ce que fait le bouquet au bout d'une semaine.|What a bouquet does after a week.
+gémir|Le blessé le fait, le vieux parquet aussi.|The wounded do it, and so do complainers.
+gravir|L'alpiniste le fait, l'ambitieux aussi, échelon par échelon.|What ivy and ambition both do.
+hennir|La réponse du cheval.|The horse's reply.
+humer|Ce que fait le nez au-dessus du vin.|What dogs do when they meet.
+maudire|La treizième fée le fit au berceau.|What the bad fairy did at the cradle.
+moudre|Don Quichotte a vu des géants occupés à cela.|Coffee beans know the feeling.
+museler|Empêcher de mordre, le chien ou la presse.|To silence, or to tell a joke.
+narguer|Tirer la langue, sans forcément la sortir.|To wave a red flag at a rival.
+parer|Le gardien ou l'escrimeur doit le faire.|What a fencer does, then ripostes.
+pétrir|Le boulanger le fait avant l'aube.|The baker does it before dawn.
+railler|Cyrano le faisait mieux que personne sur son nez.|To imitate with cruelty.
+renier|Pierre le fit trois fois avant le chant du coq.|What Peter did three times before dawn.
+ronger|Le chien le fait à l'os, le remords à l'homme.|Rats do it to ropes, guilt to people.
+rugir|La MGM le fait faire à son lion.|The MGM lion gets paid to do it.
+scinder|Faire deux partis avec un seul.|A banana in a dessert, or a group in two.
+sombrer|Le Titanic l'a fait en moins de trois heures.|The Titanic did it, and dishes go in one.
+tituber|Marcher après le dernier verre de trop.|To walk after one glass too many.
+tordre|Ce qu'on fait au linge mouillé.|What you do to a wet cloth.
+traquer|Suivre la bête jusqu'à son dernier refuge.|To follow in silence, or part of a flower.
+trinquer|Lever son verre, ou payer pour les autres.|What you do with champagne, or bread.
 `;
 if (typeof module !== 'undefined') module.exports = DEFINITIONS;

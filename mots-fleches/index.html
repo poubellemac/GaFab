@@ -64,6 +64,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
 .choix{display:flex;gap:7px}.choix.v{flex-direction:column}
 .choix button{flex:1;min-height:50px;background:#eef3f4;border:2px solid transparent;font-size:17px;font-weight:600}
 .choix.langues{flex-wrap:wrap}.choix.langues button{flex:1 0 30%;min-height:44px;padding:0 4px}
+.choix#choixNiveau{flex-wrap:wrap}#choixNiveau button{flex:1 0 30%;min-height:44px}
 #fame .choix.langues button{flex-basis:0;font-size:13px}
 .lancer{display:flex;gap:7px;position:sticky;bottom:-20px;background:#fff;padding:2px 0 10px;margin-bottom:-10px}
 #erreurMenu{color:var(--faux);font-weight:600;margin:0 0 8px}
@@ -117,8 +118,9 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     <fieldset><legend>Langue</legend><div class="choix langues" id="choixLangue"></div></fieldset>
     <fieldset><legend>Sens (mot affiché → réponse)</legend><div class="choix" id="choixSens"></div></fieldset>
     <fieldset><legend>Niveau</legend><div class="choix" id="choixNiveau">
-      <button data-v="enfant">Enfant</button><button data-v="debut">Début</button><button data-v="moyen">Moyen</button><button data-v="bon">Bon</button>
+      <button data-v="enfant">Enfant</button><button data-v="debut">Début</button><button data-v="moyen">Moyen</button><button data-v="bon">Bon</button><button data-v="expert">Expert</button>
     </div></fieldset>
+    <p id="noteExpert" hidden>Des mots rares, et des définitions qui font réfléchir.</p>
     <p id="noteEnfant" hidden>Petite grille de 7 × 7, avec les réponses à retrouver dans une liste.</p>
     <fieldset id="zoneTaille"><legend>Taille de la grille</legend><div class="choix" id="choixTaille">
       <button data-v="10">10 × 10</button><button data-v="12">12 × 12</button><button data-v="15">15 × 15</button>
@@ -128,7 +130,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     <div class="lancer"><button class="action p" id="reprendre">Continuer</button>
     <button class="action" id="nouvelle">Nouvelle grille</button></div>
     <div class="deux"><button class="action" id="voirFame">🏆 Hall of Fame</button><button class="action court" id="menuRegles">Règles</button></div>
-    <p class="version">Version 8.3 · réponses en majuscules, sans accents</p>
+    <p class="version">Version 9 · réponses en majuscules, sans accents</p>
   </div>
 </div>
 <div id="attente" class="voile" hidden><div class="carte"><h2 style="margin:0;text-align:center">Préparation de la grille…</h2></div></div>
@@ -146,7 +148,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
   <div class="carte"><h2 id="titreFame">🏆 Hall of Fame</h2>
     <div class="choix langues" id="fameLangue"></div>
     <div class="choix" id="fameSens"></div>
-    <div class="choix" id="fameNiveau"><button data-v="debut">Début</button><button data-v="moyen">Moyen</button><button data-v="bon">Bon</button></div>
+    <div class="choix" id="fameNiveau"><button data-v="debut">Début</button><button data-v="moyen">Moyen</button><button data-v="bon">Bon</button><button data-v="expert">Expert</button></div>
     <div class="choix" id="fameTaille"><button data-v="10">10 × 10</button><button data-v="12">12 × 12</button><button data-v="15">15 × 15</button></div>
     <ol id="tableau" aria-live="polite"></ol>
     <div class="lancer"><button class="action p" id="fameReprendre">Continuer</button><button class="action" id="fameJouer">Jouer</button></div>
@@ -166,6 +168,10 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
       <li>La grille fait 7 × 7, avec des mots simples et des dessins.</li>
       <li>Les réponses sont dans la liste à droite. Chaque mot juste est <b>rayé</b>.</li>
       <li>Les définitions sont toujours en français. Il n'y a ni chronomètre ni Hall of Fame.</li>
+    </ul>
+    <h3>Le niveau « Expert »</h3>
+    <ul>
+      <li>Les mots sont rares et leurs définitions sont des devinettes. Quelques mots des niveaux Moyen et Bon complètent la grille, avec leur définition habituelle.</li>
     </ul>
     <h3>Le temps</h3>
     <ul>
@@ -188,9 +194,9 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     <button class="action p" id="fermerRegles" style="margin-top:16px">Fermer</button></div>
 </div>
 
-<script src="mots.js?v=6"></script>
-<script src="definitions.js?v=6"></script>
-<script src="generateur.js?v=8"></script>
+<script src="mots.js?v=9"></script>
+<script src="definitions.js?v=9"></script>
+<script src="generateur.js?v=9"></script>
 <script src="enfant.js?v=8"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -202,7 +208,7 @@ const LANGUES = {};
 const nomSens = (sens, noms) => sens.split('-').map(l => noms[l]).join(' → ');
 const langueDe = sens => sens.replace(/^fr-|-fr$/, '');
 const avecLangue = (sens, l) => sens.endsWith('-fr') ? l + '-fr' : 'fr-' + l;
-const NOM_NIVEAU = { enfant: 'Enfant', debut: 'Début', moyen: 'Moyen', bon: 'Bon' };
+const NOM_NIVEAU = { enfant: 'Enfant', debut: 'Début', moyen: 'Moyen', bon: 'Bon', expert: 'Expert' };
 
 // Une partie est gardée pour chaque réglage (sens, niveau, taille) : changer de réglage ne fait rien perdre.
 let etat = { sens: 'en-fr', niveau: 'debut', taille: 10, parties: {}, recents: {}, records: {}, attente: [] };
@@ -267,7 +273,7 @@ function chargerLangue(l) {
   if (listes[l]) return Promise.resolve();
   return new Promise((ok, echec) => {
     const s = document.createElement('script');
-    s.src = `langues/${l}.js?v=6`;
+    s.src = `langues/${l}.js?v=9`;
     s.onload = () => {
       const lignes = new Map(LANGUES[l].trim().split('\n').map(x => { const [fr, ...p] = x.split('|'); return [fr, p]; }));
       const mots = {};
@@ -581,11 +587,11 @@ const SUPABASE_URL = 'https://hepwtaxbnxnpmancrrxe.supabase.co';
 const SUPABASE_CLE = 'sb_publishable_0WjSlf9O9NTAmjeN9B-SEA_0o2Q5mD3';
 const TEMPS_MINI = 30000;
 
-async function rpc(fonction, params = {}) {
+async function rpc(fonction, params = {}, debut = 0) {
   let rep;
   const arret = new AbortController(), minuteur = setTimeout(() => arret.abort(), 10000);
   try {
-    rep = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fonction}`, {
+    rep = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fonction}${debut ? '?offset=' + debut : ''}`, {
       method: 'POST', signal: arret.signal,
       headers: { 'Content-Type': 'application/json', apikey: SUPABASE_CLE },
       body: JSON.stringify(params)
@@ -692,7 +698,12 @@ async function ouvrirFame(depuis) {
   $(depuis).hidden = true; $('fame').hidden = false;
   dessinerFame();
   await envoyerAttente();
-  try { vueFame.scores = await rpc('gafab_mots_tableaux'); }
+  try {
+    // Supabase renvoie 1000 lignes au plus à la fois.
+    let scores = await rpc('gafab_mots_tableaux');
+    if (scores.length === 1000) scores = scores.concat(await rpc('gafab_mots_tableaux', {}, 1000));
+    vueFame.scores = scores;
+  }
   catch {
     // Script Supabase de la version 4 : il ne connaît que les grilles 10 × 10.
     try {
@@ -796,7 +807,7 @@ function afficherMenu() {
   const p = etat.parties[cle()], enCours = p && !p.finie;
   $('reprendre').hidden = !enCours;
   $('nouvelle').classList.toggle('p', !enCours);
-  $('zoneTaille').hidden = enfant(); $('noteEnfant').hidden = !enfant();
+  $('zoneTaille').hidden = enfant(); $('noteEnfant').hidden = !enfant(); $('noteExpert').hidden = etat.niveau !== 'expert';
   const record = etat.records[cle()];
   $('record').hidden = record === undefined;
   if (record !== undefined) $('record').textContent = 'Votre meilleur temps : ' + tempsLong(record);

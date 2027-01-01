@@ -1142,4 +1142,262 @@ tricher|fazer batota|Não respeitar as regras do jogo.
 vider|esvaziar|Tirar tudo o que está dentro.
 viser|apontar|Olhar para o alvo antes de disparar.
 voguer|navegar|Andar de barco.
+âtre|lareira|O coração quente da casa no inverno.
+auge|cocho|Mesa posta para os porcos.
+aulne|amieiro|Árvore que gosta de ter os pés na água.
+amont|montante|O lado do rio de onde vem a água.
+apogée|apogeu|Depois dele, só se pode descer.
+aïeul|antepassado|Está no alto da árvore sem ter trepado.
+amarre|amarra|O barco larga-a antes de partir.
+astuce|astúcia|À raposa das fábulas nunca falta.
+badaud|mirone|Para, observa e não faz nada.
+balafre|gilvaz|Assinatura de uma lâmina na cara.
+barde|bardo|Poeta celta que cantava heróis.
+bélier|carneiro|Tem chifres e é o pai do rebanho.
+blaireau|texugo|Cara às riscas que escava de noite.
+bobine|bobina|O fio anda ali às voltas.
+bouleau|bétula|Veste-se de branco e perde a pele.
+bourreau|carrasco|Trabalhava com machado e capuz.
+bourrasque|rajada|Vira os guarda-chuvas do avesso.
+braise|brasa|Ainda está vermelha quando a festa acaba.
+brebis|ovelha (fêmea)|Negra, é a vergonha da família.
+bribe|fragmento|O pouco que se ouve de uma conversa longe.
+burin|cinzel|Leva as pancadas, e a pedra cede.
+cachot|masmorra|Alojamento fresco, sem vista nem chave.
+cafard|barata|Acende-se a luz, e ela foge.
+caille|codorniz|Os seus ovos são pequenos e às pintas.
+carquois|aljava|Cupido leva-a ao ombro.
+chaume|colmo|Penteado das velhas casas do campo.
+chenil|canil|Um hotel onde todos ladram.
+chope|caneca|Com espuma, ergue-se em Munique.
+cime|cume|O alpinista põe lá a bandeira.
+ciguë|cicuta|A última bebida de Sócrates.
+cigogne|cegonha|Dizem que traz bebés de Paris.
+cire|cera|Ícaro não devia ter confiado nela.
+clairière|clareira|Um buraco de luz na floresta.
+colporteur|bufarinheiro|Levava a loja às costas.
+corvée|maçada|Obrigação que aborrece toda a gente.
+coucou|cuco|Mau inquilino que também vive em relógios.
+courroux|ira|Mau humor dos deuses, pecado dos homens.
+crinière|juba|O leão nunca a penteia.
+dague|adaga|Uma espada que não cresceu.
+dédale|labirinto|Sem o fio de Ariadne, fica-se lá.
+dédain|desdém|Olha por cima do ombro.
+dîme|dízima|A décima parte para o rei ou a igreja.
+douve|fosso|O cinto molhado do castelo.
+ébène|ébano|No piano, faz os sustenidos.
+échasse|anda|Faz alto qualquer palhaço.
+écluse|eclusa|Um elevador para barcos.
+écueil|escolho|Melhor vê-lo antes que o barco lhe toque.
+effroi|pavor|Põe os cabelos em pé.
+encens|incenso|Uma das três prendas dos Reis Magos.
+énigme|enigma|A Esfinge punha-o e comia quem errava.
+ermite|eremita|Vive só, longe de todos.
+essaim|enxame|Uma só nuvem, mil ferrões.
+étal|banca|Loja sem paredes, no mercado.
+étrier|estribo|Apoio do cavaleiro e ossinho do ouvido.
+faille|falha|São Francisco vive em cima dela.
+fange|lodo|Bom para porcos, mau para a reputação.
+faucille|foice|Partilhou a bandeira com um martelo.
+faux (outil)|gadanha|A Morte não sai sem ela.
+festin|banquete|As aventuras de Astérix acabam assim.
+fiel|fel|Alguns molham nele a caneta.
+fléau|flagelo|Átila era o de Deus.
+fougère|feto (planta)|Desenrola-se à sombra, sem flores.
+fourreau|bainha (espada)|Onde a espada dorme em paz.
+fronde|funda|David usou-a contra um gigante.
+fumier|estrume|Cheira mal, mas as rosas adoram.
+furet|furão|Caçador fino para tocas estreitas.
+gerbe|feixe|Trigo atado pela cintura.
+geôlier|carcereiro|Tem as chaves, mas passa o dia lá dentro.
+glaive|gládio|O gladiador deve-lhe o nome.
+gland|bolota|O melhor presunto começa com ela.
+glas|dobre (sino)|Toque que nunca se ouve num casamento.
+gouffre|abismo|Se o olhares muito, ele olha para ti.
+gousse|vagem|O dormitório das ervilhas.
+griffe|garra|O gato esconde-a até precisar.
+grès|arenito|Petra está esculpida nele.
+grive|tordo|Cantor às pintas que come caracóis.
+guet|vigia|Do alto do mastro grita: terra!
+gui|visco|Desculpa para um beijo no Natal.
+hêtre|faia|Árvore lisa das florestas frescas.
+houe|enxada|Má notícia para as ervas daninhas.
+houle|ondulação|Embala marinheiros e esvazia estômagos.
+huée|vaia|O contrário de um bis.
+if|teixo|Árvore venenosa dos velhos cemitérios.
+intrus|intruso|O convidado que ninguém convidou.
+jachère|pousio|Um campo de férias.
+jante|jante|O pneu agarra-se a ela.
+jars|ganso (macho)|Marido que grasna na capoeira.
+javelot|dardo|Lança olímpica, ou seta de bar.
+jonc|junco|Dobra-se na água, mas não parte.
+joug|jugo|Os bois levam-no, os povos sacodem-no.
+jument|égua|A mãe do potro.
+labeur|labuta|O suor de todos os dias.
+lacune|lacuna|O aluno tenta preenchê-la.
+larcin|furto|Crime de mãos leves.
+lichen|líquen|Metade alga, metade fungo.
+lie|borra|No fundo do café, diz o futuro.
+limace|lesma|Um caracol sem casa.
+limon|nateiro|O presente do Nilo ao Egito.
+linceul|mortalha|O último fato, sem bolsos.
+litige|litígio|O juiz vive dele.
+loir|arganaz|O campeão do sono.
+loquet|trinco|Fecha a porta sem chave.
+lueur|lampejo|Luz breve, como uma boa ideia.
+mâchoire|maxilar|Osso onde moram os dentes.
+maillet|maço|Martelo de madeira, ou caixa de cigarros.
+manoir|solar|Casa nobre, ou relativo ao astro-rei.
+massue|maça|Um til a menos, e já não se come.
+meule|mó|Esmaga o trigo a girar.
+moyeu|cubo (roda)|Centro da roda, ou dado de geometria.
+mufle|focinho|Nariz comprido de porco ou cão.
+natte|esteira|Tapete de palha para a praia.
+nectar|néctar|Bebem-no os deuses e os colibris.
+novice|noviço|O principiante do convento.
+ogre|ogre|O Shrek é um simpático.
+orée|orla|Onde acaba o bosque, ou a saia.
+orfèvre|ourives|Em Gondomar, trabalha em filigrana.
+orme|olmo|Árvore dos velhos largos, dizimada pela grafiose.
+ouïe|audição|Beethoven perdeu-a e continuou a compor.
+outre|odre|Ulisses guardava lá os ventos.
+oubli|olvido|O rio Lete oferecia-o.
+pacte|pacto|Fausto assinou um péssimo.
+pagaie|pagaia|Sem ela, a canoa decide sozinha.
+pavot|papoila|Vermelha entre o trigo.
+peuplier|choupo|Árvore alta do Mondego, em Coimbra.
+pie|pega|Ladra de coisas que brilham.
+pilori|pelourinho|Coluna de castigo, ou bairro da Bahia.
+poix|pez|Negra e pegajosa, para barcos.
+potence|forca|Cada letra errada desenha-a.
+prêche|sermão|O Padre António Vieira fez um aos peixes.
+proue|proa|Jack e Rose voavam nela.
+poupe|popa|Vento nela, tudo corre bem.
+quille|quilha|A espinha dorsal do navio.
+radeau|jangada|Saramago fez uma de pedra.
+ragot|boato|Corre mais depressa do que a verdade.
+renne|rena|O motor do Pai Natal.
+rictus|esgar|Uma careta que não tem graça.
+rixe|rixa|Começa no bar e acaba na esquadra.
+ronce|silva|Arranha, mas dá amoras, e é apelido comum.
+rustre|labrego|Não cumprimenta nem agradece.
+sabot|casco|Pé de cavalo, ou capacete.
+sablier|ampulheta|Vira-se para recomeçar.
+salve|salva|Muitos tiros de uma vez.
+sangsue|sanguessuga|Ajudante faminta do médico antigo.
+scarabée|escaravelho|Sagrado no Egito, empurra bolas.
+sceau|selo (cera)|Cera que guarda um segredo, ou vai na carta.
+sceptre|cetro|O bastão do rei.
+serf|servo|Pertencia à terra do senhor.
+serre (oiseau)|presa (garra)|Dente do elefante, ou a vítima do leão.
+sillon|sulco|Fá-lo o arado, e também o disco.
+sobriquet|alcunha|«O Navegador» para o infante Henrique.
+socle|pedestal|A estátua vive em cima dele.
+sosie|sósia|A tua cara, noutra pessoa.
+soufre|enxofre|O perfume do diabo.
+sournois|sonso|Parece santo, mas não é.
+stupeur|espanto|Deixa de boca aberta.
+taon|moscardo|Pica as vacas e os banhistas.
+tertre|outeiro|Demasiado pequeno para ser monte.
+tique|carraça|Não larga o cão, nem certas pessoas.
+torpeur|torpor|Cai sobre a aldeia à hora da sesta.
+toupie|pião|Dança num pé só e depois cai.
+trappe|alçapão|O mágico desaparece por ele.
+trêve|trégua|As armas calam-se, mas não para sempre.
+treuil|guincho|Puxa carros, ou é um grito agudo.
+trac|nervosismo|O ator sente-o antes de entrar.
+usure|desgaste|Sofrem-no os sapatos e os casamentos.
+vacarme|algazarra|O que faz uma turma no recreio.
+verglas|gelo|Na estrada ou no copo.
+vertige|vertigem|Quem a sente não sobe às torres.
+vestige|vestígio|Fica quando a cidade desapareceu.
+yack|iaque|Carregador peludo do Tibete.
+zeste|raspa|Do limão, só a casca em pó.
+bagout|lábia|O vendedor tem-na de sobra.
+cagnotte|bolada|Muito dinheiro ganho de uma vez.
+chimère|quimera|Leão, cabra e serpente, ou sonho impossível.
+cloison|tabique|Por ele ouve-se o vizinho.
+crépuscule|crepúsculo|A despedida do sol.
+écho|eco|Tem sempre a última palavra.
+éloge|elogio|Erasmo fez um à loucura.
+embûche|cilada|O caçador arma-a, a presa cai.
+égarement|desvario|O que se diz com muita febre.
+fiasco|fiasco|O contrário de um triunfo.
+friche|baldio|Terreno onde mandam as ervas.
+heurt|embate|Encontro violento das ondas com a rocha.
+hoquet|soluço|Um bom susto fá-lo passar.
+idylle|idílio|O amor antes da primeira zanga.
+indice (enquête)|pista|Segue-a o detetive, ou aterra nela o avião.
+ivraie|joio|Separa-se do trigo.
+jalousie|ciúme|Otelo sofreu-o até matar.
+ardu|árduo|Como subir o Evereste descalço.
+aride|árido|Como o Sara, ou um livro chato.
+blême|lívido|A cara de quem viu um fantasma.
+câlin|mimo|Carinho, ou artista que não fala.
+cupide|ganancioso|O rei Midas era-o, e arrependeu-se.
+désuet|antiquado|Como um fax.
+épars|disperso|Como os brinquedos no chão.
+exigu|exíguo|Como um quarto em Lisboa.
+fourbe|manhoso|Como a raposa das fábulas.
+frêle|franzino|Um sopro de vento leva-o.
+hautain|altivo|De nariz sempre no ar.
+hirsute|hirsuto|O pente desistiu.
+indemne|ileso|O carro ficou desfeito; ele, assim.
+las|farto|Cheio até cima, ou sem paciência.
+lugubre|lúgubre|Como um cemitério à chuva.
+morne|tristonho|Como um domingo de chuva.
+oisif|ocioso|Tem tempo para todos os vícios.
+pieux|devoto|De joelhos todas as noites.
+rauque|rouco|Assim fica quem grita no estádio.
+rêche|áspero|Como a língua do gato.
+sagace|sagaz|Como o faro de Sherlock.
+svelte|esbelto|Como um junco.
+tacite|tácito|Ninguém o disse, todos perceberam.
+ténu|ténue|Como a luz de uma vela.
+terne|baço|Sem brilho, ou órgão junto ao estômago.
+vil|vil|Como o coração do vilão.
+vorace|voraz|Como um tubarão com fome.
+abdiquer|abdicar|Eduardo VIII fê-lo por amor.
+abolir|abolir|O que fez Lincoln à escravatura.
+abattre|abater|O lenhador fá-lo ao carvalho.
+amadouer|aliciar|Ganhar alguém com promessas.
+apaiser|acalmar|O que faz uma canção de embalar.
+apprivoiser|cativar|A raposa pede-o ao Principezinho.
+bafouer|espezinhar|Tratar a lei como um tapete.
+bannir|banir|O que Verona fez a Romeu.
+bercer|embalar|Fá-lo a mãe ao bebé, e o carteiro à prenda.
+bouder|amuar|Braços cruzados e nem uma palavra.
+braire|zurrar|A única canção do burro.
+broder|bordar|Fazer flores com agulha.
+brouter|pastar|O piquenique da vaca.
+chérir|estimar|Gostar muito, ou calcular mais ou menos.
+couver|chocar|A galinha fá-lo, dois carros também.
+duper|ludibriar|A raposa fê-lo ao corvo.
+éclore|desabrochar|Fazem-no a rosa e a camisa.
+élaguer|podar|O jardineiro fá-lo com a tesoura.
+enfreindre|infringir|Passar o sinal vermelho, por exemplo.
+épier|espiar|A vizinha fá-lo atrás da cortina.
+esquiver|esquivar|O pugilista fá-lo ao murro.
+évincer|destronar|Tirar a coroa a alguém.
+flétrir|murchar|O que faz o ramo ao fim de uma semana.
+gémir|gemer|Fá-lo o ferido, e o vento.
+gravir|escalar|Há quem o faça sem corda.
+hennir|relinchar|A resposta do cavalo.
+humer|farejar|O que faz o cão com a pista.
+maudire|amaldiçoar|O que fez a fada má no berço.
+moudre|moer|Fazem-no os gigantes de Dom Quixote.
+museler|amordaçar|Tapar a boca à imprensa.
+narguer|provocar|Mostrar o pano vermelho ao touro.
+parer|aparar|Cortar um pouco o bigode, ou travar o golpe.
+pétrir|amassar|O padeiro fá-lo antes da aurora.
+railler|troçar|Rir-se de alguém na cara.
+renier|renegar|Pedro fê-lo três vezes.
+ronger|roer|O rato fá-lo ao queijo, o nervoso às unhas.
+rugir|rugir|O leão da Metro fá-lo em cada filme.
+scinder|cindir|Fazer dois partidos de um só.
+sombrer|afundar|O Titanic fê-lo em menos de três horas.
+tituber|cambalear|Andar depois do copo a mais.
+tordre|torcer|Fá-lo o adepto pelo seu clube.
+traquer|acossar|Perseguir sem dar descanso.
+trinquer|brindar|Tocar os copos à saúde de alguém.
 `;

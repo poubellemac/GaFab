@@ -2,7 +2,7 @@
 
 Jeu : https://poubellemac.github.io/GaFab/mots-fleches/
 
-Grille de 10 × 10, 12 × 12 ou 15 × 15 (15 × 20 et 20 × 20 en anglais) fabriquée à chaque partie, jouable sur téléphone, sans compte. La définition est un mot dans une langue, la réponse est sa traduction dans l'autre.
+Grille de 10 × 10, 12 × 12, 15 × 15, 15 × 20 ou 20 × 20 fabriquée à chaque partie, jouable sur téléphone, sans compte. La définition est un mot dans une langue, la réponse est sa traduction dans l'autre.
 
 - Menu : langue (toujours face au français), sens, niveau (enfant, début, moyen, bon, expert). Une grille en cours est gardée pour chaque combinaison, dans le navigateur.
 - Chaque mot est vérifié dès qu'il est rempli : ses mauvaises lettres passent en rouge. « Indice » donne une lettre.
@@ -14,6 +14,7 @@ Grille de 10 × 10, 12 × 12 ou 15 × 15 (15 × 20 et 20 × 20 en anglais) fabri
 
 ## Versions
 
+- v9.2 (01/01/2027) : les flèches vont au prochain mot pas encore juste ; 15 × 20 et 20 × 20 dans les 5 langues.
 - v9.1 (01/01/2027) : grilles 15 × 20 et 20 × 20 à l'essai, en anglais, avec leurs tableaux de scores. La v9 est gardée dans `v9/`.
 - v9 (01/01/2027) : niveau « Expert » dans les 5 langues, mots rares et définitions indirectes, avec ses tableaux de scores.
 - v8.3 (01/01/2027) : zoom à deux doigts sur la grille. La v8.2 est gardée dans `v8/`.

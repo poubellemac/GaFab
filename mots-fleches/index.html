@@ -123,14 +123,14 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     <p id="noteExpert" hidden>Des mots rares, et des définitions qui font réfléchir.</p>
     <p id="noteEnfant" hidden>Petite grille de 7 × 7, avec les réponses à retrouver dans une liste.</p>
     <fieldset id="zoneTaille"><legend>Taille de la grille</legend><div class="choix" id="choixTaille">
-      <button data-v="10">10 × 10</button><button data-v="12">12 × 12</button><button data-v="15">15 × 15</button><button data-v="1520" class="grande">15 × 20</button><button data-v="20" class="grande">20 × 20</button>
+      <button data-v="10">10 × 10</button><button data-v="12">12 × 12</button><button data-v="15">15 × 15</button><button data-v="1520">15 × 20</button><button data-v="20">20 × 20</button>
     </div></fieldset>
     <p id="record"></p>
     <p id="erreurMenu" role="alert" hidden></p>
     <div class="lancer"><button class="action p" id="reprendre">Continuer</button>
     <button class="action" id="nouvelle">Nouvelle grille</button></div>
     <div class="deux"><button class="action" id="voirFame">🏆 Hall of Fame</button><button class="action court" id="menuRegles">Règles</button></div>
-    <p class="version">Version 9.1 · réponses en majuscules, sans accents</p>
+    <p class="version">Version 9.2 · réponses en majuscules, sans accents</p>
   </div>
 </div>
 <div id="attente" class="voile" hidden><div class="carte"><h2 style="margin:0;text-align:center">Préparation de la grille…</h2></div></div>
@@ -149,7 +149,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     <div class="choix langues" id="fameLangue"></div>
     <div class="choix" id="fameSens"></div>
     <div class="choix" id="fameNiveau"><button data-v="debut">Début</button><button data-v="moyen">Moyen</button><button data-v="bon">Bon</button><button data-v="expert">Expert</button></div>
-    <div class="choix" id="fameTaille"><button data-v="10">10 × 10</button><button data-v="12">12 × 12</button><button data-v="15">15 × 15</button><button data-v="1520" class="grande">15 × 20</button><button data-v="20" class="grande">20 × 20</button></div>
+    <div class="choix" id="fameTaille"><button data-v="10">10 × 10</button><button data-v="12">12 × 12</button><button data-v="15">15 × 15</button><button data-v="1520">15 × 20</button><button data-v="20">20 × 20</button></div>
     <ol id="tableau" aria-live="polite"></ol>
     <div class="lancer"><button class="action p" id="fameReprendre">Continuer</button><button class="action" id="fameJouer">Jouer</button></div>
     <div class="deux"><button class="action" id="fermerFame">Fermer</button><button class="action court" id="fameRegles">Règles</button></div></div>
@@ -161,7 +161,8 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
       <li>La définition est un mot dans une langue, il faut écrire sa traduction dans l'autre.</li>
       <li>On écrit sans accents : É devient E, Ñ devient N, Ö devient O. Le ß allemand s'écrit SS. Pour les verbes anglais, on n'écrit pas « to ».</li>
       <li>Sur téléphone, <b>écarter deux doigts</b> agrandit la grille, et un doigt la déplace. « Voir tout » revient à la taille normale.</li>
-      <li>Les grilles 15 × 20 et 20 × 20 sont à l'essai, en anglais. Sur téléphone, il faut zoomer.</li>
+      <li>Sur téléphone, il faut zoomer dans les grilles 15 × 20 et 20 × 20.</li>
+      <li>Les flèches ◀ ▶ vont au prochain mot <b>pas encore trouvé</b>. Un mot déjà juste se choisit en le touchant.</li>
       <li>Toucher deux fois une case où deux mots se croisent fait passer de l'un à l'autre.</li>
     </ul>
     <h3>Le menu « Enfant »</h3>
@@ -219,9 +220,7 @@ const cleMots = () => etat.sens + '/' + etat.niveau;
 // Le 10 × 10 garde la clé des versions précédentes, pour retrouver les parties et les records.
 const enfant = () => etat.niveau === 'enfant';
 const tailleGrille = () => enfant() ? 7 : etat.taille;
-// Les très grandes grilles (15 × 20, notée 1520, et 20 × 20) sont à l'essai, en anglais seulement.
-const grandesTailles = sens => langueDe(sens) === 'en';
-const tailleOk = (sens, taille) => taille > 15 && !grandesTailles(sens) ? 15 : taille;
+// Une grille de 15 × 20 est notée 1520.
 const cleDe = (sens, niveau, taille) => sens + '/' + niveau + (taille === 10 ? '' : '/' + taille);
 const cle = () => cleDe(etat.sens, etat.niveau, tailleGrille());
 
@@ -675,7 +674,6 @@ let retourFame = 'menu';
 
 function dessinerFame() {
   dessinerSens('fameSens', vueFame.sens, NOM_COURT);
-  for (const b of $('fameTaille').querySelectorAll('.grande')) b.hidden = !grandesTailles(vueFame.sens);
   for (const [zone, val] of [['fameLangue', langueDe(vueFame.sens)], ['fameSens', vueFame.sens], ['fameNiveau', vueFame.niveau], ['fameTaille', String(vueFame.taille)]])
     for (const b of $(zone).children) b.setAttribute('aria-pressed', b.dataset.v === val);
   // Une grille déjà commencée dans ce réglage n'est pas remplacée sans le dire.
@@ -721,7 +719,7 @@ async function ouvrirFame(depuis) {
 }
 $('fameLangue').onclick = $('fameSens').onclick = $('fameNiveau').onclick = $('fameTaille').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.parentNode.id === 'fameLangue') { vueFame.sens = avecLangue(vueFame.sens, b.dataset.v); vueFame.taille = tailleOk(vueFame.sens, vueFame.taille); }
+  if (b.parentNode.id === 'fameLangue') vueFame.sens = avecLangue(vueFame.sens, b.dataset.v);
   else if (b.parentNode.id === 'fameTaille') vueFame.taille = +b.dataset.v;
   else vueFame[b.parentNode.id === 'fameSens' ? 'sens' : 'niveau'] = b.dataset.v;
   dessinerFame();
@@ -807,7 +805,6 @@ for (const [zone, noms] of [['choixLangue', NOM_LANGUE], ['fameLangue', NOM_COUR
 
 function afficherMenu() {
   dessinerSens('choixSens', etat.sens, NOM_LANGUE);
-  for (const b of $('choixTaille').querySelectorAll('.grande')) b.hidden = !grandesTailles(etat.sens);
   $('erreurMenu').hidden = true;
   for (const [zone, val] of [['choixLangue', langueDe(etat.sens)], ['choixSens', etat.sens], ['choixNiveau', etat.niveau], ['choixTaille', String(etat.taille)]])
     for (const b of $(zone).children) b.setAttribute('aria-pressed', b.dataset.v === val);
@@ -822,7 +819,7 @@ function afficherMenu() {
 }
 $('choixLangue').onclick = $('choixSens').onclick = $('choixNiveau').onclick = $('choixTaille').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.parentNode.id === 'choixLangue') { etat.sens = avecLangue(etat.sens, b.dataset.v); etat.taille = tailleOk(etat.sens, etat.taille); }
+  if (b.parentNode.id === 'choixLangue') etat.sens = avecLangue(etat.sens, b.dataset.v);
   else if (b.parentNode.id === 'choixTaille') etat.taille = +b.dataset.v;
   else etat[b.parentNode.id === 'choixSens' ? 'sens' : 'niveau'] = b.dataset.v;
   sauver(); afficherMenu();
@@ -832,7 +829,15 @@ $('reprendre').onclick = ouvrirPartie;
 $('nouvelle').onclick = $('encore').onclick = nouvelleGrille;
 $('regarder').onclick = () => { $('bravo').hidden = true; };
 $('indice').onclick = indice;
-const decaler = d => { const n = partie.grille.mots.length; choisirMot((iMot + d + n) % n); };
+// Les flèches vont au prochain mot pas encore juste, et sur sa première case vide ou fausse.
+// Quand tout est juste, elles passent simplement d'un mot à l'autre.
+function decaler(d) {
+  const mots = partie.grille.mots, n = mots.length, suite = mots.map((m, k) => (iMot + d * (k + 1) + n * n) % n);
+  const cible = suite.find(k => !motJuste(mots[k])) ?? suite[0], cases = mots[cible].cases;
+  const vide = cases.findIndex(i => !partie.saisie[i]), fausse = cases.findIndex(estFausse);
+  sensOuvert = false;
+  choisirMot(cible, Math.max(0, vide < 0 ? fausse : vide), true);
+}
 $('precedent').onclick = () => decaler(-1);
 $('suivant').onclick = () => decaler(1);
 

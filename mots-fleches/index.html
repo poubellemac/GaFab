@@ -20,6 +20,10 @@ header button{height:38px;padding:0 11px;font-weight:600;font-size:15px;backgrou
 #grille{display:grid;grid-template-columns:repeat(var(--n),var(--t));grid-auto-rows:var(--t);border:1px solid #5f757c;background:#5f757c;user-select:none;-webkit-user-select:none}
 /* Menu enfant : la liste des réponses tient à droite de la grille, même sur téléphone. */
 #jeu{display:flex;gap:7px}
+/* Zoom à deux doigts : la grille grandit dans son cadre, le clavier et le reste ne bougent pas. */
+#cadre{overflow:hidden;position:relative}#grille{transform-origin:0 0}
+#jeu,#bandeau,#clavier,#bandeau button,#clavier button{touch-action:pan-x pan-y}
+#cadre.zoom,#cadre.zoom *{touch-action:none}
 .enfant{--t:min((100vw - 104px)/7,(100dvh - 242px)/7,60px)}
 #liste{list-style:none;margin:0;padding:0;width:85px;display:flex;flex-direction:column;justify-content:space-evenly;font-size:16px;font-weight:700;line-height:1.2}
 #liste li.fait{text-decoration:line-through 2px #e02020}
@@ -95,9 +99,10 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
 <header class="large">
   <button id="ouvrirMenu"></button>
   <span id="chrono" role="timer" aria-label="Temps de jeu" aria-live="off"></span>
+  <button id="voirTout" hidden>Voir tout</button>
   <button id="indice">Indice</button>
 </header>
-<div id="jeu"><main id="grille" aria-label="Grille de mots fléchés"></main><ul id="liste" aria-label="Mots à trouver" hidden></ul></div>
+<div id="jeu"><div id="cadre"><main id="grille" aria-label="Grille de mots fléchés"></main></div><ul id="liste" aria-label="Mots à trouver" hidden></ul></div>
 <div id="bandeau" class="large">
   <button id="precedent" aria-label="Mot précédent">◀</button>
   <div id="texteDef" aria-live="polite"></div>
@@ -123,7 +128,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     <div class="lancer"><button class="action p" id="reprendre">Continuer</button>
     <button class="action" id="nouvelle">Nouvelle grille</button></div>
     <div class="deux"><button class="action" id="voirFame">🏆 Hall of Fame</button><button class="action court" id="menuRegles">Règles</button></div>
-    <p class="version">Version 8.2 · réponses en majuscules, sans accents</p>
+    <p class="version">Version 8.3 · réponses en majuscules, sans accents</p>
   </div>
 </div>
 <div id="attente" class="voile" hidden><div class="carte"><h2 style="margin:0;text-align:center">Préparation de la grille…</h2></div></div>
@@ -153,6 +158,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     <ul>
       <li>La définition est un mot dans une langue, il faut écrire sa traduction dans l'autre.</li>
       <li>On écrit sans accents : É devient E, Ñ devient N, Ö devient O. Le ß allemand s'écrit SS. Pour les verbes anglais, on n'écrit pas « to ».</li>
+      <li>Sur téléphone, <b>écarter deux doigts</b> agrandit la grille, et un doigt la déplace. « Voir tout » revient à la taille normale.</li>
       <li>Toucher deux fois une case où deux mots se croisent fait passer de l'un à l'autre.</li>
     </ul>
     <h3>Le menu « Enfant »</h3>
@@ -419,12 +425,73 @@ function placerBulle(texte, langue) {
   b.style.setProperty('--py', vertical ? (cote === 'haut' ? '100%' : '0') : pointe(cy - y, h));
 }
 
+// ---------- Zoom de la grille ----------
+// Écarter deux doigts agrandit, un doigt déplace la grille agrandie.
+const zoom = { k: 1, x: 0, y: 0 }, ZOOM_MAX = 3;
+function poserZoom(k, x, y) {
+  const c = $('cadre');
+  zoom.k = k = k < 1.05 ? 1 : Math.min(ZOOM_MAX, k);
+  // La grille remplit toujours son cadre : pas de bord vide.
+  zoom.x = Math.min(0, Math.max(x, c.clientWidth * (1 - k)));
+  zoom.y = Math.min(0, Math.max(y, c.clientHeight * (1 - k)));
+  $('grille').style.transform = k === 1 ? '' : `translate(${zoom.x}px,${zoom.y}px) scale(${k})`;
+  c.classList.toggle('zoom', k > 1);
+  $('voirTout').hidden = k === 1;
+}
+const toutVoir = () => poserZoom(1, 0, 0);
+
+// Quand la grille est agrandie, garde à l'écran la case où l'on écrit (et le mot touché).
+function suivre(avecDef) {
+  if (zoom.k === 1) return;
+  const c = $('cadre').getBoundingClientRect();
+  const montrer = el => {
+    const r = el.getBoundingClientRect(), m = Math.min(r.width * .6, 24);
+    const pas = (a, b, min, max) => a < min + m ? min + m - a : b > max - m ? max - m - b : 0;
+    poserZoom(zoom.k, zoom.x + pas(r.left, r.right, c.left, c.right), zoom.y + pas(r.top, r.bottom, c.top, c.bottom));
+  };
+  montrer($('grille').children[caseIci()]);
+  if (avecDef) montrer(document.querySelector(`.def div[data-mot="${iMot}"]`));
+}
+
+let geste = null, finGeste = 0;
+// Point entre les doigts et écart, mesurés dans le cadre.
+function doigts(e) {
+  const c = $('cadre').getBoundingClientRect(), [a, b = a] = e.touches;
+  return { n: Math.min(2, e.touches.length), x: (a.clientX + b.clientX) / 2 - c.left, y: (a.clientY + b.clientY) / 2 - c.top,
+    d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) };
+}
+const debutGeste = e => { geste = e.touches.length ? { ...doigts(e), k: zoom.k, zx: zoom.x, zy: zoom.y, bouge: e.type !== 'touchstart' || e.touches.length > 1 } : null; };
+$('cadre').addEventListener('touchstart', e => {
+  if (e.touches.length > 1 && e.cancelable) e.preventDefault();
+  debutGeste(e);
+}, { passive: false });
+$('cadre').addEventListener('touchmove', e => {
+  if (!geste || (geste.n === 1 && zoom.k === 1)) return;
+  if (e.cancelable) e.preventDefault();
+  const p = doigts(e);
+  if (p.n !== geste.n) return debutGeste(e);
+  if (!geste.bouge && Math.hypot(p.x - geste.x, p.y - geste.y) < 8) return;
+  geste.bouge = true;
+  fermerSens();
+  const k = p.n === 2 ? Math.max(1, Math.min(ZOOM_MAX, geste.k * p.d / Math.max(1, geste.d))) : geste.k;
+  // Le point de la grille sous les doigts reste sous les doigts.
+  poserZoom(k, p.x - (geste.x - geste.zx) * k / geste.k, p.y - (geste.y - geste.zy) * k / geste.k);
+}, { passive: false });
+for (const t of ['touchend', 'touchcancel']) $('cadre').addEventListener(t, e => {
+  if (geste?.bouge) finGeste = performance.now();
+  debutGeste(e);
+});
+// Lâcher après un zoom ou un déplacement ne doit pas choisir une case.
+$('cadre').addEventListener('click', e => { if (performance.now() - finGeste < 350) { finGeste = 0; e.stopPropagation(); } }, true);
+$('voirTout').onclick = toutVoir;
+
 // ---------- Jeu ----------
 function choisirMot(n, position, garderSens = false) {
   if (n !== iMot && !garderSens) sensOuvert = false;
   iMot = n; message = '';
   const vide = mot().cases.findIndex(i => !partie.saisie[i]);
   iCase = position ?? Math.max(0, vide);
+  suivre(garderSens);
   rafraichir();
 }
 
@@ -446,14 +513,14 @@ function taper(l) {
   message = '';
   ecrire(caseIci(), l);
   if (iCase < mot().cases.length - 1) iCase++;
-  sauver(); rafraichir(); finDePartie();
+  suivre(); sauver(); rafraichir(); finDePartie();
 }
 
 function effacer() {
   message = '';
   if (!partie.saisie[caseIci()] && iCase > 0) iCase--;
   ecrire(caseIci(), '');
-  sauver(); rafraichir();
+  suivre(); sauver(); rafraichir();
 }
 
 const casesLettres = () => partie.grille.lettres.map((l, i) => l ? i : -1).filter(i => i >= 0);
@@ -474,6 +541,7 @@ function indice() {
   partie.indices.push(i);
   partie.nbIndices++;
   iCase = Math.min(k + 1, m.cases.length - 1);
+  suivre();
   message = enfant() ? 'Voilà une lettre' : 'Indice : 15 secondes ajoutées';
   avancerChrono(); sauver(); rafraichir(); finDePartie();
 }
@@ -680,7 +748,7 @@ async function ouvrirPartie() {
   const n = partie.grille.mots.findIndex(m => m.cases.some(i => !partie.saisie[i]));
   iMot = Math.max(0, n);
   iCase = Math.max(0, mot().cases.findIndex(i => !partie.saisie[i]));
-  dessinerGrille();
+  dessinerGrille(); toutVoir();
   dernierTop = 0; avancerChrono();
 }
 
@@ -772,7 +840,7 @@ addEventListener('keydown', e => {
   else if (e.key === 'Backspace') { e.preventDefault(); effacer(); }
   else if (e.key === 'Tab') { e.preventDefault(); decaler(e.shiftKey ? -1 : 1); }
 });
-addEventListener('resize', () => { if (partie) dessinerGrille(); });
+addEventListener('resize', () => { if (partie) { dessinerGrille(); poserZoom(zoom.k, zoom.x, zoom.y); } });
 
 afficherMenu();
 envoyerAttente();

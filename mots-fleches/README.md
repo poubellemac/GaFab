@@ -1,10 +1,10 @@
-# Mots fléchés – version 6
+# Mots fléchés – version 9
 
 Jeu : https://poubellemac.github.io/GaFab/mots-fleches/
 
 Grille de 10 × 10, 12 × 12 ou 15 × 15 fabriquée à chaque partie, jouable sur téléphone, sans compte. La définition est un mot dans une langue, la réponse est sa traduction dans l'autre.
 
-- Menu : langue (toujours face au français), sens, niveau (enfant, début, moyen, bon). Une grille en cours est gardée pour chaque combinaison, dans le navigateur.
+- Menu : langue (toujours face au français), sens, niveau (enfant, début, moyen, bon, expert). Une grille en cours est gardée pour chaque combinaison, dans le navigateur.
 - Chaque mot est vérifié dès qu'il est rempli : ses mauvaises lettres passent en rouge. « Indice » donne une lettre.
 - Les 100 derniers mots d'un réglage sont évités dans les grilles suivantes.
 
@@ -14,6 +14,7 @@ Grille de 10 × 10, 12 × 12 ou 15 × 15 fabriquée à chaque partie, jouable su
 
 ## Versions
 
+- v9 (01/01/2027) : niveau « Expert » dans les 5 langues, mots rares et définitions indirectes, avec ses tableaux de scores.
 - v8.3 (01/01/2027) : zoom à deux doigts sur la grille. La v8.2 est gardée dans `v8/`.
 - v8.2 (26/12/2026) : bouton « Jouer » dans chaque tableau du Hall of Fame.
 - v8.1 (23/12/2026) : mots trouvés rayés en rouge dans le menu « Enfant ».

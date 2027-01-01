@@ -4,12 +4,12 @@ const sansPrecision = t => t.replace(/\s*\(.*?\)/g, '').trim();
 const enReponse = t => sansPrecision(t).replace(/^to /, '').replace(/œ/g, 'oe').replace(/ß/g, 'ss')
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
 
-// Prépare les mots d'un niveau. MOTS : { debut, moyen, bon }, des listes "français=mot étranger".
+// Prépare les mots d'un niveau. MOTS : { debut, moyen, bon, expert }, des listes "français=mot étranger".
 // sens : 'en-fr' (définition en anglais, réponse en français), 'fr-en', 'es-fr'...
 // poids : les mots du niveau choisi passent avant ceux des niveaux plus faciles, qui servent à boucher les trous.
 function preparerMots(MOTS, sens, niveau, taille = 10) {
-  // Le niveau enfant ne se mélange pas avec les autres.
-  const niveaux = niveau === 'enfant' ? ['enfant'] : ['debut', 'moyen', 'bon'];
+  // Le niveau enfant ne se mélange pas avec les autres. Le niveau expert ne descend pas jusqu'aux mots les plus simples.
+  const niveaux = { enfant: ['enfant'], expert: ['moyen', 'bon', 'expert'] }[niveau] || ['debut', 'moyen', 'bon'];
   const rang = niveaux.indexOf(niveau);
   const parReponse = new Map();
   for (let n = rang; n >= 0; n--) {
@@ -22,7 +22,7 @@ function preparerMots(MOTS, sens, niveau, taille = 10) {
       // Il faut garder une case pour la définition.
       if (!/^[A-Z]{2,}$/.test(reponse) || reponse.length >= taille) continue;
       if (parReponse.has(reponse)) continue;
-      parReponse.set(reponse, { reponse, def, poids: n === rang ? 3 : 0 });
+      parReponse.set(reponse, { reponse, def, poids: n === rang ? (niveau === 'expert' ? 10 : 3) : 0 });
     }
   }
   const mots = [...parReponse.values()];

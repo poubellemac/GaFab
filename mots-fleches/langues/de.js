@@ -1144,4 +1144,262 @@ viser|zielen|Vor dem Schuss genau hinsehen.
 voguer|segeln|Mit dem Boot und dem Wind fahren.
 tronc|Baumstamm|Der dicke Teil unter den Ästen.
 proie|Beutetier|Der Löwe jagt es.
+âtre|Feuerstelle|Das warme Herz des alten Hauses.
+auge|Trog|Ein gedeckter Tisch für Schweine.
+aulne|Erle|Ein Baum mit nassen Füßen am Bach.
+amont|Oberlauf|Dort ist der Fluss noch jung.
+apogée|Blütezeit|Danach geht es nur noch bergab.
+aïeul|Ahn|Er sitzt oben im Stammbaum.
+amarre|Haltetau|Es wird vor der Abfahrt gelöst.
+astuce|Schläue|Der Fuchs der Fabel hat viel davon.
+badaud|Gaffer|Er bleibt stehen, starrt und hilft nicht.
+balafre|Schmiss|Die Spur des Säbels auf der Wange.
+barde|Barde|Keltischer Dichter mit Harfe.
+bélier|Widder|Er hat Hörner und eröffnet den Tierkreis.
+blaireau|Dachs|Gestreiftes Gesicht, das nachts gräbt.
+bobine|Spule|Der Faden dreht sich im Kreis darauf.
+bouleau|Birke|Sie trägt Weiß und schält sich.
+bourreau|Henker|Er arbeitete mit Beil und Kapuze.
+bourrasque|Windstoß|Er stülpt Regenschirme um.
+braise|Glut|Sie leuchtet noch, wenn das Fest vorbei ist.
+brebis|Mutterschaf|Sie hört auf das Blöken ihrer Lämmer.
+bribe|Bruchstück|Alles, was man von fern versteht.
+burin|Meißel|Er bekommt die Schläge, der Stein gibt nach.
+cachot|Kerker|Kühle Unterkunft ohne Aussicht.
+cafard|Kakerlake|Licht an, und sie rennt weg.
+caille|Wachtel|Ihre Eier sind winzig und gesprenkelt.
+carquois|Köcher|Amor trägt ihn über der Schulter.
+chaume|Reet|Die Frisur alter Häuser an der Nordsee.
+chenil|Zwinger|Hotel, in dem alle Gäste bellen.
+chope|Humpen|Er schäumt in München.
+cime|Gipfel|Der Bergsteiger pflanzt dort seine Fahne.
+ciguë|Schierling|Der letzte Trank des Sokrates.
+cigogne|Storch|Ihm schreibt man viele Babys zu.
+cire|Wachs|Ikarus hätte ihm nicht trauen sollen.
+clairière|Lichtung|Ein Loch voller Sonne im Wald.
+colporteur|Hausierer|Er trug seinen Laden auf dem Rücken.
+corvée|Plackerei|Um sie reißt sich niemand.
+coucou|Kuckuck|Schlechter Mieter, wohnt auch in Uhren.
+courroux|Zorn|Schlechte Laune der Götter.
+crinière|Mähne|Der Löwe kämmt sie nie.
+dague|Dolch|Brutus trug ihn im Gewande.
+dédale|Irrgarten|Ohne Faden kommt man nicht heraus.
+dîme|Zehnt|Damit bezahlte der Bauer seinen Pfarrer.
+douve|Burggraben|Der nasse Gürtel der Festung.
+ébène|Ebenholz|Schwarz wie Schneewittchens Haar.
+échasse|Stelze|Sie macht jeden Clown groß.
+écluse|Schleuse|Ein Aufzug für Schiffe.
+effroi|Entsetzen|Es lässt die Haare zu Berge stehen.
+encens|Weihrauch|Zwischen Gold und Myrrhe.
+énigme|Rätsel|Die Sphinx stellte es und fraß die Verlierer.
+ermite|Einsiedler|Er wohnt allein, manchmal als Krebs.
+essaim|Schwarm|Eine Wolke mit tausend Stacheln.
+étal|Marktstand|Laden ohne Wände, samstags offen.
+étrier|Steigbügel|Halt für Reiter und Knöchlein im Ohr.
+faille|Erdspalte|San Francisco lebt darüber.
+fange|Morast|Gut für Schweine, schlecht für den Ruf.
+faon|Hirschkalb|Bambi, ganz am Anfang.
+faucille|Sichel|Sie teilte eine Fahne mit dem Hammer.
+faux (outil)|Sense|Der Tod geht nie ohne sie aus.
+festin|Festmahl|So endet jedes Abenteuer von Asterix.
+fiel|Galle|Sie läuft über, wenn man sich ärgert.
+fléau|Geißel|Attila war die Gottes.
+fougère|Farn|Er entrollt sich im Schatten, ohne Blüten.
+fourreau|Scheide|Dort schläft das Schwert im Frieden.
+fronde|Schleuder|David besiegte damit einen Riesen.
+fumier|Mist|Er stinkt, aber Rosen lieben ihn.
+furet|Frettchen|Dünner Jäger für enge Löcher.
+gerbe|Garbe|Weizen mit Gürtel.
+geôlier|Kerkermeister|Er hat alle Schlüssel und bleibt doch drin.
+glaive|Pallasch|Schwere Klinge der alten Reiterei.
+gland|Eichel|So klein beginnt ein mächtiger Baum.
+glas|Totenglocke|Sie läutet nie zur Hochzeit.
+gouffre|Abgrund|Blickst du lang hinein, blickt er zurück.
+gousse|Hülse|Schlafsaal der Erbsen.
+griffe|Kralle|Die Katze versteckt sie, bis sie sie braucht.
+grès|Sandstein|Petra wurde in ihn gehauen.
+grive|Drossel|Gefleckte Sängerin, in der Pfeife des Jägers.
+guet|Ausguck|Von dort oben ruft man: Land in Sicht!
+gui|Mistel|Ein Vorwand für einen Kuss zu Weihnachten.
+hêtre|Buche|Ihre Eckern schmecken dem Wildschwein.
+houe|Hacke|Schlechte Nachricht für Unkraut.
+houle|Dünung|Sie wiegt Seeleute und leert Mägen.
+huée|Buhruf|Das Gegenteil einer Zugabe.
+if|Eibe|Giftiger Baum der alten Friedhöfe.
+intrus|Eindringling|Der Gast, den niemand eingeladen hat.
+jachère|Brache|Ein Feld im Urlaub.
+jante|Felge|Der Reifen klammert sich an sie.
+jars|Ganter|Der Mann der Gans.
+javelot|Wurfspeer|Man wirft ihn weit, zurück kommt er nicht.
+jonc|Binse|Gras am Ufer. Geht etwas schief, geht es in viele davon.
+joug|Joch|Ochsen tragen es, Völker schütteln es ab.
+jument|Stute|Die Mutter des Fohlens.
+labeur|Mühsal|Arbeit, die wehtut.
+lacune|Lücke|Zwischen Zähnen oder im Wissen.
+larcin|Diebstahl|Eigentum, sagt Proudhon.
+lichen|Flechte|Halb Alge, halb Pilz.
+lie|Bodensatz|Im Kaffee liest man aus ihm die Zukunft.
+limace|Nacktschnecke|Eine Obdachlose im Salat.
+limon|Schlick|Was das Wattenmeer bei Ebbe zeigt.
+linceul|Leichentuch|Das letzte Hemd hat keine Taschen.
+litige|Streitfall|Der Richter lebt davon.
+loir|Siebenschläfer|Dieser Nager verschläft mehr als ein halbes Jahr.
+loquet|Klinke|Man gibt sie sich in die Hand.
+lueur|Schimmer|Hat man keinen, weiß man nichts.
+mâchoire|Kiefer (Knochen)|Baum und Knochen in einem Wort.
+maillet|Holzhammer|Mit dieser Methode lernt man grob.
+manoir|Gutshaus|Dort wohnt der Landadel.
+massue|Keule|Herkules trug sie, oder man isst sie vom Lamm.
+meule|Mühlstein|Schwerer Schmuck um den Hals.
+moyeu|Nabe|Das Rad dreht sich um sie.
+mufle|Schnauze|Halt sie, sagt der Unhöfliche.
+natte|Matte|Auf ihr verliert der Ringer.
+nectar|Nektar|Götter und Kolibris trinken ihn.
+novice|Neuling|Alles ist für ihn das erste Mal.
+ogre|Oger|Shrek ist ein netter.
+orée|Waldrand|Dort sagen sich Fuchs und Hase gute Nacht.
+orfèvre|Goldschmied|Er hämmert am Teuersten.
+orme|Ulme|Ein Käfer brachte ihr den Tod.
+ouïe|Gehör|Beethoven verlor es und komponierte weiter.
+outre|Weinschlauch|Odysseus bekam die Winde in so etwas.
+oubli|Vergessen|Der Fluss Lethe schenkte es.
+pacte|Bündnis|Gemeinsam gegen den Dritten.
+pagaie|Paddel|Ohne es entscheidet das Kanu.
+pavot|Mohn|Rot im Feld, schwarz auf dem Brötchen.
+peuplier|Pappel|Lang, schlank und gern in Reihen.
+pie|Elster|Sie stiehlt, was glänzt.
+pilori|Pranger|Heute stellt man dort im Netz Leute aus.
+poix|Pech|Klebrig, schwarz, und das Gegenteil von Glück.
+potence|Galgen|Jeder falsche Buchstabe baut ihn.
+prêche|Predigt|Sonntags schläft mancher dabei.
+proue|Bug|Jack und Rose flogen dort.
+poupe|Heck|Hinten am Schiff und am Auto.
+quille|Kiel|Rückgrat des Schiffs und Stadt an der Förde.
+radeau|Floß|Huckleberry Finn wohnte darauf.
+ragot|Klatsch|Er schmeckt am besten zum Kaffee.
+rapace|Greifvogel|Krummer Schnabel, scharfer Blick.
+renne|Rentier|Der Motor des Weihnachtsmanns.
+rictus|Grinsen|Die Katze lässt es im Wunderland zurück.
+rixe|Rauferei|Sie beginnt im Wirtshaus und endet auf der Wache.
+ronce|Brombeere|Schwarze Frucht, die sich mit Dornen wehrt.
+rustre|Rüpel|Er drängelt und bedankt sich nie.
+sabot|Huf|Glück bringt, was man darunter nagelt.
+sablier|Sanduhr|Man dreht sie um, und die Zeit beginnt neu.
+salve|Salve|Viele Schüsse auf einmal.
+sangsue|Blutegel|Der hungrige Helfer alter Ärzte.
+scarabée|Käfer|Er krabbelt, oder rollt seit Jahrzehnten aus Wolfsburg.
+sceau|Siegel|Wachs, das ein Geheimnis hütet.
+sceptre|Zepter|Der Stock des Königs.
+serf|Leibeigener|Er gehörte dem Herrn, mitsamt dem Acker.
+serre (oiseau)|Klaue|Der Adler schließt sie um den Hasen.
+sillon|Furche|Der Pflug zieht sie, die Sorge auch.
+sobriquet|Spitzname|«Barbarossa» für Kaiser Friedrich.
+socle|Sockel|Ohne ihn stünde das Denkmal im Gras.
+sosie|Doppelgänger|Dein Gesicht bei einem Fremden.
+soufre|Schwefel|Das Parfüm des Teufels.
+sournois|hinterhältig|Vorne lächeln, hinten zuschlagen.
+stupeur|Staunen|Es lässt den Mund offen stehen.
+taon|Bremse (Insekt)|Sie sticht Kühe oder stoppt Autos.
+tertre|Anhöhe|Zu klein für einen Berg.
+tique|Zecke|Sie wartet im hohen Gras auf Blut.
+torpeur|Trägheit|Eine der sieben Todsünden.
+toupie|Kreisel|Er tanzt auf einem Bein und fällt um.
+trappe|Falltür|Zauberer verschwinden gern durch sie.
+trêve|Waffenruhe|Die Gewehre schweigen, vorerst.
+treuil|Winde|Sie zieht den Jeep aus dem Schlamm.
+trac|Lampenfieber|Man misst es nicht mit dem Thermometer.
+usure|Abnutzung|Schuhe und Ehen leiden daran.
+vacarme|Getöse|Viel davon, wenig Ergebnis.
+verglas|Glatteis|Aufs... führt man einen Ahnungslosen.
+vertige|Schwindel|Er packt einen oben, oder ist Betrug.
+vestige|Überrest|Er bleibt, wenn die Stadt verschwunden ist.
+yack|Jak|Haariger Träger in Tibet.
+zeste|Abrieb|Von der Zitrone nur die Schale, fein.
+bagout|Mundwerk|Ein loses hat, wer zu viel redet.
+cagnotte|Hauptgewinn|Sechs Richtige bringen ihn.
+chimère|Hirngespinst|Es existiert nur unter der Schädeldecke.
+cloison|Trennwand|Dünn genug, um den Nachbarn zu hören.
+crépuscule|Dämmerung|Wagner widmete sie den Göttern.
+écho|Widerhall|Er hat immer das letzte Wort.
+éloge|Lob|Jeder hört es gern.
+embûche|Fallstrick|Hinterhalt aus Seil oder Paragrafen.
+égarement|Verirrung|Ein Fehltritt des Verstandes.
+fiasco|Reinfall|Schaffhausen hat einen mit Wasser.
+friche|Ödland|Dort will niemand säen.
+heurt|Aufprall|Der Airbag macht ihn weicher.
+hoquet|Schluckauf|Jemand denkt an dich, heißt es.
+idylle|Liebelei|Kleine Romanze ohne Trauschein.
+indice (enquête)|Hinweis|Sherlock sucht ihn mit der Lupe.
+ivraie|Spreu|Man trennt sie vom Weizen.
+jalousie|Eifersucht|Othello war blind vor ihr.
+ardu|mühsam|So ernährt sich das Eichhörnchen.
+aride|dürr|So sind Wüsten, Äste und magere Katzen.
+blême|bleich|So sieht aus, wer ein Gespenst sah.
+câlin|Kuscheln|Das will der Teddy vor dem Schlafen.
+cupide|gierig|König Midas war es und bereute es.
+désuet|altmodisch|Wie ein Faxgerät.
+épars|verstreut|Wie Spielzeug auf dem Boden.
+exigu|beengt|Wie in der Sardinenbüchse.
+fourbe|verschlagen|Wie der Fuchs der Fabel.
+frêle|schmächtig|Ein Windhauch würde ihn umwerfen.
+hautain|hochmütig|So kommt man vor dem Fall.
+hirsute|struppig|Der Kamm hat aufgegeben.
+indemne|unversehrt|Das Auto ist hin, er nicht.
+las|erschöpft|So kommt der Läufer ins Ziel.
+lugubre|düster|Wie ein Friedhof im Regen.
+morne|trist|Wie ein Sonntag im November.
+oisif|untätig|Die Hände im Schoß.
+pieux|fromm|Auf den Knien, jeden Abend.
+rauque|heiser|So klingt der Fan nach dem Spiel.
+rêche|rau|Wie die Zunge der Katze.
+sagace|scharfsinnig|Wie Sherlock bei der Arbeit.
+svelte|schlank|Das verspricht jede Diät.
+tacite|stillschweigend|Keiner sagte es, alle wussten es.
+ténu|hauchdünn|Wie ein Spinnenfaden.
+terne|matt|Ohne Glanz, und der König ist verloren.
+vil|niederträchtig|Wie das Herz des Schurken.
+vorace|gefräßig|Wie Raupe Nimmersatt.
+abdiquer|abdanken|Eduard VIII. tat es aus Liebe.
+abolir|abschaffen|Was Lincoln mit der Sklaverei tat.
+abattre|fällen|Bäume oder ein Urteil.
+amadouer|beschwatzen|Mit süßen Worten zum Ja führen.
+apaiser|besänftigen|Das tut Musik mit wilden Tieren.
+apprivoiser|zähmen|Der Fuchs bittet den kleinen Prinzen darum.
+bafouer|missachten|Die Vorfahrt oder ein Gesetz übersehen.
+bannir|verbannen|Was Verona mit Romeo tat.
+bercer|wiegen (Kind)|Das Kind in den Schlaf, das Mehl auf der Waage.
+bouder|schmollen|Lippe vor, Arme verschränkt, kein Wort.
+braire|iahen|Das einzige Lied des Esels.
+broder|sticken|Blumen mit der Nadel malen.
+brouter|grasen|Das Picknick der Kuh.
+châtier|züchtigen|Was der strenge Lehrer früher durfte.
+chérir|liebkosen|Zärtlich streicheln.
+couver|brüten|Die Henne tut es, und wer lange nachdenkt.
+duper|betrügen|Der Fuchs tat es mit dem Raben.
+éclore|schlüpfen|Das Küken aus dem Ei, der Fuß in den Schuh.
+élaguer|stutzen|Dem Baum die Äste, oder kurz staunen.
+enfreindre|übertreten|Ein Gesetz, mit einem Schritt.
+épier|belauschen|Mit dem Ohr an der Tür.
+esquiver|ausweichen|Dem Schlag oder der Frage.
+évincer|verdrängen|Den Rivalen vom Platz, die Sorge aus dem Kopf.
+flétrir|welken|Was der Strauß nach einer Woche tut.
+gémir|ächzen|Das tun Verletzte und alte Dielen.
+gravir|erklimmen|Den Gipfel oder die Karriereleiter.
+hennir|wiehern|Die Antwort des Pferdes, oder laut lachen.
+humer|schnuppern|Was der Hund an jeder Ecke tut.
+maudire|verfluchen|Was die böse Fee an der Wiege tat.
+moudre|mahlen|Wer zuerst kommt, darf es zuerst.
+museler|knebeln|Den Mund stopfen, mit einem Tuch.
+narguer|verhöhnen|Den Verlierer auslachen.
+parer|parieren|Der Fechter tut es, der brave Hund auch.
+pétrir|kneten|Der Bäcker tut es vor der Dämmerung.
+railler|verspotten|Über jemanden lachen, nicht mit ihm.
+renier|verleugnen|Petrus tat es dreimal vor dem Hahnenschrei.
+ronger|nagen|Die Maus am Käse, der Zweifel am Herzen.
+scinder|spalten|Holz, Atome oder Parteien.
+sombrer|versinken|In Gedanken, im Meer oder vor Scham.
+tituber|torkeln|Gehen nach dem letzten Glas zu viel.
+tordre|wringen|Nasse Wäsche, oder verzweifelt die Hände.
+traquer|hetzen|Die Meute tut es mit dem Hirsch.
+trinquer|anstoßen|Mit den Gläsern, nicht mit dem Kopf.
 `;

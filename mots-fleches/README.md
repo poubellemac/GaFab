@@ -14,6 +14,7 @@ Grille de 10 × 10, 12 × 12, 15 × 15, 15 × 20 ou 20 × 20 fabriquée à chaqu
 
 ## Versions
 
+- v9.3 (02/01/2027) : sur téléphone, la 15 × 20 prend toute la largeur et on glisse pour voir le bas.
 - v9.2 (01/01/2027) : les flèches vont au prochain mot pas encore juste ; 15 × 20 et 20 × 20 dans les 5 langues.
 - v9.1 (01/01/2027) : grilles 15 × 20 et 20 × 20 à l'essai, en anglais, avec leurs tableaux de scores. La v9 est gardée dans `v9/`.
 - v9 (01/01/2027) : niveau « Expert » dans les 5 langues, mots rares et définitions indirectes, avec ses tableaux de scores.

@@ -91,6 +91,8 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
 #fame .choix{margin-bottom:8px}#fame .choix button{min-height:42px;font-size:15px}
 #chrono{align-self:center;font-size:13px;color:#4c6067;font-variant-numeric:tabular-nums;min-width:34px;text-align:center}
 @media (max-width:379px){header button{padding:0 9px;font-size:14px}}
+/* Grille plus haute que large, sur téléphone : elle prend toute la largeur, et on glisse pour voir le bas. */
+.haute{--t:clamp(290px/var(--m),min((100vw - 12px)/var(--n),(100dvh - 268px)/11),52px)}
 /* Ordinateur : le vrai clavier suffit, la grille prend la place libérée. */
 @media (hover:hover) and (pointer:fine){#clavier{display:none}
   :root{--t:clamp(290px/var(--n),min((100vw - 12px)/var(--n),(100dvh - 145px)/var(--m)),60px)}.large{max-width:612px}}
@@ -130,7 +132,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     <div class="lancer"><button class="action p" id="reprendre">Continuer</button>
     <button class="action" id="nouvelle">Nouvelle grille</button></div>
     <div class="deux"><button class="action" id="voirFame">🏆 Hall of Fame</button><button class="action court" id="menuRegles">Règles</button></div>
-    <p class="version">Version 9.2 · réponses en majuscules, sans accents</p>
+    <p class="version">Version 9.3 · réponses en majuscules, sans accents</p>
   </div>
 </div>
 <div id="attente" class="voile" hidden><div class="carte"><h2 style="margin:0;text-align:center">Préparation de la grille…</h2></div></div>
@@ -160,7 +162,8 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom
     <ul>
       <li>La définition est un mot dans une langue, il faut écrire sa traduction dans l'autre.</li>
       <li>On écrit sans accents : É devient E, Ñ devient N, Ö devient O. Le ß allemand s'écrit SS. Pour les verbes anglais, on n'écrit pas « to ».</li>
-      <li>Sur téléphone, <b>écarter deux doigts</b> agrandit la grille, et un doigt la déplace. « Voir tout » revient à la taille normale.</li>
+      <li>Sur téléphone, <b>écarter deux doigts</b> agrandit la grille, et un doigt la déplace. « Voir tout » montre la grille entière.</li>
+      <li>Sur téléphone, la grille 15 × 20 prend toute la largeur : glisser vers le haut pour voir la suite.</li>
       <li>Sur téléphone, il faut zoomer dans les grilles 15 × 20 et 20 × 20.</li>
       <li>Les flèches ◀ ▶ vont au prochain mot <b>pas encore trouvé</b>. Un mot déjà juste se choisit en le touchant.</li>
       <li>Toucher deux fois une case où deux mots se croisent fait passer de l'un à l'autre.</li>
@@ -337,9 +340,14 @@ function dessinerGrille() {
   document.documentElement.style.setProperty('--n', largeur);
   document.documentElement.style.setProperty('--m', hauteur);
   document.documentElement.classList.toggle('enfant', enfant());
+  const haute = hauteur > largeur && !matchMedia('(hover:hover) and (pointer:fine)').matches;
+  document.documentElement.classList.toggle('haute', haute);
   $('liste').hidden = !enfant();
   zone.replaceChildren();
   const t = parseFloat(getComputedStyle(zone).gridTemplateColumns);
+  // Le cadre montre un nombre entier de lignes au-dessus du clavier (268 px : tout le reste de l'écran).
+  const lignesVues = Math.max(10, Math.floor((innerHeight - 268) / t));
+  $('cadre').style.height = haute && lignesVues < hauteur ? lignesVues * t + 1 + 'px' : '';
   for (let i = 0; i < largeur * hauteur; i++) {
     let el;
     if (g.lettres[i]) {
@@ -438,21 +446,32 @@ function placerBulle(texte, langue) {
 // ---------- Zoom de la grille ----------
 // Écarter deux doigts agrandit, un doigt déplace la grille agrandie.
 const zoom = { k: 1, x: 0, y: 0 }, ZOOM_MAX = 3;
+// Le plus petit zoom montre toute la grille : moins de 1 quand elle dépasse de son cadre.
+const mesures = () => {
+  const c = $('cadre').getBoundingClientRect(), g = $('grille').getBoundingClientRect();
+  return { cl: c.width, ch: c.height, gl: g.width / zoom.k, gh: g.height / zoom.k };
+};
+const zoomMin = () => { const m = mesures(), k = m.ch / m.gh; return k > .99 ? 1 : k; };
 function poserZoom(k, x, y) {
-  const c = $('cadre');
-  zoom.k = k = k < 1.05 ? 1 : Math.min(ZOOM_MAX, k);
-  // La grille remplit toujours son cadre : pas de bord vide.
-  zoom.x = Math.min(0, Math.max(x, c.clientWidth * (1 - k)));
-  zoom.y = Math.min(0, Math.max(y, c.clientHeight * (1 - k)));
-  $('grille').style.transform = k === 1 ? '' : `translate(${zoom.x}px,${zoom.y}px) scale(${k})`;
-  c.classList.toggle('zoom', k > 1);
-  $('voirTout').hidden = k === 1;
+  const c = $('cadre'), g = $('grille'), m = mesures(), min = zoomMin();
+  k = Math.max(min, Math.min(ZOOM_MAX, k));
+  zoom.k = k = Math.abs(k - 1) < .05 ? 1 : k;
+  const borner = (v, cadre, grille) => grille < cadre ? (cadre - grille) / 2 : Math.min(0, Math.max(v, cadre - grille));
+  // La grille remplit son cadre, ou se centre si elle est plus petite.
+  zoom.x = borner(x, m.cl, m.gl * k);
+  zoom.y = borner(y, m.ch, m.gh * k);
+  g.style.transform = k === 1 && Math.abs(zoom.x) < 1 && Math.abs(zoom.y) < 1 ? '' : `translate(${zoom.x}px,${zoom.y}px) scale(${k})`;
+  c.classList.toggle('zoom', k > min + .01);
+  // Le bouton montre toute la grille, puis ramène une grande grille à la taille normale.
+  $('voirTout').hidden = min === 1 && k === 1;
+  $('voirTout').textContent = k > min + .01 ? 'Voir tout' : 'Agrandir';
 }
-const toutVoir = () => poserZoom(1, 0, 0);
+const toutVoir = () => { const entier = zoom.k <= zoomMin() + .01; poserZoom(entier ? 1 : 0, 0, 0); if (entier) suivre(true); };
+const zoomable = () => $('cadre').classList.contains('zoom');
 
 // Quand la grille est agrandie, garde à l'écran la case où l'on écrit (et le mot touché).
 function suivre(avecDef) {
-  if (zoom.k === 1) return;
+  if (!zoomable()) return;
   const c = $('cadre').getBoundingClientRect();
   const montrer = el => {
     const r = el.getBoundingClientRect(), m = Math.min(r.width * .6, 24);
@@ -476,14 +495,14 @@ $('cadre').addEventListener('touchstart', e => {
   debutGeste(e);
 }, { passive: false });
 $('cadre').addEventListener('touchmove', e => {
-  if (!geste || (geste.n === 1 && zoom.k === 1)) return;
+  if (!geste || (geste.n === 1 && !zoomable())) return;
   if (e.cancelable) e.preventDefault();
   const p = doigts(e);
   if (p.n !== geste.n) return debutGeste(e);
   if (!geste.bouge && Math.hypot(p.x - geste.x, p.y - geste.y) < 8) return;
   geste.bouge = true;
   fermerSens();
-  const k = p.n === 2 ? Math.max(1, Math.min(ZOOM_MAX, geste.k * p.d / Math.max(1, geste.d))) : geste.k;
+  const k = p.n === 2 ? Math.max(zoomMin(), Math.min(ZOOM_MAX, geste.k * p.d / Math.max(1, geste.d))) : geste.k;
   // Le point de la grille sous les doigts reste sous les doigts.
   poserZoom(k, p.x - (geste.x - geste.zx) * k / geste.k, p.y - (geste.y - geste.zy) * k / geste.k);
 }, { passive: false });
@@ -763,7 +782,7 @@ async function ouvrirPartie() {
   const n = partie.grille.mots.findIndex(m => m.cases.some(i => !partie.saisie[i]));
   iMot = Math.max(0, n);
   iCase = Math.max(0, mot().cases.findIndex(i => !partie.saisie[i]));
-  dessinerGrille(); toutVoir();
+  dessinerGrille(); poserZoom(1, 0, 0); suivre(true);
   dernierTop = 0; avancerChrono();
 }
 

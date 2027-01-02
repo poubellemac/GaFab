@@ -61,12 +61,13 @@ header button{height:38px;padding:0 11px;font-weight:600;font-size:15px;backgrou
 .voile[hidden]{display:none}
 .carte{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:400px;max-height:100%;overflow:auto}
 h1,h2{font-size:23px;margin:0 0 14px;line-height:1.2}
-fieldset{border:0;padding:0;margin:0 0 9px}legend{font-weight:600;font-size:15px;margin-bottom:4px;padding:0}#menu h1{margin-bottom:8px}
+fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;margin-bottom:7px;padding:0}
 .choix{display:flex;gap:7px}.choix.v{flex-direction:column}
 .choix button{flex:1;min-height:50px;background:#eef3f4;border:2px solid transparent;font-size:17px;font-weight:600}
 .choix.langues{flex-wrap:wrap}.choix.langues button{flex:1 0 30%;min-height:44px;padding:0 4px;font-size:16px}
-#menu #choixTaille button,#fame #fameTaille button{flex:1 0 0;font-size:clamp(12px,3.5vw,14.5px);padding:0;white-space:nowrap}#menu #choixTaille,#fame #fameTaille{gap:4px}#menu #choixSens button{flex:1 0 45%;min-height:34px;font-size:14.5px;padding:0 2px}#fame #fameSens{flex-wrap:wrap;gap:4px}#fame #fameSens button{flex:1 0 18%;min-height:34px;font-size:13px;padding:0}
-#menu .choix,#fameNiveau{gap:5px;flex-wrap:wrap}#menu .choix button,#menu .choix.langues button{min-height:38px}#fameNiveau button{flex:1 0 auto;padding:0 6px}
+#choixSens button,#fameSens button{font-size:15.5px;padding:0 4px}
+.choix button:disabled{opacity:.55;cursor:default}#autres legend{margin-bottom:9px}
+#fameNiveau{flex-wrap:wrap}#fameNiveau button{flex:1 0 auto;padding:0 6px}
 #choixNiveau,#choixTaille,#fameTaille{flex-wrap:wrap}#choixNiveau button,#choixTaille button,#fameTaille button{flex:1 0 30%;min-height:44px}
 #fame .choix.langues button{font-size:14px;min-height:38px}
 .lancer{display:flex;gap:7px;position:sticky;bottom:-20px;background:#fff;padding:2px 0 10px;margin-bottom:-10px}
@@ -120,7 +121,7 @@ fieldset{border:0;padding:0;margin:0 0 9px}legend{font-weight:600;font-size:15px
 <div id="menu" class="voile" role="dialog" aria-modal="true" aria-labelledby="titreMenu">
   <div class="carte">
     <h1 id="titreMenu" data-t="titre"></h1>
-    <fieldset><legend data-t="langue"></legend><div class="choix langues" id="choixUi"></div></fieldset>
+    <fieldset><legend data-t="avec"></legend><div class="choix langues" id="choixLangue"></div></fieldset>
     <fieldset><legend data-t="sens"></legend><div class="choix" id="choixSens"></div></fieldset>
     <fieldset><legend data-t="niveau"></legend><div class="choix" id="choixNiveau">
       <button data-v="enfant"></button><button data-v="debut"></button><button data-v="moyen"></button><button data-v="bon"></button><button data-v="expert"></button>
@@ -135,8 +136,14 @@ fieldset{border:0;padding:0;margin:0 0 9px}legend{font-weight:600;font-size:15px
     <div class="lancer"><button class="action p" id="reprendre" data-t="continuer"></button>
     <button class="action" id="nouvelle" data-t="nouvelle"></button></div>
     <div class="deux"><button class="action" id="voirFame">🏆 Hall of Fame</button><button class="action court" id="menuRegles" data-t="regles"></button></div>
-    <p class="version">Version 10 test 2 · <span data-t="version"></span><br><b data-t="test"></b></p>
+    <p class="version">Version 10 test 3 · <span data-t="version"></span><br><b data-t="test"></b></p>
   </div>
+</div>
+<div id="autres" class="voile" role="dialog" aria-modal="true" aria-labelledby="titreAutres" hidden>
+  <div class="carte"><h2 id="titreAutres" data-t="autre"></h2>
+    <fieldset><legend data-t="langue"></legend><div class="choix langues" id="choixUi"></div></fieldset>
+    <fieldset><legend data-t="bientot"></legend><div class="choix langues" id="aVenir"></div></fieldset>
+    <button class="action p" id="fermerAutres" data-t="fermer"></button></div>
 </div>
 <div id="attente" class="voile" hidden><div class="carte"><h2 style="margin:0;text-align:center" data-t="attente"></h2></div></div>
 <div id="bravo" class="voile" role="dialog" aria-modal="true" aria-labelledby="titreBravo" hidden>
@@ -151,6 +158,7 @@ fieldset{border:0;padding:0;margin:0 0 9px}legend{font-weight:600;font-size:15px
 </div>
 <div id="fame" class="voile" role="dialog" aria-modal="true" aria-labelledby="titreFame" hidden>
   <div class="carte"><h2 id="titreFame">🏆 Hall of Fame</h2>
+    <div class="choix langues" id="fameLangue"></div>
     <div class="choix" id="fameSens"></div>
     <div class="choix" id="fameNiveau"><button data-v="debut"></button><button data-v="moyen"></button><button data-v="bon"></button><button data-v="expert"></button></div>
     <div class="choix" id="fameTaille"><button data-v="10">10 × 10</button><button data-v="12">12 × 12</button><button data-v="15">15 × 15</button><button data-v="1520">15 × 20</button><button data-v="20">20 × 20</button></div>
@@ -165,12 +173,12 @@ fieldset{border:0;padding:0;margin:0 0 9px}legend{font-weight:600;font-size:15px
     <button class="action p" id="fermerRegles" data-t="fermer" style="margin-top:16px"></button></div>
 </div>
 
-<script src="textes.js?v=10.2"></script>
-<script src="mots.js?v=10.2"></script>
-<script src="definitions.js?v=10.2"></script>
-<script src="paires.js?v=10.2"></script>
-<script src="generateur.js?v=10.2"></script>
-<script src="enfant.js?v=10.2"></script>
+<script src="textes.js?v=10.3"></script>
+<script src="mots.js?v=10.3"></script>
+<script src="definitions.js?v=10.3"></script>
+<script src="paires.js?v=10.3"></script>
+<script src="generateur.js?v=10.3"></script>
+<script src="enfant.js?v=10.3"></script>
 <script>
 const $ = id => document.getElementById(id);
 // Version de test : rien n'est partagé avec le vrai jeu, ni les parties, ni les scores.
@@ -217,7 +225,7 @@ function traduirePage() {
   for (const e of document.querySelectorAll('[data-a]')) e.setAttribute('aria-label', t[e.dataset.a]);
   for (const e of document.querySelectorAll('#choixNiveau button, #fameNiveau button')) e.textContent = t.niveaux[e.dataset.v];
   $('texteRegles').innerHTML = t.lesRegles.map(([titre, ...points]) => `<h3>${titre}</h3><ul>${points.map(x => `<li>${x}</li>`).join('')}</ul>`).join('');
-  dessinerClavier();
+  dessinerClavier(); dessinerAVenir();
 }
 
 let partie = null, iMot = 0, iCase = 0, message = '', sensOuvert = false;
@@ -268,7 +276,7 @@ function chargerLangue(l) {
   if (lexique[l]) return Promise.resolve();
   return new Promise((ok, echec) => {
     const s = document.createElement('script');
-    s.src = `langues/${l}.js?v=10.2`;
+    s.src = `langues/${l}.js?v=10.3`;
     s.onload = () => {
       lexique[l] = new Map(LANGUES[l].trim().split('\n').map(x => { const [fr, ...p] = x.split('|'); return [fr, p]; }));
       ok();
@@ -664,8 +672,9 @@ const vueFame = { sens: 'en-fr', niveau: 'debut', taille: 10, scores: null, erre
 let retourFame = 'menu';
 
 function dessinerFame() {
-  dessinerSens('fameSens', codeSens);
-  for (const [zone, val] of [['fameSens', vueFame.sens], ['fameNiveau', vueFame.niveau], ['fameTaille', String(vueFame.taille)]])
+  dessinerBoutons('fameLangue', autresLangues(), l => T().langues[l]);
+  dessinerSens('fameSens', vueFame.sens);
+  for (const [zone, val] of [['fameLangue', autreLangue(vueFame.sens)], ['fameSens', vueFame.sens], ['fameNiveau', vueFame.niveau], ['fameTaille', String(vueFame.taille)]])
     for (const b of $(zone).children) b.setAttribute('aria-pressed', b.dataset.v === val);
   // Une grille déjà commencée dans ce réglage n'est pas remplacée sans le dire.
   const p = etat.parties[cleDe(vueFame.sens, vueFame.niveau, vueFame.taille)], enCours = !!p && !p.finie;
@@ -696,9 +705,10 @@ async function ouvrirFame(depuis) {
   try { vueFame.scores = await rpc('gafab_mots_tableaux'); } catch (e) { vueFame.erreur = messageErreur(e); }
   dessinerFame();
 }
-$('fameSens').onclick = $('fameNiveau').onclick = $('fameTaille').onclick = e => {
+$('fameLangue').onclick = $('fameSens').onclick = $('fameNiveau').onclick = $('fameTaille').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.parentNode.id === 'fameTaille') vueFame.taille = +b.dataset.v;
+  if (b.parentNode.id === 'fameLangue') vueFame.sens = remplacer(vueFame.sens, autreLangue(vueFame.sens), b.dataset.v);
+  else if (b.parentNode.id === 'fameTaille') vueFame.taille = +b.dataset.v;
   else vueFame[b.parentNode.id === 'fameSens' ? 'sens' : 'niveau'] = b.dataset.v;
   dessinerFame();
 };
@@ -769,14 +779,20 @@ function dessinerBoutons(zone, valeurs, nom) {
   $(zone).replaceChildren(...valeurs.map(v => Object.assign(document.createElement('button'), { textContent: nom(v) })));
   valeurs.forEach((v, i) => { $(zone).children[i].dataset.v = v; });
 }
-// Tous les sens possibles pour la langue du jeu : vers chacune des autres langues, et retour.
-function dessinerSens(zone, nom) {
-  const autres = Object.keys(NOM_PROPRE).filter(l => l !== etat.ui);
-  const aller = autres.map(l => etat.ui + '-' + l), retour = autres.map(l => l + '-' + etat.ui);
-  // Menu : aller et retour côte à côte. Hall of Fame, plus serré : les allers sur une ligne, les retours sur l'autre.
-  dessinerBoutons(zone, zone === 'choixSens' ? autres.flatMap((l, i) => [aller[i], retour[i]]) : [...aller, ...retour], nom);
+// Les 5 autres langues, puis les 2 sens avec la langue choisie.
+const autresLangues = () => Object.keys(NOM_PROPRE).filter(l => l !== etat.ui);
+function dessinerSens(zone, sens) {
+  const a = autreLangue(sens);
+  dessinerBoutons(zone, [a + '-' + etat.ui, etat.ui + '-' + a], v => nomSens(v, T().langues));
 }
 dessinerBoutons('choixUi', Object.keys(NOM_PROPRE), l => NOM_PROPRE[l]);
+// Langues prévues, pas encore dans le jeu : leurs noms sont traduits par le navigateur.
+const A_VENIR = ['pl', 'nl', 'pt-BR', 'ja'];
+function dessinerAVenir() {
+  const noms = new Intl.DisplayNames([etat.ui === 'pt' ? 'pt-PT' : etat.ui], { type: 'language' });
+  dessinerBoutons('aVenir', A_VENIR, l => { const n = noms.of(l); return n[0].toUpperCase() + n.slice(1); });
+  for (const b of $('aVenir').children) b.disabled = true;
+}
 for (const b of $('choixUi').children) b.lang = b.dataset.v;
 
 // Toucher une langue met tout le jeu dans cette langue. Si la paire en cours ne la contient pas, elle y entre
@@ -789,9 +805,10 @@ function changerLangue(l) {
 }
 
 function afficherMenu() {
-  dessinerSens('choixSens', v => nomSens(v, T().langues));
+  dessinerBoutons('choixLangue', [...autresLangues(), 'autre'], l => l === 'autre' ? T().autre : T().langues[l]);
+  dessinerSens('choixSens', etat.sens);
   $('erreurMenu').hidden = true;
-  for (const [zone, val] of [['choixUi', etat.ui], ['choixSens', etat.sens], ['choixNiveau', etat.niveau], ['choixTaille', String(etat.taille)]])
+  for (const [zone, val] of [['choixUi', etat.ui], ['choixLangue', autreLangue(etat.sens)], ['choixSens', etat.sens], ['choixNiveau', etat.niveau], ['choixTaille', String(etat.taille)]])
     for (const b of $(zone).children) b.setAttribute('aria-pressed', b.dataset.v === val);
   const p = etat.parties[cle()], enCours = p && !p.finie;
   $('reprendre').hidden = !enCours;
@@ -802,14 +819,18 @@ function afficherMenu() {
   if (record !== undefined) $('record').textContent = T().meilleur(tempsLong(record));
   $('bravo').hidden = true; $('menu').hidden = false;
 }
-$('choixUi').onclick = $('choixSens').onclick = $('choixNiveau').onclick = $('choixTaille').onclick = e => {
+$('choixUi').onclick = $('choixLangue').onclick = $('choixSens').onclick = $('choixNiveau').onclick = $('choixTaille').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.parentNode.id === 'choixUi') changerLangue(b.dataset.v);
+  if (b.dataset.v === 'autre') { $('menu').hidden = true; $('autres').hidden = false; return; }
+  // Changer la langue du jeu ramène au menu, pour voir tout de suite le résultat.
+  if (b.parentNode.id === 'choixUi') { changerLangue(b.dataset.v); $('autres').hidden = true; }
+  else if (b.parentNode.id === 'choixLangue') etat.sens = remplacer(etat.sens, autreLangue(etat.sens), b.dataset.v);
   else if (b.parentNode.id === 'choixTaille') etat.taille = +b.dataset.v;
   else etat[b.parentNode.id === 'choixSens' ? 'sens' : 'niveau'] = b.dataset.v;
   sauver(); afficherMenu();
 };
 $('ouvrirMenu').onclick = $('autreMenu').onclick = afficherMenu;
+$('fermerAutres').onclick = () => { $('autres').hidden = true; $('menu').hidden = false; };
 $('reprendre').onclick = ouvrirPartie;
 $('nouvelle').onclick = $('encore').onclick = nouvelleGrille;
 $('regarder').onclick = () => { $('bravo').hidden = true; };

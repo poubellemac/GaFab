@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e5f">
+<meta name="robots" content="noindex">
+<title>Mots fléchés</title>
+<style>
+:root{--encre:#1b2a30;--bleu:#1f4e5f;--def:#d5e6ea;--fond:#eef1ee;--mot:#fff1b8;--case:#ffc83d;--faux:#c62828;
+  --n:10;--m:10;--t:clamp(290px/var(--m),min((100vw - 12px)/var(--n),(100dvh - 268px)/var(--m)),52px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--fond);color:var(--encre);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100dvh;display:flex;flex-direction:column;align-items:center;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;border-radius:9px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #e07a1f;outline-offset:1px}
+.large{width:100%;max-width:540px;padding:0 6px}
+header{display:flex;gap:6px;padding-top:6px!important;padding-bottom:6px!important}
+header button{height:38px;padding:0 11px;font-weight:600;font-size:15px;background:#fff;border:1px solid #b9c8cb;white-space:nowrap}
+#ouvrirMenu{flex:1;min-width:0;background:var(--bleu);color:#fff;border-color:var(--bleu);overflow:hidden;text-overflow:ellipsis;text-align:left}
+#grille{display:grid;grid-template-columns:repeat(var(--n),var(--t));grid-auto-rows:var(--t);border:1px solid #5f757c;background:#5f757c;user-select:none;-webkit-user-select:none}
+/* Menu enfant : la liste des réponses tient à droite de la grille, même sur téléphone. */
+#jeu{display:flex;gap:7px}
+/* Zoom à deux doigts : la grille grandit dans son cadre, le clavier et le reste ne bougent pas. */
+#cadre{overflow:hidden;position:relative}#grille{transform-origin:0 0}
+#jeu,#bandeau,#clavier,#bandeau button,#clavier button{touch-action:pan-x pan-y}
+#cadre.zoom,#cadre.zoom *{touch-action:none}
+.enfant{--t:min((100vw - 104px)/7,(100dvh - 242px)/7,60px)}
+#liste{list-style:none;margin:0;padding:0;width:85px;display:flex;flex-direction:column;justify-content:space-evenly;font-size:16px;font-weight:700;line-height:1.2}
+#liste li.fait{text-decoration:line-through 2px #e02020}
+.enfant #chrono{display:none}
+.def .dessin{font-size:calc(var(--t)*.36);line-height:1.1}
+#bulle .dessin{font-size:30px;line-height:1.2;display:block}
+.c{position:relative;box-shadow:inset 0 0 0 .5px #8ba0a6;overflow:hidden}
+.vide{background:#9fb1b5}
+.lettre{background:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:calc(var(--t)*.56);cursor:pointer;padding:0}
+.lettre.mot{background:var(--mot)}.lettre.ici{background:var(--case)}
+.lettre.indice{color:#1769aa}.lettre.faux{color:var(--faux)}.lettre.faux:not(.ici){background:#fbdcd8}
+.fleche{position:absolute;width:calc(var(--t)*.27);height:calc(var(--t)*.27);fill:none;stroke:var(--bleu);stroke-width:2;pointer-events:none}
+.fleche.droite{left:0;top:50%;transform:translateY(-50%)}.fleche.bas{top:0;left:50%;transform:translateX(-50%)}
+.fleche.droite.coude{top:28%;transform:none}.fleche.bas.coude{left:28%;transform:none}
+.def{background:var(--def);display:flex;flex-direction:column}
+.def div{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.02;font-weight:600;letter-spacing:-.02em;white-space:nowrap;cursor:pointer}
+.def div+div{border-top:1px solid #7f979d}.def div.mot{background:var(--mot)}
+#bandeau{display:flex;align-items:center;gap:6px;padding-top:6px;padding-bottom:6px}
+#bandeau button{width:42px;height:42px;font-size:20px;background:#fff;border:1px solid #b9c8cb;flex:none}
+#texteDef{flex:1;text-align:center;font-size:21px;font-weight:700;line-height:1.1;min-width:0}
+#texteDef .mot{padding:0;background:none;border-radius:0;font-weight:700;text-decoration:underline dotted 2px;text-underline-offset:4px}
+/* La bulle laisse passer le doigt : toucher une case cachée dessous marche quand même. */
+#bulle{position:absolute;left:0;top:0;z-index:4;width:max-content;padding:8px 11px;border-radius:10px;background:var(--encre);color:#fff;font-size:16px;font-weight:500;line-height:1.25;box-shadow:0 3px 12px rgba(0,0,0,.4);pointer-events:none}
+#bulle::after{content:'';position:absolute;left:var(--px);top:var(--py);width:12px;height:12px;margin:-6px;background:inherit;transform:rotate(45deg);z-index:-1}
+/* Hauteur réservée : le clavier ne bouge pas quand le texte change de longueur. */
+#texteDef{min-height:62px}
+#bandeau #texteDef button{width:auto;height:auto;border:0}#bandeau #texteDef .mot{font-size:21px}
+#texteDef small{display:block;font-size:13px;font-weight:500;color:#4c6067;margin-top:2px}
+#clavier{display:grid;gap:5px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+#clavier .rang{display:flex;gap:4px;justify-content:center}
+#clavier button{flex:1;max-width:52px;height:42px;font-size:19px;font-weight:600;background:#fff;box-shadow:0 1px 0 #9fb1b5;padding:0}
+#clavier button:active{background:var(--case)}#clavier .efface{max-width:80px;flex:1.7;background:#d3dcdd}
+.voile{position:fixed;inset:0;background:rgba(20,40,48,.6);display:flex;align-items:center;justify-content:center;padding:14px;z-index:5}
+.voile[hidden]{display:none}
+.carte{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:400px;max-height:100%;overflow:auto}
+h1,h2{font-size:23px;margin:0 0 14px;line-height:1.2}
+fieldset{border:0;padding:0;margin:0 0 9px}legend{font-weight:600;font-size:15px;margin-bottom:4px;padding:0}#menu h1{margin-bottom:8px}
+.choix{display:flex;gap:7px}.choix.v{flex-direction:column}
+.choix button{flex:1;min-height:50px;background:#eef3f4;border:2px solid transparent;font-size:17px;font-weight:600}
+.choix.langues{flex-wrap:wrap}.choix.langues button{flex:1 0 30%;min-height:44px;padding:0 4px;font-size:16px}
+#choixLangue button,#fameLangue button{font-size:15px}#choixSens button,#fameSens button{font-size:15px;padding:0 4px}
+#menu .choix,#fameNiveau{gap:5px;flex-wrap:wrap}#menu .choix button,#menu .choix.langues button{min-height:38px}#fameNiveau button{flex:1 0 auto;padding:0 6px}
+#choixNiveau,#choixTaille,#fameTaille{flex-wrap:wrap}#choixNiveau button,#choixTaille button,#fameTaille button{flex:1 0 30%;min-height:44px}
+#fame .choix.langues button{font-size:14px;min-height:38px}
+.lancer{display:flex;gap:7px;position:sticky;bottom:-20px;background:#fff;padding:2px 0 10px;margin-bottom:-10px}
+#erreurMenu{color:var(--faux);font-weight:600;margin:0 0 8px}
+.choix button[aria-pressed=true]{background:var(--mot);border-color:#d79a00}
+.action{display:block;width:100%;min-height:52px;font-size:18px;font-weight:700;margin-top:8px;background:#e3eaec}
+.action.p{background:var(--bleu);color:#fff}
+.version{text-align:center;color:#5a6e74;font-size:13px;margin:14px 0 0}
+[hidden]{display:none!important}
+#formNom label{display:block;font-weight:600;margin-bottom:6px}
+#formNom div{display:flex;gap:7px}
+#nom{flex:1;min-width:0;height:50px;border:2px solid #8ba0a6;border-radius:9px;padding:0 12px;font:inherit;font-size:18px;background:#fff;color:inherit}
+#formNom button{height:50px;padding:0 16px;font-weight:700;background:var(--mot);border:2px solid #d79a00}
+#formNom button:disabled{opacity:.5}
+#etatScore{min-height:1.3em;margin:8px 0 12px;font-weight:600}
+#tableau{list-style:none;margin:0 0 6px;padding:0;min-height:200px}
+#tableau li{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:baseline;padding:7px 8px;border-bottom:1px solid #dbe3e5;font-size:17px}
+#tableau li.moi{background:var(--mot);border-radius:7px}
+#tableau span:first-child{font-weight:700;color:var(--bleu)}
+#tableau span:nth-child(2){overflow-wrap:anywhere}
+#tableau time{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+#tableau small{display:block;font-weight:400;font-size:12px;color:#4c6067}
+.deux{display:flex;gap:7px}.deux .action{flex:1}.deux .court{flex:0 0 auto;width:auto;padding:0 16px}
+#regles h3{font-size:17px;margin:14px 0 4px}#regles ul{margin:0;padding-left:20px}#regles li{margin:5px 0;line-height:1.35}
+#fame .choix{margin-bottom:8px}#fame .choix button{min-height:42px;font-size:15px}
+#chrono{align-self:center;font-size:13px;color:#4c6067;font-variant-numeric:tabular-nums;min-width:34px;text-align:center}
+@media (max-width:379px){header button{padding:0 9px;font-size:14px}}
+/* Grille plus haute que large, sur téléphone : elle prend toute la largeur, et on glisse pour voir le bas. */
+.haute{--t:clamp(290px/var(--m),min((100vw - 12px)/var(--n),(100dvh - 268px)/11),52px)}
+/* Ordinateur : le vrai clavier suffit, la grille prend la place libérée. */
+@media (hover:hover) and (pointer:fine){#clavier{display:none}
+  :root{--t:clamp(290px/var(--n),min((100vw - 12px)/var(--n),(100dvh - 145px)/var(--m)),60px)}.large{max-width:612px}}
+</style>
+</head>
+<body>
+<header class="large">
+  <button id="ouvrirMenu"></button>
+  <span id="chrono" role="timer" data-a="temps" aria-live="off"></span>
+  <button id="voirTout" hidden></button>
+  <button id="indice" data-t="indice"></button>
+</header>
+<div id="jeu"><div id="cadre"><main id="grille" data-a="grille"></main></div><ul id="liste" data-a="liste" hidden></ul></div>
+<div id="bandeau" class="large">
+  <button id="precedent" data-a="precedent">◀</button>
+  <div id="texteDef" aria-live="polite"></div>
+  <button id="suivant" data-a="suivant">▶</button>
+</div>
+<div id="clavier" class="large"></div>
+<div id="bulle" role="status" hidden></div>
+
+<div id="menu" class="voile" role="dialog" aria-modal="true" aria-labelledby="titreMenu">
+  <div class="carte">
+    <h1 id="titreMenu" data-t="titre"></h1>
+    <fieldset><legend data-t="langue"></legend><div class="choix langues" id="choixUi"></div></fieldset>
+    <fieldset><legend data-t="autre"></legend><div class="choix langues" id="choixLangue"></div></fieldset>
+    <fieldset><legend data-t="sens"></legend><div class="choix" id="choixSens"></div></fieldset>
+    <fieldset><legend data-t="niveau"></legend><div class="choix" id="choixNiveau">
+      <button data-v="enfant"></button><button data-v="debut"></button><button data-v="moyen"></button><button data-v="bon"></button><button data-v="expert"></button>
+    </div></fieldset>
+    <p id="noteExpert" data-t="noteExpert" hidden></p>
+    <p id="noteEnfant" data-t="noteEnfant" hidden></p>
+    <fieldset id="zoneTaille"><legend data-t="taille"></legend><div class="choix" id="choixTaille">
+      <button data-v="10">10 × 10</button><button data-v="12">12 × 12</button><button data-v="15">15 × 15</button><button data-v="1520">15 × 20</button><button data-v="20">20 × 20</button>
+    </div></fieldset>
+    <p id="record"></p>
+    <p id="erreurMenu" role="alert" hidden></p>
+    <div class="lancer"><button class="action p" id="reprendre" data-t="continuer"></button>
+    <button class="action" id="nouvelle" data-t="nouvelle"></button></div>
+    <div class="deux"><button class="action" id="voirFame">🏆 Hall of Fame</button><button class="action court" id="menuRegles" data-t="regles"></button></div>
+    <p class="version">Version 10 test 1 · <span data-t="version"></span><br><b data-t="test"></b></p>
+  </div>
+</div>
+<div id="attente" class="voile" hidden><div class="carte"><h2 style="margin:0;text-align:center" data-t="attente"></h2></div></div>
+<div id="bravo" class="voile" role="dialog" aria-modal="true" aria-labelledby="titreBravo" hidden>
+  <div class="carte"><h2 id="titreBravo" data-t="bravo"></h2><p id="bilan"></p><p id="bilanRecord"></p>
+    <form id="formNom"><label for="nom" data-t="votreNom"></label>
+      <div><input id="nom" maxlength="12" autocomplete="nickname" autocapitalize="words" spellcheck="false"><button id="envoyer" data-t="envoyer"></button></div></form>
+    <p id="etatScore" role="status"></p>
+    <button class="action p" id="encore" data-t="nouvelle"></button>
+    <button class="action" id="bravoFame">🏆 Hall of Fame</button>
+    <button class="action" id="autreMenu" data-t="changer"></button>
+    <button class="action" id="regarder" data-t="regarder"></button></div>
+</div>
+<div id="fame" class="voile" role="dialog" aria-modal="true" aria-labelledby="titreFame" hidden>
+  <div class="carte"><h2 id="titreFame">🏆 Hall of Fame</h2>
+    <div class="choix langues" id="fameLangue"></div>
+    <div class="choix" id="fameSens"></div>
+    <div class="choix" id="fameNiveau"><button data-v="debut"></button><button data-v="moyen"></button><button data-v="bon"></button><button data-v="expert"></button></div>
+    <div class="choix" id="fameTaille"><button data-v="10">10 × 10</button><button data-v="12">12 × 12</button><button data-v="15">15 × 15</button><button data-v="1520">15 × 20</button><button data-v="20">20 × 20</button></div>
+    <p class="version" style="margin:4px 0" data-t="test"></p>
+    <ol id="tableau" aria-live="polite"></ol>
+    <div class="lancer"><button class="action p" id="fameReprendre" data-t="continuer"></button><button class="action" id="fameJouer" data-t="jouer"></button></div>
+    <div class="deux"><button class="action" id="fermerFame" data-t="fermer"></button><button class="action court" id="fameRegles" data-t="regles"></button></div></div>
+</div>
+<div id="regles" class="voile" role="dialog" aria-modal="true" aria-labelledby="titreRegles" hidden>
+  <div class="carte"><h2 id="titreRegles" data-t="regles"></h2>
+    <div id="texteRegles"></div>
+    <button class="action p" id="fermerRegles" data-t="fermer" style="margin-top:16px"></button></div>
+</div>
+
+<script src="textes.js?v=10.1"></script>
+<script src="mots.js?v=10.1"></script>
+<script src="definitions.js?v=10.1"></script>
+<script src="paires.js?v=10.1"></script>
+<script src="generateur.js?v=10.1"></script>
+<script src="enfant.js?v=10.1"></script>
+<script>
+const $ = id => document.getElementById(id);
+// Version de test : rien n'est partagé avec le vrai jeu, ni les parties, ni les scores.
+const CLE = 'mots-fleches-test';
+// Chaque langue s'écrit avec son propre nom sur les boutons du haut, pour que chacun retrouve la sienne.
+const NOM_PROPRE = { fr: 'Français', en: 'English', es: 'Español', it: 'Italiano', pt: 'Português', de: 'Deutsch' };
+// Le français et l'anglais vont avec toutes les langues, les autres seulement avec ces deux-là.
+const PARTENAIRES = { fr: ['en', 'es', 'it', 'pt', 'de'], en: ['fr', 'es', 'it', 'pt', 'de'], es: ['fr', 'en'], it: ['fr', 'en'], pt: ['fr', 'en'], de: ['fr', 'en'] };
+// Hors français et anglais, les mots sont dans langues/<code>.js, chargé à la demande.
+const LANGUES = {};
+const nomSens = (sens, noms) => sens.split('-').map(l => noms[l]).join(' → ');
+const codeSens = sens => sens.toUpperCase().replace('-', ' → ');
+const remplacer = (sens, avant, apres) => sens.split('-').map(l => l === avant ? apres : l).join('-');
+// L'autre langue de la paire, celle qui n'est pas la langue du jeu.
+const autreLangue = sens => sens.split('-').find(l => l !== etat.ui);
+const T = () => TEXTES[etat.ui];
+
+// Une partie est gardée pour chaque réglage (sens, niveau, taille) : changer de réglage ne fait rien perdre.
+let etat = { sens: 'en-fr', niveau: 'debut', taille: 10, parties: {}, recents: {}, records: {}, attente: [] };
+try { etat = { ...etat, ...JSON.parse(localStorage.getItem(CLE)) }; } catch {}
+if (!TEXTES[etat.ui]) {
+  // Premier lancement : le jeu prend la langue de l'appareil, ou l'anglais s'il ne la connaît pas.
+  const l = (navigator.languages?.[0] || navigator.language || 'fr').slice(0, 2).toLowerCase();
+  etat.ui = TEXTES[l] ? l : 'en';
+  etat.sens = etat.ui === 'en' ? 'fr-en' : 'en-' + etat.ui;
+}
+const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch {} };
+const cleMots = () => etat.sens + '/' + etat.niveau;
+// Le 10 × 10 garde la clé des versions précédentes, pour retrouver les parties et les records.
+const enfant = () => etat.niveau === 'enfant';
+const tailleGrille = () => enfant() ? 7 : etat.taille;
+// Une grille de 15 × 20 est notée 1520.
+const cleDe = (sens, niveau, taille) => sens + '/' + niveau + (taille === 10 ? '' : '/' + taille);
+const cle = () => cleDe(etat.sens, etat.niveau, tailleGrille());
+
+// Le niveau enfant pioche ses mots dans les autres listes ; il ajoute un dessin, et une définition toujours dans la langue du jeu.
+const enfants = new Map(ENFANT.trim().split('\n').map(x => { const [fr, dessin, phrase] = x.split('|'); return [fr, { dessin, phrase }]; }));
+MOTS.enfant = Object.values(MOTS).join(',').split(/[,\n]/).map(x => x.trim()).filter(x => enfants.has(x.split('=')[0])).join(',');
+
+// Les textes fixes de la page, dans la langue du jeu.
+function traduirePage() {
+  const t = T();
+  document.documentElement.lang = etat.ui;
+  document.title = t.titre;
+  for (const e of document.querySelectorAll('[data-t]')) e.textContent = t[e.dataset.t];
+  for (const e of document.querySelectorAll('[data-a]')) e.setAttribute('aria-label', t[e.dataset.a]);
+  for (const e of document.querySelectorAll('#choixNiveau button, #fameNiveau button')) e.textContent = t.niveaux[e.dataset.v];
+  $('texteRegles').innerHTML = t.lesRegles.map(([titre, ...points]) => `<h3>${titre}</h3><ul>${points.map(x => `<li>${x}</li>`).join('')}</ul>`).join('');
+  dessinerClavier();
+}
+
+let partie = null, iMot = 0, iCase = 0, message = '', sensOuvert = false;
+const mot = () => partie.grille.mots[iMot];
+const caseIci = () => mot().cases[iCase];
+
+// ---------- Chronomètre ----------
+// Il n'avance que si la grille est vraiment à l'écran : page cachée, téléphone verrouillé ou menu ouvert = pause.
+let dernierTop = 0;
+// Chaque indice coûte 15 secondes.
+const MALUS = 15000;
+const total = p => p.finie ? p.total ?? p.temps : p.temps + p.nbIndices * MALUS;
+const enJeu = () => partie && !partie.finie && !document.hidden && !document.querySelector('.voile:not([hidden])');
+const deux = n => String(n).padStart(2, '0');
+
+function tempsCourt(ms) {
+  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+  return h ? `${h}:${deux(m)}:${deux(s % 60)}` : `${m}:${deux(s % 60)}`;
+}
+function tempsLong(ms) {
+  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+  return ((h ? h + ' h ' : '') + (m ? m + ' min ' : '') + (s % 60 || s < 60 ? s % 60 + ' s' : '')).trim();
+}
+
+function avancerChrono() {
+  const top = performance.now();
+  // Un grand trou entre deux passages veut dire que l'appareil dormait : on ne le compte pas.
+  if (dernierTop && enJeu() && top - dernierTop < 3000) partie.temps += top - dernierTop;
+  dernierTop = enJeu() ? top : 0;
+  if (partie) $('chrono').textContent = tempsCourt(total(partie));
+}
+setInterval(avancerChrono, 500);
+setInterval(() => { if (enJeu()) sauver(); }, 5000);
+document.addEventListener('visibilitychange', () => { dernierTop = 0; if (partie) sauver(); });
+addEventListener('pagehide', () => { if (partie) sauver(); });
+
+// ---------- Définitions ----------
+// Pour chaque langue : mot français (la clé de toutes les listes) → [mot dans cette langue, définition dans cette langue].
+const lexique = { fr: new Map(), en: new Map() };
+{
+  const phrases = new Map(DEFINITIONS.trim().split('\n').map(l => { const [fr, ...p] = l.split('|'); return [fr, p]; }));
+  for (const e of Object.values(MOTS).join(',').split(/[,\n]/)) {
+    const [fr, en] = e.trim().split('='), p = phrases.get(fr) || [];
+    if (fr) { lexique.fr.set(fr, [fr, p[0]]); lexique.en.set(fr, [en, p[1]]); }
+  }
+}
+function chargerLangue(l) {
+  if (lexique[l]) return Promise.resolve();
+  return new Promise((ok, echec) => {
+    const s = document.createElement('script');
+    s.src = `langues/${l}.js?v=10.1`;
+    s.onload = () => {
+      lexique[l] = new Map(LANGUES[l].trim().split('\n').map(x => { const [fr, ...p] = x.split('|'); return [fr, p]; }));
+      ok();
+    };
+    s.onerror = () => { s.remove(); echec(new Error('chargement')); };
+    document.head.append(s);
+  });
+}
+// Les mots d'une paire de langues, par niveau : [mot affiché, réponse, clé française].
+function pairesDe(sens) {
+  const [a, b] = sens.split('-'), paires = {};
+  const exclus = new Set(a === 'fr' || b === 'fr' ? [] : FAUX_SENS[a === 'en' ? b : a]);
+  for (const n in MOTS) paires[n] = MOTS[n].split(/[,\n]/).map(x => x.trim().split('=')[0])
+    .filter(fr => fr && !exclus.has(fr) && lexique[a].has(fr) && lexique[b].has(fr)).map(fr => [lexique[a].get(fr)[0], lexique[b].get(fr)[0], fr]);
+  return paires;
+}
+
+const aideEnfant = m => enfants.get(m.fr);
+// Dans la langue du mot affiché ; pour les enfants, dans la langue du jeu.
+const langueDef = () => enfant() ? etat.ui : etat.sens.slice(0, 2);
+const definitionDe = m => (enfant() && etat.ui === 'fr' && aideEnfant(m)?.phrase) || lexique[langueDef()].get(m.fr)?.[1];
+
+// ---------- Affichage ----------
+const FLECHES = {
+  'droite-H': 'M0 5H9M5.5 1.5L9 5L5.5 8.5', 'bas-V': 'M5 0V9M1.5 5.5L5 9L8.5 5.5',
+  'bas-H': 'M2 0V6H9M6 3L9 6L6 9', 'droite-V': 'M0 2H6V9M3 6L6 9L9 6'
+};
+
+const regle = document.createElement('canvas').getContext('2d');
+
+// Coupe la définition en lignes et choisit la plus grande taille qui tient dans la case.
+function texteCase(def, t, moitie, dessin) {
+  const lignes = sansPrecision(def).split(' ').flatMap(m => {
+    if (m.length < 8) return [m];
+    const k = Math.ceil(m.length / 2);
+    return [m.slice(0, k) + '-', m.slice(k)];
+  });
+  regle.font = '600 100px ' + getComputedStyle(document.body).fontFamily;
+  const largeur = Math.max(...lignes.map(x => regle.measureText(x).width)) / 100;
+  const haut = (moitie ? t / 2 : dessin ? t * .6 : t) - 2;
+  const taille = Math.min((t - 4) / largeur, haut / (lignes.length * 1.04), t * .34);
+  return { lignes, taille };
+}
+
+function dessinerGrille() {
+  const g = partie.grille, zone = $('grille');
+  const [largeur, hauteur] = dimensions(g.taille || 10);
+  document.documentElement.style.setProperty('--n', largeur);
+  document.documentElement.style.setProperty('--m', hauteur);
+  document.documentElement.classList.toggle('enfant', enfant());
+  const haute = hauteur > largeur && !matchMedia('(hover:hover) and (pointer:fine)').matches;
+  document.documentElement.classList.toggle('haute', haute);
+  $('liste').hidden = !enfant();
+  zone.replaceChildren();
+  const t = parseFloat(getComputedStyle(zone).gridTemplateColumns);
+  // Le cadre montre un nombre entier de lignes au-dessus du clavier (268 px : tout le reste de l'écran).
+  const lignesVues = Math.max(10, Math.floor((innerHeight - 268) / t));
+  $('cadre').style.height = haute && lignesVues < hauteur ? lignesVues * t + 1 + 'px' : '';
+  for (let i = 0; i < largeur * hauteur; i++) {
+    let el;
+    if (g.lettres[i]) {
+      el = document.createElement('div');
+      el.className = 'c lettre';
+      el.append(document.createElement('span'));
+      el.onclick = () => toucher(i);
+      for (const m of g.mots) if (m.cases[0] === i) {
+        const coude = (m.sens === 'H') !== (m.cote === 'droite');
+        el.insertAdjacentHTML('beforeend', `<svg class="fleche ${m.cote}${coude ? ' coude' : ''}" viewBox="0 0 10 10"><path d="${FLECHES[m.cote + '-' + m.sens]}"/></svg>`);
+      }
+    } else if (g.defs[i]) {
+      el = document.createElement('div');
+      el.className = 'c def';
+      const cotes = ['droite', 'bas'].filter(k => g.defs[i][k] !== undefined);
+      for (const k of cotes) {
+        const n = g.defs[i][k], d = document.createElement('div');
+        // Le dessin n'est dans la case que s'il y a la place : sinon il est seulement dans la bulle.
+        const dessin = cotes.length === 1 && enfant() && aideEnfant(g.mots[n])?.dessin;
+        const { lignes, taille } = texteCase(g.mots[n].def, t, cotes.length > 1, dessin);
+        d.style.fontSize = taille + 'px';
+        d.dataset.mot = n;
+        if (dessin) d.append(Object.assign(document.createElement('span'), { className: 'dessin', textContent: dessin }));
+        for (const l of lignes) d.append(Object.assign(document.createElement('span'), { textContent: l }));
+        // Toucher le mot affiché montre tout de suite sa définition, juste à côté.
+        d.onclick = () => { sensOuvert = true; choisirMot(n, undefined, true); };
+        el.append(d);
+      }
+    } else { el = document.createElement('div'); el.className = 'c vide'; }
+    zone.append(el);
+  }
+  rafraichir();
+}
+
+function rafraichir() {
+  const g = partie.grille, m = mot(), cases = $('grille').children, faux = chercherFaux();
+  for (let i = 0; i < cases.length; i++) {
+    if (!g.lettres[i]) continue;
+    const cl = cases[i].classList;
+    cases[i].firstChild.textContent = partie.saisie[i] || '';
+    cl.toggle('mot', m.cases.includes(i));
+    cl.toggle('ici', i === caseIci());
+    cl.toggle('faux', faux.has(i));
+    cl.toggle('indice', partie.indices.includes(i));
+  }
+  document.querySelectorAll('.def div').forEach(d => d.classList.toggle('mot', +d.dataset.mot === iMot));
+  $('ouvrirMenu').textContent = '☰ ' + codeSens(etat.sens) + ' · ' + T().niveaux[etat.niveau];
+  $('ouvrirMenu').setAttribute('aria-label', T().menu(nomSens(etat.sens, T().langues), T().niveaux[etat.niveau]));
+  const balise = (nom, props) => Object.assign(document.createElement(nom), props);
+  const texte = definitionDe(m), langue = etat.sens.slice(0, 2);
+  const infos = message || (motRempli(m) ? (motJuste(m) ? T().juste : T().faux) : '') || T().lettres(m.reponse.length, m.sens === 'H');
+  const ouvrir = () => { sensOuvert = true; rafraichir(); };
+  $('texteDef').replaceChildren(
+    texte ? balise('button', { className: 'mot', textContent: m.def, lang: langue, onclick: ouvrir }) : m.def,
+    balise('small', { textContent: infos }));
+  $('bulle').hidden = !(sensOuvert && texte);
+  if (sensOuvert && texte) placerBulle(texte, langueDef());
+  if (enfant()) $('liste').replaceChildren(...[...g.mots].sort((a, b) => a.reponse < b.reponse ? -1 : 1)
+    .map(x => balise('li', { textContent: x.reponse, className: motJuste(x) ? 'fait' : '' })));
+}
+
+// Pose la définition contre le mot touché, du côté qui cache le moins les cases de la réponse.
+function placerBulle(texte, langue) {
+  const b = $('bulle'), ecart = 9, marge = 6, larg = document.documentElement.clientWidth, haut = innerHeight;
+  b.textContent = texte; b.lang = langue;
+  const dessin = enfant() && aideEnfant(mot())?.dessin;
+  if (dessin) b.prepend(Object.assign(document.createElement('span'), { className: 'dessin', textContent: dessin }));
+  const d = document.querySelector(`.def div[data-mot="${iMot}"]`).getBoundingClientRect();
+  const reponse = mot().cases.map(i => $('grille').children[i].getBoundingClientRect());
+  const borner = (v, max) => Math.max(marge, Math.min(v, max - marge));
+  const cx = d.left + d.width / 2, cy = d.top + d.height / 2;
+  let choix = null;
+  for (const cote of ['haut', 'gauche', 'droite', 'bas']) {
+    const vertical = cote === 'haut' || cote === 'bas';
+    const place = vertical ? larg - 2 * marge : (cote === 'gauche' ? d.left : larg - d.right) - ecart - marge;
+    if (place < 110) continue;
+    b.style.maxWidth = Math.min(240, place) + 'px';
+    const w = b.offsetWidth, h = b.offsetHeight;
+    // Le long du mot, la bulle peut glisser d'un côté ou de l'autre.
+    for (const part of [.5, .12, .88]) {
+      const x = vertical ? borner(cx - w * part, larg - w) : cote === 'gauche' ? d.left - ecart - w : d.right + ecart;
+      const y = vertical ? (cote === 'haut' ? d.top - ecart - h : d.bottom + ecart) : borner(cy - h * part, haut - h);
+      if (y < marge || y + h > haut - marge) continue;
+      const cache = reponse.reduce((t, c) => t + Math.max(0, Math.min(x + w, c.right) - Math.max(x, c.left)) * Math.max(0, Math.min(y + h, c.bottom) - Math.max(y, c.top)), 0);
+      if (!choix || cache < choix.cache - 1) choix = { cache, x, y, w, h, vertical, cote, max: b.style.maxWidth };
+    }
+  }
+  if (!choix) choix = { x: marge, y: marge, w: b.offsetWidth, h: b.offsetHeight, vertical: true, cote: 'bas', max: '240px' };
+  const { x, y, w, h, vertical, cote } = choix, pointe = (v, max) => Math.max(14, Math.min(v, max - 14)) + 'px';
+  b.style.maxWidth = choix.max;
+  b.style.transform = `translate(${x + scrollX}px,${y + scrollY}px)`;
+  b.style.setProperty('--px', vertical ? pointe(cx - x, w) : cote === 'gauche' ? '100%' : '0');
+  b.style.setProperty('--py', vertical ? (cote === 'haut' ? '100%' : '0') : pointe(cy - y, h));
+}
+
+// ---------- Zoom de la grille ----------
+// Écarter deux doigts agrandit, un doigt déplace la grille agrandie.
+const zoom = { k: 1, x: 0, y: 0 }, ZOOM_MAX = 3;
+// Le plus petit zoom montre toute la grille : moins de 1 quand elle dépasse de son cadre.
+const mesures = () => {
+  const c = $('cadre').getBoundingClientRect(), g = $('grille').getBoundingClientRect();
+  return { cl: c.width, ch: c.height, gl: g.width / zoom.k, gh: g.height / zoom.k };
+};
+const zoomMin = () => { const m = mesures(), k = m.ch / m.gh; return k > .99 ? 1 : k; };
+function poserZoom(k, x, y) {
+  const c = $('cadre'), g = $('grille'), m = mesures(), min = zoomMin();
+  k = Math.max(min, Math.min(ZOOM_MAX, k));
+  zoom.k = k = Math.abs(k - 1) < .05 ? 1 : k;
+  const borner = (v, cadre, grille) => grille < cadre ? (cadre - grille) / 2 : Math.min(0, Math.max(v, cadre - grille));
+  // La grille remplit son cadre, ou se centre si elle est plus petite.
+  zoom.x = borner(x, m.cl, m.gl * k);
+  zoom.y = borner(y, m.ch, m.gh * k);
+  g.style.transform = k === 1 && Math.abs(zoom.x) < 1 && Math.abs(zoom.y) < 1 ? '' : `translate(${zoom.x}px,${zoom.y}px) scale(${k})`;
+  c.classList.toggle('zoom', k > min + .01);
+  // Le bouton montre toute la grille, puis ramène une grande grille à la taille normale.
+  $('voirTout').hidden = min === 1 && k === 1;
+  $('voirTout').textContent = k > min + .01 ? T().voirTout : T().agrandir;
+}
+const toutVoir = () => { const entier = zoom.k <= zoomMin() + .01; poserZoom(entier ? 1 : 0, 0, 0); if (entier) suivre(true); };
+const zoomable = () => $('cadre').classList.contains('zoom');
+
+// Quand la grille est agrandie, garde à l'écran la case où l'on écrit (et le mot touché).
+function suivre(avecDef) {
+  if (!zoomable()) return;
+  const c = $('cadre').getBoundingClientRect();
+  const montrer = el => {
+    const r = el.getBoundingClientRect(), m = Math.min(r.width * .6, 24);
+    const pas = (a, b, min, max) => a < min + m ? min + m - a : b > max - m ? max - m - b : 0;
+    poserZoom(zoom.k, zoom.x + pas(r.left, r.right, c.left, c.right), zoom.y + pas(r.top, r.bottom, c.top, c.bottom));
+  };
+  montrer($('grille').children[caseIci()]);
+  if (avecDef) montrer(document.querySelector(`.def div[data-mot="${iMot}"]`));
+}
+
+let geste = null, finGeste = 0;
+// Point entre les doigts et écart, mesurés dans le cadre.
+function doigts(e) {
+  const c = $('cadre').getBoundingClientRect(), [a, b = a] = e.touches;
+  return { n: Math.min(2, e.touches.length), x: (a.clientX + b.clientX) / 2 - c.left, y: (a.clientY + b.clientY) / 2 - c.top,
+    d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) };
+}
+const debutGeste = e => { geste = e.touches.length ? { ...doigts(e), k: zoom.k, zx: zoom.x, zy: zoom.y, bouge: e.type !== 'touchstart' || e.touches.length > 1 } : null; };
+$('cadre').addEventListener('touchstart', e => {
+  if (e.touches.length > 1 && e.cancelable) e.preventDefault();
+  debutGeste(e);
+}, { passive: false });
+$('cadre').addEventListener('touchmove', e => {
+  if (!geste || (geste.n === 1 && !zoomable())) return;
+  if (e.cancelable) e.preventDefault();
+  const p = doigts(e);
+  if (p.n !== geste.n) return debutGeste(e);
+  if (!geste.bouge && Math.hypot(p.x - geste.x, p.y - geste.y) < 8) return;
+  geste.bouge = true;
+  fermerSens();
+  const k = p.n === 2 ? Math.max(zoomMin(), Math.min(ZOOM_MAX, geste.k * p.d / Math.max(1, geste.d))) : geste.k;
+  // Le point de la grille sous les doigts reste sous les doigts.
+  poserZoom(k, p.x - (geste.x - geste.zx) * k / geste.k, p.y - (geste.y - geste.zy) * k / geste.k);
+}, { passive: false });
+for (const t of ['touchend', 'touchcancel']) $('cadre').addEventListener(t, e => {
+  if (geste?.bouge) finGeste = performance.now();
+  debutGeste(e);
+});
+// Lâcher après un zoom ou un déplacement ne doit pas choisir une case.
+$('cadre').addEventListener('click', e => { if (performance.now() - finGeste < 350) { finGeste = 0; e.stopPropagation(); } }, true);
+$('voirTout').onclick = toutVoir;
+
+// ---------- Jeu ----------
+function choisirMot(n, position, garderSens = false) {
+  if (n !== iMot && !garderSens) sensOuvert = false;
+  iMot = n; message = '';
+  const vide = mot().cases.findIndex(i => !partie.saisie[i]);
+  iCase = position ?? Math.max(0, vide);
+  suivre(garderSens);
+  rafraichir();
+}
+
+function toucher(i) {
+  const possibles = partie.grille.mots.map((m, n) => n).filter(n => partie.grille.mots[n].cases.includes(i));
+  // Toucher de nouveau la même case passe à l'autre mot qui la traverse.
+  let n = possibles.includes(iMot) ? iMot : possibles[0];
+  if (i === caseIci() && possibles.length > 1) n = possibles.find(x => x !== iMot);
+  sensOuvert = false;
+  choisirMot(n, partie.grille.mots[n].cases.indexOf(i));
+}
+
+function ecrire(i, lettre) {
+  partie.saisie[i] = lettre;
+  partie.indices = partie.indices.filter(x => x !== i);
+}
+
+function taper(l) {
+  message = '';
+  ecrire(caseIci(), l);
+  if (iCase < mot().cases.length - 1) iCase++;
+  suivre(); sauver(); rafraichir(); finDePartie();
+}
+
+function effacer() {
+  message = '';
+  if (!partie.saisie[caseIci()] && iCase > 0) iCase--;
+  ecrire(caseIci(), '');
+  suivre(); sauver(); rafraichir();
+}
+
+const casesLettres = () => partie.grille.lettres.map((l, i) => l ? i : -1).filter(i => i >= 0);
+const estFausse = i => partie.saisie[i] !== partie.grille.lettres[i];
+
+const motRempli = m => m.cases.every(i => partie.saisie[i]);
+const motJuste = m => !m.cases.some(estFausse);
+
+// Un mot est contrôlé seulement quand il est rempli : ses mauvaises lettres passent alors en rouge.
+const chercherFaux = () => new Set(partie.grille.mots.filter(motRempli).flatMap(m => m.cases).filter(estFausse));
+
+function indice() {
+  const m = mot();
+  let k = estFausse(caseIci()) ? iCase : m.cases.findIndex(estFausse);
+  if (k < 0) { message = T().dejaJuste; rafraichir(); return; }
+  const i = m.cases[k];
+  ecrire(i, partie.grille.lettres[i]);
+  partie.indices.push(i);
+  partie.nbIndices++;
+  iCase = Math.min(k + 1, m.cases.length - 1);
+  suivre();
+  message = enfant() ? T().lettre : T().malus;
+  avancerChrono(); sauver(); rafraichir(); finDePartie();
+}
+
+function finDePartie() {
+  const cases = casesLettres();
+  if (cases.some(i => !partie.saisie[i])) return;
+  if (cases.some(estFausse)) {
+    message = T().erreurs; rafraichir();
+    return;
+  }
+  if (!partie.finie) {
+    avancerChrono();
+    partie.total = Math.round(total(partie));
+    partie.finie = true;
+    const ancien = etat.records[cle()];
+    // Une grille commencée en version 1 n'a pas été chronométrée depuis le début : pas de record.
+    partie.nouveauRecord = !enfant() && !partie.sansRecord && (ancien === undefined || partie.total < ancien);
+    if (partie.nouveauRecord) etat.records[cle()] = partie.total;
+  }
+  sauver();
+  const record = etat.records[cle()];
+  $('bilanRecord').textContent = partie.sansRecord ? T().partiel
+    : partie.nouveauRecord ? T().record : T().meilleurNiveau(tempsLong(record));
+  const n = partie.nbIndices;
+  $('bilan').textContent = T().bilan(tempsLong(total(partie)), partie.grille.mots.length, n, tempsLong(n * MALUS));
+  // Pas de temps ni de classement pour les enfants.
+  if (enfant()) $('bilan').textContent = T().bilanEnfant(partie.grille.mots.length);
+  $('bilanRecord').hidden = $('etatScore').hidden = $('bravoFame').hidden = enfant();
+  $('bravo').hidden = false;
+  preparerEnvoi();
+}
+
+// ---------- Hall of Fame (version de test : sur l'appareil seulement) ----------
+// Mêmes règles que supabase_classement.sql du vrai jeu : 10 temps par tableau, 3 par nom. Rien ne part sur Internet.
+const TEMPS_MINI = 30000;
+async function rpc(fonction, p) {
+  const scores = etat.scores ||= [], memeTableau = (x, y) => x.sens === y.sens && x.niveau === y.niveau && x.taille === y.taille;
+  const tableau = t => scores.filter(x => memeTableau(x, t)).sort((a, b) => a.temps_ms - b.temps_ms || a.quand - b.quand);
+  if (fonction === 'gafab_mots_tableaux') return scores.flatMap(x => tableau(x).map((y, i) => y === x ? { ...x, rang: i + 1 } : null).filter(Boolean)).sort((a, b) => a.rang - b.rang);
+  const s = { sens: p.p_sens, niveau: p.p_niveau, taille: p.p_taille || 10, nom: p.p_nom, temps_ms: p.p_temps_ms, indices: p.p_indices, quand: Date.now() };
+  const siens = tableau(s).filter(x => x.nom.toLowerCase() === s.nom.toLowerCase());
+  if (siens.length >= 3) {
+    if (s.temps_ms >= siens[2].temps_ms) return { raison: 'nom', limite: siens[2].temps_ms };
+    scores.splice(scores.indexOf(siens[2]), 1);
+  }
+  const tous = tableau(s);
+  if (tous.length >= 10) {
+    if (s.temps_ms >= tous[9].temps_ms) return { raison: 'dix', limite: tous[9].temps_ms };
+    scores.splice(scores.indexOf(tous[9]), 1);
+  }
+  scores.push(s); sauver();
+  return { rang: tableau(s).indexOf(s) + 1 };
+}
+const messageErreur = () => T().indisponible;
+
+// Seulement ce que la base accepte : lettres, chiffres, espace, apostrophe, point et tirets.
+const nettoyerNom = t => t.normalize('NFC').replace(/’/g, "'").replace(/[^\p{L}\p{N} '._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 12).trim();
+
+function preparerEnvoi() {
+  const possible = !enfant() && !partie.sansRecord && !partie.envoye && total(partie) >= TEMPS_MINI;
+  $('formNom').hidden = !possible;
+  $('envoyer').disabled = false;
+  $('nom').value = etat.nom || '';
+  $('etatScore').textContent = partie.envoye
+    || (!partie.sansRecord && total(partie) < TEMPS_MINI ? T().tropCourt : '');
+}
+
+// Dit toujours pourquoi un temps n'est pas inscrit.
+function texteResultat(r, nom) {
+  return r.rang ? T().place(nom, r.rang) : r.raison === 'nom' ? T().pasNom(nom, tempsLong(r.limite)) : T().pasDix(tempsLong(r.limite));
+}
+
+// Scores gardés sur l'appareil parce que Supabase ne répondait pas (ou que son script n'était pas à jour).
+let envoiEnCours = null;
+const envoyerAttente = () => envoiEnCours ||= (async () => {
+  for (const score of [...etat.attente]) {
+    try { await rpc('gafab_mots_proposer', score); }
+    catch (e) { if (e.message === 'indisponible' || e.message.startsWith('Trop')) continue; }
+    etat.attente = etat.attente.filter(x => x !== score); sauver();
+  }
+})().finally(() => { envoiEnCours = null; });
+
+$('formNom').onsubmit = async e => {
+  e.preventDefault();
+  const nom = nettoyerNom($('nom').value), p = partie;
+  $('nom').value = nom;
+  if (!nom) { $('etatScore').textContent = T().ecrisNom; $('nom').focus(); return; }
+  // Le nom reste sur l'appareil et sera proposé la prochaine fois.
+  etat.nom = nom; sauver();
+  $('envoyer').disabled = true;
+  $('etatScore').textContent = T().envoi;
+  const score = { p_sens: etat.sens, p_niveau: etat.niveau, p_nom: nom, p_temps_ms: total(p), p_indices: p.nbIndices };
+  if (etat.taille !== 10) score.p_taille = etat.taille;
+  let texte;
+  try {
+    p.envoye = texte = texteResultat(await rpc('gafab_mots_proposer', score), nom);
+  } catch (err) {
+    if (err.message === 'indisponible') {
+      etat.attente = [...etat.attente, score].slice(-20);
+      p.envoye = texte = T().garde;
+    } else texte = messageErreur(err);
+  }
+  sauver();
+  if (p !== partie) return;
+  $('envoyer').disabled = false;
+  $('formNom').hidden = !!p.envoye;
+  $('etatScore').textContent = texte;
+};
+
+const vueFame = { sens: 'en-fr', niveau: 'debut', taille: 10, scores: null, erreur: '' };
+let retourFame = 'menu';
+
+function dessinerFame() {
+  dessinerLangues('fameLangue', T().langues, PARTENAIRES[etat.ui]);
+  dessinerSens('fameSens', vueFame.sens);
+  for (const [zone, val] of [['fameLangue', autreLangue(vueFame.sens)], ['fameSens', vueFame.sens], ['fameNiveau', vueFame.niveau], ['fameTaille', String(vueFame.taille)]])
+    for (const b of $(zone).children) b.setAttribute('aria-pressed', b.dataset.v === val);
+  // Une grille déjà commencée dans ce réglage n'est pas remplacée sans le dire.
+  const p = etat.parties[cleDe(vueFame.sens, vueFame.niveau, vueFame.taille)], enCours = !!p && !p.finie;
+  $('fameReprendre').hidden = !enCours;
+  $('fameJouer').textContent = enCours ? T().nouvelle : T().jouer;
+  $('fameJouer').classList.toggle('p', !enCours);
+  const lignes = (vueFame.scores || []).filter(x => x.sens === vueFame.sens && x.niveau === vueFame.niveau && x.taille === vueFame.taille);
+  if (!lignes.length) {
+    $('tableau').textContent = vueFame.erreur || (vueFame.scores ? T().personne : T().chargement);
+    return;
+  }
+  $('tableau').replaceChildren(...lignes.map(x => {
+    const li = document.createElement('li'), temps = document.createElement('time');
+    li.classList.toggle('moi', !!etat.nom && x.nom.toLowerCase() === etat.nom.toLowerCase());
+    temps.append(tempsCourt(x.temps_ms));
+    if (x.indices) temps.append(Object.assign(document.createElement('small'), { textContent: T().dont(x.indices) }));
+    li.append(...[x.rang, x.nom].map(t => Object.assign(document.createElement('span'), { textContent: t })), temps);
+    return li;
+  }));
+}
+
+async function ouvrirFame(depuis) {
+  retourFame = depuis;
+  Object.assign(vueFame, { sens: etat.sens, niveau: enfant() ? 'debut' : etat.niveau, taille: etat.taille, scores: null, erreur: '' });
+  $(depuis).hidden = true; $('fame').hidden = false;
+  dessinerFame();
+  await envoyerAttente();
+  try { vueFame.scores = await rpc('gafab_mots_tableaux'); } catch (e) { vueFame.erreur = messageErreur(e); }
+  dessinerFame();
+}
+$('fameLangue').onclick = $('fameSens').onclick = $('fameNiveau').onclick = $('fameTaille').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.parentNode.id === 'fameLangue') vueFame.sens = remplacer(vueFame.sens, autreLangue(vueFame.sens), b.dataset.v);
+  else if (b.parentNode.id === 'fameTaille') vueFame.taille = +b.dataset.v;
+  else vueFame[b.parentNode.id === 'fameSens' ? 'sens' : 'niveau'] = b.dataset.v;
+  dessinerFame();
+};
+let retourRegles = 'menu';
+const ouvrirRegles = depuis => { retourRegles = depuis; $(depuis).hidden = true; $('regles').hidden = false; $('regles').firstElementChild.scrollTop = 0; };
+$('menuRegles').onclick = () => ouvrirRegles('menu');
+$('fameRegles').onclick = () => ouvrirRegles('fame');
+$('fermerRegles').onclick = () => { $('regles').hidden = true; $(retourRegles).hidden = false; };
+$('voirFame').onclick = () => ouvrirFame('menu');
+$('bravoFame').onclick = () => ouvrirFame('bravo');
+// Lance une partie avec le réglage du tableau affiché.
+function jouerFame(lancer) {
+  Object.assign(etat, { sens: vueFame.sens, niveau: vueFame.niveau, taille: vueFame.taille });
+  sauver();
+  $('fame').hidden = true;
+  lancer();
+}
+$('fameJouer').onclick = () => jouerFame(nouvelleGrille);
+$('fameReprendre').onclick = () => jouerFame(ouvrirPartie);
+$('fermerFame').onclick = () => { $('fame').hidden = true; $(retourFame).hidden = false; };
+
+// Charge la langue choisie en affichant l'attente. Renvoie faux si ce n'est pas possible.
+async function preparerLangue() {
+  $('attente').hidden = false;
+  try { await Promise.all(etat.sens.split('-').map(chargerLangue)); return true; }
+  catch {
+    afficherMenu();
+    $('erreurMenu').textContent = T().langueAbsente;
+    $('erreurMenu').hidden = false;
+    return false;
+  } finally { $('attente').hidden = true; }
+}
+
+async function ouvrirPartie() {
+  if (!await preparerLangue()) return;
+  partie = etat.parties[cle()];
+  if (partie.temps === undefined) { partie.temps = 0; partie.sansRecord = true; }
+  message = ''; sensOuvert = false;
+  $('menu').hidden = $('bravo').hidden = true;
+  const n = partie.grille.mots.findIndex(m => m.cases.some(i => !partie.saisie[i]));
+  iMot = Math.max(0, n);
+  iCase = Math.max(0, mot().cases.findIndex(i => !partie.saisie[i]));
+  dessinerGrille(); poserZoom(1, 0, 0); suivre(true);
+  dernierTop = 0; avancerChrono();
+}
+
+async function nouvelleGrille() {
+  if (!await preparerLangue()) return;
+  $('menu').hidden = $('bravo').hidden = true;
+  $('attente').hidden = false;
+  await new Promise(r => setTimeout(r, 30));
+  const recents = etat.recents[cleMots()] || [];
+  const grille = await genererGrille(preparerMots(pairesDe(etat.sens), etat.niveau, tailleGrille()), new Set(recents), tailleGrille(), tailleGrille() > 15 ? 5000 : tailleGrille() > 10 ? 2500 : enfant() ? 800 : 1500);
+  // Lecture dans l'ordre : de haut en bas, puis de gauche à droite.
+  const ordre = grille.mots.map((m, n) => n).sort((a, b) => grille.mots[a].cases[0] - grille.mots[b].cases[0]);
+  grille.defs = grille.defs.map(d => d && Object.fromEntries(Object.entries(d).map(([k, n]) => [k, ordre.indexOf(n)])));
+  grille.mots = ordre.map(n => grille.mots[n]);
+  // Les 100 derniers mots de ce réglage sont évités dans les grilles suivantes (40 pour les enfants, qui ont moins de mots).
+  etat.recents[cleMots()] = [...recents, ...grille.mots.map(m => m.reponse)].slice(enfant() ? -40 : -100);
+  etat.parties[cle()] = { grille, saisie: Array(grille.lettres.length).fill(''), indices: [], nbIndices: 0, finie: false, temps: 0 };
+  sauver();
+  $('attente').hidden = true;
+  ouvrirPartie();
+}
+
+// ---------- Menu, boutons, clavier ----------
+function dessinerBoutons(zone, valeurs, nom) {
+  $(zone).replaceChildren(...valeurs.map(v => Object.assign(document.createElement('button'), { textContent: nom(v) })));
+  valeurs.forEach((v, i) => { $(zone).children[i].dataset.v = v; });
+}
+const dessinerLangues = (zone, noms, codes) => dessinerBoutons(zone, codes, l => noms[l]);
+function dessinerSens(zone, sens) {
+  const a = autreLangue(sens);
+  dessinerBoutons(zone, [a + '-' + etat.ui, etat.ui + '-' + a], v => nomSens(v, T().langues));
+}
+dessinerLangues('choixUi', NOM_PROPRE, Object.keys(NOM_PROPRE));
+for (const b of $('choixUi').children) b.lang = b.dataset.v;
+
+// Toucher une langue met tout le jeu dans cette langue. Si la paire en cours ne la contient pas, elle y entre
+// à la place de la langue apprise, et l'ancienne langue du jeu reste en face : français + anglais devient français + italien.
+function changerLangue(l) {
+  const ancienne = etat.ui, autre = autreLangue(etat.sens);
+  if (!etat.sens.split('-').includes(l)) etat.sens = PARTENAIRES[l].includes(ancienne) ? remplacer(etat.sens, autre, l) : remplacer(etat.sens, ancienne, l);
+  etat.ui = l;
+  traduirePage();
+}
+
+function afficherMenu() {
+  dessinerLangues('choixLangue', T().langues, PARTENAIRES[etat.ui]);
+  dessinerSens('choixSens', etat.sens);
+  $('erreurMenu').hidden = true;
+  for (const [zone, val] of [['choixUi', etat.ui], ['choixLangue', autreLangue(etat.sens)], ['choixSens', etat.sens], ['choixNiveau', etat.niveau], ['choixTaille', String(etat.taille)]])
+    for (const b of $(zone).children) b.setAttribute('aria-pressed', b.dataset.v === val);
+  const p = etat.parties[cle()], enCours = p && !p.finie;
+  $('reprendre').hidden = !enCours;
+  $('nouvelle').classList.toggle('p', !enCours);
+  $('zoneTaille').hidden = enfant(); $('noteEnfant').hidden = !enfant(); $('noteExpert').hidden = etat.niveau !== 'expert';
+  const record = etat.records[cle()];
+  $('record').hidden = record === undefined;
+  if (record !== undefined) $('record').textContent = T().meilleur(tempsLong(record));
+  $('bravo').hidden = true; $('menu').hidden = false;
+}
+$('choixUi').onclick = $('choixLangue').onclick = $('choixSens').onclick = $('choixNiveau').onclick = $('choixTaille').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.parentNode.id === 'choixUi') changerLangue(b.dataset.v);
+  else if (b.parentNode.id === 'choixLangue') etat.sens = remplacer(etat.sens, autreLangue(etat.sens), b.dataset.v);
+  else if (b.parentNode.id === 'choixTaille') etat.taille = +b.dataset.v;
+  else etat[b.parentNode.id === 'choixSens' ? 'sens' : 'niveau'] = b.dataset.v;
+  sauver(); afficherMenu();
+};
+$('ouvrirMenu').onclick = $('autreMenu').onclick = afficherMenu;
+$('reprendre').onclick = ouvrirPartie;
+$('nouvelle').onclick = $('encore').onclick = nouvelleGrille;
+$('regarder').onclick = () => { $('bravo').hidden = true; };
+$('indice').onclick = indice;
+// Les flèches vont au prochain mot pas encore juste, et sur sa première case vide ou fausse.
+// Quand tout est juste, elles passent simplement d'un mot à l'autre.
+function decaler(d) {
+  const mots = partie.grille.mots, n = mots.length, suite = mots.map((m, k) => (iMot + d * (k + 1) + n * n) % n);
+  const cible = suite.find(k => !motJuste(mots[k])) ?? suite[0], cases = mots[cible].cases;
+  const vide = cases.findIndex(i => !partie.saisie[i]), fausse = cases.findIndex(estFausse);
+  sensOuvert = false;
+  choisirMot(cible, Math.max(0, vide < 0 ? fausse : vide), true);
+}
+$('precedent').onclick = () => decaler(-1);
+$('suivant').onclick = () => decaler(1);
+
+const CLAVIERS = { fr: ['AZERTYUIOP', 'QSDFGHJKLM', 'WXCVBN⌫'], de: ['QWERTZUIOP', 'ASDFGHJKL', 'YXCVBNM⌫'], autres: ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM⌫'] };
+function dessinerClavier() {
+  $('clavier').replaceChildren(...(CLAVIERS[etat.ui] || CLAVIERS.autres).map(rang => {
+    const r = document.createElement('div'); r.className = 'rang';
+    for (const l of rang) {
+      const b = document.createElement('button');
+      b.textContent = l;
+      if (l === '⌫') { b.className = 'efface'; b.setAttribute('aria-label', T().effacer); }
+      b.onclick = () => l === '⌫' ? effacer() : taper(l);
+      r.append(b);
+    }
+    return r;
+  }));
+}
+// La définition disparaît dès qu'on touche autre chose que le mot, ou dès qu'on écrit.
+const fermerSens = () => { if (sensOuvert) { sensOuvert = false; rafraichir(); } };
+addEventListener('resize', () => fermerSens());
+addEventListener('click', e => { if (!e.target.closest('.def div, #texteDef .mot')) fermerSens(); }, true);
+addEventListener('keydown', e => {
+  if (!partie || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.voile:not([hidden])')) return;
+  if (/^[a-z]$/i.test(e.key) || e.key === 'Backspace') fermerSens();
+  if (/^[a-z]$/i.test(e.key)) taper(e.key.toUpperCase());
+  else if (e.key === 'Backspace') { e.preventDefault(); effacer(); }
+  else if (e.key === 'Tab') { e.preventDefault(); decaler(e.shiftKey ? -1 : 1); }
+});
+addEventListener('resize', () => { if (partie) { dessinerGrille(); poserZoom(zoom.k, zoom.x, zoom.y); } });
+
+traduirePage();
+afficherMenu();
+envoyerAttente();
+</script>
+</body>
+</html>

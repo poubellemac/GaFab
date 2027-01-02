@@ -3,7 +3,7 @@
 const nombre = (n, un, plusieurs) => `${n} ${n === 1 ? un : plusieurs}`;
 const TEXTES = {
 fr: {
-  titre: 'Mots fléchés', langue: 'Langue du jeu', autre: 'Langue à traduire', sens: 'Sens (mot affiché → réponse)', niveau: 'Niveau', taille: 'Taille de la grille',
+  titre: 'Mots fléchés', langue: 'Langue du jeu', sens: 'Sens (mot affiché → réponse)', niveau: 'Niveau', taille: 'Taille de la grille',
   langues: { fr: 'Français', en: 'Anglais', es: 'Espagnol', it: 'Italien', pt: 'Portugais', de: 'Allemand' },
   niveaux: { enfant: 'Enfant', debut: 'Début', moyen: 'Moyen', bon: 'Bon', expert: 'Expert' },
   noteExpert: 'Des mots rares, et des définitions qui font réfléchir.', noteEnfant: 'Petite grille de 7 × 7, avec les réponses à retrouver dans une liste.',
@@ -32,7 +32,7 @@ fr: {
       'Le même nom peut y être <b>3 fois au maximum</b>, avec ses 3 meilleurs temps. « Papa » et « PAPA » comptent comme le même nom.', 'À temps égal, le premier inscrit reste devant.', 'Le nom a 12 caractères au maximum.', 'Un temps de moins de 30 secondes n\'est pas accepté.', 'Sans connexion, le score est gardé sur l\'appareil et envoyé plus tard.']]
 },
 en: {
-  titre: 'Arrow words', langue: 'Game language', autre: 'Language to translate', sens: 'Direction (word shown → answer)', niveau: 'Level', taille: 'Grid size',
+  titre: 'Arrow words', langue: 'Game language', sens: 'Direction (word shown → answer)', niveau: 'Level', taille: 'Grid size',
   langues: { fr: 'French', en: 'English', es: 'Spanish', it: 'Italian', pt: 'Portuguese', de: 'German' },
   niveaux: { enfant: 'Kids', debut: 'Beginner', moyen: 'Medium', bon: 'Advanced', expert: 'Expert' },
   noteExpert: 'Rare words, with clues that make you think.', noteEnfant: 'A small 7 × 7 grid, with the answers to find in a list.',
@@ -61,7 +61,7 @@ en: {
       'The same name can appear <b>3 times at most</b>, with its 3 best times. “Dad” and “DAD” count as the same name.', 'If times are equal, whoever was added first stays ahead.', 'A name has 12 characters at most.', 'Times under 30 seconds are not accepted.', 'Without a connection, the score is saved on the device and sent later.']]
 },
 es: {
-  titre: 'Autodefinidos', langue: 'Idioma del juego', autre: 'Idioma para traducir', sens: 'Sentido (palabra mostrada → respuesta)', niveau: 'Nivel', taille: 'Tamaño de la cuadrícula',
+  titre: 'Autodefinidos', langue: 'Idioma del juego', sens: 'Sentido (palabra mostrada → respuesta)', niveau: 'Nivel', taille: 'Tamaño de la cuadrícula',
   langues: { fr: 'Francés', en: 'Inglés', es: 'Español', it: 'Italiano', pt: 'Portugués', de: 'Alemán' },
   niveaux: { enfant: 'Infantil', debut: 'Inicial', moyen: 'Medio', bon: 'Avanzado', expert: 'Experto' },
   noteExpert: 'Palabras poco comunes, con definiciones que hacen pensar.', noteEnfant: 'Cuadrícula pequeña de 7 × 7, con las respuestas en una lista.',
@@ -90,7 +90,7 @@ es: {
       'El mismo nombre puede aparecer <b>3 veces como máximo</b>, con sus 3 mejores tiempos. «Papá» y «PAPÁ» cuentan como el mismo nombre.', 'Con el mismo tiempo, el primero en inscribirse queda delante.', 'El nombre tiene 12 caracteres como máximo.', 'No se acepta un tiempo de menos de 30 segundos.', 'Sin conexión, la puntuación se guarda en el dispositivo y se envía más tarde.']]
 },
 it: {
-  titre: 'Cruciverba a frecce', langue: 'Lingua del gioco', autre: 'Lingua da tradurre', sens: 'Direzione (parola mostrata → risposta)', niveau: 'Livello', taille: 'Dimensione dello schema',
+  titre: 'Cruciverba a frecce', langue: 'Lingua del gioco', sens: 'Direzione (parola mostrata → risposta)', niveau: 'Livello', taille: 'Dimensione dello schema',
   langues: { fr: 'Francese', en: 'Inglese', es: 'Spagnolo', it: 'Italiano', pt: 'Portoghese', de: 'Tedesco' },
   niveaux: { enfant: 'Bambini', debut: 'Base', moyen: 'Medio', bon: 'Avanzato', expert: 'Esperto' },
   noteExpert: 'Parole rare, con definizioni che fanno riflettere.', noteEnfant: 'Piccolo schema 7 × 7, con le risposte da ritrovare in un elenco.',
@@ -119,7 +119,7 @@ it: {
       'Lo stesso nome può comparire <b>al massimo 3 volte</b>, con i suoi 3 migliori tempi. «Papà» e «PAPÀ» contano come lo stesso nome.', 'A parità di tempo, chi si è iscritto prima resta davanti.', 'Il nome ha al massimo 12 caratteri.', 'Non si accetta un tempo inferiore a 30 secondi.', 'Senza connessione, il punteggio resta sul dispositivo e viene inviato più tardi.']]
 },
 pt: {
-  titre: 'Palavras com setas', langue: 'Língua do jogo', autre: 'Língua a traduzir', sens: 'Sentido (palavra mostrada → resposta)', niveau: 'Nível', taille: 'Tamanho da grelha',
+  titre: 'Palavras com setas', langue: 'Língua do jogo', sens: 'Sentido (palavra mostrada → resposta)', niveau: 'Nível', taille: 'Tamanho da grelha',
   langues: { fr: 'Francês', en: 'Inglês', es: 'Espanhol', it: 'Italiano', pt: 'Português', de: 'Alemão' },
   niveaux: { enfant: 'Infantil', debut: 'Inicial', moyen: 'Médio', bon: 'Avançado', expert: 'Mestre' },
   noteExpert: 'Palavras raras, com definições que fazem pensar.', noteEnfant: 'Grelha pequena de 7 × 7, com as respostas numa lista.',
@@ -148,7 +148,7 @@ pt: {
       'O mesmo nome pode aparecer <b>3 vezes no máximo</b>, com os seus 3 melhores tempos. «Papá» e «PAPÁ» contam como o mesmo nome.', 'Com tempos iguais, o primeiro inscrito fica à frente.', 'O nome tem 12 caracteres no máximo.', 'Não se aceita um tempo inferior a 30 segundos.', 'Sem ligação, a pontuação fica no aparelho e é enviada mais tarde.']]
 },
 de: {
-  titre: 'Schwedenrätsel', langue: 'Spielsprache', autre: 'Sprache zum Übersetzen', sens: 'Richtung (gezeigtes Wort → Antwort)', niveau: 'Stufe', taille: 'Größe des Rätsels',
+  titre: 'Schwedenrätsel', langue: 'Spielsprache', sens: 'Richtung (gezeigtes Wort → Antwort)', niveau: 'Stufe', taille: 'Größe des Rätsels',
   langues: { fr: 'Französisch', en: 'Englisch', es: 'Spanisch', it: 'Italienisch', pt: 'Portugiesisch', de: 'Deutsch' },
   niveaux: { enfant: 'Kinder', debut: 'Anfänger', moyen: 'Mittel', bon: 'Gut', expert: 'Experte' },
   noteExpert: 'Seltene Wörter und Hinweise, bei denen man nachdenken muss.', noteEnfant: 'Kleines Rätsel mit 7 × 7 Feldern. Die Antworten stehen in einer Liste.',

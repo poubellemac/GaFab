@@ -5,7 +5,7 @@ Lien : https://poubellemac.github.io/GaFab/mots-fleches-test/
 Copie de la version 9.3 de `mots-fleches/`, pour essayer avant de toucher au vrai jeu :
 
 - menus, règles et messages en français, anglais, espagnol, italien, portugais et allemand (`textes.js`). Toucher une langue met tout le jeu dans cette langue ; au premier lancement, c'est celle de l'appareil ;
-- grilles entre l'anglais et l'espagnol, l'italien, le portugais ou l'allemand, dans les 2 sens. Les listes sont reliées par le mot français ; les mots qui donneraient un faux sens sont écartés (`paires.js`).
+- grilles entre n'importe quelles deux langues parmi les 6, dans les 2 sens. Le menu montre tous les sens de la langue du jeu. Les listes sont reliées par le mot français ; les mots qui donneraient un faux sens sont écartés (`paires.js`).
 
 Les parties et les scores restent sur l'appareil : rien ne va dans Supabase.
 
